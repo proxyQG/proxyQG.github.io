@@ -2692,3 +2692,154 @@
         gap: 16px;
     }
 }
+/* ========================================================
+   13. FINITION VISUELLE ZZZ (COMPTEURS, BOUTONS & MAGASIN)
+======================================================== */
+.gacha-curr-pill {
+    background: linear-gradient(180deg, #16171d 0%, #09090d 100%);
+    border: 2px solid #2e303b;
+    padding: 3px 6px 3px 11px;
+    gap: 7px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+
+.gacha-curr-num {
+    font-family: 'Montserrat', monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+
+.gacha-curr-zeros {
+    display: none;
+    color: #3f404d;
+}
+
+.gacha-curr-val {
+    color: #ffffff;
+}
+
+@media (min-width: 1320px) {
+    .gacha-curr-zeros {
+        display: inline;
+    }
+    .gacha-curr-pill {
+        padding: 4px 8px 4px 14px;
+    }
+}
+
+/* Pilules de Pity style Recherche de Signal ZZZ */
+.gacha-pity-pill {
+    background: linear-gradient(180deg, #121319 0%, #07070a 100%);
+    border: 1.5px solid #2b2c38;
+    border-radius: 14px;
+}
+
+.gacha-pity-count.c-s,
+.gacha-pity-count.c-a {
+    background: #050507;
+    border: 1.5px solid #2d2e3a;
+    border-radius: 999px;
+    padding: 3px 10px;
+    color: #facc15;
+}
+
+/* Boutons 1 / 10 Recherches en pilules ZZZ */
+.gacha-pull-btn {
+    border-radius: 999px;
+    border: 2px solid #3c3e4c;
+    background: linear-gradient(180deg, #1f2029 0%, #0d0e13 100%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.65);
+    padding: 11px 12px;
+}
+
+.gacha-pull-btn:hover {
+    border-color: #d7f70c;
+}
+
+.gacha-pull-btn.multi {
+    background: linear-gradient(180deg, #e2ff26 0%, #d7f70c 55%, #b9d800 100%);
+    border-color: #f4ff8a;
+    color: #050507;
+}
+
+/* Magasin de signaux : cartes façon étiquettes suspendues ZZZ */
+.gacha-shop-card {
+    margin-top: 8px;
+    padding-top: 24px;
+    border-width: 2.5px;
+    border-radius: 22px;
+    overflow: visible;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Pince métallique ZZZ centrée en haut de chaque carte du Magasin */
+.gacha-shop-card::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 18px;
+    border-radius: 6px 6px 4px 4px;
+    background: linear-gradient(180deg, #9ca3af 0%, #4b5563 55%, #1f2937 100%);
+    border: 2px solid #09090d;
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.45), 0 3px 8px rgba(0, 0, 0, 0.85);
+    z-index: 4;
+}
+
+.gacha-shop-card::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 8px;
+    border-radius: 2px;
+    background: #09090d;
+    z-index: 5;
+}
+
+.gacha-shop-card.theme-gold {
+    border-color: #facc15;
+    background: linear-gradient(170deg, #3a2410 0%, #171419 42%, #0d0d12 100%);
+}
+
+.gacha-shop-card.theme-purple {
+    border-color: #c084fc;
+    background: linear-gradient(170deg, #2d1445 0%, #15121d 42%, #0d0d12 100%);
+}
+
+.gacha-shop-card.theme-yellow {
+    border-color: #d7f70c;
+    background: linear-gradient(170deg, #292e0d 0%, #15161b 42%, #0d0d12 100%);
+}
+
+.gacha-shop-card.theme-cyan {
+    border-color: #38bdf8;
+    background: linear-gradient(170deg, #0d2738 0%, #12161d 42%, #0d0d12 100%);
+}
+
+.gacha-shop-card.theme-emerald {
+    border-color: #10b981;
+    background: linear-gradient(170deg, #0b2d22 0%, #111718 42%, #0d0d12 100%);
+}
+
+/* Bandeau de prix blanc/argent style étiquette officielle ZZZ */
+.gacha-shop-cost-lbl.has-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(180deg, #f4f4f5 0%, #d4d4d8 100%);
+    color: #09090d;
+    border: 1.5px solid #ffffff;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+}
