@@ -1635,17 +1635,29 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
 };
 
 function hydrateMindscapesSlot(guideContainer, agentName, token) {
-    const msSlot = guideContainer && guideContainer.querySelector('#guide-mindscapes-slot');
-    if (!msSlot) return;
-    const color = msSlot.getAttribute('data-color') || '#d7f70c';
-    import('./guides/index.js')
-        .then(({ getMindscapesHTML }) => getMindscapesHTML(agentName, color))
-        .then((msHTML) => {
-            if (token !== openAgentToken || !msSlot.isConnected) return;
-            if (msHTML) msSlot.outerHTML = msHTML;
-            else msSlot.remove();
-        })
-        .catch(() => {});
+    if (!guideContainer) return;
+    const msSlot = guideContainer.querySelector('#guide-mindscapes-slot');
+    const gpSlot = guideContainer.querySelector('#guide-gameplay-slot');
+    if (!msSlot && !gpSlot) return;
+
+    import('./guides/index.js').then(({ getMindscapesHTML, getGameplayHTML }) => {
+        if (gpSlot) {
+            const gpColor = gpSlot.getAttribute('data-color') || '#d7f70c';
+            getGameplayHTML(agentName, gpColor).then((gpHTML) => {
+                if (token !== openAgentToken || !gpSlot.isConnected) return;
+                if (gpHTML) gpSlot.outerHTML = gpHTML;
+                else gpSlot.remove();
+            }).catch(() => {});
+        }
+        if (msSlot) {
+            const msColor = msSlot.getAttribute('data-color') || '#d7f70c';
+            getMindscapesHTML(agentName, msColor).then((msHTML) => {
+                if (token !== openAgentToken || !msSlot.isConnected) return;
+                if (msHTML) msSlot.outerHTML = msHTML;
+                else msSlot.remove();
+            }).catch(() => {});
+        }
+    }).catch(() => {});
 }
 
 function getUpcomingBannerHTML(guideHTML, agentMeta = null) {
