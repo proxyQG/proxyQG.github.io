@@ -1,0 +1,161 @@
+{
+  "Sunbringer": {
+    "difficulty": {
+      "fr": "Plafond Élevé",
+      "en": "High Skill Ceiling"
+    },
+    "roleSummary": {
+      "fr": "Hypercarry Forge 3-en-1 (Eldrada, Lindworn et Dracini) : accumulez du Wishfire hors étourdissement via Maim, puis déchargez vos deux Ultimes et votre Attaque spéciale EX améliorée pendant la fenêtre d'étourdissement pour faire exploser Emberburst.",
+      "en": "3-in-1 Armorer hypercarry (Eldrada, Lindworn & Dracini): build Wishfire out of stun through Maim, then unload both Ultimates and your enhanced EX Special during the stun window to detonate a massive Emberburst."
+    },
+    "mechanics": [
+      {
+        "badge": { "fr": "MÉCANIQUE CLÉ", "en": "CORE MECHANIC" },
+        "title": { "fr": "Embermark & Emberburst", "en": "Embermark & Emberburst" },
+        "desc": {
+          "fr": "Ses compétences clés stockent 60 % des DGT infligés (40 % via Maim) en Embermark, puis le 2e Ultime déduit ces PV bruts. Tous les buffs doivent être actifs pendant l'accumulation, pas à la détonation.",
+          "en": "Key skills store 60% of DMG dealt (40% from Maim) as Embermark, then her 2nd Ultimate deducts that exact HP pool. All buffs must be active during accumulation, not detonation."
+        }
+      },
+      {
+        "badge": { "fr": "SYSTÈME 3-EN-1", "en": "3-IN-1 SYSTEM" },
+        "title": { "fr": "Eldrada, Lindworn & Dracini", "en": "Eldrada, Lindworn & Dracini" },
+        "desc": {
+          "fr": "Spéciale / EX alterne entre Eldrada et Lindworn. Dracini gère automatiquement les parades (Assistance défensive prioritaire) avec une très forte Stupeur et sans interrompre l'attaque en cours.",
+          "en": "Special / EX swaps between Eldrada and Lindworn. Dracini handles all parries with top Defensive Assist priority, dealing high Daze without self-interrupting active attacks."
+        }
+      },
+      {
+        "badge": { "fr": "RESSOURCES", "en": "RESOURCES" },
+        "title": { "fr": "Wishfire, Fleck Order & Wish Core", "en": "Wishfire, Fleck Order & Wish Core" },
+        "desc": {
+          "fr": "Chaque Maim donne 40 Wishfire (max 160). À 120 Wishfire, l'Attaque normale améliorée confère Chain Teeth (EX améliorée de Lindworn) et Fleck Order (converti en Wish Core par le 1er Ultime).",
+          "en": "Each Maim grants 40 Wishfire (max 160). At 120 Wishfire, her Enhanced Basic grants Chain Teeth (Lindworn's Enhanced EX) and Fleck Order (converted into Wish Core by her 1st Ultimate)."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "ENCHAÎNEMENT MANUEL REQUIS", "en": "MANUAL CHAIN REQUIRED" },
+      "title": { "fr": "Rotation d'Étourdissement Standard", "en": "Standard Stun Window Combo" },
+      "steps": [
+        {
+          "phase": { "fr": "OUVERTURE", "en": "OPENER" },
+          "short": { "fr": "Att. Normale Améliorée", "en": "Enhanced Basic (EBA)" },
+          "detail": {
+            "fr": "Consomme 120 Wishfire, fait entrer Eldrada et génère Chain Teeth + Fleck Order. Maintenez la touche d'attaque pour éviter de déclencher l'enchaînement trop tôt.",
+            "en": "Consumes 120 Wishfire, switches Eldrada in, and grants Chain Teeth + Fleck Order. Hold Basic Attack throughout so you don't trigger Chain Attack yet."
+          }
+        },
+        {
+          "phase": { "fr": "CONVERSION", "en": "CONVERT" },
+          "short": { "fr": "1er Ultime (3 000 dB)", "en": "1st Ultimate (3,000 dB)" },
+          "detail": {
+            "fr": "Fait entrer Lindworn, consomme Fleck Order pour le convertir en Wish Core (barre entourée de feu bleu) et déclenche la fenêtre d'Enchaînement.",
+            "en": "Brings Lindworn on field, consumes Fleck Order to create a Wish Core (blue fire gauge), and triggers the Chain Attack prompt."
+          }
+        },
+        {
+          "phase": { "fr": "CHAIN 1", "en": "CHAIN 1" },
+          "short": { "fr": "Enchaînement (Lindworn)", "en": "Chain Attack (Lindworn)" },
+          "detail": {
+            "fr": "Sélectionnez Dame de l'Aurore pour lancer l'Enchaînement de Lindworn, puis annulez manuellement la suite de la fenêtre d'enchaînement.",
+            "en": "Select Sunbringer to unleash Lindworn's Chain Attack, then manually cancel the Chain prompt (her Chain cannot directly trigger itself)."
+          }
+        },
+        {
+          "phase": { "fr": "RE-TRIGGER", "en": "RE-TRIGGER" },
+          "short": { "fr": "Spéciale / EX → Eldrada", "en": "Special / EX → Eldrada" },
+          "detail": {
+            "fr": "Lancez une Spéciale (ou EX si vous avez la Tranchance) pour passer sur Eldrada et rouvrir immédiatement le prompt d'Enchaînement.",
+            "en": "Cast Special (or EX if Sharpness allows) to swap into Eldrada and immediately re-trigger the Chain Attack prompt."
+          }
+        },
+        {
+          "phase": { "fr": "CHAIN 2", "en": "CHAIN 2" },
+          "short": { "fr": "Enchaînement (Eldrada)", "en": "Chain Attack (Eldrada)" },
+          "detail": {
+            "fr": "Sélectionnez Dame de l'Aurore une seconde fois pour l'Enchaînement d'Eldrada (suivable par sa 4e attaque normale), tout en restant sur Eldrada.",
+            "en": "Select Sunbringer a second time for Eldrada's Chain Attack, keeping Eldrada active on field to immediately unlock Lindworn's Enhanced EX."
+          }
+        },
+        {
+          "phase": { "fr": "BURST", "en": "BURST" },
+          "short": { "fr": "EX Améliorée (Lindworn)", "en": "Enhanced EX (Lindworn)" },
+          "detail": {
+            "fr": "Consomme Chain Teeth pour infliger d'énormes DGT et charger Embermark. Ajoutez si possible une 4e attaque normale étendue ou 1–2 EX classiques.",
+            "en": "Consumes Chain Teeth for massive damage and Embermark buildup. Follow up with Lindworn's extended Basic 4 or 1–2 regular EX Specials if time permits."
+          }
+        },
+        {
+          "phase": { "fr": "FINISHER", "en": "FINISHER" },
+          "short": { "fr": "2e Ultime (Emberburst)", "en": "2nd Ultimate (Emberburst)" },
+          "detail": {
+            "fr": "Consomme Wish Core juste avant la fin du stun : met en pause l'étourdissement 1 s et déclenche Emberburst sur son 2e coup pour déduire tous les PV accumulés.",
+            "en": "Consumes Wish Core right before stun expires: pauses the stun timer for 1s and detonates Emberburst on its 2nd hit to deduct all stored Embermark HP."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Gardez Fleck Order pour l'Ultime", "en": "Save Fleck Order for Ultimate" },
+        "desc": {
+          "fr": "Ne consommez pas Fleck Order via l'EX améliorée d'Eldrada en stun : son multiplicateur est inférieur au 2e Ultime et son animation ne fige pas la jauge d'étourdissement.",
+          "en": "Avoid spending Fleck Order on Eldrada's Enhanced EX during stun: it deals less damage than her 2nd Ultimate and does not pause the stun gauge."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Parade arrière (touche C) sur les alliés", "en": "Use Backwards Parry (C) for Teammates" },
+        "desc": {
+          "fr": "Dame de l'Aurore a la priorité absolue sur l'Assistance défensive (Espace) et peut même parer sur elle-même. Utilisez la parade arrière pour faire parer Roxy, Ju Fufu ou Norma.",
+          "en": "Sunbringer takes absolute Defensive Assist priority (Space) and can parry into herself. Use backwards parry (C) whenever you want your Stunner to take the parry."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Montez ses 3 compétences clés Niv. 12", "en": "Max All 3 Core Skills to Lv. 12" },
+        "desc": {
+          "fr": "Ultime, Spéciale EX et Attaque normale profitent d'un double gain (dégâts directs + accumulation d'Embermark). Ne négligez pas le Soutien (Niv. 11) pour la Stupeur.",
+          "en": "Ultimate, EX Special, and Basic Attack double-dip on skill levels (base DMG + Embermark buildup). Level Assist to 11 too for her strong Daze contribution."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Flexibilité Supports (Rina M1 / Nicole / Claret)", "en": "Flexible Supports (Rina M1 / Nicole / Claret)" },
+        "desc": {
+          "fr": "Robin (gratuite) est son meilleur soutien, remplaçable par Rina M1 ou Nicole (avec Trigger). Koleda M2, Claret (Double Forge difficile) et Lycaon + Rina (F2P) fonctionnent aussi.",
+          "en": "Free Robin is her best support, swappable for Rina M1 or Nicole (with Trigger Sig). Koleda M2, Claret (high-difficulty Dual Armorer), and Lycaon + Rina (F2P) are viable too."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Sleepwalkerboo (R5 conseillé)", "en": "Sleepwalkerboo (R5 Recommended)" },
+      "desc": {
+        "fr": "Octroie un multiplicateur indépendant exclusif de +2,5 % à +5 % de DGT (~5 sub-stats gratuites).",
+        "en": "Grants an exclusive independent multiplier of +2.5% to +5% DMG (~5 free substat rolls)."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature", "en": "Signature" },
+        "note": { "fr": "+15 à +25 % vs alternatives", "en": "+15–25% over alternatives" },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Confort & Shiyu", "en": "Comfort & Shiyu" },
+        "note": { "fr": "EBA d'entrée + 15 % ign. RÉS Feu", "en": "Opening EBA + 15% Fire RES ign." },
+        "highlight": false
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Palier Optimal", "en": "Best Stop Point" },
+        "note": { "fr": "+35 % cumul Embermark mult.", "en": "+35% mult. Embermark buildup" },
+        "highlight": true
+      }
+    ]
+  }
+}
