@@ -2971,3 +2971,37 @@
     color: #a1a1aa;
     flex-shrink: 0;
 }
+/* Correctifs Mobile Builds (Évaluation de combat, Bardic Needle & Tiroir de slot) */
+.zb-set-grid-scroll {
+    padding: 6px 4px 4px 6px;
+}
+
+.zzz-mob-slot-sheet .zzz-case-item.selected .zzz-case-slot-num {
+    display: none;
+}
+
+@media (max-width: 639px) {
+    .zb-panel-card {
+        padding: 13px;
+        border-radius: 16px;
+        gap: 11px;
+    }
+    .zb-eval-bar {
+        border-radius: 16px;
+        padding: 10px 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .zb-eval-subs-lbl {
+        width: 100%;
+        justify-content: space-between;
+        padding: 0 2px;
+        font-size: 11.5px;
+    }
+    .zb-eval-grade {
+        width: 100%;
+        justify-content: center;
+        padding: 5px 12px 5px 6px;
+    }
+}
