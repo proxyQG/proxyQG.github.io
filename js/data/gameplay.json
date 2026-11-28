@@ -47,8 +47,9 @@
           }
         },
         {
+          {
           "phase": { "fr": "ENCHAÎNEMENT 1", "en": "CHAIN 1" },
-          "short": { "fr": "Enchaînement (Lindworn)", "en": "Chain (Lindworn)" },
+          "short": { "fr": "Enchaînement (Lindverne)", "en": "Chain (Lindverne)" },
           "detail": {
             "fr": "Choisissez Dame de l'Aurore, puis annulez le prompt suivant : elle ne peut pas se sélectionner deux fois d'affilée sans relancer l'étourdissement.",
             "en": "Pick Sunbringer, then cancel the next prompt—her Chain Attack cannot directly re-select herself."
@@ -58,16 +59,16 @@
           "phase": { "fr": "RELANCE", "en": "RE-TRIGGER" },
           "short": { "fr": "Spéciale / EX", "en": "Special / EX" },
           "detail": {
-            "fr": "Appuyez sur Spéciale (ou EX) pour passer sur Eldrada et rouvrir immédiatement le choix d'Enchaînement.",
-            "en": "Press Special (or EX) to swap to Eldrada and immediately reopen the Chain Attack prompt."
+            "fr": "Appuyez sur Spéciale (ou EX) pour passer sur Eldreda et rouvrir immédiatement le choix d'Enchaînement.",
+            "en": "Press Special (or EX) to swap to Eldreda and immediately reopen the Chain Attack prompt."
           }
         },
         {
           "phase": { "fr": "ENCHAÎNEMENT 2", "en": "CHAIN 2" },
-          "short": { "fr": "Enchaînement (Eldrada)", "en": "Chain (Eldrada)" },
+          "short": { "fr": "Enchaînement (Eldreda)", "en": "Chain (Eldreda)" },
           "detail": {
-            "fr": "Sélectionnez une deuxième fois Dame de l'Aurore : Eldrada reste sur le terrain, prête à déclencher l'EX améliorée.",
-            "en": "Pick Sunbringer a second time—Eldrada stays active, ready to trigger the Enhanced EX immediately."
+            "fr": "Sélectionnez une deuxième fois Dame de l'Aurore : Eldreda reste sur le terrain, prête à déclencher l'EX améliorée.",
+            "en": "Pick Sunbringer a second time—Eldreda stays active, ready to trigger the Enhanced EX immediately."
           }
         },
         {
@@ -94,7 +95,7 @@
         "title": { "fr": "Gardez l'étoile rouge pour l'Ultime", "en": "Save the Red Star for Ultimate" },
         "desc": {
           "fr": "Ne la dépensez pas en EX améliorée pendant le stun : elle sert à débloquer le 2e Ultime, qui tape nettement plus fort.",
-          "en": "Don't spend it on Eldrada's Enhanced EX during stun—use it with your 1st Ultimate to unlock the much stronger 2nd Ultimate."
+          "en": "Don't spend it on Eldreda's Enhanced EX during stun—use it with your 1st Ultimate to unlock the much stronger 2nd Ultimate."
         }
       },
       {
