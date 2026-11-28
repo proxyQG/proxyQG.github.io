@@ -2535,3 +2535,439 @@
 .zzz-mob-slot-sheet .zzz-mob-quick-btn:active {
     transform: scale(0.9);
 }
+/* ========================================================
+   9. FINITION VISUELLE ZZZ 1:1 (ROUE 6 LOBES, BOÎTIERS, STATS & BARDIC)
+======================================================== */
+
+/* Châssis mécanique DRIVER 6 lobes SVG (remplace le fond carré arrondi) */
+.zzz-driver-chassis {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.92));
+}
+
+.zzz-driver-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Alignement exact des 6 disques sur les lobes hexagonaux du SVG (R = 138/400) */
+.zzz-wheel-disc.pos-1 { top: 20.1%; left: 32.75%; }
+.zzz-wheel-disc.pos-2 { top: 50%;   left: 15.5%; }
+.zzz-wheel-disc.pos-3 { top: 79.9%; left: 32.75%; }
+.zzz-wheel-disc.pos-4 { top: 79.9%; left: 67.25%; }
+.zzz-wheel-disc.pos-5 { top: 50%;   left: 84.5%; }
+.zzz-wheel-disc.pos-6 { top: 20.1%; left: 67.25%; }
+
+.zzz-driver-top-plaque {
+    top: 19%;
+    background: #3a1a0e;
+    border: 1.5px solid #9a3412;
+    color: #fb923c;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.zzz-driver-bottom-vent {
+    bottom: 13.5%;
+    width: 6.2%;
+    height: 10.5%;
+    background: radial-gradient(circle at 50% 78%, #9a3412 0%, #3a170c 42%, #181920 72%);
+    border: 2px solid #0d0e12;
+}
+
+.zzz-wheel-wengine {
+    width: 34.5%;
+    height: 34.5%;
+    border: 3px solid #2b2d38;
+}
+
+.zzz-wheel-disc {
+    width: 23.2%;
+    height: 23.2%;
+    border-width: 3px;
+}
+
+/* Boîtiers de disques : badge de partition (1..6) en haut à gauche + pochette argentée */
+.zzz-case-slot-num {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    z-index: 5;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 5px;
+    background: rgba(8, 8, 12, 0.92);
+    border: 1.5px solid #3f414e;
+    color: #f4f4f5;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 9.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.zzz-case-box {
+    border-bottom-color: #facc15;
+    border-bottom-width: 5px;
+}
+
+.zzz-disc-cd-sleeve {
+    background: linear-gradient(145deg, #e4e4e7 0%, #a1a1aa 55%, #52525b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.zzz-stat-bar {
+    background: #040406;
+    border-color: #191a22;
+}
+
+.zzz-stat-bar.hl-gold {
+    color: #f59e0b;
+}
+
+/* Vue Stats de l'Agent : fidèle à l'écran AGENT INFO ZZZ */
+.zb-agent-header {
+    background: linear-gradient(145deg, #17181e 0%, #0d0e13 100%);
+    border: 1.5px solid #2b2d38;
+    border-radius: 18px;
+    padding: 12px 16px;
+}
+
+.zb-agent-info-eyebrow {
+    display: block;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: #52525b;
+    margin-bottom: 4px;
+}
+
+.zb-faction-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #d4d4d8;
+    font-weight: 800;
+    font-size: 11.5px;
+    text-transform: none;
+}
+
+.zb-rank-burst {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    transform: rotate(-8deg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 11.5px;
+    color: #000;
+    background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+    flex-shrink: 0;
+}
+
+.zb-rank-burst.rank-A {
+    background: linear-gradient(135deg, #e879f9 0%, #9333ea 100%);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+}
+
+.zb-faction-logo {
+    width: 54px;
+    height: 54px;
+}
+
+.zb-stat-row {
+    background: #040406;
+    border: 1px solid #1b1c24;
+    padding: 7px 14px;
+}
+
+.zb-stat-row.recommended {
+    background: #040406;
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #f59e0b;
+}
+
+.zb-eval-bar {
+    background: #060609;
+    border: 1.5px solid #2b2d38;
+    border-radius: 999px;
+    padding: 7px 10px 7px 16px;
+}
+
+.zb-eval-subs-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #e4e4e7;
+}
+
+.zb-eval-subs-lbl strong {
+    color: #f59e0b;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.zb-eval-grade {
+    background: #14151c;
+    border: 1.5px solid #353744;
+    padding: 4px 12px 4px 5px;
+    gap: 8px;
+}
+
+.zb-eval-grade-ring {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 2.5px solid #f97316;
+    background: #09090d;
+    color: #fb923c;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.45);
+}
+
+/* Bardic Needle : badge 100% UP, mini-roue interactive & pilules bleu électrique */
+.zb-set-card {
+    position: relative;
+}
+
+.zb-up-burst {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    z-index: 5;
+    background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+    color: #000;
+    border: 1.5px solid #09090d;
+    border-radius: 7px;
+    padding: 2px 4px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 7.5px;
+    line-height: 1;
+    text-align: center;
+    transform: rotate(-8deg);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+}
+
+.zb-bardic-wheel-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: #08080c;
+    border: 1px solid #20222e;
+    border-radius: 14px;
+    padding: 10px;
+}
+
+@media (min-width: 520px) {
+    .zb-bardic-wheel-zone {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+    }
+}
+
+.zb-mini-wheel {
+    position: relative;
+    width: 142px;
+    height: 142px;
+    border-radius: 26%;
+    background: radial-gradient(circle at 50% 50%, #111218 0%, #1c1d25 65%, #121319 100%);
+    border: 2px solid #2e303c;
+    box-shadow: inset 0 0 16px #000;
+    flex-shrink: 0;
+}
+
+.zb-mini-driver-lbl {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 6.5px;
+    letter-spacing: 0.1em;
+    color: #9ca3af;
+    background: #0a0a0e;
+    border: 1px solid #2c2e38;
+    padding: 1px 4px;
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.zb-mini-slot {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: #14151c;
+    border: 2px solid #30323f;
+    color: #9ca3af;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.14s ease;
+}
+
+.zb-mini-slot.pos-1 { top: 21%; left: 31%; }
+.zb-mini-slot.pos-2 { top: 50%; left: 16%; }
+.zb-mini-slot.pos-3 { top: 79%; left: 31%; }
+.zb-mini-slot.pos-4 { top: 79%; left: 69%; }
+.zb-mini-slot.pos-5 { top: 50%; left: 84%; }
+.zb-mini-slot.pos-6 { top: 21%; left: 69%; }
+
+.zb-mini-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: #0d0e13;
+    border: 2px solid #30323f;
+    color: #71717a;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.14s ease;
+}
+
+.zb-mini-slot:hover,
+.zb-mini-center:hover {
+    border-color: #d7f70c;
+    color: #fff;
+}
+
+.zb-mini-slot.active,
+.zb-mini-center.active {
+    background: #d7f70c;
+    border-color: #f4ff8a;
+    color: #000;
+    box-shadow: 0 0 14px rgba(215, 247, 12, 0.55);
+}
+
+.zb-bardic-slot-meta {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.zb-bardic-slot-pill {
+    width: fit-content;
+    background: #14151e;
+    border: 1px solid #2e3040;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #d7f70c;
+}
+
+.zb-bardic-pill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.zb-stat-pick-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1.5px solid #2c2e3a;
+    background: linear-gradient(180deg, #22232c 0%, #15161d 100%);
+    color: #e4e4e7;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: center;
+    line-height: 1.15;
+}
+
+.zb-stat-pick-pill:hover:not(:disabled) {
+    border-color: #71717a;
+    color: #fff;
+}
+
+.zb-stat-pick-pill.is-guide {
+    border-color: rgba(250, 204, 21, 0.5);
+    color: #fde047;
+}
+
+.zb-stat-pick-pill.is-main-active {
+    background: linear-gradient(180deg, #009dff 0%, #0077e6 100%);
+    border-color: #60c5ff;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 157, 255, 0.45);
+}
+
+.zb-stat-pick-pill.is-sub-active {
+    background: linear-gradient(180deg, #d7f70c 0%, #b9d800 100%);
+    border-color: #f4ff8a;
+    color: #000000;
+    box-shadow: 0 0 10px rgba(215, 247, 12, 0.4);
+}
+
+.zb-stat-pick-pill.is-conflict {
+    opacity: 0.36;
+    cursor: not-allowed;
+    background: #0d0e13;
+    border-color: #1f2029;
+}
+
+.zb-ban-ico {
+    font-size: 11px;
+    color: #a1a1aa;
+    flex-shrink: 0;
+}
