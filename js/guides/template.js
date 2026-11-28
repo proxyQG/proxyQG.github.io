@@ -598,8 +598,8 @@ export function buildGameplay(gameplay, c) {
     const isEn = currentLang === 'en';
     const sectionTitle = isEn ? 'How to Play' : 'Comment Jouer';
     const tabLabels = isEn
-        ? ['Overview', 'Stun Combo', 'Tips & Pulls']
-        : ["L'Essentiel", 'Combo Stun', 'Astuces & Pulls'];
+        ? ['Overview', 'Stun Combo', '<span class="sm:hidden">Tips</span><span class="hidden sm:inline">Tips &amp; Pulls</span>']
+        : ["L'Essentiel", 'Combo Stun', '<span class="sm:hidden">Astuces</span><span class="hidden sm:inline">Astuces &amp; Pulls</span>'];
 
     // --- ONGLET 1 : L'ESSENTIEL (3 ÉTAPES CLAIRES) ---
     const summaryHTML = gameplay.roleSummary
