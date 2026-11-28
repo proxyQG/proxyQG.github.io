@@ -2,7 +2,8 @@
 (async function () {
     const ASSETS = {
         polychrome: 'assets/Gacha/polychrome.webp',
-        tape: 'assets/Gacha/tape.webp'
+        tape: 'assets/Gacha/tape.webp',
+        residual: 'assets/Gacha/residual.webp'
     };
 
     const STORAGE_KEY = 'zzz_proxyqg_gacha_v1';
@@ -826,7 +827,21 @@
         if (type === 'poly') {
             return `onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23d7f70c%22><polygon points=%2212,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5%22/></svg>'"`;
         }
+        if (type === 'res') {
+            return `onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%2338bdf8%22><rect x=%224%22 y=%223%22 width=%2216%22 height=%2218%22 rx=%223%22/><circle cx=%2211%22 cy=%2213%22 r=%224%22 fill=%22%23a855f7%22/></svg>'"`;
+        }
         return `onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%2338bdf8%22><circle cx=%2212%22 cy=%2212%22 r=%2210%22/><circle cx=%2212%22 cy=%2212%22 r=%224%22 fill=%22%23000%22/></svg>'"`;
+    }
+
+    function formatZZZCounter(num, digits = 8) {
+        const n = Math.max(0, Math.floor(Number(num) || 0));
+        const str = String(n);
+        const zeros = '0'.repeat(Math.max(0, digits - str.length));
+        return `<span class="gacha-curr-zeros">${zeros}</span><span class="gacha-curr-val">${str}</span>`;
+    }
+
+    function resIconHTML(size = 16) {
+        return `<img src="${ASSETS.residual}" alt="✦" style="width:${size}px;height:${size}px;object-fit:contain;display:inline-block;vertical-align:middle;flex-shrink:0;" ${iconFallback('res')}>`;
     }
 
     function calcIKLevel() {
@@ -877,17 +892,17 @@
                 </div>
 
                 <div class="gacha-currencies">
-                    <div class="gacha-curr-pill" title="Residual Signals (✦)">
-                        <span style="color:#f43f5e;font-size:13px;">✦</span>
-                        <span id="gacha-ui-residual">0</span>
+                    <div class="gacha-curr-pill" title="Signal résiduel">
+                        <span class="gacha-curr-num" id="gacha-ui-residual">0</span>
+                        <img src="${ASSETS.residual}" alt="Residual" ${iconFallback('res')}>
                     </div>
                     <div class="gacha-curr-pill" title="Polychromes">
+                        <span class="gacha-curr-num" id="gacha-ui-poly">0</span>
                         <img src="${ASSETS.polychrome}" alt="Poly" ${iconFallback('poly')}>
-                        <span id="gacha-ui-poly">0</span>
                     </div>
-                    <div class="gacha-curr-pill" title="Encrypted Master Tapes">
+                    <div class="gacha-curr-pill" title="Bandes maîtresses chiffrées">
+                        <span class="gacha-curr-num" id="gacha-ui-tapes">0</span>
                         <img src="${ASSETS.tape}" alt="Tapes" ${iconFallback('tape')}>
-                        <span id="gacha-ui-tapes">0</span>
                     </div>
                     <button type="button" class="gacha-save-trigger" id="gacha-open-backup" title="Backup / Transfer" aria-label="Backup">
                         <svg class="save-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -974,9 +989,9 @@
     function updateTopCurrencies() {
         if (!modalEl) return;
         const t = L();
-        document.getElementById('gacha-ui-residual').textContent = GState.residual;
-        document.getElementById('gacha-ui-poly').textContent = GState.polychromes;
-        document.getElementById('gacha-ui-tapes').textContent = GState.tapes;
+        document.getElementById('gacha-ui-residual').innerHTML = formatZZZCounter(GState.residual);
+        document.getElementById('gacha-ui-poly').innerHTML = formatZZZCounter(GState.polychromes);
+        document.getElementById('gacha-ui-tapes').innerHTML = formatZZZCounter(GState.tapes);
         const ikEl = document.getElementById('gacha-ui-iklvl');
         if (ikEl && t.ikLevel) ikEl.textContent = t.ikLevel.replace('{lvl}', calcIKLevel());
         updateQuestNotificationDot(GState);
@@ -1748,8 +1763,9 @@
                         </div>
                         <h3 class="gacha-shop-item-title">${t.card2Title}</h3>
                         <p class="gacha-shop-item-desc">${totalGain > 0 ? t.cardRecycleDesc : t.card2Desc}</p>
-                        <span class="gacha-shop-cost-lbl">
-                            ${totalGain > 0 ? t.cardRecycleReady.replace('{count}', totalExcess).replace('{gain}', totalGain) : t.card2Cost}
+                        <span class="gacha-shop-cost-lbl has-ico">
+                            ${resIconHTML(16)}
+                            <span>${totalGain > 0 ? t.cardRecycleReady.replace('{count}', totalExcess).replace('{gain}', totalGain) : t.card2Cost}</span>
                         </span>
                         <div class="gacha-shop-btn-row">
                             <button type="button" id="buy-res-1" class="gacha-shop-btn primary-purple" ${curRes < 20 ? 'disabled' : ''}>
@@ -1775,7 +1791,7 @@
                         <h3 class="gacha-shop-item-title">${t.card3Title}</h3>
                         <p class="gacha-shop-item-desc">${t.card3Desc}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl">${t.card3Cost.replace('{cur}', curRes)}</span>
+                            <span class="gacha-shop-cost-lbl has-ico">${resIconHTML(16)}<span>${t.card3Cost.replace('{cur}', curRes)}</span></span>
                             <div class="gacha-shop-prog-bar"><div class="gacha-shop-prog-fill" style="width:${Math.min(100, Math.round(curRes / 80 * 100))}%"></div></div>
                         </div>
                         <div class="gacha-shop-btn-single">
@@ -1793,7 +1809,7 @@
                         <h3 class="gacha-shop-item-title">${t.card4Title}</h3>
                         <p class="gacha-shop-item-desc">${t.card4Desc}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl">${t.card4Cost.replace('{cur}', curRes)}</span>
+                            <span class="gacha-shop-cost-lbl has-ico">${resIconHTML(16)}<span>${t.card4Cost.replace('{cur}', curRes)}</span></span>
                             <div class="gacha-shop-prog-bar"><div class="gacha-shop-prog-fill" style="width:${Math.min(100, Math.round(curRes / 300 * 100))}%"></div></div>
                         </div>
                         <div class="gacha-shop-btn-single">
@@ -1813,7 +1829,7 @@
                         <h3 class="gacha-shop-item-title">${t.card5Title}</h3>
                         <p class="gacha-shop-item-desc">${t.card5Desc}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl">${t.card5Cost.replace('{cur}', curRes)}</span>
+                            <span class="gacha-shop-cost-lbl has-ico">${resIconHTML(16)}<span>${t.card5Cost.replace('{cur}', curRes)}</span></span>
                             <div class="gacha-shop-prog-bar"><div class="gacha-shop-prog-fill" style="width:${Math.min(100, Math.round(curRes / 500 * 100))}%"></div></div>
                         </div>
                         <div class="gacha-shop-btn-single">
@@ -2704,7 +2720,9 @@
                 </div>
                 <div class="gacha-results-bar">
                     <div class="gacha-results-curr-group">
-                        <span style="font-family:monospace;font-size:12px;font-weight:800;color:#f43f5e;">✦ ${GState.residual}</span>
+                        <span style="font-family:monospace;font-size:12px;font-weight:800;color:#38bdf8;display:inline-flex;align-items:center;gap:5px;">
+                            ${resIconHTML(17)} ${GState.residual}
+                        </span>
                         <span style="font-family:monospace;font-size:12px;font-weight:800;color:#d7f70c;display:inline-flex;align-items:center;gap:4px;">
                             <img src="${ASSETS.polychrome}" style="width:16px;height:16px;object-fit:contain;" ${iconFallback('poly')}> ${GState.polychromes}
                         </span>
@@ -2769,6 +2787,7 @@
         itemName: itemName,
         openItemModal: openItemFromGacha,
         showToast: showGachaToast,
+        resIconHTML: resIconHTML,
         refreshDots: () => updateQuestNotificationDot(GState),
         pushSubState: pushGachaSubState,
         popSubState: popGachaSubState,
@@ -2793,10 +2812,10 @@
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=15';
+            link.href = 'gacha/gacha-builds.css?v=16';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=21').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=22').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
