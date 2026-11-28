@@ -79,6 +79,12 @@
                 mobEngineTitle: "Moteur-Ampli",
                 mobSlotTitle: "Partition [{s}]",
                 mobEffectToggle: "Effet",
+                selectBtn: "Sélection",
+                selectedCount: "Sélectionnés : {n}",
+                selectLv0Btn: "Tout Niv. 0",
+                deselectAllBtn: "Tout vider",
+                dismantleConfirmBtn: "Démanteler ({n})",
+                cantSelectDisc: "Verrouillé ou équipé : impossible à sélectionner",
                 stats: {
                     "PV": "PV", "ATQ": "ATQ", "DÉF": "DÉF", "Impact": "Impact",
                     "Taux CRIT": "Taux CRIT", "Dégâts CRIT": "DGT CRIT",
@@ -167,6 +173,12 @@
                 mobEngineTitle: "W-Engine",
                 mobSlotTitle: "Partition [{s}]",
                 mobEffectToggle: "Effect",
+                selectBtn: "Select",
+                selectedCount: "Selected: {n}",
+                selectLv0Btn: "All Lv.0",
+                deselectAllBtn: "Clear",
+                dismantleConfirmBtn: "Dismantle ({n})",
+                cantSelectDisc: "Locked or equipped: cannot select",
                 stats: {
                     "PV": "HP", "ATQ": "ATK", "DÉF": "DEF", "Impact": "Impact",
                     "Taux CRIT": "CRIT Rate", "Dégâts CRIT": "CRIT DMG",
@@ -186,6 +198,7 @@
             lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
             lockMini: `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="3"/></svg>`,
             dismantle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><rect x="5" y="6" width="14" height="14" rx="2"/></svg>`,
+            multiCheck: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
             discTune: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
             compare: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>`,
             recommend: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polygon points="12 7 13.8 10.6 17.8 11.2 14.9 14 15.6 18 12 16.1 8.4 18 9.1 14 6.2 11.2 10.2 10.6 12 7" fill="currentColor"/></svg>`,
@@ -583,16 +596,27 @@
             return true;
         }
 
+        function fmtDec(val, decimals = 1, isEn = false) {
+            const str = Number(val).toFixed(decimals);
+            return isEn ? str : str.replace('.', ',');
+        }
+
         function formatMainStatValue(mainStatKey, level) {
+            const isEn = (window.ZZZGachaBridge?.getLang?.() || 'fr') === 'en';
             const cfg = MAIN_STAT_MAX_LV15[mainStatKey] || { val: 30, isPct: true };
             const scaled = cfg.val * (0.25 + 0.75 * (level / 15));
-            return cfg.isPct ? `${scaled.toFixed(1).replace('.0', '')} %` : `${Math.round(scaled)}`;
+            if (!cfg.isPct) return `${Math.round(scaled)}`;
+            const clean = scaled.toFixed(1).replace('.0', '');
+            return `${isEn ? clean : clean.replace('.', ',')} %`;
         }
 
         function formatSubstatValue(sub) {
+            const isEn = (window.ZZZGachaBridge?.getLang?.() || 'fr') === 'en';
             const totalUnits = 1 + (sub.upgrades || 0);
             const raw = totalUnits * sub.step;
-            return sub.isPct ? `${raw.toFixed(1).replace('.0', '').replace('.', ',')} %` : `${Math.round(raw)}`;
+            if (!sub.isPct) return `${Math.round(raw)}`;
+            const clean = raw.toFixed(1).replace('.0', '');
+            return `${isEn ? clean : clean.replace('.', ',')} %`;
         }
 
         const ELEM_ICON_MAP = {
@@ -1012,6 +1036,8 @@
             const finalErNum = Number((base.er * (1 + erPct / 100)).toFixed(2));
             const finalAp = Math.round(ap);
 
+            const isEnLang = (window.ZZZGachaBridge?.getLang?.() || 'fr') === 'en';
+            const fmtGoalPct = (v) => `${isEnLang ? v : String(v).replace('.', ',')} %`;
             const hasGuideGoals = prof.goals && Object.keys(prof.goals).length > 0;
             const gTargets = hasGuideGoals ? prof.goals : (base.goals || { atk: 2500, cr: 60, cd: 120 });
             const goalBuilders = {
@@ -1019,12 +1045,12 @@
                 atk: (v) => ({ label: tStat('ATQ'), cur: finalAtk, target: v, pct: Math.min(100, Math.round(finalAtk / v * 100)) }),
                 def: (v) => ({ label: tStat('DÉF'), cur: finalDef, target: v, pct: Math.min(100, Math.round(finalDef / v * 100)) }),
                 imp: (v) => ({ label: tStat('Impact'), cur: finalImp, target: v, pct: Math.min(100, Math.round(finalImp / v * 100)) }),
-                cr:  (v) => ({ label: tStat('Taux CRIT'), cur: `${cr.toFixed(1)}%`, target: `${v}%`, pct: Math.min(100, Math.round(cr / v * 100)) }),
-                cd:  (v) => ({ label: tStat('Dégâts CRIT'), cur: `${cd.toFixed(1)}%`, target: `${v}%`, pct: Math.min(100, Math.round(cd / v * 100)) }),
+                cr:  (v) => ({ label: tStat('Taux CRIT'), cur: `${fmtDec(cr, 1, isEnLang)} %`, target: fmtGoalPct(v), pct: Math.min(100, Math.round(cr / v * 100)) }),
+                cd:  (v) => ({ label: tStat('Dégâts CRIT'), cur: `${fmtDec(cd, 1, isEnLang)} %`, target: fmtGoalPct(v), pct: Math.min(100, Math.round(cd / v * 100)) }),
                 am:  (v) => ({ label: tStat("Maîtrise d'anomalie"), cur: finalAm, target: v, pct: Math.min(100, Math.round(finalAm / v * 100)) }),
                 ap:  (v) => ({ label: tStat("Adresse d'anomalie"), cur: finalAp, target: v, pct: Math.min(100, Math.round(finalAp / v * 100)) }),
-                pen: (v) => ({ label: tStat('Ratio de PÉN'), cur: `${penPct.toFixed(1)}%`, target: `${v}%`, pct: Math.min(100, Math.round(penPct / v * 100)) }),
-                er:  (v) => ({ label: tStat("Régénération d'énergie"), cur: finalErNum.toFixed(2), target: Number(v).toFixed(2), pct: Math.min(100, Math.round(finalErNum / v * 100)) })
+                pen: (v) => ({ label: tStat('Ratio de PÉN'), cur: `${fmtDec(penPct, 1, isEnLang)} %`, target: fmtGoalPct(v), pct: Math.min(100, Math.round(penPct / v * 100)) }),
+                er:  (v) => ({ label: tStat("Régénération d'énergie"), cur: fmtDec(finalErNum, 2, isEnLang), target: fmtDec(v, 2, isEnLang), pct: Math.min(100, Math.round(finalErNum / v * 100)) })
             };
             const goalItems = Object.entries(gTargets)
                 .map(([k, v]) => (goalBuilders[k] && v > 0 ? goalBuilders[k](v) : null))
@@ -1091,8 +1117,8 @@
             return {
                 hp: finalHp, hpBonus: finalHp - base.hp, atk: finalAtk, atkBonus: finalAtk - base.atk,
                 def: finalDef, defBonus: finalDef - base.def, imp: finalImp,
-                cr: cr.toFixed(1) + ' %', cd: cd.toFixed(1) + ' %', am: finalAm, ap: finalAp,
-                pen: penPct.toFixed(1) + ' %', er: finalErNum.toFixed(2),
+                cr: `${fmtDec(cr, 1, isEnLang)} %`, cd: `${fmtDec(cd, 1, isEnLang)} %`, am: finalAm, ap: finalAp,
+                pen: `${fmtDec(penPct, 1, isEnLang)} %`, er: fmtDec(finalErNum, 2, isEnLang),
                 elemDmgRows,
                 effectiveSubRolls, totalDiscLevels, matchingMainStats,
                 goalItems: goalItems.slice(0, 3), grade, finalScore,
@@ -1124,6 +1150,13 @@
         let mobileEffectExpanded = false;
         let lastMobTapId = null;
         let lastMobTapTime = 0;
+        let isMultiDismantleMode = false;
+        let multiDismantleIds = new Set();
+
+        function resetMultiDismantle() {
+            isMultiDismantleMode = false;
+            multiDismantleIds.clear();
+        }
 
         function isMobileViewport() {
             return window.innerWidth < 768;
@@ -1408,6 +1441,16 @@
 
             const isEngineMode = activeWheelTarget === 'engine';
             const slotNum = isEngineMode ? 0 : (Number(activeWheelTarget) || 1);
+            const rIco = (sz = 13) => (bridge.resIconHTML ? bridge.resIconHTML(sz) : '✦');
+            if (isEngineMode && isMultiDismantleMode) resetMultiDismantle();
+            if (multiDismantleIds.size > 0) {
+                for (const uid of [...multiDismantleIds]) {
+                    const disc = bs.craftedDiscs.find(x => x.uid === uid);
+                    if (!disc || disc.locked || getDiscOwner(st, uid)) {
+                        multiDismantleIds.delete(uid);
+                    }
+                }
+            }
 
             let gridItems = [];
             if (isEngineMode) {
@@ -1457,12 +1500,15 @@
                     const ownerKey = getDiscOwner(st, it.uid);
                     const isSel = it.uid === selectedItemId;
                     const isEqHere = ab.discs[it.slot || slotNum] === it.uid;
+                    const isMdBlocked = isMultiDismantleMode && (it.locked || !!ownerKey);
+                    const isMdChecked = isMultiDismantleMode && multiDismantleIds.has(it.uid);
                     return `
-                    <div class="zzz-case-item ${isSel ? 'selected' : ''}" data-grid-pick="${it.uid}">
+                    <div class="zzz-case-item ${isSel ? 'selected' : ''} ${isMdChecked ? 'is-md-checked' : ''} ${isMdBlocked ? 'is-md-blocked' : ''}" data-grid-pick="${it.uid}">
                         <div class="zzz-case-box rank-S">
                             <span class="zzz-case-slot-num">${it.slot}</span>
                             ${ownerKey ? `<div class="zzz-case-owner"><img src="assets/Agents/${ownerKey}.webp"></div>` : ''}
-                            ${isSel ? `<button type="button" class="zzz-mob-quick-btn ${isEqHere ? 'is-equipped' : ''}" data-mob-quick-equip="${it.uid}" aria-label="${isEqHere ? t.removeBtn : t.equipBtn}">${isEqHere ? '−' : '+'}</button>` : ''}
+                            ${isMultiDismantleMode && !isMdBlocked ? `<span class="zzz-md-check ${isMdChecked ? 'checked' : ''}">${isMdChecked ? '✓' : ''}</span>` : ''}
+                            ${!isMultiDismantleMode && isSel ? `<button type="button" class="zzz-mob-quick-btn ${isEqHere ? 'is-equipped' : ''}" data-mob-quick-equip="${it.uid}" aria-label="${isEqHere ? t.removeBtn : t.equipBtn}">${isEqHere ? '−' : '+'}</button>` : ''}
                             <div class="zzz-disc-cd-sleeve">
                                 <img src="${sObj ? sObj.img : ''}" alt="">
                             </div>
@@ -1537,11 +1583,29 @@
                 : batchTrashDiscs.reduce((acc, d) => acc + calcDiscDismantleGain(d), 0);
             const batchTrashLabel = !isEngineMode
                 ? (canBatchTrash
-                    ? `${isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0'} (×${batchTrashDiscs.length} • +${batchTrashGain} ✦)`
+                    ? `${isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0'} (×${batchTrashDiscs.length} • +${batchTrashGain} ${rIco(13)})`
                     : (isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0'))
                 : (canBatchTrash
-                    ? `${t.dismantleBtn} ×${spareEngCount} (+${batchTrashGain} ✦)`
+                    ? `${t.dismantleBtn} ×${spareEngCount} (+${batchTrashGain} ${rIco(13)})`
                     : t.dismantleBtn);
+
+            const multiSelectedList = !isEngineMode
+                ? bs.craftedDiscs.filter(d => multiDismantleIds.has(d.uid))
+                : [];
+            const multiSelectedGain = multiSelectedList.reduce((acc, d) => acc + calcDiscDismantleGain(d), 0);
+            const dismantleBarHTML = (isMultiDismantleMode && !isEngineMode) ? `
+                <div class="zzz-dismantle-bar">
+                    <div class="zzz-md-info">
+                        <span class="zzz-md-count">${t.selectedCount.replace('{n}', multiSelectedList.length)}</span>
+                        <span class="zzz-md-gain">${rIco(15)} <strong>+${multiSelectedGain}</strong></span>
+                    </div>
+                    <div class="zzz-md-actions">
+                        <button type="button" class="gacha-col-filter-btn" data-md-action="select-lv0" ${batchTrashDiscs.length === 0 ? 'disabled' : ''}>${t.selectLv0Btn} (${batchTrashDiscs.length})</button>
+                        <button type="button" class="gacha-col-filter-btn" data-md-action="clear" ${multiSelectedList.length === 0 ? 'disabled' : ''}>${t.deselectAllBtn}</button>
+                        <button type="button" class="zzz-md-confirm-btn" data-md-action="confirm" ${multiSelectedList.length === 0 ? 'disabled' : ''}>${t.dismantleConfirmBtn.replace('{n}', multiSelectedList.length)}</button>
+                        <button type="button" class="zzz-md-cancel-btn" data-md-action="cancel" aria-label="${t.close}">✕</button>
+                    </div>
+                </div>` : '';
 
             const isSelectedEquippedHere = isEngineMode
                 ? (selectedObj && ab.engineKey === selectedObj.rawKey)
@@ -1815,9 +1879,15 @@
                                     </button>
                                 </div>` : ''}
 
+                                ${!isEngineMode ? `
+                                <button type="button" class="zzz-pill-btn ${isMultiDismantleMode ? 'active' : ''}" id="zzz-btn-multi-select" ${gridItems.length === 0 ? 'disabled' : ''}>
+                                    <span class="zzz-pill-icon orange">${UI_SVGS.multiCheck}</span>
+                                    <span>${t.selectBtn}${isMultiDismantleMode && multiSelectedList.length > 0 ? ` (${multiSelectedList.length})` : ''}</span>
+                                </button>` : ''}
+
                                 <button type="button" class="zzz-pill-btn ${batchTrashConfirmArmed ? 'confirm-danger' : ''}" id="zzz-btn-batch-dismantle" ${!canBatchTrash ? 'disabled' : ''}>
                                     <span class="zzz-pill-icon cyan">${UI_SVGS.dismantle}</span>
-                                    <span>${batchTrashConfirmArmed ? `${t.confirmUnequipBtn} (${isEngineMode ? `×${spareEngCount}` : `×${batchTrashDiscs.length}`} • +${batchTrashGain} ✦)` : batchTrashLabel}</span>
+                                    <span class="zzz-ico-inline">${batchTrashConfirmArmed ? `${t.confirmUnequipBtn} (${isEngineMode ? `×${spareEngCount}` : `×${batchTrashDiscs.length}`} • +${batchTrashGain} ${rIco(13)})` : batchTrashLabel}</span>
                                 </button>
 
                                 <button type="button" class="zzz-pill-btn bardic-music-btn" id="zzz-btn-open-bardic">
@@ -1826,6 +1896,7 @@
                                 </button>
                             </div>
                         </div>
+                        ${dismantleBarHTML}
 
                         ${showFilterBar && !isEngineMode ? `
                         <div class="zzz-filter-drawer">
@@ -1934,9 +2005,9 @@
                                     ${unequipConfirmArmed ? t.confirmUnequipBtn : t.unequipAllBtn}
                                 </button>
                                 <button type="button" class="zzz-action-pill ${batchTrashConfirmArmed ? 'confirm-danger' : ''}" id="zzz-mob-batch-lv0" ${allMobLv0Discs.length === 0 ? 'disabled' : ''}>
-                                    ${batchTrashConfirmArmed
-                                        ? `${t.confirmUnequipBtn} (×${allMobLv0Discs.length} • +${allMobLv0Gain} ✦)`
-                                        : `${isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0'}${allMobLv0Discs.length > 0 ? ` (×${allMobLv0Discs.length})` : ''}`}
+                                    <span class="zzz-ico-inline">${batchTrashConfirmArmed
+                                        ? `${t.confirmUnequipBtn} (×${allMobLv0Discs.length} • +${allMobLv0Gain} ${rIco(13)})`
+                                        : `${isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0'}${allMobLv0Discs.length > 0 ? ` (×${allMobLv0Discs.length})` : ''}`}</span>
                                 </button>
                             </div>` : ''}
                         </div>
@@ -1964,11 +2035,11 @@
                                     ${equipBtnLabel}
                                 </button>
                                 <button type="button" class="zzz-action-pill ${canEnhanceSelected ? 'primary-highlight' : ''}" id="zzz-btn-enhance" ${!canEnhanceSelected ? 'disabled' : ''}>
-                                    ${!isEngineMode && selectedObj && selectedObj.level < 15 ? `${t.enhanceBtn} (+${selectedObj.level + 3} • 4 ✦)` : t.enhanceBtn}
+                                    <span class="zzz-ico-inline">${!isEngineMode && selectedObj && selectedObj.level < 15 ? `${t.enhanceBtn} (+${selectedObj.level + 3} • 4 ${rIco(13)})` : t.enhanceBtn}</span>
                                 </button>
                                 ${stepsToMax >= 2 ? `
                                 <button type="button" class="zzz-action-pill max-enhance" id="zzz-btn-enhance-max" ${!canEnhanceMax ? 'disabled' : ''}>
-                                    +15 MAX (${maxEnhanceCost} ✦)
+                                    <span class="zzz-ico-inline">+15 MAX (${maxEnhanceCost} ${rIco(13)})</span>
                                 </button>` : ''}
                             </div>
                         </div>
@@ -2067,7 +2138,11 @@
                                         <img src="${agent.img}" class="zzz-rec-agent-ava" alt="">
                                         <h3 class="zzz-rec-title">${slotTitle}</h3>
                                     </div>
-                                    <div style="display:flex;align-items:center;gap:8px;">
+                                    <div style="display:flex;align-items:center;gap:6px;">
+                                        ${!isEngineMode ? `
+                                        <button type="button" class="zzz-round-icon-btn ${isMultiDismantleMode ? 'locked-active' : ''}" id="zzz-mob-multi-select" ${gridItems.length === 0 ? 'disabled' : ''} style="width:30px;height:30px;" title="${t.selectBtn}" aria-label="${t.selectBtn}">
+                                            ${UI_SVGS.multiCheck}
+                                        </button>` : ''}
                                         <button type="button" class="zzz-pill-btn ${(showFilterBar || hasActiveFilter) ? 'active' : ''}" id="zzz-mob-slot-filter" style="height:30px;padding:2px 10px 2px 4px;font-size:10.5px;">
                                             <span class="zzz-pill-icon dark" style="width:20px;height:20px;">${UI_SVGS.funnel}</span>
                                             <span>${t.filterBtn}${hasActiveFilter ? ' •' : ''}</span>
@@ -2086,6 +2161,11 @@
                                         </button>
                                     `).join('')}
                                 </div>
+
+                                <div class="zzz-mob-slot-sets">
+                                    ${mobActiveSetsHTML || `<span class="zb-hud-muted">${isLangEn ? 'No active set bonus' : 'Aucun bonus de set actif'}</span>`}
+                                </div>
+                                ${dismantleBarHTML}
 
                                 ${showFilterBar && !isEngineMode ? `
                                 <div class="zzz-filter-drawer" style="margin-top:0;flex-shrink:0;">
@@ -2122,11 +2202,11 @@
                                         </button>
                                         ${!isEngineMode ? `
                                         <button type="button" class="zzz-action-pill ${canEnhanceSelected ? 'primary-highlight' : ''}" id="zzz-mob-enh-btn" ${!canEnhanceSelected ? 'disabled' : ''}>
-                                            ${selectedObj && selectedObj.level < 15 ? `+3 (4✦)` : 'MAX'}
+                                            <span class="zzz-ico-inline">${selectedObj && selectedObj.level < 15 ? `+3 (4 ${rIco(12)})` : 'MAX'}</span>
                                         </button>` : ''}
                                         ${stepsToMax >= 2 ? `
                                         <button type="button" class="zzz-action-pill max-enhance" id="zzz-mob-enh-max" ${!canEnhanceMax ? 'disabled' : ''}>
-                                            +15 (${maxEnhanceCost}✦)
+                                            <span class="zzz-ico-inline">+15 (${maxEnhanceCost} ${rIco(12)})</span>
                                         </button>` : ''}
                                     </div>
                                 </div>
@@ -2353,13 +2433,75 @@
                 renderBuildsTab(mount);
             };
 
+            function handleMultiSelectToggle(uid) {
+                const disc = bs.craftedDiscs.find(x => x.uid === uid);
+                if (!disc) return;
+                if (disc.locked || getDiscOwner(st, uid)) {
+                    bridge.showToast?.(B().cantSelectDisc, 'warn');
+                    return;
+                }
+                if (multiDismantleIds.has(uid)) multiDismantleIds.delete(uid);
+                else multiDismantleIds.add(uid);
+            }
+
             mount.querySelectorAll('[data-grid-pick]').forEach(el => {
                 el.addEventListener('click', () => {
-                    selectedItemId = el.getAttribute('data-grid-pick');
+                    const pickId = el.getAttribute('data-grid-pick');
+                    selectedItemId = pickId;
+                    if (isMultiDismantleMode && !isEngineMode) {
+                        handleMultiSelectToggle(pickId);
+                    }
                     renderBuildsTab(mount);
                 });
                 el.addEventListener('dblclick', () => {
+                    if (isMultiDismantleMode) return;
                     toggleQuickEquip(el.getAttribute('data-grid-pick'));
+                });
+            });
+
+            const toggleMultiDismantleUI = () => {
+                resetConfirmStates();
+                if (isMultiDismantleMode) resetMultiDismantle();
+                else isMultiDismantleMode = true;
+                renderBuildsTab(mount);
+            };
+            document.getElementById('zzz-btn-multi-select')?.addEventListener('click', toggleMultiDismantleUI);
+            document.getElementById('zzz-mob-multi-select')?.addEventListener('click', toggleMultiDismantleUI);
+
+            document.querySelectorAll('[data-md-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const act = btn.getAttribute('data-md-action');
+                    if (act === 'select-lv0') {
+                        batchTrashDiscs.forEach(d => multiDismantleIds.add(d.uid));
+                        renderBuildsTab(mount);
+                    } else if (act === 'clear') {
+                        multiDismantleIds.clear();
+                        renderBuildsTab(mount);
+                    } else if (act === 'cancel') {
+                        resetMultiDismantle();
+                        renderBuildsTab(mount);
+                    } else if (act === 'confirm' && multiDismantleIds.size > 0) {
+                        const uidSet = new Set(multiDismantleIds);
+                        let countDone = 0;
+                        let totalGain = 0;
+                        bs.craftedDiscs = bs.craftedDiscs.filter(d => {
+                            if (uidSet.has(d.uid) && !d.locked && !getDiscOwner(st, d.uid)) {
+                                totalGain += calcDiscDismantleGain(d);
+                                countDone += 1;
+                                return false;
+                            }
+                            return true;
+                        });
+                        if (selectedItemId && uidSet.has(selectedItemId)) selectedItemId = null;
+                        resetMultiDismantle();
+                        if (countDone > 0) {
+                            st.residual += totalGain;
+                            st.totalDupesRes = (st.totalDupesRes || 0) + totalGain;
+                            bridge.saveState(st);
+                            bridge.showToast?.(B().toastDismantledBatch.replace('{n}', countDone).replace('{g}', totalGain));
+                        }
+                        renderBuildsTab(mount);
+                    }
                 });
             });
 
@@ -2787,6 +2929,12 @@
                 portal.querySelectorAll('[data-grid-pick]').forEach(el => {
                     el.addEventListener('click', () => {
                         const pickId = el.getAttribute('data-grid-pick');
+                        selectedItemId = pickId;
+                        if (isMultiDismantleMode && !isEngineMode) {
+                            handleMultiSelectToggle(pickId);
+                            renderBuildsTab(mount);
+                            return;
+                        }
                         const now = Date.now();
                         if (pickId && pickId === lastMobTapId && (now - lastMobTapTime) < 360) {
                             lastMobTapId = null;
@@ -2796,7 +2944,6 @@
                         }
                         lastMobTapId = pickId;
                         lastMobTapTime = now;
-                        selectedItemId = pickId;
                         renderBuildsTab(mount);
                     });
                 });
@@ -2943,7 +3090,7 @@
                             <img src="assets/Icone/${eIco}" alt="" style="width:15px;height:15px;object-fit:contain;">
                             <span>${tStat(row.key)}</span>
                         </span>
-                        <span class="zb-stat-val">${row.val.toFixed(1)} %</span>
+                        <span class="zb-stat-val">${fmtDec(row.val, 1, isEn)} %</span>
                     </div>`;
                     }).join('')}
                 </div>
@@ -3036,6 +3183,7 @@
                 const prevSetListScroll = overlay.querySelector('.zb-set-grid-scroll')?.scrollTop || 0;
                 const t = B();
                 const isEn = (bridge.getLang?.() || 'fr') === 'en';
+                const rIco = (sz = 13) => (bridge.resIconHTML ? bridge.resIconHTML(sz) : '✦');
                 const prof = getGuideProfile(selectedAgentKey);
                 const activeAgent = pool.allCatalog.find(i => i.type === 'agent' && i.rawKey === selectedAgentKey);
 
@@ -3149,7 +3297,7 @@
                                                 ${bardicSlot === 0 ? t.randomPartition : `${isEn ? 'Partition' : 'Partition'} [${bardicSlot}]`}
                                             </span>
                                             ${variableMainKeys.length > 0 ? `
-                                                <span style="font-size:10px;font-weight:800;color:#a1a1aa;">${isEn ? 'Main Stat (+15 ✦ if selected):' : 'Stat principale (+15 ✦ si choisie) :'}</span>
+                                                <span class="zzz-ico-inline" style="font-size:10px;font-weight:800;color:#a1a1aa;justify-content:flex-start;">${isEn ? `Main Stat (+15 ${rIco(12)} if selected):` : `Stat principale (+15 ${rIco(12)} si choisie) :`}</span>
                                                 <div class="zb-bardic-pill-grid">
                                                     ${variableMainKeys.map(k => {
                                                         const isAct = selectedMainStat === k;
@@ -3172,7 +3320,7 @@
 
                                     <div style="display:flex;flex-direction:column;gap:5px;">
                                         <div style="display:flex;align-items:center;justify-content:space-between;">
-                                            <span style="font-size:10px;font-weight:800;color:#a1a1aa;">${isEn ? 'Guaranteed Sub-Stats (+10 ✦ each, max 4):' : 'Stats secondaires (+10 ✦ chacune, max 4) :'}</span>
+                                            <span class="zzz-ico-inline" style="font-size:10px;font-weight:800;color:#a1a1aa;justify-content:flex-start;">${isEn ? `Guaranteed Sub-Stats (+10 ${rIco(12)} each, max 4):` : `Stats secondaires (+10 ${rIco(12)} chacune, max 4) :`}</span>
                                             <span class="gacha-quest-prog ${selectedSubStats.length > 0 ? 'done' : ''}">${selectedSubStats.length} / 4</span>
                                         </div>
                                         <div class="zb-bardic-pill-grid">
@@ -3231,7 +3379,7 @@
                                 </div>` : `
                                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                                     <button type="button" class="gacha-shop-btn primary-yellow" id="btn-craft-custom-res" ${st.residual < customResCost ? 'disabled' : ''}>
-                                        ${isEn ? `Custom Tune (${customResCost} ✦)` : `Graver Sur-Mesure (${customResCost} ✦)`}
+                                        <span class="zzz-ico-inline">${isEn ? `Custom Tune (${customResCost} ${rIco(13)})` : `Graver Sur-Mesure (${customResCost} ${rIco(13)})`}</span>
                                     </button>
                                     <button type="button" class="gacha-shop-btn primary-cyan" id="btn-craft-custom-poly" ${st.polychromes < customPolyCost ? 'disabled' : ''}>
                                         ${isEn ? `Custom Tune (${customPolyCost} Poly)` : `Graver Sur-Mesure (${customPolyCost} Poly)`}
