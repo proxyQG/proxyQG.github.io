@@ -1458,7 +1458,6 @@
                     const isSel = it.uid === selectedItemId;
                     const isEqHere = ab.discs[it.slot || slotNum] === it.uid;
                     return `
-                    return `
                     <div class="zzz-case-item ${isSel ? 'selected' : ''}" data-grid-pick="${it.uid}">
                         <div class="zzz-case-box rank-S">
                             <span class="zzz-case-slot-num">${it.slot}</span>
