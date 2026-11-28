@@ -635,8 +635,8 @@
       "en": "Increases DEF by [16%]."
     },
     "fourPiece": {
-      "fr": "Augmente le {Taux CRIT} de l'équipementier de [12 %]. Lorsque l'équipementier inflige des {DGT de Feu tranchants}, il ignore [16 %] de la DÉF de l'ennemi.",
-      "en": "Increases the equipper's {CRIT Rate} by [12%]. When the equipper deals {Fire Sharp DMG}, they ignore [16%] of the enemy's DEF."
+      "fr": "Augmente le {Taux CRIT} de l'équipementier de [12 %]. Lorsque l'équipementier inflige des {DGT de Feu tranchants}, il ignore [20 %] de la DÉF de l'ennemi.",
+      "en": "Increases the equipper's {CRIT Rate} by [12%]. When the equipper deals {Fire Sharp DMG}, they ignore [20%] of the enemy's DEF."
     }
   }
 }
