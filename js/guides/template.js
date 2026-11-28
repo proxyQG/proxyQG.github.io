@@ -670,7 +670,7 @@ export function buildGameplay(gameplay, c) {
 
     const bangbooHTML = gameplay.bangboo ? `
         <div class="bg-black/50 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-center gap-1">
-            <span class="text-[9px] font-mono font-black uppercase tracking-widest text-zinc-500">Bangbou BiS</span>
+            <span class="text-[9px] font-mono font-black uppercase tracking-widest text-zinc-500">${isEn ? 'BiS Bangboo' : 'Bangbou BiS'}</span>
             <span class="text-xs font-black uppercase tracking-wide" style="color: ${c};">${escapeHTML(tData(gameplay.bangboo.name))}</span>
             <p class="text-[11px] text-zinc-400 leading-snug">${escapeHTML(tData(gameplay.bangboo.desc))}</p>
         </div>` : '';
@@ -753,18 +753,20 @@ export function buildGameplay(gameplay, c) {
                     <div class="h-0.5 w-full bg-zinc-800/80">
                         <div class="gp-progress-bar h-full w-full" style="background-color: ${c}; transform: scaleX(${initialScale});"></div>
                     </div>
-                    <div class="p-3.5 sm:p-4 min-h-[96px] sm:min-h-[84px] flex flex-col justify-center">
+                    <div class="p-3.5 sm:p-4 min-h-[116px] sm:min-h-[84px] flex flex-col justify-center">
                         ${stepDetailsHTML}
                     </div>
                 </div>
             </div>
 
             <!-- PANNEAU 3 : ASTUCES & TIRAGES -->
-            <div class="gp-panel hidden relative z-10 flex flex-col gap-3.5">
-                <div class="grid grid-cols-1 ${tipsColsClass} gap-3">
-                    ${tipsHTML}
+            <div class="gp-panel hidden relative z-10">
+                <div class="flex flex-col gap-3.5">
+                    <div class="grid grid-cols-1 ${tipsColsClass} gap-3">
+                        ${tipsHTML}
+                    </div>
+                    ${(bangbooHTML || investHTML) ? `<div class="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-3">${bangbooHTML}${investHTML}</div>` : ''}
                 </div>
-                ${(bangbooHTML || investHTML) ? `<div class="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-3">${bangbooHTML}${investHTML}</div>` : ''}
             </div>
         </div>
     </div>`;
