@@ -3005,3 +3005,170 @@
         padding: 5px 12px 5px 6px;
     }
 }
+/* Alignement propre des icônes residual.webp dans les boutons */
+.zzz-ico-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    max-width: 100%;
+}
+
+/* Mode Sélection multiple (Démantèlement PC & Mobile) */
+.zzz-dismantle-bar {
+    position: relative;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: linear-gradient(90deg, rgba(249, 115, 22, 0.14) 0%, rgba(12, 12, 18, 0.96) 55%);
+    border: 1.5px solid rgba(249, 115, 22, 0.55);
+    border-radius: 13px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    flex-shrink: 0;
+}
+
+.zzz-mob-slot-sheet .zzz-dismantle-bar {
+    margin-top: 0;
+    padding: 6px 8px;
+    gap: 6px;
+}
+
+.zzz-md-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    color: #fff;
+}
+
+.zzz-md-gain {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #09090d;
+    border: 1px solid #2e303e;
+    border-radius: 999px;
+    padding: 3px 9px;
+    color: #38bdf8;
+    font-family: monospace;
+    font-size: 11.5px;
+}
+
+.zzz-md-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.zzz-md-confirm-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #f87171;
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+
+.zzz-md-confirm-btn:hover:not(:disabled) {
+    filter: brightness(1.12);
+}
+
+.zzz-md-confirm-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+
+.zzz-md-cancel-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1.5px solid #3f3f4a;
+    background: #181820;
+    color: #d4d4d8;
+    font-weight: 900;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.zzz-case-item.is-md-blocked {
+    opacity: 0.35;
+}
+
+.zzz-case-item.is-md-checked .zzz-case-box {
+    border: 2.5px solid #facc15 !important;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.9), 0 0 16px rgba(250, 204, 21, 0.55);
+}
+
+.zzz-md-check {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    z-index: 7;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 2px solid #71717a;
+    background: rgba(9, 9, 13, 0.92);
+    color: #000;
+    font-weight: 900;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.zzz-md-check.checked {
+    background: #facc15;
+    border-color: #09090d;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
+}
+
+/* Micro-bandeau 2P / 4P actif dans le tiroir mobile d'un slot */
+.zzz-mob-slot-sets {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+    scrollbar-width: none;
+    padding: 1px 0;
+}
+
+.zzz-mob-slot-sets::-webkit-scrollbar {
+    display: none;
+}
+
+.zzz-mob-slot-sets .zb-hud-chip {
+    padding: 3px 8px;
+    font-size: 9.5px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.zzz-mob-slot-sets .zb-hud-chip img {
+    width: 14px;
+    height: 14px;
+}
+
+.zzz-mob-slot-sets .zb-hud-set-name {
+    max-width: 115px;
+}
