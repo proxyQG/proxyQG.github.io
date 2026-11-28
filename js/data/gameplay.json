@@ -50,7 +50,7 @@
           "phase": { "fr": "ENCHAÎNEMENT 1", "en": "CHAIN 1" },
           "short": { "fr": "Enchaînement (Lindverne)", "en": "Chain (Lindverne)" },
           "detail": {
-            "fr": "Choisissez Dame de l'Aurore, puis annulez le prompt suivant : elle ne peut pas se sélectionner deux fois d'affilée sans relancer l'étourdissement.",
+            "fr": "Choisissez Dame de l'Aurore, puis annulez la fenêtre suivante : elle ne peut pas se sélectionner deux fois d'affilée sans relancer l'étourdissement.",
             "en": "Pick Sunbringer, then cancel the next prompt—her Chain Attack cannot directly re-select herself."
           }
         },
@@ -131,7 +131,7 @@
       {
         "step": "M1",
         "label": { "fr": "Confort & Shiyu", "en": "Comfort & Shiyu" },
-        "note": { "fr": "Att. chargée d'entrée + 15 % RÉS Feu ignorée", "en": "Opening EBA + 15% Fire RES ignore" },
+        "note": { "fr": "Att. chargée d'entrée + 15 % RÉS Feu ignorée", "en": "Opening Enhanced Basic + 15% Fire RES ignore" },
         "highlight": false
       },
       {
