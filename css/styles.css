@@ -577,6 +577,11 @@ main { transition: opacity 0.3s ease; }
 .gp-step-btn[aria-pressed="true"] {
     transform: translateY(-2px);
 }
+.gp-progress-bar {
+    transform-origin: left center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
 @keyframes gpSlideReveal {
     from {
         opacity: 0;
@@ -591,7 +596,8 @@ main { transition: opacity 0.3s ease; }
     .gp-tab-indicator,
     .gp-panel:not(.hidden),
     .gp-step-detail:not(.hidden),
-    .gp-step-btn {
+    .gp-step-btn,
+    .gp-progress-bar {
         animation: none !important;
         transition: none !important;
     }
