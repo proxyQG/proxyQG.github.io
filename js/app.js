@@ -2,6 +2,117 @@ import { colorMap, iconMap, filterGroups } from './data/agents.js';
 import { updateStaticUI, setLanguage, currentLang, tTerm, tAgentName } from './i18n.js';
 let agentsData = [];
 let factionsData = [];
+
+// --- AUTO-RÉPARATION SILENCIEUSE DES IMAGES (ZÉRO F5, ZÉRO IMPACT PAGESPEED) ---
+(function initImageAutoRecovery() {
+    const MAX_RETRIES = 3;
+    const RETRY_DELAYS = [400, 1200, 3000];
+    const failedImgs = new Set();
+
+    function getCleanSrc(img) {
+        const raw = img.getAttribute('src') || '';
+        if (raw.startsWith('data:')) {
+            return img.dataset.imgFallback === '1' ? (img.dataset.origSrc || '') : '';
+        }
+        if (!raw) return '';
+        const clean = raw.replace(/([?&])_r=[^&]*(&|$)/, (m, p1, p2) => (p2 ? p1 : ''));
+        if (img.dataset.origSrc !== clean) {
+            img.dataset.origSrc = clean;
+            delete img.dataset.retryCount;
+            delete img.dataset.retrying;
+            delete img.dataset.imgFallback;
+        }
+        return clean;
+    }
+
+    function applyLocalFallback(img) {
+        const rawLetter = img.getAttribute('data-fallback-letter');
+        if (!rawLetter) return;
+        const letter = rawLetter.charAt(0).replace(/[<>&"']/g, '');
+        const hex = (img.getAttribute('data-fallback-color') || 'd7f70c').replace(/[^0-9a-fA-F]/g, '') || 'd7f70c';
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#18181b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#${hex}" font-family="Montserrat,sans-serif" font-weight="900" font-size="160">${letter}</text></svg>`;
+        img.dataset.imgFallback = '1';
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function retryImage(img, resetCount = false) {
+        if (!img || !img.isConnected) return;
+        const origSrc = getCleanSrc(img);
+        if (!origSrc) return;
+
+        if (resetCount) {
+            delete img.dataset.retryCount;
+            delete img.dataset.imgFallback;
+        }
+        if (img.dataset.retrying === '1') return;
+
+        const attempt = parseInt(img.dataset.retryCount || '0', 10);
+        if (attempt >= MAX_RETRIES) {
+            failedImgs.add(img);
+            applyLocalFallback(img);
+            return;
+        }
+
+        img.dataset.retrying = '1';
+        img.dataset.retryCount = String(attempt + 1);
+        const delay = RETRY_DELAYS[attempt] || 3000;
+        const expectedOrig = origSrc;
+
+        setTimeout(() => {
+            delete img.dataset.retrying;
+            if (!img.isConnected || getCleanSrc(img) !== expectedOrig) return;
+            if (img.complete && img.naturalWidth > 0 && img.dataset.imgFallback !== '1') return;
+            const sep = origSrc.includes('?') ? '&' : '?';
+            img.src = `${origSrc}${sep}_r=${attempt + 1}_${Date.now()}`;
+        }, delay);
+    }
+
+    document.addEventListener('error', (e) => {
+        const target = e.target;
+        if (!target || target.tagName !== 'IMG') return;
+        if (target.dataset.imgFallback === '1') return;
+        retryImage(target);
+    }, true);
+
+    document.addEventListener('load', (e) => {
+        const target = e.target;
+        if (!target || target.tagName !== 'IMG') return;
+        if (target.naturalWidth > 0 && target.dataset.imgFallback !== '1') {
+            delete target.dataset.retrying;
+            delete target.dataset.retryCount;
+            failedImgs.delete(target);
+        }
+    }, true);
+
+    function scanBrokenImages(forceReset = false) {
+        document.querySelectorAll('img').forEach((img) => {
+            if (forceReset && img.dataset.imgFallback === '1' && img.dataset.origSrc) {
+                retryImage(img, true);
+                return;
+            }
+            const raw = img.getAttribute('src') || '';
+            if (!raw || raw.startsWith('data:')) return;
+            if (img.complete && img.naturalWidth === 0) {
+                retryImage(img, forceReset);
+            }
+        });
+    }
+
+    if (document.readyState === 'complete') {
+        scanBrokenImages();
+    } else {
+        window.addEventListener('load', () => scanBrokenImages(), { once: true });
+    }
+
+    window.addEventListener('online', () => {
+        failedImgs.forEach((img) => retryImage(img, true));
+        scanBrokenImages(true);
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') scanBrokenImages(false);
+    });
+})();
+
 // ==========================================
 // 1. ÉTAT GLOBAL (STATE)
 // ==========================================
@@ -1292,7 +1403,7 @@ function createCardHTML(agent, isNew = false, index = 0) {
                     <div class="agent-role-badge absolute top-2 left-2 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#0c0c0e]/90 border border-white/10 flex items-center justify-center z-20 pointer-events-none transition-colors duration-200 shadow-md" title="${roleLabel}">
                         <img src="assets/Rôles/${agent.role}.webp" alt="${roleLabel}" loading="eager" decoding="sync" class="w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain opacity-90 group-hover:opacity-100">
                     </div>
-                    <img ${imgAttributes} alt="${displayName}" class="agent-image absolute bottom-0 w-full h-auto min-h-full object-cover object-bottom" onerror="this.onerror=null; this.src='https://placehold.co/400x400/181818/${cleanHex}?text=${agent.name.charAt(0)}&font=montserrat'">
+                    <img ${imgAttributes} alt="${displayName}" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="${cleanHex}" class="agent-image absolute bottom-0 w-full h-auto min-h-full object-cover object-bottom">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent pointer-events-none transition-opacity duration-300 group-hover:opacity-40"></div>
                 </a>
                 <button onclick="window.toggleFavorite(this, '${jsSafeName}', event)" aria-label="Ajouter ${displayName} aux favoris" class="absolute bottom-2 right-2 w-9 h-9 rounded-full border ${favBtnStateClass} group-hover:opacity-100 flex items-center justify-center z-30 transition-all hover:scale-110 shadow-lg group/fav"><svg class="w-5 h-5 transition-colors duration-300 ${heartClass} group-hover/fav:text-red-400" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg></button>
