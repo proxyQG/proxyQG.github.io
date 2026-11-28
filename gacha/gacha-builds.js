@@ -1458,8 +1458,10 @@
                     const isSel = it.uid === selectedItemId;
                     const isEqHere = ab.discs[it.slot || slotNum] === it.uid;
                     return `
+                    return `
                     <div class="zzz-case-item ${isSel ? 'selected' : ''}" data-grid-pick="${it.uid}">
                         <div class="zzz-case-box rank-S">
+                            <span class="zzz-case-slot-num">${it.slot}</span>
                             ${ownerKey ? `<div class="zzz-case-owner"><img src="assets/Agents/${ownerKey}.webp"></div>` : ''}
                             ${isSel ? `<button type="button" class="zzz-mob-quick-btn ${isEqHere ? 'is-equipped' : ''}" data-mob-quick-equip="${it.uid}" aria-label="${isEqHere ? t.removeBtn : t.equipBtn}">${isEqHere ? '−' : '+'}</button>` : ''}
                             <div class="zzz-disc-cd-sleeve">
@@ -1870,8 +1872,33 @@
 
                             <div class="zzz-wheel-stage">
                                 <div class="zzz-driver-chassis">
+                                    <svg class="zzz-driver-svg" viewBox="0 0 400 400" aria-hidden="true">
+                                        <defs>
+                                            <path id="zzzWEngineTopArc" d="M 136,162 A 74,74 0 0,1 264,162"/>
+                                            <path id="zzzWEngineBotArc" d="M 264,238 A 74,74 0 0,1 136,238"/>
+                                        </defs>
+                                        <polygon points="131,80.5 269,80.5 338,200 269,319.5 131,319.5 62,200" fill="#18191f" stroke="#2f313e" stroke-width="64" stroke-linejoin="round"/>
+                                        <g fill="#2f313e">
+                                            <circle cx="131" cy="80.5" r="56"/><circle cx="62" cy="200" r="56"/><circle cx="131" cy="319.5" r="56"/>
+                                            <circle cx="269" cy="319.5" r="56"/><circle cx="338" cy="200" r="56"/><circle cx="269" cy="80.5" r="56"/>
+                                        </g>
+                                        <polygon points="131,80.5 269,80.5 338,200 269,319.5 131,319.5 62,200" fill="#18191f" stroke="#18191f" stroke-width="58" stroke-linejoin="round"/>
+                                        <g fill="#18191f" stroke="#0c0d11" stroke-width="2.5">
+                                            <circle cx="131" cy="80.5" r="53"/><circle cx="62" cy="200" r="53"/><circle cx="131" cy="319.5" r="53"/>
+                                            <circle cx="269" cy="319.5" r="53"/><circle cx="338" cy="200" r="53"/><circle cx="269" cy="80.5" r="53"/>
+                                        </g>
+                                        <circle cx="200" cy="200" r="85" fill="#111217" stroke="#2c2e39" stroke-width="3"/>
+                                        <circle cx="200" cy="200" r="76" fill="none" stroke="#07080a" stroke-width="2"/>
+                                        <text fill="#2f313d" font-family="Montserrat,sans-serif" font-weight="900" font-size="10" letter-spacing="3.2">
+                                            <textPath href="#zzzWEngineTopArc" startOffset="50%" text-anchor="middle">W-ENGINE</textPath>
+                                        </text>
+                                        <text fill="#282a34" font-family="Montserrat,sans-serif" font-weight="900" font-size="9.5" letter-spacing="3">
+                                            <textPath href="#zzzWEngineBotArc" startOffset="50%" text-anchor="middle">W-ENGINE</textPath>
+                                        </text>
+                                        <rect x="184" y="61" width="32" height="6" rx="3" fill="#09090d" stroke="#2f313d" stroke-width="1.5"/>
+                                        <polygon points="195,293 205,293 200,299" fill="#ea580c"/>
+                                    </svg>
                                     <span class="zzz-driver-top-plaque">DRIVER</span>
-                                    <div class="zzz-driver-inner-ring"></div>
                                     ${wheelDiscsHTML}
                                     <div class="zzz-wheel-wengine ${isEngineMode ? 'active-ring' : ''}" id="zzz-wheel-center-engine">
                                         ${eqEngineForWheel
@@ -2849,8 +2876,10 @@
 
             return `
                 <div class="zb-agent-header">
-                    <div>
+                    <div style="min-width:0;">
+                        <span class="zb-agent-info-eyebrow">AGENT INFO</span>
                         <div class="zb-faction-line">
+                            <span class="zb-rank-burst rank-${agent.rank}">${agent.rank}</span>
                             <span>${factionLabel}</span>
                         </div>
                         <h2 class="zb-agent-big-name">${bridge.itemName(agent)}</h2>
@@ -2938,11 +2967,12 @@
                 ${activeSetsHTML ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${activeSetsHTML}</div>` : ''}
 
                 <div class="zb-eval-bar">
-                    <span style="font-size:12px;font-weight:800;color:#d4d4d8;">
-                        ${t.effectiveSubs} <strong style="color:#facc15;font-size:14px;">${calc.effectiveSubRolls}</strong>
+                    <span class="zb-eval-subs-lbl">
+                        <span>${t.effectiveSubs}</span>
+                        <strong>${calc.effectiveSubRolls}</strong>
                     </span>
                     <div class="zb-eval-grade">
-                        <span style="color:#f59e0b;font-size:14px;">${calc.grade}</span>
+                        <span class="zb-eval-grade-ring">${calc.grade}</span>
                         <span>${t.combatEval}</span>
                     </div>
                 </div>
@@ -3047,7 +3077,7 @@
                                 <h2 class="gacha-panel-title zb-bardic-main-title">${t.bardicTitle}</h2>
                             </div>
                             <div class="zb-bardic-top-curr">
-                                <span class="gacha-reset-pill">✦ ${st.residual}</span>
+                                <span class="gacha-reset-pill" style="display:inline-flex;align-items:center;gap:5px;color:#38bdf8;">${bridge.resIconHTML ? bridge.resIconHTML(15) : '✦'} ${st.residual}</span>
                                 <span class="gacha-reset-pill" style="color:#d7f70c;">Poly : ${st.polychromes}</span>
                                 <button type="button" class="gacha-res-btn" id="close-bardic-modal">${t.close}</button>
                             </div>
@@ -3065,6 +3095,7 @@
                                         const hiddenBySearch = normSetQ && !normText(bridge.itemName(s)).includes(normSetQ) && !normText(s.rawKey).includes(normSetQ);
                                         return `
                                         <div class="zb-set-card ${s.rawKey === bardicSetKey ? 'active' : ''}" data-bset="${s.rawKey}" style="${freeStock <= 0 ? 'opacity:0.55;' : ''}${hiddenBySearch ? 'display:none;' : ''}">
+                                            ${s.rawKey === bardicSetKey ? `<span class="zb-up-burst">100%<br>UP</span>` : ''}
                                             <img src="${s.img}" alt="${bridge.itemName(s)}">
                                             <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
                                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
@@ -3106,40 +3137,55 @@
                                         <div style="margin-top:2px;"><strong style="color:#d7f70c;">${isEn ? '4pc:' : '4P :'}</strong> ${desc4P || (isEn ? '4-piece combat passive effect.' : 'Effet passif 4 pièces en combat.')}</div>
                                     </div>
 
-                                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
-                                        <button type="button" class="gacha-col-filter-btn ${bardicSlot === 0 ? 'active' : ''}" data-bslot="0" style="grid-column:span 2;">${t.randomPartition}</button>
-                                        ${[1, 2, 3, 4, 5, 6].map(n => `
-                                            <button type="button" class="gacha-col-filter-btn ${bardicSlot === n ? 'active' : ''}" data-bslot="${n}">[${n}]</button>
-                                        `).join('')}
+                                    <div class="zb-bardic-wheel-zone">
+                                        <div class="zb-mini-wheel" aria-label="Partition">
+                                            <span class="zb-mini-driver-lbl">DRIVER</span>
+                                            ${[1, 2, 3, 4, 5, 6].map(n => `
+                                                <button type="button" class="zb-mini-slot pos-${n} ${bardicSlot === n ? 'active' : ''}" data-bslot="${n}" title="[${n}]">${n}</button>
+                                            `).join('')}
+                                            <button type="button" class="zb-mini-center ${bardicSlot === 0 ? 'active' : ''}" data-bslot="0" title="${t.randomPartition}">✕</button>
+                                        </div>
+                                        <div class="zb-bardic-slot-meta">
+                                            <span class="zb-bardic-slot-pill">
+                                                ${bardicSlot === 0 ? t.randomPartition : `${isEn ? 'Partition' : 'Partition'} [${bardicSlot}]`}
+                                            </span>
+                                            ${variableMainKeys.length > 0 ? `
+                                                <span style="font-size:10px;font-weight:800;color:#a1a1aa;">${isEn ? 'Main Stat (+15 ✦ if selected):' : 'Stat principale (+15 ✦ si choisie) :'}</span>
+                                                <div class="zb-bardic-pill-grid">
+                                                    ${variableMainKeys.map(k => {
+                                                        const isAct = selectedMainStat === k;
+                                                        const isRecMain = (prof.mainBySlot[bardicSlot] || []).includes(k);
+                                                        return `
+                                                        <button type="button" class="zb-stat-pick-pill ${isAct ? 'is-main-active' : ''} ${isRecMain && !isAct ? 'is-guide' : ''}" data-bmain="${k}">
+                                                            <span>${tStat(k)}</span>
+                                                        </button>`;
+                                                    }).join('')}
+                                                </div>
+                                            ` : `
+                                                <span style="font-size:10.5px;color:#8e8e99;line-height:1.4;">
+                                                    ${bardicSlot === 0
+                                                        ? (isEn ? 'Tap 1–6 on the wheel to target a partition, or ✕ for random.' : 'Cliquez sur 1–6 sur la roue pour cibler une partition, ou ✕ pour aléatoire.')
+                                                        : `${isEn ? 'Fixed Main Stat:' : 'Stat principale fixe :'} <strong style="color:#fff;">${tStat(fixedMainForSlot)}</strong>`}
+                                                </span>
+                                            `}
+                                        </div>
                                     </div>
-
-                                    ${variableMainKeys.length > 0 ? `
-                                    <div style="display:flex;flex-direction:column;gap:4px;">
-                                        <span style="font-size:10px;font-weight:800;color:#a1a1aa;">${isEn ? 'Main Stat (+15 ✦ if targeted):' : 'Stat Principale (+15 ✦ si choisie) :'}</span>
-                                        <select id="bardic-main-select" class="gacha-col-search" style="width:100%;border-color:${isMainTargeted ? '#d7f70c' : '#2c2c36'};">
-                                            <option value="">${isEn ? 'Random (Free)' : 'Aléatoire (Gratuit)'}</option>
-                                            ${variableMainKeys.map(k => {
-                                                const isRecMain = (prof.mainBySlot[bardicSlot] || []).includes(k);
-                                                return `<option value="${k}" ${selectedMainStat === k ? 'selected' : ''}>${tStat(k)} ${isRecMain ? '[GUIDE]' : ''} (+15 ✦)</option>`;
-                                            }).join('')}
-                                        </select>
-                                    </div>` : ''}
 
                                     <div style="display:flex;flex-direction:column;gap:5px;">
                                         <div style="display:flex;align-items:center;justify-content:space-between;">
-                                            <span style="font-size:10px;font-weight:800;color:#a1a1aa;">${isEn ? 'Guaranteed Sub-Stats (+10 ✦ each, max 4):' : 'Sous-Stats garanties (+10 ✦ chacune, max 4) :'}</span>
+                                            <span style="font-size:10px;font-weight:800;color:#a1a1aa;">${isEn ? 'Guaranteed Sub-Stats (+10 ✦ each, max 4):' : 'Stats secondaires (+10 ✦ chacune, max 4) :'}</span>
                                             <span class="gacha-quest-prog ${selectedSubStats.length > 0 ? 'done' : ''}">${selectedSubStats.length} / 4</span>
                                         </div>
-                                        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                                        <div class="zb-bardic-pill-grid">
                                             ${SUBSTAT_POOL.map(s => {
                                                 const isPicked = selectedSubStats.includes(s.key);
                                                 const isConflict = s.key === fixedMainForSlot;
                                                 const isGuideSub = prof.subPrio.includes(s.key);
                                                 return `
-                                                <button type="button" class="gacha-col-filter-btn ${isPicked ? 'active' : ''}"
-                                                        data-bsubstat="${s.key}" ${isConflict ? 'disabled style="opacity:0.3;"' : ''}
-                                                        style="padding:4px 8px;font-size:9.5px;${isGuideSub && !isPicked ? 'border-color:rgba(250,204,21,0.55);color:#fde047;' : ''}">
-                                                    ${tStat(s.key)}${isGuideSub ? ' • GUIDE' : ''}
+                                                <button type="button" class="zb-stat-pick-pill ${isPicked ? 'is-sub-active' : ''} ${isGuideSub && !isPicked && !isConflict ? 'is-guide' : ''} ${isConflict ? 'is-conflict' : ''}"
+                                                        data-bsubstat="${s.key}" ${isConflict ? 'disabled' : ''}>
+                                                    <span>${tStat(s.key)}</span>
+                                                    ${isConflict ? `<span class="zb-ban-ico" aria-hidden="true">⊘</span>` : ''}
                                                 </button>`;
                                             }).join('')}
                                         </div>
@@ -3239,9 +3285,12 @@
                     });
                 });
 
-                document.getElementById('bardic-main-select')?.addEventListener('change', (e) => {
-                    selectedMainStat = e.target.value;
-                    renderBardic();
+                overlay.querySelectorAll('[data-bmain]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const k = btn.getAttribute('data-bmain');
+                        selectedMainStat = (selectedMainStat === k) ? '' : k;
+                        renderBardic();
+                    });
                 });
 
                 overlay.querySelectorAll('[data-bsubstat]').forEach(btn => {
