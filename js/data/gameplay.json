@@ -47,7 +47,6 @@
           }
         },
         {
-          {
           "phase": { "fr": "ENCHAÎNEMENT 1", "en": "CHAIN 1" },
           "short": { "fr": "Enchaînement (Lindverne)", "en": "Chain (Lindverne)" },
           "detail": {
