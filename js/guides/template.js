@@ -574,6 +574,11 @@ if (typeof window !== 'undefined') {
         if (counter) {
             counter.textContent = `${String(safeIdx + 1).padStart(2, '0')} / ${String(btns.length).padStart(2, '0')}`;
         }
+
+        const progressBar = root.querySelector('.gp-progress-bar');
+        if (progressBar) {
+            progressBar.style.transform = `scaleX(${(safeIdx + 1) / btns.length})`;
+        }
     };
 
     window.stepGameplayCombo = function(delta, color) {
@@ -591,22 +596,21 @@ export function buildGameplay(gameplay, c) {
     if (!gameplay || typeof gameplay !== 'object') return '';
 
     const isEn = currentLang === 'en';
-    const sectionTitle = isEn ? 'Tactical Guide' : 'Comment Jouer';
-    const difficultyLabel = gameplay.difficulty ? escapeHTML(tData(gameplay.difficulty)) : '';
+    const sectionTitle = isEn ? 'How to Play' : 'Comment Jouer';
     const tabLabels = isEn
-        ? ['Kit & Loop', 'Stun Combo', 'Tips & Pulls']
-        : ['Kit & Boucle', 'Combo Stun', 'Conseils & Pulls'];
+        ? ['Overview', 'Stun Combo', 'Tips & Pulls']
+        : ["L'Essentiel", 'Combo Stun', 'Astuces & Pulls'];
 
-    // --- ONGLET 1 : KIT & BOUCLE ---
+    // --- ONGLET 1 : L'ESSENTIEL (3 ÉTAPES CLAIRES) ---
     const summaryHTML = gameplay.roleSummary
         ? `<p class="text-zinc-300 text-xs sm:text-sm leading-relaxed mb-4 border-l-2 pl-3" style="border-color: ${c};">${escapeHTML(tData(gameplay.roleSummary))}</p>`
         : '';
 
     const mechanicsHTML = (gameplay.mechanics || []).map((mech) => `
-        <div class="bg-[#121215] border border-zinc-800/90 rounded-xl p-3.5 flex flex-col gap-1.5 shadow-inner">
+        <div class="bg-[#121215] border border-zinc-800/90 rounded-xl p-3.5 sm:p-4 flex flex-col gap-1.5 shadow-inner">
             <span class="text-[9px] font-mono font-black uppercase tracking-widest" style="color: ${c};">${escapeHTML(tData(mech.badge))}</span>
             <h4 class="text-white font-display font-black uppercase text-xs sm:text-sm tracking-wide leading-snug">${escapeHTML(tData(mech.title))}</h4>
-            <p class="text-zinc-400 text-[11px] sm:text-xs leading-relaxed">${escapeHTML(tData(mech.desc))}</p>
+            <p class="text-zinc-400 text-xs leading-relaxed">${escapeHTML(tData(mech.desc))}</p>
         </div>
     `).join('');
 
@@ -614,22 +618,20 @@ export function buildGameplay(gameplay, c) {
     const combo = gameplay.combo || {};
     const steps = combo.steps || [];
     const totalStepsStr = String(steps.length).padStart(2, '0');
+    const initialScale = steps.length > 0 ? (1 / steps.length).toFixed(4) : '1';
 
     const stepChipsHTML = steps.map((st, idx) => {
         const isFirst = idx === 0;
         const num = String(idx + 1).padStart(2, '0');
-        const arrow = idx < steps.length - 1
-            ? `<svg class="w-3 h-3 text-zinc-700 shrink-0 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>`
-            : '';
         return `
         <button type="button"
             onclick="window.setGameplayStep(${idx}, '${c}')"
             aria-pressed="${isFirst ? 'true' : 'false'}"
-            class="gp-step-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer select-none"
+            class="gp-step-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             style="background-color: ${isFirst ? `${c}22` : '#121215'}; border-color: ${isFirst ? c : '#27272a'}; color: ${isFirst ? '#ffffff' : '#a1a1aa'};">
             <span class="gp-step-num px-1.5 py-0.5 rounded text-[9px] font-mono font-black leading-none" style="background-color: ${isFirst ? c : '#27272a'}; color: ${isFirst ? '#000000' : '#a1a1aa'};">${num}</span>
-            <span class="truncate max-w-[140px] sm:max-w-none">${escapeHTML(tData(st.short))}</span>
-        </button>${arrow}`;
+            <span class="truncate max-w-[145px] sm:max-w-none">${escapeHTML(tData(st.short))}</span>
+        </button>`;
     }).join('');
 
     const stepDetailsHTML = steps.map((st, idx) => {
@@ -645,17 +647,19 @@ export function buildGameplay(gameplay, c) {
         </div>`;
     }).join('');
 
-    // --- ONGLET 3 : CONSEILS, BANGBOU & INVESTISSEMENT ---
+    // --- ONGLET 3 : ASTUCES, BANGBOU & INVESTISSEMENT ---
     const tipStyles = {
         warn: { label: isEn ? 'AVOID' : 'À ÉVITER', bg: 'rgba(245,158,11,0.12)', border: 'rgba(245,158,11,0.4)', text: '#fbbf24' },
-        do:   { label: isEn ? 'KEY'   : 'PRIORITÉ', bg: 'rgba(34,197,94,0.12)',  border: 'rgba(34,197,94,0.4)',  text: '#4ade80' },
+        do:   { label: isEn ? 'KEY'   : 'ESSENTIEL', bg: 'rgba(34,197,94,0.12)',  border: 'rgba(34,197,94,0.4)',  text: '#4ade80' },
         tip:  { label: isEn ? 'TIP'   : 'ASTUCE',   bg: `${c}18`,                border: `${c}45`,               text: c }
     };
 
-    const tipsHTML = (gameplay.tips || []).map((tip) => {
+    const tipsList = gameplay.tips || [];
+    const tipsColsClass = tipsList.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2';
+    const tipsHTML = tipsList.map((tip) => {
         const st = tipStyles[tip.type] || tipStyles.tip;
         return `
-        <div class="bg-[#121215] border border-zinc-800/90 rounded-xl p-3 flex flex-col gap-1 shadow-inner">
+        <div class="bg-[#121215] border border-zinc-800/90 rounded-xl p-3.5 flex flex-col gap-1.5 shadow-inner">
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black uppercase tracking-wider border" style="background-color: ${st.bg}; border-color: ${st.border}; color: ${st.text};">${st.label}</span>
                 <span class="text-white font-bold text-xs tracking-wide">${escapeHTML(tData(tip.title))}</span>
@@ -665,7 +669,7 @@ export function buildGameplay(gameplay, c) {
     }).join('');
 
     const bangbooHTML = gameplay.bangboo ? `
-        <div class="bg-black/50 border border-zinc-800 rounded-xl p-3 flex flex-col justify-center gap-1">
+        <div class="bg-black/50 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-center gap-1">
             <span class="text-[9px] font-mono font-black uppercase tracking-widest text-zinc-500">Bangbou BiS</span>
             <span class="text-xs font-black uppercase tracking-wide" style="color: ${c};">${escapeHTML(tData(gameplay.bangboo.name))}</span>
             <p class="text-[11px] text-zinc-400 leading-snug">${escapeHTML(tData(gameplay.bangboo.desc))}</p>
@@ -676,7 +680,7 @@ export function buildGameplay(gameplay, c) {
             ? `<svg class="w-3.5 h-3.5 text-zinc-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>`
             : '';
         return `
-        <div class="flex-1 min-w-[92px] bg-[#141418] border rounded-lg p-2 flex flex-col gap-0.5" style="border-color: ${inv.highlight ? `${c}55` : '#27272a'};">
+        <div class="flex-1 min-w-[96px] bg-[#141418] border rounded-lg p-2.5 flex flex-col gap-0.5" style="border-color: ${inv.highlight ? `${c}55` : '#27272a'};">
             <div class="flex items-center gap-1.5">
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black leading-none" style="background-color: ${inv.highlight ? c : '#27272a'}; color: ${inv.highlight ? '#000' : '#e4e4e7'};">${escapeHTML(inv.step)}</span>
                 <span class="text-[10px] font-bold text-white uppercase truncate">${escapeHTML(tData(inv.label))}</span>
@@ -686,17 +690,14 @@ export function buildGameplay(gameplay, c) {
     }).join('');
 
     const investHTML = investSteps ? `
-        <div class="bg-black/50 border border-zinc-800 rounded-xl p-3 flex flex-col justify-center gap-2">
-            <span class="text-[9px] font-mono font-black uppercase tracking-widest text-zinc-500">${isEn ? 'Vertical Investment' : 'Priorité d\'investissement'}</span>
+        <div class="bg-black/50 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-center gap-2">
+            <span class="text-[9px] font-mono font-black uppercase tracking-widest text-zinc-500">${isEn ? 'Pull Priority' : 'Priorité des tirages'}</span>
             <div class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">${investSteps}</div>
         </div>` : '';
 
     return `
     <div id="guide-sec-gameplay" data-gp-step="0" style="scroll-margin-top: 96px; --gp-accent: ${c};" class="mt-14 border-t border-zinc-800/80 pt-10">
-        <div class="flex items-center justify-between gap-2 mb-6 flex-wrap">
-            <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide" style="border-color: ${c};">${sectionTitle}</h3>
-            ${difficultyLabel ? `<span class="text-[10px] font-mono font-black uppercase tracking-widest px-2.5 py-1 rounded-md border" style="color: ${c}; background-color: ${c}14; border-color: ${c}35;">${difficultyLabel}</span>` : ''}
-        </div>
+        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${sectionTitle}</h3>
 
         <div class="bg-gradient-to-br from-[#121214] via-[#0e0e10] to-[#09090b] border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
             <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-15" style="background-color: ${c};"></div>
@@ -709,14 +710,14 @@ export function buildGameplay(gameplay, c) {
                     <button type="button" role="tab"
                         aria-selected="${i === 0 ? 'true' : 'false'}"
                         onclick="window.setGameplayTab(${i})"
-                        class="gp-tab-btn py-2 sm:py-2.5 px-1.5 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider text-center cursor-pointer select-none truncate"
+                        class="gp-tab-btn py-2 sm:py-2.5 px-1.5 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider text-center cursor-pointer select-none truncate focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
                         style="color: ${i === 0 ? '#000000' : '#a1a1aa'};">
                         ${lbl}
                     </button>
                 `).join('')}
             </div>
 
-            <!-- PANNEAU 1 : KIT & BOUCLE -->
+            <!-- PANNEAU 1 : L'ESSENTIEL -->
             <div class="gp-panel relative z-10">
                 ${summaryHTML}
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -733,32 +734,37 @@ export function buildGameplay(gameplay, c) {
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="gp-step-counter text-[10px] font-mono font-bold text-zinc-400 mr-1">01 / ${totalStepsStr}</span>
-                        <button type="button" onclick="window.stepGameplayCombo(-1, '${c}')" aria-label="${isEn ? 'Previous step' : 'Étape précédente'}" class="w-7 h-7 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
+                        <button type="button" onclick="window.stepGameplayCombo(-1, '${c}')" aria-label="${isEn ? 'Previous step' : 'Étape précédente'}" class="w-7 h-7 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                         </button>
-                        <button type="button" onclick="window.stepGameplayCombo(1, '${c}')" aria-label="${isEn ? 'Next step' : 'Étape suivante'}" class="w-7 h-7 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
+                        <button type="button" onclick="window.stepGameplayCombo(1, '${c}')" aria-label="${isEn ? 'Next step' : 'Étape suivante'}" class="w-7 h-7 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- Séquence d'étapes compacte -->
-                <div class="flex flex-wrap items-center gap-1.5 mb-3.5">
+                <!-- Séquence d'étapes propre (sans flèches orphelines) -->
+                <div class="flex flex-wrap items-center gap-2 mb-3.5">
                     ${stepChipsHTML}
                 </div>
 
-                <!-- Lecteur HUD d'étape (min-h fixe = 0 CLS) -->
-                <div class="bg-black/60 border border-zinc-800 rounded-xl p-3.5 sm:p-4 min-h-[104px] sm:min-h-[88px] flex flex-col justify-center">
-                    ${stepDetailsHTML}
+                <!-- Lecteur HUD d'étape avec barre de progression GPU -->
+                <div class="bg-black/60 border border-zinc-800 rounded-xl relative overflow-hidden">
+                    <div class="h-0.5 w-full bg-zinc-800/80">
+                        <div class="gp-progress-bar h-full w-full" style="background-color: ${c}; transform: scaleX(${initialScale});"></div>
+                    </div>
+                    <div class="p-3.5 sm:p-4 min-h-[96px] sm:min-h-[84px] flex flex-col justify-center">
+                        ${stepDetailsHTML}
+                    </div>
                 </div>
             </div>
 
-            <!-- PANNEAU 3 : CONSEILS & INVESTISSEMENT -->
+            <!-- PANNEAU 3 : ASTUCES & TIRAGES -->
             <div class="gp-panel hidden relative z-10 flex flex-col gap-3.5">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-1 ${tipsColsClass} gap-3">
                     ${tipsHTML}
                 </div>
-                ${(bangbooHTML || investHTML) ? `<div class="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-2.5">${bangbooHTML}${investHTML}</div>` : ''}
+                ${(bangbooHTML || investHTML) ? `<div class="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-3">${bangbooHTML}${investHTML}</div>` : ''}
             </div>
         </div>
     </div>`;
@@ -768,7 +774,6 @@ export function buildMindscapes(mindscapes, c) {
     if (!mindscapes || !Array.isArray(mindscapes) || mindscapes.length === 0) return '';
 
     const isEn = currentLang === 'en';
-    const subHeader = isEn ? 'Key Ranks (4/4)' : 'Paliers Clés (4/4)';
     const statusText = isEn ? 'RESONANCE ACTIVE' : 'RÉSONANCE ACTIVE';
 
     // 1. Boutons Sélecteurs (M1, M2, M4, M6)
@@ -819,10 +824,7 @@ export function buildMindscapes(mindscapes, c) {
 
     return `
     <div id="guide-sec-mindscapes" style="scroll-margin-top: 96px;" class="mt-14 border-t border-zinc-800/80 pt-10">
-        <div class="flex items-center justify-between mb-6">
-            <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide" style="border-color: ${c};">Mindscapes</h3>
-            <span class="text-[10px] font-black uppercase tracking-widest text-zinc-500 hidden sm:inline-block">${subHeader}</span>
-        </div>
+        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">Mindscapes</h3>
 
         <div class="bg-gradient-to-br from-[#121212] via-[#0e0e0e] to-[#0a0a0a] border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden group">
             <!-- Lueur diffuse de fond -->
