@@ -534,3 +534,65 @@ main { transition: opacity 0.3s ease; }
 .gacha-btn-loading svg {
     animation: gachaBtnSpin 0.8s linear infinite;
 }
+/* --- CONSOLE TACTIQUE GAMEPLAY (100 % GPU COMPOSITÉ) --- */
+.gp-tab-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 4px;
+    background-color: #09090b;
+    border: 1px solid #27272a;
+    border-radius: 14px;
+    isolation: isolate;
+}
+.gp-tab-indicator {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 10px;
+    background-color: var(--gp-accent, #d7f70c);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--gp-accent, #d7f70c) 40%, transparent);
+    transform: translateX(calc(var(--gp-idx, 0) * 100%));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    pointer-events: none;
+    z-index: 0;
+}
+.gp-tab-btn {
+    position: relative;
+    z-index: 1;
+    transition: color 0.25s ease;
+}
+.gp-panel:not(.hidden),
+.gp-step-detail:not(.hidden) {
+    animation: gpSlideReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+}
+.gp-step-btn {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    will-change: transform;
+}
+.gp-step-btn[aria-pressed="true"] {
+    transform: translateY(-2px);
+}
+@keyframes gpSlideReveal {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gp-tab-indicator,
+    .gp-panel:not(.hidden),
+    .gp-step-detail:not(.hidden),
+    .gp-step-btn {
+        animation: none !important;
+        transition: none !important;
+    }
+}
