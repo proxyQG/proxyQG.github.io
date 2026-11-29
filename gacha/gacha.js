@@ -1213,6 +1213,7 @@
                                 <img src="${ASSETS.tape}" ${iconFallback('tape')}>
                                 <strong>×1</strong>
                                 <small>${t.orPoly.replace('{n}', '160')}</small>
+                                <img class="gacha-zpb-poly" src="${ASSETS.polychrome}" alt="Poly" ${iconFallback('poly')}>
                             </span>
                             <span class="gacha-zpb-label">${t.pull1Title}</span>
                         </button>
@@ -1222,6 +1223,7 @@
                                 <img src="${ASSETS.tape}" ${iconFallback('tape')}>
                                 <strong>×10</strong>
                                 <small>${t.orPoly.replace('{n}', '1600')}</small>
+                                <img class="gacha-zpb-poly" src="${ASSETS.polychrome}" alt="Poly" ${iconFallback('poly')}>
                             </span>
                             <span class="gacha-zpb-label">${t.pull10Title}</span>
                         </button>
@@ -1470,12 +1472,15 @@
         animOverlayEl.classList.add('active');
         animOverlayEl.innerHTML = `
             <div class="gacha-dialog-box" style="max-width:660px;">
-                <div>
-                    <span class="gacha-patch-tag">ZENLESS ZONE ZERO</span>
-                    <h2 class="gacha-panel-title">${r.title}</h2>
-                    <p class="gacha-panel-desc">${r.subtitle}</p>
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0;">
+                    <div style="min-width:0;">
+                        <span class="gacha-patch-tag">ZENLESS ZONE ZERO</span>
+                        <h2 class="gacha-panel-title">${r.title}</h2>
+                        <p class="gacha-panel-desc">${r.subtitle}</p>
+                    </div>
+                    <button type="button" class="gacha-res-btn primary" id="close-rates-modal" style="flex-shrink:0;">${r.close}</button>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:#d4d4d8;line-height:1.6;background:#0a0a0e;padding:16px;border-radius:14px;border:1px solid #26262f;">
+                <div class="custom-scrollbar" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:#d4d4d8;line-height:1.58;background:#0a0a0e;padding:14px 16px;border-radius:14px;border:1px solid #26262f;">
                     <strong style="color:#d7f70c;text-transform:uppercase;font-size:11px;letter-spacing:0.06em;">${r.rulesTitle}</strong>
                     <p style="margin:0;">${r.ruleS}</p>
                     <p style="margin:0;">${r.rule5050}</p>
@@ -1483,7 +1488,6 @@
                     <p style="margin:0;">${r.ruleA}</p>
                     <p style="margin:0;">${r.ruleB}</p>
                 </div>
-                <button type="button" class="gacha-res-btn primary" id="close-rates-modal" style="align-self:flex-end;">${r.close}</button>
             </div>
         `;
         document.getElementById('close-rates-modal').addEventListener('click', () => {
