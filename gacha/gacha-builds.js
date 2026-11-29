@@ -6,7 +6,7 @@
                 tabBuilds: "Builds",
                 tabBadges: "Badges",
                 noAgentsTitle: "Aucun Agent débloqué",
-                noAgentsDesc: "Effectuez des Recherches de Signal sur le Canal Unifié pour recruter votre premier Agent !",
+                noAgentsDesc: "Effectuez des Recherches de Signal dans l'onglet Invocations pour recruter votre premier Agent !",
                 filterBtn: "Filtrer",
                 dismantleBtn: "Démanteler",
                 recycleBtn: "Recycler",
@@ -100,7 +100,7 @@
                 tabBuilds: "Builds",
                 tabBadges: "Badges",
                 noAgentsTitle: "No Agents Unlocked Yet",
-                noAgentsDesc: "Perform Signal Searches on the Unified Channel to recruit your first Agent!",
+                noAgentsDesc: "Perform Signal Searches in the Summons tab to recruit your first Agent!",
                 filterBtn: "Filter",
                 dismantleBtn: "Dismantle",
                 recycleBtn: "Recycle",
@@ -3363,8 +3363,8 @@
                                 ${stockForCurrentSet <= 0 ? `
                                 <div style="text-align:center;padding:10px;background:#14141d;border:1px solid #2b2b38;border-radius:12px;font-size:11px;font-weight:800;color:#a1a1aa;">
                                     ${isEn
-                                        ? 'No disc stock for this set. Perform Signal Searches on the Unified Channel to earn more!'
-                                        : 'Aucun disque en stock pour ce set. Faites des tirages sur le Canal Unifié pour en obtenir !'}
+                                        ? 'No disc stock for this set. Perform Signal Searches in the Summons tab to earn more!'
+                                        : "Aucun disque en stock pour ce set. Faites des tirages dans l'onglet Invocations pour en obtenir !"}
                                 </div>` : (isFreeRoll ? `
                                 <div style="display:grid;grid-template-columns:${bulkFreeCount > 1 ? '1fr 1fr' : '1fr'};gap:8px;">
                                     <button type="button" class="gacha-shop-btn primary-emerald" id="btn-craft-free-1">
