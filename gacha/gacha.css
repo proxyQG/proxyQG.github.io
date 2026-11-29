@@ -3963,3 +3963,185 @@
         height: 13px;
     }
 }
+/* ========================================================
+   16. CALIBRAGE PC (CANAUX & BOUTON CIBLE) + REFONTE MOBILE
+======================================================== */
+.gacha-custom-target-btn.is-mob-bar {
+    display: none;
+}
+
+/* --- VERSION PC (>= 960px) : CANAUX & BOUTON CHANGER PLUS PRÉSENTS --- */
+@media (min-width: 960px) {
+    .gacha-zzz-main {
+        grid-template-columns: 282px 1fr;
+        gap: 16px;
+    }
+    .gacha-ch-rail {
+        gap: 14px;
+    }
+    .gacha-ch-btn {
+        padding: 10px 14px 10px 10px;
+        gap: 12px;
+        border-radius: 18px;
+        min-height: 78px;
+    }
+    .gacha-ch-ava {
+        width: 54px;
+        height: 54px;
+        border-radius: 13px;
+    }
+    .gacha-ch-tag {
+        font-size: 9.5px;
+    }
+    .gacha-ch-title {
+        font-size: 15.5px;
+        margin-top: 1px;
+    }
+    .gacha-ch-sub {
+        font-size: 11px;
+        margin-top: 3px;
+    }
+    .gacha-custom-target-btn.is-desk-only {
+        padding: 9px 14px 9px 9px;
+        gap: 12px;
+        border-radius: 16px;
+        min-width: 295px;
+        justify-content: space-between;
+    }
+    .gacha-custom-target-btn.is-desk-only .gacha-ct-thumb {
+        width: 46px;
+        height: 46px;
+        border-radius: 11px;
+    }
+    .gacha-custom-target-btn.is-desk-only .gacha-ct-eyebrow {
+        font-size: 9.5px;
+    }
+    .gacha-custom-target-btn.is-desk-only .gacha-ct-main {
+        font-size: 13.5px;
+    }
+    .gacha-custom-target-btn.is-desk-only .gacha-ct-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        font-size: 11px;
+    }
+}
+
+/* --- VERSION MOBILE (< 960px) : CADRE ÉPURÉ + BARRE CIBLE PLEINE LARGEUR --- */
+@media (max-width: 959px) {
+    .gacha-custom-target-btn.is-desk-only {
+        display: none !important;
+    }
+    .gacha-custom-target-btn.is-mob-bar {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px 8px 8px;
+        gap: 11px;
+        border-radius: 16px;
+    }
+    .gacha-custom-target-btn.is-mob-bar .gacha-ct-thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+    }
+    .gacha-custom-target-btn.is-mob-bar .gacha-ct-text {
+        flex: 1;
+        min-width: 0;
+    }
+    .gacha-custom-target-btn.is-mob-bar .gacha-ct-eyebrow {
+        display: block;
+        font-size: 9.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .gacha-custom-target-btn.is-mob-bar .gacha-ct-main {
+        font-size: 12.5px;
+        margin-top: 1px;
+    }
+    .gacha-custom-target-btn.is-mob-bar .gacha-ct-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        font-size: 11px;
+    }
+
+    /* Cadre principal mobile plus haut et totalement dégagé */
+    .gacha-hero-stage {
+        min-height: clamp(335px, 44dvh, 430px);
+    }
+    .gacha-hero-splash {
+        height: 94%;
+    }
+    .gacha-hero-engine-stage {
+        width: 215px;
+        top: 46%;
+    }
+    .gacha-hero-top-right {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+    }
+    .gacha-hero-title {
+        font-size: clamp(18px, 4.8vw, 24px);
+    }
+
+    /* Plaque nom en bas à gauche + pastilles Pity en bas à droite sur la même ligne */
+    .gacha-hero-nameplate {
+        left: 10px;
+        bottom: 12px;
+        max-width: calc(100% - 134px);
+    }
+    .gacha-hero-plate-body {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .gacha-hero-name-white {
+        max-width: 100%;
+        padding: 4px 14px 4px 16px;
+    }
+    .gacha-hero-bottom-right {
+        left: auto;
+        right: 10px;
+        bottom: 12px;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+    .gacha-hero-pity-lines {
+        gap: 4px;
+    }
+    .gacha-hpl-cnt {
+        min-width: 92px;
+        font-size: 10px;
+        padding: 2px 8px;
+    }
+}
+
+/* Finition canaux petits smartphones : évite la troncature de MOTEURS-AMPLIS */
+@media (max-width: 767px) {
+    .gacha-zzz-shell {
+        gap: 10px;
+    }
+    .gacha-ch-btn {
+        padding: 6px 7px 6px 5px;
+        gap: 6px;
+        border-radius: 13px;
+    }
+    .gacha-ch-ava {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+    .gacha-ch-tag {
+        font-size: 7.5px;
+    }
+    .gacha-ch-title {
+        font-size: 10.5px;
+        letter-spacing: -0.02em;
+    }
+    .gacha-ch-sub {
+        font-size: 9px;
+    }
+}
