@@ -1060,6 +1060,15 @@
         const sPct = Math.min(100, Math.round((GState.pityS / 90) * 100));
         const inSoftPity = GState.pityS >= 74;
 
+        const isEn = getLang() === 'en';
+        const fmtPullsLeft = (n) => isEn
+            ? `${n} ${n > 1 ? 'searches' : 'search'}`
+            : `${n} ${n > 1 ? 'recherches' : 'recherche'}`;
+        const fmtPullsMob = (n) => (isEn ? `${n} left` : `${n} rest.`);
+        const canAffordPull = (count) => GState.tapes >= count || GState.polychromes >= (count - GState.tapes) * 160;
+        const canAfford1 = canAffordPull(1);
+        const canAfford10 = canAffordPull(10);
+
         const rateText = GState.guaranteedFeatured
             ? t.guaranteed
             : (isEngine ? (t.seventyFive || '75 / 25') : (t.fiftyFifty || '50 / 50'));
@@ -1150,17 +1159,17 @@
                             <p class="gacha-hero-sub">${isEngine ? t.engineBannerSub : t.agentBannerSub}</p>
                         </div>
 
-                        <!-- BAS GAUCHE : PLAQUE D'IDENTITÉ ZZZ -->
-                        <div class="gacha-hero-nameplate">
+                        <!-- BAS GAUCHE : PLAQUE D'IDENTITÉ ZZZ (100 % CLIQUABLE) -->
+                        <button type="button" class="gacha-hero-nameplate" id="btn-inspect-featured" title="${t.inspectTarget || 'Voir la fiche'}" aria-label="${itemName(activeTarget)} — ${t.inspectTarget || 'Voir la fiche'}">
                             <span class="gacha-hero-s-star" aria-hidden="true">S</span>
-                            <div class="gacha-hero-plate-body">
-                                <div class="gacha-hero-name-white">${itemName(activeTarget)}</div>
-                                <div class="gacha-hero-name-dark">
-                                    <div class="gacha-hero-icons-row">${nameplateSubHTML}</div>
-                                    <button type="button" class="gacha-hero-inspect-btn" id="btn-inspect-featured" title="${t.inspectTarget || 'Voir la fiche'}" aria-label="${t.inspectTarget || 'Voir la fiche'}">•••</button>
-                                </div>
-                            </div>
-                        </div>
+                            <span class="gacha-hero-plate-body">
+                                <span class="gacha-hero-name-white">${itemName(activeTarget)}</span>
+                                <span class="gacha-hero-name-dark">
+                                    <span class="gacha-hero-icons-row">${nameplateSubHTML}</span>
+                                    <span class="gacha-hero-inspect-btn" aria-hidden="true">•••</span>
+                                </span>
+                            </span>
+                        </button>
 
                         <!-- BAS DROITE : CHANGER DE CIBLE (PC) + COMPTEURS PITY -->
                         <div class="gacha-hero-bottom-right">
@@ -1178,11 +1187,17 @@
                             <div class="gacha-hero-pity-lines">
                                 <div class="gacha-hero-pity-line">
                                     <span class="gacha-hpl-txt">${t.pityA}</span>
-                                    <span class="gacha-hpl-cnt">${t.pullsLeft.replace('{n}', aLeft)}</span>
+                                    <span class="gacha-hpl-cnt">
+                                        <span class="gacha-hpl-full">${fmtPullsLeft(aLeft)}</span>
+                                        <span class="gacha-hpl-short">${fmtPullsMob(aLeft)}</span>
+                                    </span>
                                 </div>
                                 <div class="gacha-hero-pity-line">
                                     <span class="gacha-hpl-txt">${t.pityS}</span>
-                                    <span class="gacha-hpl-cnt is-s ${inSoftPity ? 'is-soft' : ''}">${t.pullsLeft.replace('{n}', sLeft)}</span>
+                                    <span class="gacha-hpl-cnt is-s ${inSoftPity ? 'is-soft' : ''}">
+                                        <span class="gacha-hpl-full">${fmtPullsLeft(sLeft)}</span>
+                                        <span class="gacha-hpl-short">${fmtPullsMob(sLeft)}</span>
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -1195,7 +1210,7 @@
                         <img src="${activeTarget.img}" alt="">
                     </span>
                     <span class="gacha-ct-text">
-                        <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'} • ${itemName(activeTarget)}</span>
+                        <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'} • <strong class="gacha-ct-rate ${GState.guaranteedFeatured ? 'is-guaranteed' : ''}">${rateText}</strong></span>
                         <span class="gacha-ct-main">${isEngine ? (t.changeTargetEngine || 'Changer de Moteur S') : (t.changeTargetAgent || "Changer d'Agent S")}</span>
                     </span>
                     <span class="gacha-ct-arrow" aria-hidden="true">▶</span>
@@ -1217,7 +1232,7 @@
 
                     <div class="gacha-zzz-footer-right">
                         <button type="button" class="gacha-zzz-pull-btn" id="btn-pull-1">
-                            <span class="gacha-zpb-cost">
+                            <span class="gacha-zpb-cost ${!canAfford1 ? 'is-insufficient' : ''}">
                                 <img src="${ASSETS.tape}" ${iconFallback('tape')}>
                                 <strong>×1</strong>
                                 <small>${t.orPoly.replace('{n}', '160')}</small>
@@ -1227,7 +1242,7 @@
                         </button>
 
                         <button type="button" class="gacha-zzz-pull-btn is-multi" id="btn-pull-10">
-                            <span class="gacha-zpb-cost">
+                            <span class="gacha-zpb-cost ${!canAfford10 ? 'is-insufficient' : ''}">
                                 <img src="${ASSETS.tape}" ${iconFallback('tape')}>
                                 <strong>×10</strong>
                                 <small>${t.orPoly.replace('{n}', '1600')}</small>
