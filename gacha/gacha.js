@@ -1144,13 +1144,9 @@
                         ${stageVisualHTML}
                         <div class="gacha-hero-vignette"></div>
 
-                        <!-- HAUT DROITE : TITRE BANNIÈRE + RATE-UP -->
+                        <!-- HAUT DROITE : TITRE BANNIÈRE -->
                         <div class="gacha-hero-top-right">
                             <h2 class="gacha-hero-title">${isEngine ? (t.engineBannerTitle || 'Sonate de Moteur-Ampli') : (t.agentBannerTitle || 'Canal Exclusif')}</h2>
-                            <div class="gacha-hero-badges">
-                                <span class="gacha-hero-rate-pill ${GState.guaranteedFeatured ? 'is-guaranteed' : ''}">${rateText}</span>
-                                <span class="gacha-hero-patch-pill">${t.unifiedPityLabel || 'Pity unifiée'} • ${bannerInfo.patch}</span>
-                            </div>
                             <p class="gacha-hero-sub">${isEngine ? t.engineBannerSub : t.agentBannerSub}</p>
                         </div>
 
@@ -1166,9 +1162,9 @@
                             </div>
                         </div>
 
-                        <!-- BAS DROITE : CHANGER DE CIBLE + COMPTEURS PITY OFFICIELS -->
+                        <!-- BAS DROITE : CHANGER DE CIBLE (PC) + COMPTEURS PITY -->
                         <div class="gacha-hero-bottom-right">
-                            <button type="button" class="gacha-custom-target-btn" id="btn-change-target">
+                            <button type="button" class="gacha-custom-target-btn is-desk-only" data-change-target="1">
                                 <span class="gacha-ct-thumb ${isEngine ? 'is-eng' : ''}">
                                     <img src="${activeTarget.img}" alt="">
                                 </span>
@@ -1192,6 +1188,18 @@
                         </div>
                     </section>
                 </div>
+
+                <!-- BARRE PLEINE LARGEUR CHANGER DE CIBLE (MOBILE UNIQUEMENT) -->
+                <button type="button" class="gacha-custom-target-btn is-mob-bar" data-change-target="1">
+                    <span class="gacha-ct-thumb ${isEngine ? 'is-eng' : ''}">
+                        <img src="${activeTarget.img}" alt="">
+                    </span>
+                    <span class="gacha-ct-text">
+                        <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'} • ${itemName(activeTarget)}</span>
+                        <span class="gacha-ct-main">${isEngine ? (t.changeTargetEngine || 'Changer de Moteur S') : (t.changeTargetAgent || "Changer d'Agent S")}</span>
+                    </span>
+                    <span class="gacha-ct-arrow" aria-hidden="true">▶</span>
+                </button>
 
                 <!-- BARRE D'ACTION INFÉRIEURE FAÇON ZZZ -->
                 <div class="gacha-zzz-footer">
@@ -1247,7 +1255,9 @@
         document.getElementById('btn-pull-10').addEventListener('click', () => triggerPull(10));
         document.getElementById('btn-open-rates').addEventListener('click', showRatesDetailsModal);
         document.getElementById('btn-open-telemetry').addEventListener('click', showTelemetryModal);
-        document.getElementById('btn-change-target').addEventListener('click', () => showTargetSelectorModal(GState.activeBanner));
+        mount.querySelectorAll('[data-change-target]').forEach(btn => {
+            btn.addEventListener('click', () => showTargetSelectorModal(GState.activeBanner));
+        });
         document.getElementById('btn-inspect-featured').addEventListener('click', () => {
             openItemFromGacha(activeTarget.type, activeTarget.rawKey);
         });
