@@ -3887,3 +3887,79 @@
         animation: none !important;
     }
 }
+/* ========================================================
+   15. FINITIONS INVOCATIONS (PC & MOBILE)
+======================================================== */
+/* Empêche MOTEURS-AMPLIS d'être tronqué dans le rail PC */
+@media (min-width: 960px) {
+    .gacha-zzz-main {
+        grid-template-columns: 252px 1fr;
+    }
+    .gacha-ch-title {
+        font-size: 13px;
+    }
+}
+
+/* Centre proprement les noms courts (Pyrois, Sigrid...) dans la plaque blanche */
+.gacha-hero-name-white {
+    text-align: center;
+    padding: 5px 20px 5px 22px;
+}
+
+/* Icône Polychrome dans les boutons de tirage */
+.gacha-zpb-cost img.gacha-zpb-poly {
+    width: 15px;
+    height: 15px;
+    margin-left: -1px;
+}
+
+/* Présence renforcée du Moteur-Ampli sur grand écran PC */
+@media (min-width: 1200px) {
+    .gacha-hero-engine-stage {
+        width: clamp(290px, 31vw, 425px);
+    }
+    .gacha-hero-engine-stage::after {
+        content: "";
+        position: absolute;
+        bottom: 1%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 72%;
+        height: 14%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.35) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 78%);
+        filter: blur(6px);
+        z-index: 1;
+    }
+}
+
+/* Sécurité : les modales avec beaucoup de contenu (Sauvegarde / Détails) ne coupent jamais le bouton Fermer */
+.gacha-dialog-box {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Correctifs Mobile (< 960px) : badge UP visible, pastilles A/S alignées, splash mieux cadré */
+@media (max-width: 959px) {
+    .gacha-hero-engine-stage {
+        width: 196px;
+        top: 39%;
+    }
+    .gacha-hero-up-stamp {
+        top: 6%;
+        right: -4px;
+        bottom: auto;
+        left: auto;
+        font-size: 15px;
+        padding: 3px 10px;
+        transform: rotate(10deg);
+    }
+    .gacha-hpl-cnt {
+        min-width: 102px;
+        text-align: center;
+    }
+    .gacha-zpb-cost img.gacha-zpb-poly {
+        width: 13px;
+        height: 13px;
+    }
+}
