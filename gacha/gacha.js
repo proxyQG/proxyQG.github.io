@@ -56,7 +56,7 @@
     async function ensureDictLoaded() {
         if (DICT) return;
         try {
-            const mod = await import('./gacha-i18n.js?v=10');
+            const mod = await import('./gacha-i18n.js?v=11');
             DICT = mod.GACHA_I18N;
         } catch (e) {
             console.error('Erreur chargement gacha-i18n.js :', e);
@@ -184,6 +184,7 @@
             state.selectedEngineUp = state.selectedRateUp2.replace(/^engine_/, '');
         }
         if (typeof state.selectedEngineUp !== 'string') state.selectedEngineUp = '';
+        state.quickPull = !!state.quickPull;
 
         if (!state.inventory || typeof state.inventory !== 'object') state.inventory = {};
         if (!Array.isArray(state.recentDrops)) state.recentDrops = [];
@@ -593,11 +594,12 @@
     async function ensurePoolLoaded() {
         if (poolReady) return;
         try {
-            const [agents, engines, discs, timer] = await Promise.all([
+            const [agents, engines, discs, timer, agentDb] = await Promise.all([
                 fetch('js/data/agents.json').then(r => r.json()).catch(() => []),
                 fetchCachedJson('js/data/engines.json', 'zzz_engines_db', {}),
                 fetchCachedJson('js/data/discs.json', 'zzz_discs_db', {}),
-                fetch('js/data/patch_timer.json').then(r => r.json()).catch(() => null)
+                fetch('js/data/patch_timer.json').then(r => r.json()).catch(() => null),
+                fetchCachedJson('js/data/agent_database.json', 'zzz_agent_db', {})
             ]);
 
             if (timer) {
@@ -636,16 +638,34 @@
                 }
             });
 
+            const extractMaxToken = (str) => {
+                if (!str) return '';
+                const parts = String(str).split(/\s*[-–—]\s*/);
+                return (parts[parts.length - 1] || '').trim();
+            };
+
             Object.entries(engines).forEach(([key, eng]) => {
+                const isArmorer = String(eng.specialty || '').toLowerCase() === 'armorer';
+                const rk = eng.rank || 'A';
+                const baseVal = extractMaxToken(eng.stats?.base || eng.baseAtk)
+                    || String(isArmorer ? (rk === 'S' ? 446 : 356) : (rk === 'S' ? 713 : 594));
+                const advLabelFr = eng.stats?.advancedLabel?.fr || (isArmorer ? 'DÉF %' : 'ATQ %');
+                const advLabelEn = eng.stats?.advancedLabel?.en || (isArmorer ? 'DEF %' : 'ATK %');
+                const advVal = extractMaxToken(eng.stats?.advanced)
+                    || (isArmorer ? (rk === 'S' ? '48%' : '40%') : (rk === 'S' ? '30%' : '24%'));
+
                 const item = {
                     id: `engine_${key}`,
                     type: 'engine',
                     nameFr: eng.name?.fr || eng.name?.en || key,
                     nameEn: eng.name?.en || eng.name?.fr || key,
                     rawKey: key,
-                    rank: eng.rank || 'A',
+                    rank: rk,
                     role: eng.specialty || '',
-                    img: `assets/W-Engine/${(eng.img || '').replace('.png', '.webp')}`
+                    img: `assets/W-Engine/${(eng.img || '').replace('.png', '.webp')}`,
+                    isArmorer,
+                    stats: { baseVal, advLabelFr, advLabelEn, advVal },
+                    sigAgent: eng.agent || eng.owner || ''
                 };
                 POOL.allCatalog.push(item);
                 if (item.rank === 'S') {
@@ -656,6 +676,39 @@
                     POOL.B_all.push(item);
                 }
             });
+
+            // Associe chaque Moteur Rang S à son Agent S signature (si unique BiS #1 dans agent_database.json)
+            if (agentDb && typeof agentDb === 'object') {
+                const sAgentsByKey = new Map(
+                    POOL.S_all.filter(i => i.type === 'agent').map(a => [a.rawKey.toLowerCase(), a.rawKey])
+                );
+                const sEngines = POOL.S_all.filter(i => i.type === 'engine');
+                const engOwners = new Map();
+
+                Object.entries(agentDb).forEach(([dbKey, entry]) => {
+                    const normAg = dbKey === 'Jane Doe' ? 'Jane' : dbKey;
+                    const agRaw = sAgentsByKey.get(normAg.toLowerCase());
+                    const firstEng = entry?.engines?.[0];
+                    if (!agRaw || !firstEng) return;
+                    const rawImg = String(firstEng.img || firstEng.id || '').replace(/\.(png|webp)$/i, '').toLowerCase();
+                    const match = sEngines.find(e =>
+                        e.rawKey.toLowerCase() === rawImg
+                        || e.img.toLowerCase().includes(`/${rawImg}.webp`)
+                        || (firstEng.name && e.rawKey.toLowerCase() === String(firstEng.name).toLowerCase())
+                    );
+                    if (match) {
+                        if (!engOwners.has(match.id)) engOwners.set(match.id, new Set());
+                        engOwners.get(match.id).add(agRaw);
+                    }
+                });
+
+                sEngines.forEach(e => {
+                    if (!e.sigAgent) {
+                        const owners = engOwners.get(e.id);
+                        if (owners && owners.size === 1) e.sigAgent = [...owners][0];
+                    }
+                });
+            }
 
             Object.entries(discs).forEach(([key, d]) => {
                 const item = {
@@ -1050,6 +1103,7 @@
         const t = L().banner;
         const tm = L().targetModal || {};
         const isEngine = GState.activeBanner === 'engine';
+        const isEn = getLang() === 'en';
 
         const featAgent = getFeaturedAgent();
         const featEngine = getFeaturedEngine();
@@ -1060,7 +1114,6 @@
         const sPct = Math.min(100, Math.round((GState.pityS / 90) * 100));
         const inSoftPity = GState.pityS >= 74;
 
-        const isEn = getLang() === 'en';
         const fmtPullsLeft = (n) => isEn
             ? `${n} ${n > 1 ? 'searches' : 'search'}`
             : `${n} ${n > 1 ? 'recherches' : 'recherche'}`;
@@ -1079,6 +1132,67 @@
 
         const elemIcon = ELEM_ICON_MAP[featAgent.element] || 'physique.webp';
         const roleTranslated = (tm.roles && tm.roles[activeTarget.role]) || activeTarget.role || '';
+
+        // Statut de possession en direct sur la plaque
+        const ownedCount = GState.inventory[activeTarget.id]?.count || 0;
+        const ownedStatusLabel = ownedCount > 0
+            ? (isEngine
+                ? `×${ownedCount} • ★${Math.min(5, ownedCount)}`
+                : `${t.ownedBadge || 'Possédé'} • M${Math.min(6, ownedCount - 1)}`)
+            : (t.unownedBadge || 'Non obtenu');
+
+        // Fiche stats + lien Agent signature sur le canal Moteurs-Amplis (PC)
+        let engineSpecCardHTML = '';
+        if (isEngine) {
+            const stInfo = featEngine.stats || {};
+            const baseLbl = featEngine.isArmorer ? (t.baseDef || 'DÉF de base') : (t.baseAtk || 'ATQ de base');
+            const advLbl = isEn ? (stInfo.advLabelEn || 'ATK %') : (stInfo.advLabelFr || 'ATQ %');
+            const sigAgentObj = featEngine.sigAgent
+                ? POOL.allCatalog.find(i => i.type === 'agent' && i.rawKey === featEngine.sigAgent)
+                : null;
+
+            engineSpecCardHTML = `
+                <div class="gacha-v2-eng-card">
+                    <div class="gacha-v2-eng-stats">
+                        <div class="gacha-v2-eng-stat">
+                            <span>${baseLbl}</span>
+                            <strong>${stInfo.baseVal || '713'}</strong>
+                        </div>
+                        <div class="gacha-v2-eng-stat is-adv">
+                            <span>${advLbl}</span>
+                            <strong>${stInfo.advVal || '30%'}</strong>
+                        </div>
+                    </div>
+                    ${sigAgentObj ? `
+                    <button type="button" class="gacha-v2-sig-btn" id="btn-sig-agent-card" data-sig-agent="${sigAgentObj.rawKey}">
+                        <img src="${sigAgentObj.img}" alt="${itemName(sigAgentObj)}">
+                        <span><small>${t.sigFor || 'Signature'}</small><strong>${itemName(sigAgentObj)}</strong></span>
+                    </button>` : ''}
+                </div>`;
+        }
+
+        const channelButtonsHTML = `
+            <button type="button" class="gacha-ch-btn ${!isEngine ? 'active' : ''}" data-switch-banner="agent">
+                <span class="gacha-ch-ava">
+                    <img src="${featAgent.img}" alt="${itemName(featAgent)}">
+                </span>
+                <span class="gacha-ch-meta">
+                    <span class="gacha-ch-tag">${t.chAgentTag || 'CHANNEL'}</span>
+                    <span class="gacha-ch-title">${t.chAgentTitle || 'Exclusif'}</span>
+                    <span class="gacha-ch-sub">${itemName(featAgent)}</span>
+                </span>
+            </button>
+
+            <button type="button" class="gacha-ch-btn ${isEngine ? 'active' : ''}" data-switch-banner="engine">
+                <span class="gacha-ch-ava is-eng">
+                    <img src="${featEngine.img}" alt="${itemName(featEngine)}">
+                </span>
+                <span class="gacha-ch-meta">
+                    <span class="gacha-ch-tag">${t.chEngineTag || 'CHANNEL'}</span>
+                    <span class="gacha-ch-title">${t.chEngineTitle || 'Moteurs-amplis'}</span>
+                    <span class="gacha-ch-sub">${itemName(featEngine)}</span>
+                </span>
+            </button>`;
 
         const stageVisualHTML = isEngine
             ? `
@@ -1104,105 +1218,101 @@
                 <span>${roleTranslated}</span>`;
 
         mount.innerHTML = `
-            <div class="gacha-zzz-shell" style="--banner-accent:${accentColor};">
-                <div class="gacha-zzz-main">
-                    <!-- RAIL GAUCHE DES CANAUX (DESKTOP) / ONGLETS (MOBILE) -->
-                    <aside class="gacha-ch-rail">
-                        <div class="gacha-ch-watermark" aria-hidden="true">SEARCH</div>
-
-                        <button type="button" class="gacha-ch-btn ${!isEngine ? 'active' : ''}" data-switch-banner="agent">
-                            <span class="gacha-ch-ava">
-                                <img src="${featAgent.img}" alt="${itemName(featAgent)}">
-                            </span>
-                            <span class="gacha-ch-meta">
-                                <span class="gacha-ch-tag">${t.chAgentTag || 'CHANNEL'}</span>
-                                <span class="gacha-ch-title">${t.chAgentTitle || 'Exclusif'}</span>
-                                <span class="gacha-ch-sub">${itemName(featAgent)}</span>
-                            </span>
-                        </button>
-
-                        <button type="button" class="gacha-ch-btn ${isEngine ? 'active' : ''}" data-switch-banner="engine">
-                            <span class="gacha-ch-ava is-eng">
-                                <img src="${featEngine.img}" alt="${itemName(featEngine)}">
-                            </span>
-                            <span class="gacha-ch-meta">
-                                <span class="gacha-ch-tag">${t.chEngineTag || 'CHANNEL'}</span>
-                                <span class="gacha-ch-title">${t.chEngineTitle || 'Moteurs-amplis'}</span>
-                                <span class="gacha-ch-sub">${itemName(featEngine)}</span>
-                            </span>
-                        </button>
-
-                        <div class="gacha-ch-pity-card">
-                            <div class="gacha-ch-pity-head">
-                                <span>${t.unifiedPityLabel || 'Pity unifiée'}</span>
-                                <strong style="color:${GState.guaranteedFeatured ? '#d7f70c' : '#facc15'};">${rateText}</strong>
-                            </div>
-                            <div class="gacha-ch-pity-nums">
-                                <span>S <strong>${GState.pityS}</strong>/90</span>
-                                <span>A <strong>${GState.pityA}</strong>/10</span>
-                            </div>
-                            <div class="gacha-pity-bar-track" style="height:4px;">
-                                <div class="gacha-pity-bar-fill" style="width:${sPct}%;background:${inSoftPity ? '#ef4444' : '#facc15'};"></div>
-                            </div>
-                        </div>
-                    </aside>
-
-                    <!-- SCÈNE PRINCIPALE PLEIN CADRE -->
-                    <section class="gacha-hero-stage ${isEngine ? 'mode-engine' : 'mode-agent'}">
-                        <div class="gacha-hero-bg-fx"></div>
-                        ${stageVisualHTML}
-                        <div class="gacha-hero-vignette"></div>
-
-                        <!-- HAUT DROITE : TITRE BANNIÈRE -->
-                        <div class="gacha-hero-top-right">
-                            <h2 class="gacha-hero-title">${isEngine ? (t.engineBannerTitle || 'Sonate de Moteur-Ampli') : (t.agentBannerTitle || 'Canal Exclusif')}</h2>
-                            <p class="gacha-hero-sub">${isEngine ? t.engineBannerSub : t.agentBannerSub}</p>
-                        </div>
-
-                        <!-- BAS GAUCHE : PLAQUE D'IDENTITÉ ZZZ (100 % CLIQUABLE) -->
-                        <button type="button" class="gacha-hero-nameplate" id="btn-inspect-featured" title="${t.inspectTarget || 'Voir la fiche'}" aria-label="${itemName(activeTarget)} — ${t.inspectTarget || 'Voir la fiche'}">
-                            <span class="gacha-hero-s-star" aria-hidden="true">S</span>
-                            <span class="gacha-hero-plate-body">
-                                <span class="gacha-hero-name-white">${itemName(activeTarget)}</span>
-                                <span class="gacha-hero-name-dark">
-                                    <span class="gacha-hero-icons-row">${nameplateSubHTML}</span>
-                                    <span class="gacha-hero-inspect-btn" aria-hidden="true">•••</span>
-                                </span>
-                            </span>
-                        </button>
-
-                        <!-- BAS DROITE : CHANGER DE CIBLE (PC) + COMPTEURS PITY -->
-                        <div class="gacha-hero-bottom-right">
-                            <button type="button" class="gacha-custom-target-btn is-desk-only" data-change-target="1">
-                                <span class="gacha-ct-thumb ${isEngine ? 'is-eng' : ''}">
-                                    <img src="${activeTarget.img}" alt="">
-                                </span>
-                                <span class="gacha-ct-text">
-                                    <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'}</span>
-                                    <span class="gacha-ct-main">${isEngine ? (t.changeTargetEngine || 'Changer de Moteur S') : (t.changeTargetAgent || "Changer d'Agent S")}</span>
-                                </span>
-                                <span class="gacha-ct-arrow" aria-hidden="true">▶</span>
-                            </button>
-
-                            <div class="gacha-hero-pity-lines">
-                                <div class="gacha-hero-pity-line">
-                                    <span class="gacha-hpl-txt">${t.pityA}</span>
-                                    <span class="gacha-hpl-cnt">
-                                        <span class="gacha-hpl-full">${fmtPullsLeft(aLeft)}</span>
-                                        <span class="gacha-hpl-short">${fmtPullsMob(aLeft)}</span>
-                                    </span>
-                                </div>
-                                <div class="gacha-hero-pity-line">
-                                    <span class="gacha-hpl-txt">${t.pityS}</span>
-                                    <span class="gacha-hpl-cnt is-s ${inSoftPity ? 'is-soft' : ''}">
-                                        <span class="gacha-hpl-full">${fmtPullsLeft(sLeft)}</span>
-                                        <span class="gacha-hpl-short">${fmtPullsMob(sLeft)}</span>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
+            <div class="gacha-zzz-shell gacha-v2-stage" style="--banner-accent:${accentColor};">
+                <!-- SÉLECTEUR DE CANAUX MOBILE (< 960px) -->
+                <div class="gacha-v2-mob-channels">
+                    ${channelButtonsHTML}
                 </div>
+
+                <!-- SCÈNE PANORAMIQUE 100 % LARGEUR -->
+                <section class="gacha-hero-stage gacha-v2-hero ${isEngine ? 'mode-engine' : 'mode-agent'}">
+                    <div class="gacha-hero-bg-fx"></div>
+                    ${stageVisualHTML}
+                    <div class="gacha-hero-vignette"></div>
+
+                    <!-- CAPSULES DE CANAUX FLOTTANTES (PC >= 960px) -->
+                    <div class="gacha-v2-desk-channels">
+                        ${channelButtonsHTML}
+                    </div>
+
+                    <!-- RACCOURCIS COMPACTS EN HAUT DU CADRE (MOBILE < 960px) -->
+                    <div class="gacha-v2-mob-utils">
+                        <button type="button" class="gacha-v2-util-chip ${GState.quickPull ? 'is-on' : ''}" data-toggle-quick="1" title="${t.quickPull || 'Tirage rapide'}">
+                            <span class="gacha-qt-dot" aria-hidden="true"></span>
+                            <span>${t.quickPullShort || 'Rapide'}</span>
+                        </button>
+                        <div class="gacha-v2-mob-utils-right">
+                            <button type="button" class="gacha-v2-util-chip" data-open-telemetry="1" aria-label="${t.historyBtn || 'Historique & Stats'}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                                <span>${GState.totalPulls}</span>
+                            </button>
+                            <button type="button" class="gacha-v2-util-chip is-ico" data-open-rates="1" aria-label="${t.detailsBtn || 'Détails'}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- HAUT DROITE (PC) : TITRE + SOUS-TITRE + FICHE MOTEUR -->
+                    <div class="gacha-hero-top-right">
+                        <h2 class="gacha-hero-title">${isEngine ? (t.engineBannerTitle || 'Canal Moteurs') : (t.agentBannerTitle || 'Canal Exclusif')}</h2>
+                        <p class="gacha-hero-sub">${isEngine ? t.engineBannerSub : t.agentBannerSub}</p>
+                        ${engineSpecCardHTML}
+                    </div>
+
+                    <!-- BAS GAUCHE : PLAQUE D'IDENTITÉ + STATUT DE POSSESSION (100 % CLIQUABLE) -->
+                    <button type="button" class="gacha-hero-nameplate" id="btn-inspect-featured" title="${t.inspectTarget || 'Voir la fiche'}" aria-label="${itemName(activeTarget)} — ${t.inspectTarget || 'Voir la fiche'}">
+                        <span class="gacha-hero-s-star" aria-hidden="true">S</span>
+                        <span class="gacha-hero-plate-body">
+                            <span class="gacha-hero-name-white">${itemName(activeTarget)}</span>
+                            <span class="gacha-hero-name-dark">
+                                <span class="gacha-hero-icons-row">${nameplateSubHTML}</span>
+                                <span class="gacha-own-pill ${ownedCount > 0 ? 'is-owned' : ''}">${ownedStatusLabel}</span>
+                                <span class="gacha-hero-inspect-btn" aria-hidden="true">•••</span>
+                            </span>
+                        </span>
+                    </button>
+
+                    <!-- BAS DROITE (PC) : BOUTON CHANGER SOBRE + PITY UNIFIÉE -->
+                    <div class="gacha-hero-bottom-right">
+                        <button type="button" class="gacha-custom-target-btn is-desk-only" data-change-target="1">
+                            <span class="gacha-ct-thumb ${isEngine ? 'is-eng' : ''}">
+                                <img src="${activeTarget.img}" alt="">
+                            </span>
+                            <span class="gacha-ct-text">
+                                <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'}</span>
+                                <span class="gacha-ct-main">${isEngine ? (t.changeTargetEngine || 'Changer de Moteur S') : (t.changeTargetAgent || "Changer d'Agent S")}</span>
+                            </span>
+                            <span class="gacha-ct-arrow" aria-hidden="true">⇄</span>
+                        </button>
+
+                        <div class="gacha-hero-pity-lines">
+                            <div class="gacha-hero-pity-line">
+                                <span class="gacha-hpl-txt">${t.pityA}</span>
+                                <span class="gacha-hpl-cnt">${fmtPullsLeft(aLeft)}</span>
+                            </div>
+                            <div class="gacha-hero-pity-line">
+                                <span class="gacha-hpl-txt">${t.pityS}</span>
+                                <span class="gacha-hpl-cnt is-s ${inSoftPity ? 'is-soft' : ''}">${fmtPullsLeft(sLeft)}</span>
+                            </div>
+                            <div class="gacha-v2-desk-pitybar">
+                                <span class="gacha-hps-rate ${GState.guaranteedFeatured ? 'is-guaranteed' : ''}">${rateText}</span>
+                                <span class="gacha-hps-track"><i style="width:${sPct}%;background:${inSoftPity ? '#ef4444' : '#facc15'};"></i></span>
+                                <span class="gacha-hps-num">${GState.pityS}/90</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PIED INTÉGRÉ MOBILE : MICRO-BARRE PITY SANS COLLISION -->
+                    <div class="gacha-v2-mob-pity">
+                        <div class="gacha-v2-mp-row">
+                            <span class="gacha-v2-mp-s"><strong>S</strong> ${GState.pityS}/90 <em class="${GState.guaranteedFeatured ? 'is-guar' : ''}">${rateText}</em></span>
+                            <span class="gacha-v2-mp-a"><strong>A</strong> ${fmtPullsMob(aLeft)}</span>
+                        </div>
+                        <div class="gacha-pity-bar-track" style="height:4px;">
+                            <div class="gacha-pity-bar-fill" style="width:${sPct}%;background:${inSoftPity ? '#ef4444' : '#facc15'};"></div>
+                        </div>
+                    </div>
+                </section>
 
                 <!-- BARRE PLEINE LARGEUR CHANGER DE CIBLE (MOBILE UNIQUEMENT) -->
                 <button type="button" class="gacha-custom-target-btn is-mob-bar" data-change-target="1">
@@ -1210,23 +1320,31 @@
                         <img src="${activeTarget.img}" alt="">
                     </span>
                     <span class="gacha-ct-text">
-                        <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'} • <strong class="gacha-ct-rate ${GState.guaranteedFeatured ? 'is-guaranteed' : ''}">${rateText}</strong></span>
+                        <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'}</span>
                         <span class="gacha-ct-main">${isEngine ? (t.changeTargetEngine || 'Changer de Moteur S') : (t.changeTargetAgent || "Changer d'Agent S")}</span>
                     </span>
-                    <span class="gacha-ct-arrow" aria-hidden="true">▶</span>
+                    <span class="gacha-ct-arrow" aria-hidden="true">⇄</span>
                 </button>
 
-                <!-- BARRE D'ACTION INFÉRIEURE FAÇON ZZZ -->
+                <!-- BARRE D'ACTION INFÉRIEURE -->
                 <div class="gacha-zzz-footer">
                     <div class="gacha-zzz-footer-left">
-                        <button type="button" class="gacha-foot-util-btn" id="btn-open-telemetry">
+                        <button type="button" class="gacha-foot-util-btn ${!canAfford1 ? 'is-shop-hint' : ''}" id="btn-goto-shop">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                            <span>${t.shopBtn || 'Magasin'}</span>
+                        </button>
+                        <button type="button" class="gacha-foot-util-btn" data-open-telemetry="1">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
                             <span>${t.historyBtn || 'Historique & Stats'}</span>
                             <span class="gacha-foot-count">${GState.totalPulls}</span>
                         </button>
-                        <button type="button" class="gacha-foot-util-btn" id="btn-open-rates">
+                        <button type="button" class="gacha-foot-util-btn" data-open-rates="1">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                             <span>${t.detailsBtn || 'Détails'}</span>
+                        </button>
+                        <button type="button" class="gacha-foot-util-btn gacha-quick-toggle ${GState.quickPull ? 'is-on' : ''}" data-toggle-quick="1">
+                            <span class="gacha-qt-dot" aria-hidden="true"></span>
+                            <span>${t.quickPull || 'Tirage rapide'}</span>
                         </button>
                     </div>
 
@@ -1266,15 +1384,44 @@
             });
         });
 
-        document.getElementById('btn-pull-1').addEventListener('click', () => triggerPull(1));
-        document.getElementById('btn-pull-10').addEventListener('click', () => triggerPull(10));
-        document.getElementById('btn-open-rates').addEventListener('click', showRatesDetailsModal);
-        document.getElementById('btn-open-telemetry').addEventListener('click', showTelemetryModal);
+        document.getElementById('btn-pull-1')?.addEventListener('click', () => triggerPull(1));
+        document.getElementById('btn-pull-10')?.addEventListener('click', () => triggerPull(10));
+
+        mount.querySelectorAll('[data-open-rates]').forEach(btn => {
+            btn.addEventListener('click', showRatesDetailsModal);
+        });
+        mount.querySelectorAll('[data-open-telemetry]').forEach(btn => {
+            btn.addEventListener('click', showTelemetryModal);
+        });
         mount.querySelectorAll('[data-change-target]').forEach(btn => {
             btn.addEventListener('click', () => showTargetSelectorModal(GState.activeBanner));
         });
-        document.getElementById('btn-inspect-featured').addEventListener('click', () => {
+        mount.querySelectorAll('[data-toggle-quick]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                GState.quickPull = !GState.quickPull;
+                saveState(GState);
+                renderSearchStage(mount);
+                showGachaToast(
+                    GState.quickPull
+                        ? (isEn ? 'Quick Pull ON (auto-skip TV)' : 'Tirage rapide activé')
+                        : (isEn ? 'Quick Pull OFF' : 'Tirage rapide désactivé')
+                );
+            });
+        });
+
+        document.getElementById('btn-goto-shop')?.addEventListener('click', () => {
+            activeTab = 'shop';
+            modalEl.querySelectorAll('[data-gtab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-gtab') === 'shop'));
+            renderCurrentTab(true);
+        });
+
+        document.getElementById('btn-inspect-featured')?.addEventListener('click', () => {
             openItemFromGacha(activeTarget.type, activeTarget.rawKey);
+        });
+
+        document.getElementById('btn-sig-agent-card')?.addEventListener('click', (ev) => {
+            const agKey = ev.currentTarget.getAttribute('data-sig-agent');
+            if (agKey) openItemFromGacha('agent', agKey);
         });
     }
 
@@ -2700,7 +2847,14 @@
             saveState(GState);
             updateTopCurrencies();
 
-            playZZZTVAnimation(results);
+            if (GState.quickPull) {
+                clearTVAnimTimers();
+                animOverlayEl.classList.remove('s-rank-flash');
+                animOverlayEl.classList.add('active');
+                renderSearchResultsScreen(results);
+            } else {
+                playZZZTVAnimation(results);
+            }
         } finally {
             isPulling = false;
         }
