@@ -2906,3 +2906,984 @@
     justify-content: center;
     gap: 5px;
 }
+/* ========================================================
+   14. REFONTE PAGE INVOCATIONS (2 CANAUX ZZZ • PLEIN CADRE)
+======================================================== */
+#gacha-view-mount.is-search-stage {
+    padding: 12px 12px 18px;
+}
+
+@media (min-width: 960px) {
+    #gacha-view-mount.is-search-stage {
+        padding: 14px 24px 18px;
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+.gacha-zzz-shell {
+    max-width: 1480px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+.gacha-zzz-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    min-height: 0;
+}
+
+@media (min-width: 960px) {
+    .gacha-zzz-main {
+        grid-template-columns: 215px 1fr;
+        gap: 14px;
+        min-height: 490px;
+    }
+}
+
+/* --- RAIL DE CANAUX FAÇON ZZZ --- */
+.gacha-ch-rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    z-index: 5;
+}
+
+@media (min-width: 960px) {
+    .gacha-ch-rail {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 10px 4px 10px 2px;
+        overflow: hidden;
+    }
+}
+
+.gacha-ch-watermark {
+    display: none;
+}
+
+@media (min-width: 960px) {
+    .gacha-ch-watermark {
+        display: block;
+        position: absolute;
+        left: -12px;
+        top: 50%;
+        transform: translateY(-50%) rotate(180deg);
+        writing-mode: vertical-rl;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: 86px;
+        letter-spacing: 0.08em;
+        color: rgba(255, 255, 255, 0.04);
+        pointer-events: none;
+        user-select: none;
+        line-height: 1;
+    }
+}
+
+.gacha-ch-btn {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 10px 6px 6px;
+    border-radius: 16px;
+    border: 2px solid #2b2c38;
+    background: linear-gradient(180deg, #16171f 0%, #0b0b10 100%);
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+    min-width: 0;
+}
+
+.gacha-ch-btn:hover {
+    border-color: #71717a;
+    transform: translateY(-1px);
+}
+
+.gacha-ch-btn.active {
+    background: linear-gradient(135deg, #e5ff1a 0%, #d7f70c 60%, #bddb00 100%);
+    border-color: #ffffff;
+    color: #050507;
+    box-shadow: 0 0 24px rgba(215, 247, 12, 0.35), 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+
+.gacha-ch-ava {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #09090d;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gacha-ch-btn.active .gacha-ch-ava {
+    border-color: #050507;
+}
+
+.gacha-ch-ava img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.gacha-ch-ava.is-eng img {
+    object-fit: contain;
+    padding: 4px;
+}
+
+.gacha-ch-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.1;
+}
+
+.gacha-ch-tag {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    color: #facc15;
+    text-transform: uppercase;
+}
+
+.gacha-ch-btn.active .gacha-ch-tag {
+    color: #18181b;
+    opacity: 0.75;
+}
+
+.gacha-ch-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(11.5px, 2.8vw, 14px);
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gacha-ch-sub {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #a1a1aa;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gacha-ch-btn.active .gacha-ch-sub {
+    color: #18181b;
+    font-weight: 800;
+}
+
+.gacha-ch-pity-card {
+    display: none;
+}
+
+@media (min-width: 960px) {
+    .gacha-ch-pity-card {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-top: auto;
+        position: relative;
+        z-index: 2;
+        background: rgba(11, 11, 16, 0.92);
+        border: 1.5px solid #272834;
+        border-radius: 16px;
+        padding: 12px;
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+    .gacha-ch-pity-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 9.5px;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: #a1a1aa;
+    }
+    .gacha-ch-pity-nums {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: monospace;
+        font-size: 12px;
+        color: #d4d4d8;
+    }
+    .gacha-ch-pity-nums strong {
+        color: #fff;
+        font-size: 14px;
+    }
+}
+
+/* --- SCÈNE PRINCIPALE PLEIN CADRE --- */
+.gacha-hero-stage {
+    position: relative;
+    border-radius: 22px;
+    border: 2px solid #2c2e3c;
+    overflow: hidden;
+    min-height: 335px;
+    background: #0b0c12;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85);
+    isolation: isolate;
+}
+
+@media (min-width: 960px) {
+    .gacha-hero-stage {
+        min-height: 100%;
+    }
+}
+
+.gacha-hero-bg-fx {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.gacha-hero-stage.mode-agent .gacha-hero-bg-fx {
+    background:
+        radial-gradient(circle at 46% 38%, color-mix(in srgb, var(--banner-accent, #d7f70c) 34%, transparent) 0%, transparent 56%),
+        repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.028) 0px, rgba(255, 255, 255, 0.028) 3px, transparent 3px, transparent 10px),
+        linear-gradient(125deg, #0d1122 0%, #14172a 52%, #08090e 100%);
+}
+
+.gacha-hero-stage.mode-engine .gacha-hero-bg-fx {
+    background:
+        radial-gradient(circle at 48% 46%, rgba(56, 189, 248, 0.36) 0%, rgba(14, 116, 144, 0.16) 44%, transparent 72%),
+        repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 3px, transparent 3px, transparent 10px),
+        linear-gradient(130deg, #09204f 0%, #0e3d78 46%, #06152f 100%);
+}
+
+.gacha-hero-watermark {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%) skewX(-12deg);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(64px, 11vw, 175px);
+    text-transform: uppercase;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+    color: transparent;
+    -webkit-text-stroke: 2px color-mix(in srgb, var(--banner-accent, #facc15) 34%, rgba(255, 255, 255, 0.2));
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.gacha-hero-watermark.is-engine {
+    -webkit-text-stroke: 2px rgba(125, 211, 252, 0.25);
+}
+
+.gacha-hero-splash {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    height: 98%;
+    max-width: 92%;
+    object-fit: contain;
+    object-position: center bottom;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85));
+    z-index: 2;
+    pointer-events: none;
+}
+
+.gacha-hero-splash.is-portrait-fallback {
+    height: 82%;
+    bottom: 8%;
+    border-radius: 22px;
+}
+
+.gacha-hero-engine-stage {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%);
+    width: clamp(200px, 34vw, 370px);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.gacha-hero-pedestal-ring {
+    position: absolute;
+    border-radius: 999px;
+    border: 2px solid rgba(125, 211, 252, 0.28);
+    box-shadow: inset 0 0 36px rgba(56, 189, 248, 0.16);
+}
+
+.gacha-hero-pedestal-ring.r1 {
+    inset: 4%;
+    background: radial-gradient(circle, rgba(15, 23, 42, 0.72) 0%, rgba(7, 11, 24, 0.2) 72%, transparent 100%);
+}
+
+.gacha-hero-pedestal-ring.r2 {
+    inset: 16%;
+    border-style: dashed;
+    border-color: rgba(215, 247, 12, 0.35);
+}
+
+.gacha-hero-engine-art {
+    position: relative;
+    z-index: 3;
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 28px rgba(56, 189, 248, 0.4));
+    animation: gachaEngineFloat 3.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+@keyframes gachaEngineFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+
+.gacha-hero-up-stamp {
+    position: absolute;
+    bottom: 10%;
+    left: 6%;
+    z-index: 4;
+    background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%);
+    border: 3px solid #ffffff;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(16px, 2.4vw, 24px);
+    padding: 4px 12px;
+    border-radius: 14px;
+    transform: rotate(-11deg);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85);
+}
+
+.gacha-hero-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgba(6, 7, 11, 0.92) 0%, rgba(6, 7, 11, 0.28) 32%, transparent 62%),
+        linear-gradient(to left, rgba(6, 7, 11, 0.75) 0%, transparent 44%);
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* --- SURCOUCHES TEXTE SUR LA SCÈNE --- */
+.gacha-hero-top-right {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 6px;
+    max-width: 390px;
+}
+
+.gacha-hero-title {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(20px, 2.8vw, 34px);
+    text-transform: uppercase;
+    color: #ffe600;
+    text-shadow: 0 3px 0 #000, 0 8px 24px rgba(0, 0, 0, 0.9);
+    line-height: 1.05;
+}
+
+.gacha-hero-badges {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.gacha-hero-rate-pill {
+    background: rgba(9, 9, 13, 0.9);
+    border: 1.5px solid #facc15;
+    color: #facc15;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10.5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.gacha-hero-rate-pill.is-guaranteed {
+    background: #d7f70c;
+    border-color: #ffffff;
+    color: #000;
+    box-shadow: 0 0 16px rgba(215, 247, 12, 0.55);
+}
+
+.gacha-hero-patch-pill {
+    background: rgba(9, 9, 13, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e4e4e7;
+    font-family: monospace;
+    font-weight: 800;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.gacha-hero-sub {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #e4e4e7;
+    text-shadow: 0 2px 6px #000;
+    line-height: 1.35;
+}
+
+/* Plaque d'identité officielle ZZZ (Bas Gauche) */
+.gacha-hero-nameplate {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    z-index: 6;
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+}
+
+.gacha-hero-s-star {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    transform: rotate(-10deg) translate(10px, -6px);
+    background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+    border: 2.5px solid #09090d;
+    color: #09090d;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.85);
+    z-index: 3;
+    flex-shrink: 0;
+}
+
+.gacha-hero-plate-body {
+    display: flex;
+    flex-direction: column;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.9));
+}
+
+.gacha-hero-name-white {
+    background: #f4f4f5;
+    color: #09090d;
+    border: 2.5px solid #09090d;
+    border-radius: 12px;
+    padding: 5px 16px 5px 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: clamp(14px, 2vw, 20px);
+    line-height: 1.1;
+    white-space: nowrap;
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gacha-hero-name-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #0b0b0f;
+    border: 2px solid #2a2c38;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 4px 8px 4px 14px;
+    margin: -2px 8px 0 10px;
+}
+
+.gacha-hero-icons-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    color: #e4e4e7;
+}
+
+.gacha-hero-icons-row img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.gacha-hero-inspect-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #1d1e27;
+    border: 1.5px solid #4b4d5e;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.gacha-hero-inspect-btn:hover {
+    background: #d7f70c;
+    border-color: #d7f70c;
+    color: #000;
+}
+
+/* Bloc Bas Droite : Changer de cible + Lignes Pity ZZZ */
+.gacha-hero-bottom-right {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.gacha-custom-target-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 6px;
+    border-radius: 14px;
+    border: 2px solid rgba(215, 247, 12, 0.72);
+    background: rgba(11, 12, 18, 0.92);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8), 0 0 18px rgba(215, 247, 12, 0.16);
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    text-align: left;
+}
+
+.gacha-custom-target-btn:hover {
+    border-color: #d7f70c;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.85), 0 0 24px rgba(215, 247, 12, 0.35);
+}
+
+.gacha-ct-thumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #050508;
+    border: 1.5px solid #3f414f;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.gacha-ct-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.gacha-ct-thumb.is-eng img {
+    object-fit: contain;
+    padding: 4px;
+}
+
+.gacha-ct-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.gacha-ct-eyebrow {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #a1a1aa;
+    letter-spacing: 0.05em;
+}
+
+.gacha-ct-main {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #d7f70c;
+}
+
+.gacha-ct-arrow {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: #d7f70c;
+    color: #000;
+    font-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.gacha-hero-pity-lines {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.gacha-hero-pity-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #f4f4f5;
+    text-shadow: 0 2px 6px #000;
+}
+
+.gacha-hpl-txt .hl-a { color: #e879f9; }
+.gacha-hpl-txt .hl-s { color: #facc15; }
+
+.gacha-hpl-cnt {
+    background: #07070b;
+    border: 1.5px solid #2e303e;
+    color: #facc15;
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.gacha-hpl-cnt.is-soft {
+    border-color: #ef4444;
+    color: #fca5a5;
+}
+
+/* --- PIED DE BANNIÈRE OFFICIEL ZZZ --- */
+.gacha-zzz-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 2px 0;
+    flex-shrink: 0;
+}
+
+.gacha-zzz-footer-left,
+.gacha-zzz-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.gacha-foot-util-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 2px solid #353745;
+    background: linear-gradient(180deg, #1b1c24 0%, #0d0e13 100%);
+    color: #f4f4f5;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+    transition: all 0.16s ease;
+    white-space: nowrap;
+}
+
+.gacha-foot-util-btn:hover {
+    border-color: #d7f70c;
+    color: #d7f70c;
+    transform: translateY(-1px);
+}
+
+.gacha-foot-count {
+    background: #09090d;
+    border: 1px solid #343645;
+    color: #d7f70c;
+    font-family: monospace;
+    font-style: normal;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.gacha-zzz-pull-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 4px 18px 4px 10px;
+    border-radius: 999px;
+    border: 2px solid #3e404e;
+    background: linear-gradient(180deg, #1f2029 0%, #0b0c11 100%);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 8px 22px rgba(0, 0, 0, 0.75);
+    transition: all 0.16s ease;
+    white-space: nowrap;
+}
+
+.gacha-zzz-pull-btn:hover {
+    border-color: #d7f70c;
+    transform: translateY(-2px);
+}
+
+.gacha-zzz-pull-btn.is-multi {
+    border-color: #d7f70c;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 0 22px rgba(215, 247, 12, 0.28), 0 8px 22px rgba(0, 0, 0, 0.75);
+}
+
+.gacha-zpb-cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #060609;
+    border: 1.5px solid #2b2d3a;
+    border-radius: 999px;
+    padding: 4px 10px 4px 7px;
+    font-family: 'Montserrat', monospace;
+    font-size: 12px;
+    color: #fff;
+}
+
+.gacha-zpb-cost img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.gacha-zpb-cost small {
+    color: #a1a1aa;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.gacha-zpb-label {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 13px;
+    color: #facc15;
+    letter-spacing: 0.02em;
+}
+
+.gacha-zzz-pull-btn.is-multi .gacha-zpb-label {
+    color: #d7f70c;
+}
+
+/* Modale Historique & Stats */
+.gacha-telem-pity-box {
+    background: #0a0a0f;
+    border: 1.5px solid #272834;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.gacha-telem-pity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #d4d4d8;
+}
+
+.gacha-telem-drops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+}
+
+/* --- RESPONSIVE MOBILE (< 960px & < 768px) --- */
+@media (max-width: 959px) {
+    .gacha-hero-stage {
+        min-height: 360px;
+    }
+    .gacha-hero-top-right {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+    .gacha-hero-sub {
+        display: none;
+    }
+    .gacha-hero-splash {
+        height: 88%;
+    }
+    .gacha-hero-engine-stage {
+        width: 210px;
+        top: 44%;
+    }
+    .gacha-hero-nameplate {
+        left: 10px;
+        bottom: 66px;
+    }
+    .gacha-hero-bottom-right {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .gacha-hero-pity-lines {
+        align-items: flex-end;
+    }
+    .gacha-hpl-txt {
+        display: none;
+    }
+    .gacha-hero-pity-line::before {
+        content: "A";
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: 10px;
+        color: #e879f9;
+    }
+    .gacha-hero-pity-line:last-child::before {
+        content: "S";
+        color: #facc15;
+    }
+    .gacha-ct-eyebrow {
+        display: none;
+    }
+    .gacha-ct-thumb {
+        width: 30px;
+        height: 30px;
+    }
+    .gacha-ct-main {
+        font-size: 10.5px;
+    }
+    .gacha-zzz-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .gacha-zzz-footer-right,
+    .gacha-zzz-footer-left {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+    .gacha-zzz-pull-btn {
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        height: auto;
+        padding: 8px 8px;
+        border-radius: 16px;
+    }
+    .gacha-zpb-cost {
+        padding: 2px 8px 2px 5px;
+        font-size: 11px;
+    }
+    .gacha-zpb-cost img {
+        width: 15px;
+        height: 15px;
+    }
+    .gacha-zpb-label {
+        font-size: 11px;
+    }
+    .gacha-foot-util-btn {
+        justify-content: center;
+        height: 38px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 767px) {
+    #gacha-view-mount.is-search-stage {
+        padding: 10px 10px calc(86px + env(safe-area-inset-bottom));
+    }
+    .gacha-ch-btn {
+        padding: 5px 8px 5px 5px;
+        gap: 7px;
+        border-radius: 13px;
+    }
+    .gacha-ch-ava {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+    }
+    .gacha-hero-stage {
+        min-height: 320px;
+        border-radius: 18px;
+    }
+    .gacha-hero-name-white {
+        font-size: 13.5px;
+        padding: 4px 12px 4px 14px;
+        max-width: 210px;
+    }
+    .gacha-hero-s-star {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gacha-hero-engine-art {
+        animation: none !important;
+    }
+}
