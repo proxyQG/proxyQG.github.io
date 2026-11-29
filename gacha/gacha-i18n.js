@@ -24,7 +24,7 @@ export const GACHA_I18N = {
             chEngineTag: "CHANNEL",
             chEngineTitle: "Moteurs-amplis",
             agentBannerTitle: "Canal Exclusif",
-            engineBannerTitle: "Sonate de Moteur-Ampli",
+            engineBannerTitle: "Canal Moteurs",
             agentBannerSub: "Taux augmenté (50/50) pour l'Agent de rang S ciblé • 1 Pack Disques garanti / ×10",
             engineBannerSub: "Taux augmenté (75/25) pour le Moteur-Ampli S ciblé • 1 Pack Disques garanti / ×10",
             unifiedPityLabel: "Pity unifiée",
@@ -43,7 +43,15 @@ export const GACHA_I18N = {
             pull1Title: "1 recherche de signal",
             pull10Title: "10 recherches de signal",
             orPoly: "ou {n}",
-            rankWord: "RANG"
+            rankWord: "RANG",
+            shopBtn: "Magasin",
+            quickPull: "Tirage rapide",
+            quickPullShort: "Rapide",
+            unownedBadge: "Non obtenu",
+            ownedBadge: "Possédé",
+            sigFor: "Signature",
+            baseAtk: "ATQ de base",
+            baseDef: "DÉF de base"
         },
         telemetryModal: {
             badge: "TÉLÉMÉTRIE PROXY • PITY UNIFIÉE",
@@ -312,7 +320,15 @@ export const GACHA_I18N = {
             pull1Title: "1 Signal Search",
             pull10Title: "10 Signal Searches",
             orPoly: "or {n}",
-            rankWord: "RANK"
+            rankWord: "RANK",
+            shopBtn: "Signal Shop",
+            quickPull: "Quick Pull",
+            quickPullShort: "Quick",
+            unownedBadge: "Unowned",
+            ownedBadge: "Owned",
+            sigFor: "Signature",
+            baseAtk: "Base ATK",
+            baseDef: "Base DEF"
         },
         telemetryModal: {
             badge: "PROXY TELEMETRY • UNIFIED PITY",
