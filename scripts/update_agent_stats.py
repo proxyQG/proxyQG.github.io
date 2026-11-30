@@ -451,7 +451,7 @@ def compute_nanoka_lv60_core_f(char_json: dict, debug_name: str = ""):
             er += (v / 10000.0) if v > 500 else ((v / 100.0) if v > 5 else v)
 
     res = normalize_stat_entry({
-        "hp": hp, "atk": atk, "def": df, "imp": imp,
+        "hp": int(hp), "atk": int(atk), "def": int(df), "imp": imp,
         "cr": cr, "cd": cd, "am": am, "ap": ap, "pen": pen, "er": er,
     }, require_secondary=True)
 
