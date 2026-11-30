@@ -1,0 +1,41 @@
+name: Update Agent Base Stats (Lv.60 + Core A-F)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+  push:
+    branches: [ main ]
+    paths:
+      - 'js/data/agents.json'
+      - 'scripts/update_agent_stats.py'
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch Lv.60 + Core A-F stats
+        run: python scripts/update_agent_stats.py
+
+      - name: Commit updated agent_stats.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain js/data/agent_stats.json)" ]]; then
+            git add js/data/agent_stats.json
+            git commit -m "chore(gacha): mise à jour auto des stats Lv.60 + Core A-F"
+            git push
+          else
+            echo "Aucun changement sur js/data/agent_stats.json"
+          fi
