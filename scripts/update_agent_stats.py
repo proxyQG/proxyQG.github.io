@@ -105,12 +105,12 @@ def strip_html_noise(fragment: str) -> str:
 
 
 def get_ci(d: dict, *names, default=None):
-    """Recherche insensible à la casse dans un dictionnaire."""
+    """Recherche insensible à la casse et aux underscores (HpMax == hp_max)."""
     if not isinstance(d, dict):
         return default
-    low_map = {str(k).lower(): v for k, v in d.items()}
+    low_map = {re.sub(r"[^a-z0-9]", "", str(k).lower()): v for k, v in d.items()}
     for n in names:
-        ln = n.lower()
+        ln = re.sub(r"[^a-z0-9]", "", n.lower())
         if ln in low_map and low_map[ln] is not None:
             return low_map[ln]
     return default
@@ -371,7 +371,7 @@ def compute_nanoka_lv60_core_f(char_json: dict, debug_name: str = ""):
     imp = float(get_ci(stats, "BreakStun", "Impact", default=90) or 90)
     raw_cr = float(get_ci(stats, "Crit", "CritRate", default=500) or 500)
     cr = raw_cr / 100.0 if raw_cr > 50 else raw_cr
-    raw_cd = float(get_ci(stats, "CritDmg", "CritDMG", default=5000) or 5000)
+    raw_cd = float(get_ci(stats, "CritDamage", "CritDmg", "CritDMG", default=5000) or 5000)
     cd = raw_cd / 100.0 if raw_cd > 200 else raw_cd
     am = float(get_ci(stats, "ElementAbnormalPower", "AnomalyMastery", default=92) or 92)
     ap = float(get_ci(stats, "ElementMystery", "AnomalyProficiency", default=92) or 92)
@@ -438,15 +438,15 @@ def compute_nanoka_lv60_core_f(char_json: dict, debug_name: str = ""):
         elif pid in ("12201", "12203") or "impact" in hint:
             imp += v
         elif pid in ("20101", "20103") or "crit rate" in hint:
-            cr += (v / 100.0) if (v > 50 or "%" in fmt) else v
+            cr += (v / 100.0) if v > 50 else ((v * 100.0) if 0 < v < 1 else v)
         elif pid in ("21101", "21103") or "crit dmg" in hint:
-            cd += (v / 100.0) if (v > 100 or "%" in fmt) else v
+            cd += (v / 100.0) if v > 50 else ((v * 100.0) if 0 < v < 1 else v)
         elif pid in ("31401", "31403") or "anomaly mastery" in hint:
             am += v
         elif pid in ("31201", "31203") or "anomaly proficiency" in hint:
             ap += v
         elif pid in ("23101", "23103") or "pen ratio" in hint or "pen rate" in hint:
-            pen += (v / 100.0) if (v > 50 or "%" in fmt) else v
+            pen += (v / 100.0) if v > 50 else ((v * 100.0) if 0 < v < 1 else v)
         elif pid in ("30501", "30503") or "energy regen" in hint:
             er += (v / 10000.0) if v > 500 else ((v / 100.0) if v > 5 else v)
 
@@ -457,6 +457,8 @@ def compute_nanoka_lv60_core_f(char_json: dict, debug_name: str = ""):
 
     if res is None and debug_name:
         print(f"[DIAG] Nanoka ({debug_name}) calcul rejeté : hp={hp} atk={atk} def={df} | Stats keys={sorted(stats.keys())[:15]}")
+        if debug_name and not by_prop:
+        print(f"[DIAG] Nanoka ({debug_name}) ExtraLevel vide. Clés racine={sorted(char_json.keys())[:18]} | extras_type={type(extras).__name__}")
     return res
 
 
