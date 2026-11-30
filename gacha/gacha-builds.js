@@ -318,7 +318,7 @@
             };
         }
 
-        let EXT_DATA = { loaded: false, guides: {}, discs: {}, engines: {} };
+        let EXT_DATA = { loaded: false, guides: {}, discs: {}, engines: {}, agentStats: {} };
 
         async function fetchCachedExtJson(url, storageKey) {
             try {
@@ -348,14 +348,16 @@
         async function ensureExternalDataLoaded() {
             if (EXT_DATA.loaded) return;
             try {
-                const [g, d, e] = await Promise.all([
+                const [g, d, e, s] = await Promise.all([
                     fetchCachedExtJson('js/data/agent_database.json', 'zzz_agent_db'),
                     fetchCachedExtJson('js/data/discs.json', 'zzz_discs_db'),
-                    fetchCachedExtJson('js/data/engines.json', 'zzz_engines_db')
+                    fetchCachedExtJson('js/data/engines.json', 'zzz_engines_db'),
+                    fetchCachedExtJson('js/data/agent_stats.json', 'zzz_agent_stats_db')
                 ]);
                 EXT_DATA.guides = g || {};
                 EXT_DATA.discs = d || {};
                 EXT_DATA.engines = e || {};
+                EXT_DATA.agentStats = s || {};
                 EXT_DATA.loaded = Object.keys(EXT_DATA.guides).length > 0
                     && Object.keys(EXT_DATA.discs).length > 0
                     && Object.keys(EXT_DATA.engines).length > 0;
@@ -363,7 +365,6 @@
                 console.warn('Erreur chargement données externes Builds:', err);
             }
         }
-
         function getAgentGuide(agentKey) {
             if (!agentKey) return null;
             return EXT_DATA.guides[agentKey]
@@ -896,7 +897,13 @@
         function computeAgentStats(st, pool, agentMeta) {
             const bs = ensureBuildState(st);
             const ab = getOrInitAgentBuild(st, agentMeta.rawKey);
-            const base = { ...(ROLE_BASE_STATS[agentMeta.role] || ROLE_BASE_STATS.Attack) };
+            const roleDefaults = ROLE_BASE_STATS[agentMeta.role] || ROLE_BASE_STATS.Attack;
+            const exactStats = EXT_DATA.agentStats?.[agentMeta.rawKey]
+                || (agentMeta.rawKey === 'Jane' ? EXT_DATA.agentStats?.['Jane Doe'] : null)
+                || null;
+            const base = exactStats
+                ? { ...roleDefaults, ...exactStats, rec: roleDefaults.rec, goals: roleDefaults.goals }
+                : { ...roleDefaults };
             const prof = getGuideProfile(agentMeta.rawKey);
             const recSubList = prof.subPrio.length > 0 ? prof.subPrio : base.rec;
 
