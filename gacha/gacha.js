@@ -3072,7 +3072,7 @@
             link.href = 'gacha/gacha-builds.css?v=17';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=24').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=25').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
