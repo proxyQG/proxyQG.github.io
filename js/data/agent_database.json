@@ -14296,30 +14296,30 @@
                 },
                 "value": "26 000+",
                 "note": {
-                    "fr": "Cap max (+800 DÉF d'équipe, jusqu'à 1 000 DÉF sous Point d'amélioration)",
-                    "en": "Cap (+800 squad DEF, up to 1,000 DEF when enhanced)"
+                    "fr": "Cap affiché sur la fiche hors combat (+800 DÉF, jusqu'à +1 000 DÉF avec 1 point d'Accent Beat)",
+                    "en": "Stat-screen cap (+800 combat DEF, up to +1,000 DEF with 1 Accent Beat)"
                 }
             },
             {
                 "label": {
-                    "fr": "Réc. d'énergie",
-                    "en": "Energy Regen"
+                    "fr": "Impact (Disque 6)",
+                    "en": "Impact (Slot 6)"
                 },
-                "value": "1,44 - 2,16+",
+                "value": "Optionnel",
                 "note": {
-                    "fr": "1,20 de base — fluidité des Répliques améliorées à 40 d'Énergie",
-                    "en": "1.20 base — smooth enhanced Aftershocks at 40 Energy"
+                    "fr": "Idéal uniquement si tu atteins déjà 26 000 PV initiaux sans PV % en 6",
+                    "en": "Ideal only if you already reach 26,000 initial HP without HP% on slot 6"
                 }
             },
             {
                 "label": {
-                    "fr": "Taux CRIT",
-                    "en": "CRIT Rate"
+                    "fr": "ATQ / CRIT",
+                    "en": "ATK / CRIT"
                 },
-                "value": "50 %+",
+                "value": "Inutiles",
                 "note": {
-                    "fr": "Optionnel une fois les 26 000 PV atteints",
-                    "en": "Optional once the 26,000 HP cap is reached"
+                    "fr": "Robin n'inflige ni dégâts ni confusion notables : ne cherche que des PV % et PV plats",
+                    "en": "Robin deals negligible DMG and Daze: focus strictly on HP% and Flat HP"
                 }
             }
         ],
@@ -14334,8 +14334,8 @@
                 "set1Name": "4pc Bunny in Wonderland",
                 "set2Name": "+ 2pc Yunkui Tales",
                 "note": {
-                    "fr": "Le meilleur set de soutien de Robin : il cumule +20 % de PV au total (via les deux effets 2-pièces) pour atteindre facilement les 26 000 PV initiaux, tout en octroyant jusqu'à +18 % de DGT à toute l'équipe pendant 25 s grâce à son Attaque spéciale EX et ses Soutiens défensifs.",
-                    "en": "Robin's best support set: combines +20% total HP (across both 2pc effects) to easily hit the 26,000 Initial HP threshold, while granting up to +18% squad DMG for 25s via her EX Special Attack and Defensive Assists."
+                    "fr": "Le meilleur build de Robin (et offert directement en jeu en la récupérant) : il cumule les bonus de PV % pour atteindre les 26 000 PV initiaux tout en boostant les dégâts de toute l'escouade.",
+                    "en": "Robin's best build (and gifted for free upon claiming her): stacks HP% to help reach the 26,000 initial HP threshold while buffing squad damage."
                 }
             },
             {
@@ -14344,26 +14344,26 @@
                     "en": "Energy Alternative"
                 },
                 "set1": "Bunny_in_Wonderland",
-                "set2": "Swing_Jazz",
+                "set2": "Moonlight_Lullaby",
                 "set1Name": "4pc Bunny in Wonderland",
-                "set2Name": "+ 2pc Swing Jazz / Moonlight Lullaby",
+                "set2Name": "+ 2pc Moonlight Lullaby / Swing Jazz",
                 "note": {
-                    "fr": "Excellente alternative si tu atteins déjà les 26 000 PV grâce à son moteur signature : les +20 % de Récupération d'énergie assurent un déclenchement régulier de ses Répliques (Aftershocks) améliorées hors terrain à 40 d'Énergie.",
-                    "en": "Great alternative if you already hit 26,000 HP with her signature W-Engine: +20% Energy Regen ensures steady off-field enhanced Aftershock triggers at 40 Energy."
+                    "fr": "Option viable uniquement si tu dépasses déjà les 26 000 PV initiaux sans 2pc Yunkui Tales : les +20 % de Récupération d'énergie (fonctionne aussi avec 2pc Swing Jazz) fluidifient ses frappes EX hors terrain.",
+                    "en": "Viable only if you already hit 26,000 initial HP without 2pc Yunkui Tales: +20% Energy Regen (2pc Swing Jazz also works) smooths out her off-field EX triggers."
                 }
             },
             {
                 "tag": {
-                    "fr": "Alternative Buff Ultime",
-                    "en": "Ultimate Buff Alternative"
+                    "fr": "Alternative Confusion",
+                    "en": "Daze Alternative"
                 },
-                "set1": "Swing_Jazz",
-                "set2": "Bunny_in_Wonderland",
-                "set1Name": "4pc Swing Jazz",
-                "set2Name": "+ 2pc Bunny in Wonderland / Yunkui Tales",
+                "set1": "Bunny_in_Wonderland",
+                "set2": "Shockstar_Disco",
+                "set1Name": "4pc Bunny in Wonderland",
+                "set2Name": "+ 2pc Shockstar Disco / King of the Summit",
                 "note": {
-                    "fr": "Option viable dans les équipes axées sur les fenêtres d'étourdissement (Stun), sachant que Robin démarre le combat avec 3 000 Décibels et confère +15 % de DGT d'escouade pendant 12 s après un Enchaînement ou un Ultime.",
-                    "en": "Viable option in Stun-focused teams, as Robin starts combat with 3,000 Decibels and grants +15% squad DMG for 12s after a Chain Attack or Ultimate."
+                    "fr": "Uniquement si ton cap de 26 000 PV est déjà sécurisé et que tu veux gratter un peu de Confusion supplémentaire sur ses déclenchements.",
+                    "en": "Only if your 26,000 HP cap is already secured and you want a small amount of extra Daze."
                 }
             }
         ],
@@ -14375,17 +14375,17 @@
             },
             {
                 "name": "Assist",
-                "level": "11",
+                "level": "1",
                 "icon": "Assist.webp"
             },
             {
                 "name": "Ult",
-                "level": "11",
+                "level": "1",
                 "icon": "Ultime.webp"
             },
             {
                 "name": "Basic",
-                "level": "7",
+                "level": "1",
                 "icon": "Attaque_basic.webp"
             },
             {
@@ -14399,22 +14399,22 @@
                 {
                     "slot": "6",
                     "label": {
-                        "fr": "PV % > Réc. d'énergie (dès 26 000 PV sécurisés)",
-                        "en": "HP % > Energy Regen (once 26,000 HP is secured)"
+                        "fr": "PV % (recommandé) > Impact % (si 26 000 PV atteints)",
+                        "en": "HP % (recommended) > Impact % (if 26,000 HP reached)"
                     }
                 },
                 {
                     "slot": "5",
                     "label": {
-                        "fr": "PV % > DGT Éther %",
-                        "en": "HP % > Ether DMG %"
+                        "fr": "PV %",
+                        "en": "HP %"
                     }
                 },
                 {
                     "slot": "4",
                     "label": {
-                        "fr": "PV % > Taux CRIT",
-                        "en": "HP % > CRIT Rate"
+                        "fr": "PV %",
+                        "en": "HP %"
                     }
                 }
             ],
@@ -14435,15 +14435,8 @@
                 },
                 {
                     "label": {
-                        "fr": "Taux CRIT",
-                        "en": "CRIT Rate"
-                    },
-                    "highlight": false
-                },
-                {
-                    "label": {
-                        "fr": "DGT CRIT / ATQ %",
-                        "en": "CRIT DMG / ATK %"
+                        "fr": "Toutes les autres stats sont inutiles",
+                        "en": "Any other substat doesn't matter"
                     },
                     "highlight": false
                 }
@@ -14460,24 +14453,24 @@
             },
             {
                 "tag": {
-                    "fr": "Alternative S",
-                    "en": "S-Rank Alternative"
-                },
-                "name": "Half-Sugar Bunny",
-                "img": "W-Engine_Half-Sugar_Bunny.webp"
-            },
-            {
-                "tag": {
-                    "fr": "Alternative S",
-                    "en": "S-Rank Alternative"
+                    "fr": "Alternative S (91,7 % • +Stun)",
+                    "en": "S-Rank Alt (91.7% • +Daze)"
                 },
                 "name": "Tusks of Fury",
                 "img": "W-Engine_Tusks_of_Fury.webp"
             },
             {
                 "tag": {
-                    "fr": "Alternative F2P (A)",
-                    "en": "F2P Alternative (A)"
+                    "fr": "Alternative S (84,9 %)",
+                    "en": "S-Rank Alt (84.9%)"
+                },
+                "name": "Half-Sugar Bunny",
+                "img": "W-Engine_Half-Sugar_Bunny.webp"
+            },
+            {
+                "tag": {
+                    "fr": "F2P Craftable R5 (84,7 %)",
+                    "en": "F2P Craftable R5 (84.7%)"
                 },
                 "name": "Original Transmorpher",
                 "img": "W-Engine_Original_Transmorpher.webp"
@@ -14511,8 +14504,8 @@
             {
                 "name": "TEAM 02",
                 "tag": {
-                    "fr": "Hypercarry Armure",
-                    "en": "Armorer Hypercarry"
+                    "fr": "Hypercarry Claret",
+                    "en": "Claret Hypercarry"
                 },
                 "members": [
                     {
@@ -14521,9 +14514,9 @@
                         "initial": "C"
                     },
                     {
-                        "img": "Roxy.webp",
-                        "color": "#4da2f8",
-                        "initial": "R"
+                        "img": "Norma.webp",
+                        "color": "#e8a838",
+                        "initial": "N"
                     },
                     {
                         "img": "Robin.webp",
@@ -14535,19 +14528,19 @@
             {
                 "name": "TEAM 03",
                 "tag": {
-                    "fr": "Polyvalence Stun",
-                    "en": "Stun Versatility"
+                    "fr": "Double Armurier",
+                    "en": "Double Armorer"
                 },
                 "members": [
                     {
-                        "img": "Severian.webp",
-                        "color": "#4da2f8",
+                        "img": "Sunbringer.webp",
+                        "color": "#38bdf8",
                         "initial": "S"
                     },
                     {
-                        "img": "Roxy.webp",
-                        "color": "#4da2f8",
-                        "initial": "R"
+                        "img": "Claret.webp",
+                        "color": "#3182eb",
+                        "initial": "C"
                     },
                     {
                         "img": "Robin.webp",
@@ -14559,19 +14552,19 @@
             {
                 "name": "TEAM 04",
                 "tag": {
-                    "fr": "F2P",
-                    "en": "F2P"
+                    "fr": "Double Soutien (Rina M1)",
+                    "en": "Double Support (M1 Rina)"
                 },
                 "members": [
                     {
-                        "img": "Billy.webp",
-                        "color": "#e8a838",
-                        "initial": "B"
+                        "img": "Sunbringer.webp",
+                        "color": "#38bdf8",
+                        "initial": "S"
                     },
                     {
-                        "img": "Anby.webp",
+                        "img": "Rina.webp",
                         "color": "#3182eb",
-                        "initial": "A"
+                        "initial": "R"
                     },
                     {
                         "img": "Robin.webp",
