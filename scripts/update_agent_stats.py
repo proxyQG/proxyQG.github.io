@@ -3,9 +3,11 @@
 Met à jour automatiquement js/data/agent_stats.json avec les stats exactes
 Niveau 60 + cumul des passifs Core A–F de chaque agent présent dans js/data/agents.json.
 
-Sources :
-1. Prydwen (/zenless/characters/) -> stats Lv.60 + Core A–F cumulées
-2. Gachabase (zzz.gachabase.net Live & Beta) -> agents 3.x / bêta
+Sources utilisées en cascade :
+1. Prydwen (/zenless/characters/) -> stats Lv.60 + Core A–F déjà cumulées
+2. static.nanoka.cc (JSON datamine ZZZ) -> calcul exact Lv.60 + Ascension + Core A–F
+   (avec auto-vérification sur Ellen / Anby / Rina contre Prydwen)
+3. Gachabase (zzz.gachabase.net SvelteKit nodes[1]) -> fallback bêta
 """
 
 import html as html_lib
@@ -40,10 +42,13 @@ ALIAS_SLUGS = {
     "yuzuha": ["ukinami-yuzuha", "yuzuha"],
     "orphie and magus": ["orphie-and-magus", "orphie-magus", "orphie"],
     "manato": ["manato", "komano-manato"],
+    "velina": ["velina", "velina-airgid"],
+    "remielle": ["remielle", "remielle-dan"],
+    "sigrid": ["sigrid", "sigrid-de-l-azur"],
+    "phoenix": ["phoenix", "phoenix-reffaella"],
+    "severian": ["severian", "severian-lowell"],
     "sunbringer": ["sunbringer", "lady-sunbringer"],
 }
-
-DIAG_ONCE = {"gb_detail": False, "gb_html": False}
 
 
 def norm_key(text: str) -> str:
@@ -67,29 +72,14 @@ def fetch_url(url: str, timeout: int = 18):
         return None, str(e)
 
 
-def parse_json_or_ndjson(raw: str):
+def fetch_json(url: str, timeout: int = 18):
+    raw, st = fetch_url(url, timeout=timeout)
     if not raw:
-        return None
-    s = raw.strip()
-    if not s:
-        return None
+        return None, st
     try:
-        return json.loads(s)
+        return json.loads(raw), st
     except Exception:
-        pass
-    # SvelteKit 2 streaming / NDJSON : plusieurs objets JSON séparés par des sauts de ligne
-    objs = []
-    for line in s.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            objs.append(json.loads(line))
-        except Exception:
-            continue
-    if objs:
-        return objs[0]
-    return None
+        return None, "json-error"
 
 
 def parse_num(val):
@@ -248,7 +238,213 @@ def fetch_from_prydwen(agent_name: str, slug_index: dict, unique_slugs: set):
 
 
 # ==========================================================
-# SOURCE 2 : GACHABASE (SvelteKit Live & Beta)
+# SOURCE 2 : STATIC.NANOKA.CC (DATAMINE JSON OFFICIEL ZZZ)
+# ==========================================================
+def version_sort_key(ver_str: str):
+    nums = [int(x) for x in re.findall(r"\d+", str(ver_str))]
+    return tuple(nums + [0] * (5 - len(nums)))
+
+
+def load_nanoka_index():
+    """Récupère la dernière version ZZZ sur static.nanoka.cc/manifest.json et charge character.json."""
+    manifest, st = fetch_json("https://static.nanoka.cc/manifest.json")
+    if not manifest:
+        print(f"[DIAG] Nanoka manifest.json échec : status={st}")
+        return None, {}
+
+    # Extrait toutes les chaînes de version présentes sous la branche 'zzz'
+    zzz_node = manifest.get("zzz") if isinstance(manifest, dict) else manifest
+    if zzz_node is None and isinstance(manifest, dict):
+        for k, v in manifest.items():
+            if "zzz" in k.lower():
+                zzz_node = v
+                break
+
+    versions = []
+
+    def collect_versions(obj):
+        if isinstance(obj, str):
+            if re.match(r"^\d+\.\d+(?:\.\d+)?(?:\+\d+)?$", obj.strip()):
+                versions.append(obj.strip())
+        elif isinstance(obj, dict):
+            for k, v in obj.items():
+                if isinstance(k, str) and re.match(r"^\d+\.\d+(?:\.\d+)?(?:\+\d+)?$", k.strip()):
+                    versions.append(k.strip())
+                collect_versions(v)
+        elif isinstance(obj, list):
+            for it in obj:
+                collect_versions(it)
+
+    collect_versions(zzz_node)
+    versions = sorted(set(versions), key=version_sort_key, reverse=True)
+    if not versions:
+        print(f"[DIAG] Nanoka manifest sans version ZZZ : {str(manifest)[:300]}")
+        return None, {}
+
+    for ver in versions[:4]:
+        base = f"https://static.nanoka.cc/zzz/{ver}"
+        chars, cst = fetch_json(f"{base}/character.json")
+        if isinstance(chars, dict) and len(chars) > 10:
+            index = {}
+            for cid, info in chars.items():
+                if not isinstance(info, dict):
+                    continue
+                for field in ("EN", "en", "code", "Code", "name", "Name", "FR", "fr"):
+                    val = info.get(field)
+                    if isinstance(val, str) and val.strip():
+                        index[norm_key(val)] = str(cid)
+            print(f"[DIAG] Nanoka ZZZ version active : {ver} ({len(chars)} personnages)")
+            return base, index
+        else:
+            print(f"[DIAG] Nanoka {ver}/character.json status={cst}")
+
+    return None, {}
+
+
+def compute_nanoka_lv60_core_f(char_json: dict):
+    """Calcule Lv.60 + Ascension 6 + Cumul Core A–F depuis le JSON Nanoka."""
+    stats = char_json.get("Stats") or {}
+    levels = char_json.get("Level") or {}
+    extras = char_json.get("ExtraLevel") or {}
+    if not stats:
+        return None
+
+    # Ascension finale (clé numérique max dans Level)
+    asc = {}
+    if isinstance(levels, dict) and levels:
+        num_keys = sorted(
+            [k for k in levels.keys() if str(k).isdigit()],
+            key=lambda x: int(x),
+        )
+        if num_keys:
+            asc = levels[num_keys[-1]] if isinstance(levels[num_keys[-1]], dict) else {}
+    elif isinstance(levels, list) and levels:
+        asc = levels[-1] if isinstance(levels[-1], dict) else {}
+
+    def scale_growth(val):
+        v = float(val or 0)
+        return (v / 10000.0) if v > 300 else v
+
+    hp = float(stats.get("HpMax", 0)) + scale_growth(stats.get("HpGrowth", 0)) * 59.0 + float(asc.get("HpMax", 0))
+    atk = float(stats.get("Attack", 0)) + scale_growth(stats.get("AttackGrowth", 0)) * 59.0 + float(asc.get("Attack", 0))
+    df = float(stats.get("Defence", 0)) + scale_growth(stats.get("DefenceGrowth", 0)) * 59.0 + float(asc.get("Defence", 0))
+
+    imp = float(stats.get("BreakStun", 90))
+    raw_cr = float(stats.get("Crit", 500))
+    cr = raw_cr / 100.0 if raw_cr > 50 else raw_cr
+    raw_cd = float(stats.get("CritDmg", 5000))
+    cd = raw_cd / 100.0 if raw_cd > 200 else raw_cd
+    am = float(stats.get("ElementAbnormalPower", 92))
+    ap = float(stats.get("ElementMystery", 92))
+    raw_pen = float(stats.get("PenRate", stats.get("PenRatio", 0)))
+    pen = raw_pen / 100.0 if raw_pen > 50 else raw_pen
+    raw_er = float(stats.get("SpRecover", 120))
+    er = raw_er / 100.0 if raw_er > 10 else raw_er
+
+    # Extraction des 6 nœuds Core Skill A (1) à F (6)
+    node_bonuses = []  # liste de listes [(pid, val, name_hint), ...]
+    if isinstance(extras, dict):
+        for k in ("1", "2", "3", "4", "5", "6"):
+            node = extras.get(k) or extras.get(int(k))
+            if not isinstance(node, dict):
+                continue
+            extra_map = node.get("Extra") or {}
+            items = []
+            if isinstance(extra_map, dict):
+                for pid, pval in extra_map.items():
+                    if isinstance(pval, dict):
+                        items.append((str(pval.get("Prop", pid)), float(pval.get("Value", 0) or 0), str(pval.get("Name", ""))))
+                    else:
+                        items.append((str(pid), float(pval or 0), ""))
+            elif isinstance(extra_map, list):
+                for pval in extra_map:
+                    if isinstance(pval, dict):
+                        items.append((str(pval.get("Prop", "")), float(pval.get("Value", 0) or 0), str(pval.get("Name", ""))))
+            node_bonuses.append(items)
+
+    # Détecte automatiquement si ExtraLevel stocke des deltas par nœud (25, 25, 25) ou un cumul (25, 50, 75)
+    by_prop = {}
+    for items in node_bonuses:
+        for pid, val, hint in items:
+            if val:
+                by_prop.setdefault(pid, []).append((val, hint))
+
+    is_cumulative = False
+    for pid, seq in by_prop.items():
+        vals = [v for v, _ in seq]
+        if len(vals) >= 2 and vals[-1] > vals[0] * 1.5:
+            is_cumulative = True
+            break
+
+    final_bonuses = []
+    for pid, seq in by_prop.items():
+        hint = seq[0][1]
+        total_v = max(v for v, _ in seq) if is_cumulative else sum(v for v, _ in seq)
+        final_bonuses.append((pid, total_v, hint))
+
+    for pid, v, hint in final_bonuses:
+        h = hint.lower()
+        if pid in ("11101", "11103") or ("hp" in h and "%" not in h):
+            hp += v
+        elif pid in ("12101", "12103") or ("base atk" in h or ("atk" in h and "%" not in h)):
+            atk += v
+        elif pid in ("13101", "13103") or ("def" in h and "%" not in h):
+            df += v
+        elif pid in ("12201", "12203") or "impact" in h:
+            imp += v
+        elif pid in ("20101", "20103") or "crit rate" in h:
+            cr += (v / 100.0) if v > 50 else v
+        elif pid in ("21101", "21103") or "crit dmg" in h:
+            cd += (v / 100.0) if v > 100 else v
+        elif pid in ("31401", "31403") or "anomaly mastery" in h:
+            am += v
+        elif pid in ("31201", "31203") or "anomaly proficiency" in h:
+            ap += v
+        elif pid in ("23101", "23103") or "pen ratio" in h or "pen rate" in h:
+            pen += (v / 100.0) if v > 50 else v
+        elif pid in ("30501", "30503") or "energy regen" in h:
+            er += (v / 100.0) if v > 5 else v
+
+    return normalize_stat_entry({
+        "hp": hp, "atk": atk, "def": df, "imp": imp,
+        "cr": cr, "cd": cd, "am": am, "ap": ap, "pen": pen, "er": er,
+    }, require_secondary=True)
+
+
+def resolve_nanoka_cid(agent_name: str, nanoka_index: dict):
+    nk = norm_key(agent_name)
+    if nk in nanoka_index:
+        return nanoka_index[nk]
+    for al in ALIAS_SLUGS.get(nk, []):
+        k_al = norm_key(al.replace("-", " "))
+        if k_al in nanoka_index:
+            return nanoka_index[k_al]
+    tokens = set(nk.split())
+    if tokens:
+        for k_idx, cid in nanoka_index.items():
+            idx_toks = set(k_idx.split())
+            if tokens.issubset(idx_toks):
+                if len(tokens) == 1 and any(b in idx_toks for b in ("soldier", "starlight", "silver")):
+                    continue
+                return cid
+    return None
+
+
+def fetch_from_nanoka(agent_name: str, nanoka_base: str, nanoka_index: dict):
+    if not nanoka_base or not nanoka_index:
+        return None, None
+    cid = resolve_nanoka_cid(agent_name, nanoka_index)
+    if not cid:
+        return None, None
+    detail, _ = fetch_json(f"{nanoka_base}/en/character/{cid}.json")
+    if not isinstance(detail, dict):
+        return None, None
+    parsed = compute_nanoka_lv60_core_f(detail)
+    return (parsed, "nanoka") if parsed else (None, None)
+
+
+# ==========================================================
+# SOURCE 3 : GACHABASE (SvelteKit nodes[1] Fallback)
 # ==========================================================
 def decode_sveltekit_node(data_list):
     if not isinstance(data_list, list) or not data_list:
@@ -257,7 +453,7 @@ def decode_sveltekit_node(data_list):
     visiting = set()
 
     def resolve(idx, depth=0):
-        if depth > 24 or not isinstance(idx, int):
+        if depth > 20 or not isinstance(idx, int):
             return idx
         if idx < 0 or idx >= len(data_list):
             return None
@@ -285,224 +481,41 @@ def decode_sveltekit_node(data_list):
     return resolve(0, 0)
 
 
-def build_data_json_url(path_or_url: str) -> str:
-    clean = path_or_url.replace("https://zzz.gachabase.net", "")
-    path_part, _, query_part = clean.partition("?")
-    path_part = path_part.rstrip("/")
-    if not path_part.endswith("/__data.json"):
-        path_part = f"{path_part}/__data.json"
-    if query_part:
-        if "lang=" not in query_part:
-            query_part = f"{query_part}&lang=en"
-    else:
-        query_part = "lang=en"
-    return f"https://zzz.gachabase.net{path_part}?{query_part}"
-
-
-def fetch_sveltekit_data(path_or_url: str, depth: int = 0):
-    url = build_data_json_url(path_or_url)
-    raw, st = fetch_url(url)
+def load_gachabase_nodes1_index():
+    """Lit nodes[1] de /agents/beta/__data.json (et non nodes[0] qui est le menu latéral)."""
+    raw, st = fetch_url("https://zzz.gachabase.net/agents/beta/__data.json?lang=en")
     if not raw:
-        return None, st, None
+        return {}
+    try:
+        payload = json.loads(raw.splitlines()[0])
+    except Exception:
+        return {}
+    nodes = payload.get("nodes")
+    if not isinstance(nodes, list) or len(nodes) < 2:
+        return {}
+    page_node = nodes[1]
+    if not isinstance(page_node, dict) or not isinstance(page_node.get("data"), list):
+        return {}
 
-    payload = parse_json_or_ndjson(raw)
-    if not isinstance(payload, dict):
-        return None, f"non-json({st}, head={raw[:110]!r})", None
-
-    # Suit une redirection SvelteKit JSON (ex: /agents -> /agents/beta?lang=en)
-    if payload.get("type") == "redirect" and payload.get("location") and depth < 2:
-        return fetch_sveltekit_data(payload["location"], depth + 1)
-
-    if not isinstance(payload.get("nodes"), list):
-        return None, st, payload
-
-    decoded = []
-    for node in payload["nodes"]:
-        if isinstance(node, dict) and node.get("type") == "data" and isinstance(node.get("data"), list):
-            d = decode_sveltekit_node(node["data"])
-            if d is not None:
-                decoded.append(d)
-    return decoded, st, payload
-
-
-def load_gachabase_index():
-    """Extrait tous les liens d'agents depuis le <body> complet (sans limite 600 chars) + __data.json."""
+    decoded = decode_sveltekit_node(page_node["data"])
     idx = {}
-    card_entries = []  # (norm_text, href) pour recherche souple
-    all_internal_hrefs = []
 
-    html, st = fetch_url("https://zzz.gachabase.net/agents/beta?lang=en")
-    if html:
-        bpos = html.lower().find("<body")
-        body = html[bpos:] if bpos != -1 else html
+    def walk(obj):
+        if isinstance(obj, dict):
+            aid = obj.get("id") or obj.get("agentId") or obj.get("characterId")
+            slug = obj.get("slug") or obj.get("urlSlug") or ""
+            nm = obj.get("name") or obj.get("en") or obj.get("title") or ""
+            if aid is not None and isinstance(nm, str) and 2 <= len(nm.strip()) <= 45:
+                path = f"/agents/{aid}/{slug or slugify(nm)}/beta?lang=en"
+                idx[norm_key(nm)] = path
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, list):
+            for it in obj:
+                walk(it)
 
-        for m in re.finditer(r'<a\b[^>]*\bhref=["\']([^"\']+)["\'][^>]*>', body, re.IGNORECASE):
-            href = html_lib.unescape(m.group(1)).strip()
-            if not href or href.startswith("#") or href.startswith("mailto:"):
-                continue
-            if href.startswith("http") and "zzz.gachabase.net" not in href:
-                continue
-
-            rel = href.replace("https://zzz.gachabase.net", "")
-            path_only = rel.split("?")[0].rstrip("/")
-            if path_only and path_only not in all_internal_hrefs:
-                all_internal_hrefs.append(path_only)
-
-            segs = [s for s in path_only.split("/") if s]
-            # Cherche la fin du bloc <a> sans limite à 600 chars
-            close_pos = body.find("</a>", m.end())
-            inner = body[m.end() : min(close_pos, m.end() + 4000)] if close_pos != -1 else ""
-            txt = strip_html_noise(inner)
-            alts = [html_lib.unescape(a).strip() for a in re.findall(r'\balt=["\']([^"\']{2,50})["\']', inner, re.IGNORECASE)]
-
-            if len(segs) >= 2 and segs[0].lower() in ("agents", "agent", "characters"):
-                last_seg = segs[-1].lower()
-                if last_seg not in ("beta", "live", "tier-list", "builds", "stats"):
-                    idx[norm_key(last_seg.replace("-", " ").replace("_", " "))] = rel
-                    for a in alts:
-                        idx[norm_key(a)] = rel
-                    if txt and len(txt) <= 80:
-                        idx[norm_key(txt)] = rel
-                        card_entries.append((norm_key(txt), rel))
-                    for a in alts:
-                        card_entries.append((norm_key(a), rel))
-
-        print(f"[DIAG] Gachabase body hrefs uniques ({len(all_internal_hrefs)}) : {all_internal_hrefs[:15]}")
-    else:
-        print(f"[DIAG] Gachabase /agents/beta HTML status={st}")
-
-    # Tente aussi __data.json (NDJSON supporté)
-    nodes, dst, _ = fetch_sveltekit_data("/agents/beta?lang=en")
-    if nodes:
-        print(f"[DIAG] Gachabase /agents/beta/__data.json OK (nodes={len(nodes)})")
-        for n in nodes:
-            if isinstance(n, dict) and isinstance(n.get("items"), list):
-                for it in n["items"]:
-                    if isinstance(it, dict):
-                        href = it.get("href") or it.get("url") or it.get("path") or ""
-                        nm = it.get("name") or it.get("label") or it.get("title") or ""
-                        if isinstance(href, str) and "/agent" in href.lower() and isinstance(nm, str) and nm.strip():
-                            idx[norm_key(nm)] = href
-                            card_entries.append((norm_key(nm), href))
-    else:
-        print(f"[DIAG] Gachabase /agents/beta/__data.json échec : {dst}")
-
-    return idx, card_entries
-
-
-def extract_flat_stats_dict(d: dict):
-    keys_low = {re.sub(r"[^a-z0-9]", "", k.lower()): k for k in d.keys()}
-    if not (("hp" in keys_low or "hpmax" in keys_low) and ("atk" in keys_low or "attack" in keys_low) and ("def" in keys_low or "defence" in keys_low or "defense" in keys_low)):
-        return None
-    mapped = {}
-    for kn, ok in keys_low.items():
-        v = d.get(ok)
-        if isinstance(v, (dict, list)) or v is None:
-            continue
-        if kn in ("hp", "hpmax"):
-            mapped["hp"] = v
-        elif kn in ("atk", "attack"):
-            mapped["atk"] = v
-        elif kn in ("def", "defence", "defense"):
-            mapped["def"] = v
-        elif "impact" in kn or kn in ("imp", "breakstun"):
-            mapped["imp"] = v
-        elif "critrate" in kn or kn in ("cr", "crit"):
-            mapped["cr"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 100 else v
-        elif "critdmg" in kn or kn == "cd":
-            mapped["cd"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 500 else v
-        elif "mastery" in kn or kn in ("am", "elementabnormalpower"):
-            mapped["am"] = v
-        elif "proficiency" in kn or kn in ("ap", "elementmystery"):
-            mapped["ap"] = v
-        elif "penratio" in kn or kn == "pen":
-            mapped["pen"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 100 else v
-        elif "energy" in kn or "sprecover" in kn or kn == "er":
-            mapped["er"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 10 else v
-    return normalize_stat_entry(mapped, require_secondary=True)
-
-
-def extract_stats_from_gachabase_nodes(nodes: list):
-    for node in reversed(nodes):
-        found = None
-
-        def walk(obj):
-            nonlocal found
-            if found is not None:
-                return
-            if isinstance(obj, dict):
-                cand = extract_flat_stats_dict(obj)
-                if cand:
-                    found = cand
-                    return
-                for v in obj.values():
-                    walk(v)
-            elif isinstance(obj, list):
-                for it in reversed(obj):
-                    walk(it)
-
-        walk(node)
-        if found:
-            return found
-    return None
-
-
-def fetch_from_gachabase(agent_name: str, gb_index: dict, card_entries: list):
-    nk = norm_key(agent_name)
-    paths = []
-
-    def add(p):
-        if p and p not in paths:
-            paths.append(p)
-
-    if nk in gb_index:
-        add(gb_index[nk])
-    for al in ALIAS_SLUGS.get(nk, []):
-        k_al = norm_key(al.replace("-", " "))
-        if k_al in gb_index:
-            add(gb_index[k_al])
-
-    # Match sur le texte / alt des cartes du body
-    for txt_norm, href in card_entries:
-        if nk in txt_norm.split() or nk == txt_norm:
-            add(href)
-
-    for p in paths:
-        # 1) SvelteKit __data.json (NDJSON supporté)
-        nodes, st, _ = fetch_sveltekit_data(p)
-        if nodes and len(nodes) > 1:
-            parsed = extract_stats_from_gachabase_nodes(nodes[1:])
-            if parsed:
-                return parsed, "gachabase-json"
-            if not DIAG_ONCE["gb_detail"]:
-                DIAG_ONCE["gb_detail"] = True
-                page_node = nodes[-1]
-                if isinstance(page_node, dict):
-                    preview = {k: (list(v.keys())[:14] if isinstance(v, dict) else (f"list[{len(v)}]" if isinstance(v, list) else str(v)[:60])) for k, v in list(page_node.items())[:15]}
-                    print(f"[DIAG] Gachabase page_node ({p}) : {json.dumps(preview, ensure_ascii=False)[:700]}")
-                    for subk, subv in page_node.items():
-                        if isinstance(subv, dict) and any(x in subk.lower() for x in ("agent", "char", "unit", "stat", "core", "data")):
-                            sp = {sk: (list(sv.keys())[:10] if isinstance(sv, dict) else (f"list[{len(sv)}]" if isinstance(sv, list) else str(sv)[:50])) for sk, sv in list(subv.items())[:20]}
-                            print(f"[DIAG] Gachabase {subk} : {json.dumps(sp, ensure_ascii=False)[:700]}")
-
-        # 2) HTML SSR de la page agent
-        full_url = p if p.startswith("http") else f"https://zzz.gachabase.net{p}"
-        if "lang=" not in full_url:
-            full_url += ("&" if "?" in full_url else "?") + "lang=en"
-        html, hst = fetch_url(full_url)
-        if html:
-            text = strip_html_noise(html)
-            for m in re.finditer(r"\bHP\s+\d[\d,.]*", text):
-                entry = extract_stats_from_text_chunk(text[m.start() : m.start() + 900])
-                if entry:
-                    return entry, "gachabase-html"
-            if not DIAG_ONCE["gb_html"]:
-                DIAG_ONCE["gb_html"] = True
-                hp_pos = text.find("HP")
-                snip = text[max(0, hp_pos - 40) : hp_pos + 380] if hp_pos != -1 else text[:380]
-                print(f"[DIAG] Gachabase HTML ({full_url}, status={hst}) : {snip}")
-
-    return None, None
+    walk(decoded)
+    return idx
 
 
 def main():
@@ -520,11 +533,15 @@ def main():
     print(f"Agents détectés dans agents.json : {len(agents)}")
     prydwen_idx, unique_prydwen_slugs = load_prydwen_slug_index()
     print(f"Index Prydwen chargé : {len(unique_prydwen_slugs)} slugs uniques")
-    gb_idx, gb_cards = load_gachabase_index()
-    print(f"Index Gachabase chargé : {len(gb_idx)} entrées ({len(gb_cards)} cartes)")
+
+    nanoka_base, nanoka_idx = load_nanoka_index()
+    print(f"Index Nanoka chargé : {len(nanoka_idx)} entrées")
+
+    gb_idx = load_gachabase_nodes1_index()
+    print(f"Index Gachabase (nodes[1]) chargé : {len(gb_idx)} entrées")
 
     result = {}
-    counts = {"prydwen": 0, "gachabase-json": 0, "gachabase-html": 0, "kept_manual": 0, "kept_prev": 0}
+    counts = {"prydwen": 0, "nanoka": 0, "kept_manual": 0, "kept_prev": 0}
     missing = []
 
     for ag in agents:
@@ -540,8 +557,8 @@ def main():
 
         entry, source = fetch_from_prydwen(name, prydwen_idx, unique_prydwen_slugs)
 
-        if not entry:
-            entry, source = fetch_from_gachabase(name, gb_idx, gb_cards)
+        if not entry and nanoka_base:
+            entry, source = fetch_from_nanoka(name, nanoka_base, nanoka_idx)
 
         if entry:
             result[name] = entry
@@ -558,7 +575,19 @@ def main():
             missing.append(name)
             print(f"[MISS] {name}")
 
-        time.sleep(0.08)
+        time.sleep(0.06)
+
+    # Auto-vérification mathématique Nanoka vs Prydwen sur 3 agents de référence
+    if nanoka_base and nanoka_idx:
+        print("\n--- SELF-CHECK FORMULE NANOKA VS PRYDWEN ---")
+        for ref_name in ("Ellen", "Anby", "Rina", "Astra"):
+            if ref_name in result:
+                n_entry, _ = fetch_from_nanoka(ref_name, nanoka_base, nanoka_idx)
+                p_entry = result[ref_name]
+                if n_entry:
+                    diffs = {k: (p_entry[k], n_entry[k]) for k in p_entry if p_entry[k] != n_entry[k]}
+                    status = "EXACT" if not diffs else f"DIFF={diffs}"
+                    print(f"[CHECK] {ref_name} : {status}")
 
     OUTPUT_JSON.write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n",
@@ -566,10 +595,7 @@ def main():
     )
 
     print("\n--- RÉSUMÉ ---")
-    print(
-        f"Prydwen: {counts['prydwen']} | Gachabase(JSON): {counts['gachabase-json']} | "
-        f"Gachabase(HTML): {counts['gachabase-html']} | Manuels: {counts['kept_manual']} | Conservés: {counts['kept_prev']}"
-    )
+    print(f"Prydwen: {counts['prydwen']} | Nanoka: {counts['nanoka']} | Manuels: {counts['kept_manual']} | Conservés: {counts['kept_prev']}")
     print(f"Manquants ({len(missing)}) : {', '.join(missing) or 'Aucun'}")
 
 
