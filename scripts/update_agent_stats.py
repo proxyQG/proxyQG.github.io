@@ -457,7 +457,7 @@ def compute_nanoka_lv60_core_f(char_json: dict, debug_name: str = ""):
 
     if res is None and debug_name:
         print(f"[DIAG] Nanoka ({debug_name}) calcul rejeté : hp={hp} atk={atk} def={df} | Stats keys={sorted(stats.keys())[:15]}")
-        if debug_name and not by_prop:
+    if debug_name and not by_prop:
         print(f"[DIAG] Nanoka ({debug_name}) ExtraLevel vide. Clés racine={sorted(char_json.keys())[:18]} | extras_type={type(extras).__name__}")
     return res
 
