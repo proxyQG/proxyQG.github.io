@@ -5,7 +5,7 @@ Niveau 60 + cumul des passifs Core A–F de chaque agent présent dans js/data/a
 
 Sources :
 1. Prydwen (/zenless/characters/) -> stats Lv.60 + Core A–F cumulées
-2. Gachabase (zzz.gachabase.net SvelteKit __data.json Live & Beta) -> agents 3.x / bêta
+2. Gachabase (zzz.gachabase.net SvelteKit Live & Beta) -> agents 3.x / bêta
 """
 
 import html as html_lib
@@ -43,7 +43,7 @@ ALIAS_SLUGS = {
     "sunbringer": ["sunbringer", "lady-sunbringer"],
 }
 
-DIAG_ONCE = {"prydwen_miss": False, "gb_detail": False}
+DIAG_ONCE = {"gb_detail": False}
 
 
 def norm_key(text: str) -> str:
@@ -83,7 +83,6 @@ def parse_num(val):
     if isinstance(val, (int, float)):
         return float(val)
     s = str(val).replace("\u00a0", "").replace(" ", "").replace("%", "").strip()
-    # Retire les virgules de milliers (ex: 10,328 -> 10328) sans casser les décimales (ex: 19,4 -> 19.4)
     s = re.sub(r"(\d),(\d{3})(?!\d)", r"\1\2", s)
     s = s.replace(",", ".")
     m = re.search(r"-?\d+(?:\.\d+)?", s)
@@ -132,9 +131,6 @@ def normalize_stat_entry(raw_stats: dict, require_secondary: bool = True):
     }
 
 
-# ==========================================================
-# SOURCE 1 : PRYDWEN (HTML)
-# ==========================================================
 STAT_TEXT_PATTERNS = {
     "hp": r"\bHP\s+(\d[\d,.]*)",
     "def": r"\bDEF\s+(\d[\d,.]*)",
@@ -158,6 +154,9 @@ def extract_stats_from_text_chunk(chunk: str):
     return normalize_stat_entry(raw, require_secondary=True)
 
 
+# ==========================================================
+# SOURCE 1 : PRYDWEN (HTML)
+# ==========================================================
 def load_prydwen_slug_index():
     idx = {}
     unique_slugs = set()
@@ -182,11 +181,9 @@ def load_prydwen_slug_index():
     return idx, unique_slugs
 
 
-def extract_prydwen_stats_from_html(html: str, slug_debug: str = ""):
+def extract_prydwen_stats_from_html(html: str):
     if not html:
         return None
-
-    # 1) Recherche prioritaire autour de "Stats at level 60"
     pos = html.find("Stats at level 60")
     if pos != -1:
         chunk = strip_html_noise(html[pos : pos + 45000])
@@ -196,20 +193,6 @@ def extract_prydwen_stats_from_html(html: str, slug_debug: str = ""):
         entry = extract_stats_from_text_chunk(chunk)
         if entry:
             return entry
-
-    # 2) Fallback : scanne tout le texte nettoyé sur chaque bloc contenant HP + ATK + DEF
-    full_text = strip_html_noise(html)
-    for m in re.finditer(r"\bHP\s+\d[\d,.]*", full_text):
-        seg = full_text[m.start() : m.start() + 700]
-        entry = extract_stats_from_text_chunk(seg)
-        if entry:
-            return entry
-
-    if not DIAG_ONCE["prydwen_miss"]:
-        DIAG_ONCE["prydwen_miss"] = True
-        idx_s = full_text.lower().find("stats")
-        snippet = full_text[max(0, idx_s - 40) : idx_s + 320] if idx_s != -1 else full_text[:320]
-        print(f"[DIAG] Prydwen snippet ({slug_debug}) : {snippet}")
     return None
 
 
@@ -243,24 +226,23 @@ def fetch_from_prydwen(agent_name: str, slug_index: dict, unique_slugs: set):
     for sl in resolve_prydwen_slugs(agent_name, slug_index, unique_slugs):
         html, _ = fetch_url(f"https://www.prydwen.gg/zenless/characters/{sl}")
         if html:
-            parsed = extract_prydwen_stats_from_html(html, sl)
+            parsed = extract_prydwen_stats_from_html(html)
             if parsed:
-                return parsed, "prydwen", sl
-    return None, None, None
+                return parsed, "prydwen"
+    return None, None
 
 
 # ==========================================================
-# SOURCE 2 : GACHABASE (SvelteKit __data.json Live & Beta)
+# SOURCE 2 : GACHABASE (SvelteKit Live & Beta)
 # ==========================================================
 def decode_sveltekit_node(data_list):
-    """Décode un tableau SvelteKit __data.json (format devalue)."""
     if not isinstance(data_list, list) or not data_list:
         return None
     cache = {}
     visiting = set()
 
     def resolve(idx, depth=0):
-        if depth > 14 or not isinstance(idx, int):
+        if depth > 24 or not isinstance(idx, int):
             return idx
         if idx < 0 or idx >= len(data_list):
             return None
@@ -288,146 +270,242 @@ def decode_sveltekit_node(data_list):
     return resolve(0, 0)
 
 
-def fetch_sveltekit_data(path: str):
-    """Appelle <path>/__data.json?lang=en et renvoie la liste des nodes décodés."""
-    clean = path.split("?")[0].rstrip("/")
-    url = f"https://zzz.gachabase.net{clean}/__data.json?lang=en"
+def build_data_json_url(path_or_url: str) -> str:
+    clean = path_or_url.replace("https://zzz.gachabase.net", "")
+    path_part, _, query_part = clean.partition("?")
+    path_part = path_part.rstrip("/")
+    if not path_part.endswith("/__data.json"):
+        path_part = f"{path_part}/__data.json"
+    if query_part:
+        if "lang=" not in query_part:
+            query_part = f"{query_part}&lang=en"
+    else:
+        query_part = "lang=en"
+    return f"https://zzz.gachabase.net{path_part}?{query_part}"
+
+
+def fetch_sveltekit_data(path_or_url: str):
+    url = build_data_json_url(path_or_url)
     payload, st = fetch_json(url)
-    if not isinstance(payload, dict) or not isinstance(payload.get("nodes"), list):
-        return None, st
+    if not isinstance(payload, dict):
+        return None, st, None
+    if not isinstance(payload.get("nodes"), list):
+        return None, st, payload
     decoded = []
     for node in payload["nodes"]:
         if isinstance(node, dict) and node.get("type") == "data" and isinstance(node.get("data"), list):
             d = decode_sveltekit_node(node["data"])
             if d is not None:
                 decoded.append(d)
-    return decoded, st
+    return decoded, st, payload
 
 
 def load_gachabase_index():
-    """Récupère la liste des agents Live + Beta depuis les endpoints __data.json de Gachabase."""
+    """Récupère les vraies URLs des agents depuis le <body> HTML + la palette items SvelteKit."""
     idx = {}
-    sample_logged = False
 
-    for path in ("/agents/beta", "/agents"):
-        nodes, st = fetch_sveltekit_data(path)
-        if not nodes:
-            print(f"[DIAG] Gachabase {path}/__data.json status={st}")
+    # 1) Analyse des liens du <body> de /agents/beta?lang=en et /agents?lang=en
+    body_sample_links = []
+    for list_url in (
+        "https://zzz.gachabase.net/agents/beta?lang=en",
+        "https://zzz.gachabase.net/agents?lang=en",
+    ):
+        html, st = fetch_url(list_url)
+        if not html:
             continue
+        bpos = html.lower().find("<body")
+        body = html[bpos:] if bpos != -1 else html
 
-        def walk(obj):
-            nonlocal sample_logged
-            if isinstance(obj, dict):
-                # Identifie un objet agent (id ou slug + nom)
-                ident = obj.get("slug") or obj.get("id") or obj.get("code")
-                names = [
-                    obj.get(k)
-                    for k in ("name", "en", "nameEn", "fullName", "codename", "codeName", "title")
-                    if isinstance(obj.get(k), str) and 2 <= len(obj.get(k).strip()) <= 45
-                ]
-                if ident is not None and names:
-                    ident_str = str(ident).strip("/")
-                    if not sample_logged:
-                        sample_logged = True
-                        print(f"[DIAG] Gachabase exemple objet ({path}) : keys={sorted(obj.keys())[:16]} id={ident_str} names={names[:2]}")
-                    for nm in names:
-                        idx[norm_key(nm)] = {"id": ident_str, "is_beta": "beta" in path, "raw": obj}
-                    idx[norm_key(ident_str.replace("-", " ").replace("_", " "))] = {"id": ident_str, "is_beta": "beta" in path, "raw": obj}
-                for v in obj.values():
-                    walk(v)
-            elif isinstance(obj, list):
-                for it in obj:
-                    walk(it)
+        # Capture tous les <a href="..."> dans le body
+        for m in re.finditer(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>([\s\S]{0,600}?)</a>', body, re.IGNORECASE):
+            href = html_lib.unescape(m.group(1)).strip()
+            if not href or href.startswith("#") or href.startswith("mailto:"):
+                continue
+            if href.startswith("http") and "zzz.gachabase.net" not in href:
+                continue
+            rel = href.replace("https://zzz.gachabase.net", "")
+            path_only = rel.split("?")[0].rstrip("/")
+            segs = [s for s in path_only.split("/") if s]
+            txt = strip_html_noise(m.group(2))
 
-        for n in nodes:
-            walk(n)
+            if len(body_sample_links) < 12 and ("agent" in path_only.lower() or "char" in path_only.lower()):
+                body_sample_links.append(f"{rel} ({txt[:24]})")
+
+            # Identifie les pages d'agents individuelles (ex: /agents/velina, /agents/beta/velina, /agents/1401)
+            if len(segs) >= 2 and segs[0].lower() in ("agents", "agent", "characters"):
+                last_seg = segs[-1].lower()
+                if last_seg not in ("beta", "live", "tier-list", "builds", "stats"):
+                    if txt and len(txt) <= 45:
+                        idx[norm_key(txt)] = rel
+                    idx[norm_key(last_seg.replace("-", " ").replace("_", " "))] = rel
+
+    if body_sample_links:
+        print(f"[DIAG] Gachabase body links : {body_sample_links[:8]}")
+
+    # 2) Inspecte aussi nodes[0]["items"] du root layout SvelteKit (catalogue global)
+    nodes, st, raw_p = fetch_sveltekit_data("/agents")
+    if not nodes:
+        if raw_p:
+            print(f"[DIAG] Gachabase /agents/__data.json payload : {str(raw_p)[:220]}")
+        nodes, _, _ = fetch_sveltekit_data("/")
+
+    if nodes and isinstance(nodes[0], dict) and isinstance(nodes[0].get("items"), list):
+        items = nodes[0]["items"]
+        print(f"[DIAG] Gachabase layout items : {len(items)} | exemple={str(items[:3])[:260]}")
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            href = it.get("href") or it.get("url") or it.get("path") or ""
+            nm = it.get("name") or it.get("label") or it.get("title") or ""
+            if isinstance(href, str) and "agent" in href.lower() and isinstance(nm, str) and nm.strip():
+                idx[norm_key(nm)] = href
+                last = href.split("?")[0].rstrip("/").split("/")[-1]
+                if last and last.lower() not in ("agents", "beta"):
+                    idx[norm_key(last.replace("-", " ").replace("_", " "))] = href
 
     return idx
 
 
-def compute_core_datamine_stats(node_obj):
-    """Tente de calculer les stats Lv.60 + Core A–F si l'objet suit le format datamine ZZZ."""
-    best = None
+def compute_hakush_style_stats(obj: dict):
+    """Calcule Lv.60 + Core A–F si Gachabase expose les courbes brutes (base + growth + ascensions + core)."""
+    stats = obj.get("Stats") or obj.get("stats") or obj.get("baseStats")
+    if not isinstance(stats, dict):
+        return None
+    if not any(k in stats for k in ("HpMax", "hp", "HP")):
+        return None
 
-    def walk(obj):
-        nonlocal best
-        if best is not None:
-            return
-        if isinstance(obj, dict):
-            # Format 1 : stats déjà calculées dans un dict plat (hp, atk, def, ...)
-            keys_low = {re.sub(r"[^a-z0-9]", "", k.lower()): k for k in obj.keys()}
-            if ("hp" in keys_low or "hpmax" in keys_low) and ("atk" in keys_low or "attack" in keys_low) and ("def" in keys_low or "defence" in keys_low or "defense" in keys_low):
-                mapped = {}
-                for kn, ok in keys_low.items():
-                    v = obj.get(ok)
-                    if isinstance(v, (dict, list)) or v is None:
-                        continue
-                    if kn in ("hp", "hpmax"):
-                        mapped["hp"] = v
-                    elif kn in ("atk", "attack"):
-                        mapped["atk"] = v
-                    elif kn in ("def", "defence", "defense"):
-                        mapped["def"] = v
-                    elif "impact" in kn or kn in ("imp", "breakstun"):
-                        mapped["imp"] = v
-                    elif "critrate" in kn or kn in ("cr", "crit"):
-                        mapped["cr"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 100 else v
-                    elif "critdmg" in kn or kn == "cd":
-                        mapped["cd"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 500 else v
-                    elif "mastery" in kn or kn in ("am", "elementabnormalpower"):
-                        mapped["am"] = v
-                    elif "proficiency" in kn or kn in ("ap", "elementmystery"):
-                        mapped["ap"] = v
-                    elif "penratio" in kn or kn == "pen":
-                        mapped["pen"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 100 else v
-                    elif "energy" in kn or "sprecover" in kn or kn == "er":
-                        mapped["er"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 10 else v
-                cand = normalize_stat_entry(mapped, require_secondary=True)
+    # Format plat déjà au Lv.60 ?
+    flat_cand = extract_flat_stats_dict(stats)
+    if flat_cand:
+        return flat_cand
+    return None
+
+
+def extract_flat_stats_dict(d: dict):
+    keys_low = {re.sub(r"[^a-z0-9]", "", k.lower()): k for k in d.keys()}
+    if not (("hp" in keys_low or "hpmax" in keys_low) and ("atk" in keys_low or "attack" in keys_low) and ("def" in keys_low or "defence" in keys_low or "defense" in keys_low)):
+        return None
+    mapped = {}
+    for kn, ok in keys_low.items():
+        v = d.get(ok)
+        if isinstance(v, (dict, list)) or v is None:
+            continue
+        if kn in ("hp", "hpmax"):
+            mapped["hp"] = v
+        elif kn in ("atk", "attack"):
+            mapped["atk"] = v
+        elif kn in ("def", "defence", "defense"):
+            mapped["def"] = v
+        elif "impact" in kn or kn in ("imp", "breakstun"):
+            mapped["imp"] = v
+        elif "critrate" in kn or kn in ("cr", "crit"):
+            mapped["cr"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 100 else v
+        elif "critdmg" in kn or kn == "cd":
+            mapped["cd"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 500 else v
+        elif "mastery" in kn or kn in ("am", "elementabnormalpower"):
+            mapped["am"] = v
+        elif "proficiency" in kn or kn in ("ap", "elementmystery"):
+            mapped["ap"] = v
+        elif "penratio" in kn or kn == "pen":
+            mapped["pen"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 100 else v
+        elif "energy" in kn or "sprecover" in kn or kn == "er":
+            mapped["er"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 10 else v
+    return normalize_stat_entry(mapped, require_secondary=True)
+
+
+def extract_stats_from_gachabase_nodes(nodes: list):
+    """Parcourt les nodes SvelteKit (en partant du dernier = données de la page)."""
+    for node in reversed(nodes):
+        found = None
+
+        def walk(obj):
+            nonlocal found
+            if found is not None:
+                return
+            if isinstance(obj, dict):
+                cand = extract_flat_stats_dict(obj)
                 if cand:
-                    best = cand
+                    found = cand
                     return
+                for v in obj.values():
+                    walk(v)
+            elif isinstance(obj, list):
+                # Si c'est un tableau de stats par niveau (0..60), on inspecte la fin d'abord
+                for it in reversed(obj):
+                    walk(it)
 
-            for v in obj.values():
-                walk(v)
-        elif isinstance(obj, list):
-            for it in obj:
-                walk(it)
-
-    walk(node_obj)
-    return best
+        walk(node)
+        if found:
+            return found
+    return None
 
 
 def fetch_from_gachabase(agent_name: str, gb_index: dict):
     nk = norm_key(agent_name)
-    candidates = []
+    paths = []
+
+    def add(p):
+        if p and p not in paths:
+            paths.append(p)
+
     if nk in gb_index:
-        candidates.append(gb_index[nk])
+        add(gb_index[nk])
     for al in ALIAS_SLUGS.get(nk, []):
         k_al = norm_key(al.replace("-", " "))
-        if k_al in gb_index and gb_index[k_al] not in candidates:
-            candidates.append(gb_index[k_al])
+        if k_al in gb_index:
+            add(gb_index[k_al])
 
-    # Fallback slug direct si index vide
-    if not candidates:
-        candidates.append({"id": slugify(agent_name), "is_beta": True, "raw": None})
+    # Match partiel sur l'index Gachabase (ex: "remielle" dans "remielle ...")
+    for k_idx, p in gb_index.items():
+        if nk in k_idx.split():
+            add(p)
 
-    for info in candidates:
-        ident = info["id"]
-        paths = [f"/agents/{ident}", f"/agents/beta/{ident}"] if not info["is_beta"] else [f"/agents/beta/{ident}", f"/agents/{ident}"]
-        for p in paths:
-            nodes, st = fetch_sveltekit_data(p)
-            if nodes:
-                parsed = compute_core_datamine_stats(nodes)
-                if parsed:
-                    return parsed, "gachabase"
-                if not DIAG_ONCE["gb_detail"]:
-                    DIAG_ONCE["gb_detail"] = True
-                    # Affiche un aperçu compact des clés du JSON détail Gachabase pour calibrage exact
-                    summary = []
-                    for n in nodes:
-                        if isinstance(n, dict):
-                            summary.append({k: (list(v.keys())[:10] if isinstance(v, dict) else type(v).__name__) for k, v in list(n.items())[:10]})
-                    print(f"[DIAG] Gachabase détail ({p}, status={st}) : {json.dumps(summary, ensure_ascii=False)[:450]}")
+    if not paths:
+        add(f"/agents/{slugify(agent_name)}?lang=en")
+
+    for p in paths:
+        # 1) Tentative SvelteKit __data.json
+        nodes, st, _ = fetch_sveltekit_data(p)
+        if nodes and len(nodes) > 1:
+            parsed = extract_stats_from_gachabase_nodes(nodes[1:])
+            if parsed:
+                return parsed, "gachabase-json"
+            if not DIAG_ONCE["gb_detail"]:
+                DIAG_ONCE["gb_detail"] = True
+                page_node = nodes[-1]
+                if isinstance(page_node, dict):
+                    preview = {}
+                    for k, v in list(page_node.items())[:12]:
+                        if isinstance(v, dict):
+                            preview[k] = list(v.keys())[:15]
+                        elif isinstance(v, list):
+                            preview[k] = f"list[{len(v)}]: {str(v[:1])[:120]}"
+                        else:
+                            preview[k] = str(v)[:80]
+                    print(f"[DIAG] Gachabase page_node ({p}, nodes={len(nodes)}) : {json.dumps(preview, ensure_ascii=False)[:650]}")
+                    # Si un sous-objet 'agent' / 'character' existe, affiche aussi ses clés
+                    for subk in ("agent", "character", "unit", "data", "item"):
+                        if isinstance(page_node.get(subk), dict):
+                            sub = page_node[subk]
+                            sub_prev = {sk: (list(sv.keys())[:10] if isinstance(sv, dict) else (f"list[{len(sv)}]" if isinstance(sv, list) else str(sv)[:50])) for sk, sv in list(sub.items())[:20]}
+                            print(f"[DIAG] Gachabase {subk} keys : {json.dumps(sub_prev, ensure_ascii=False)[:650]}")
+
+        # 2) Tentative HTML SSR
+        full_url = p if p.startswith("http") else f"https://zzz.gachabase.net{p}"
+        if "lang=" not in full_url:
+            full_url += ("&" if "?" in full_url else "?") + "lang=en"
+        html, hst = fetch_url(full_url)
+        if html:
+            text = strip_html_noise(html)
+            for m in re.finditer(r"\bHP\s+\d[\d,.]*", text):
+                entry = extract_stats_from_text_chunk(text[m.start() : m.start() + 700])
+                if entry:
+                    return entry, "gachabase-html"
+            if not DIAG_ONCE["gb_detail"]:
+                DIAG_ONCE["gb_detail"] = True
+                hp_pos = text.find("HP")
+                snip = text[max(0, hp_pos - 40) : hp_pos + 320] if hp_pos != -1 else text[:320]
+                print(f"[DIAG] Gachabase HTML ({full_url}, status={hst}) : {snip}")
 
     return None, None
 
@@ -451,7 +529,7 @@ def main():
     print(f"Index Gachabase chargé : {len(gb_idx)} entrées")
 
     result = {}
-    counts = {"prydwen": 0, "gachabase": 0, "kept_manual": 0, "kept_prev": 0}
+    counts = {"prydwen": 0, "gachabase-json": 0, "gachabase-html": 0, "kept_manual": 0, "kept_prev": 0}
     missing = []
 
     for ag in agents:
@@ -465,7 +543,7 @@ def main():
             counts["kept_manual"] += 1
             continue
 
-        entry, source, _ = fetch_from_prydwen(name, prydwen_idx, unique_prydwen_slugs)
+        entry, source = fetch_from_prydwen(name, prydwen_idx, unique_prydwen_slugs)
 
         if not entry:
             entry, source = fetch_from_gachabase(name, gb_idx)
@@ -493,7 +571,10 @@ def main():
     )
 
     print("\n--- RÉSUMÉ ---")
-    print(f"Prydwen: {counts['prydwen']} | Gachabase: {counts['gachabase']} | Manuels: {counts['kept_manual']} | Conservés: {counts['kept_prev']}")
+    print(
+        f"Prydwen: {counts['prydwen']} | Gachabase(JSON): {counts['gachabase-json']} | "
+        f"Gachabase(HTML): {counts['gachabase-html']} | Manuels: {counts['kept_manual']} | Conservés: {counts['kept_prev']}"
+    )
     print(f"Manquants ({len(missing)}) : {', '.join(missing) or 'Aucun'}")
 
 
