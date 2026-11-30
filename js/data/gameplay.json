@@ -141,5 +141,124 @@
         "highlight": true
       }
     ]
+  },
+  "Robin": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • DÉBUT DE COMBAT", "en": "01 • FIGHT OPENER" },
+        "title": { "fr": "Lancez son Ultime", "en": "Cast Her Ultimate" },
+        "desc": {
+          "fr": "Avec un allié Armurier ou Confusion, Robin démarre directement à 3 000 décibels. Lancez son Ultime tout de suite pour allumer le petit point lumineux à côté de sa jauge (+25 % de DÉF en plus sur son concert).",
+          "en": "With an Armorer or Stun ally, Robin starts at 3,000 Decibels. Pop her Ultimate immediately to fill the Accent Beat dot next to her bar (+25% extra DEF on her concerto)."
+        }
+      },
+      {
+        "badge": { "fr": "02 • HORS TERRAIN (80 S)", "en": "02 • OFF-FIELD (80S)" },
+        "title": { "fr": "Laissez-la en coulisses", "en": "Leave Her Off-Field" },
+        "desc": {
+          "fr": "Dès que vous changez de personnage, elle reste inactive en arrière-plan pendant 80 s : bouclier, +20 % DGT, jusqu'à +1 000 DÉF pour les DPS Armuriers et +800 ATQ pour vos agents Confusion.",
+          "en": "As soon as you swap out, she stays off-field for 80s granting shields, +20% DMG, up to +1,000 combat DEF for Armorer DPS, and +800 combat ATK for Stun allies."
+        }
+      },
+      {
+        "badge": { "fr": "03 • RELANCE (CRAN 120)", "en": "03 • REFRESH (120 NOTCH)" },
+        "title": { "fr": "Basculez toutes les 80 s", "en": "Swap In Every 80s" },
+        "desc": {
+          "fr": "Sa barre sous les PV se remplit toute seule pendant que vous attaquez. Dès qu'elle dépasse le cran 120, passez sur Robin puis repartez aussitôt : son Entrée recharge le bouclier, le point lumineux et 80 nouvelles secondes.",
+          "en": "The bar under her HP fills automatically as you attack. Once past the 120 notch, switch into Robin and immediately swap back out to refresh her shield, Accent Beat, and another 80s."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "ULTRA SIMPLE • HORS TERRAIN", "en": "ULTRA SIMPLE • OFF-FIELD" },
+      "title": { "fr": "Rotation complète en 4 étapes", "en": "Simple 4-Step Rotation" },
+      "steps": [
+        {
+          "phase": { "fr": "OUVERTURE", "en": "OPENER" },
+          "short": { "fr": "Ultime immédiat", "en": "Immediate Ultimate" },
+          "detail": {
+            "fr": "Dès le début du combat, lancez son Ultime (3 000 décibels prêts). Il charge son point lumineux, donne +20 Tranchant à vos Armuriers et ouvre une Aide rapide.",
+            "en": "Cast her Ultimate right at the start (3,000 Decibels ready). It grants 1 Accent Beat, +20 Sharpness to Armorer allies, and triggers a Quick Assist."
+          }
+        },
+        {
+          "phase": { "fr": "MISE EN PLACE", "en": "SETUP" },
+          "short": { "fr": "Aide rapide → Équipe", "en": "Quick Assist → Squad" },
+          "detail": {
+            "fr": "Prenez l'Aide rapide vers votre Stunner ou DPS : Robin passe automatiquement en Concert pendant 80 s avec le buff maximal de +1 000 DÉF. (Sans Ultime, appuyez juste sur Spéciale puis changez.)",
+            "en": "Take the Quick Assist to your Stunner or DPS: Robin automatically enters Backstage Concerto for 80s with the full +1,000 DEF buff. (Without Ult, just press Special and swap out.)"
+          }
+        },
+        {
+          "phase": { "fr": "COMBAT", "en": "COMBAT" },
+          "short": { "fr": "Jouez vos 2 autres agents", "en": "Play Your Other 2 Agents" },
+          "detail": {
+            "fr": "Oubliez Robin pendant ~80 s. Toutes les 10 s quand vous frappez un ennemi, elle lance une attaque hors terrain qui rafraîchit le bouclier (+20 % DGT) et ajoute +20 points à sa barre.",
+            "en": "Ignore Robin for ~80s. Every 10s when you hit an enemy, she fires an off-field Aftershock that refreshes her shield (+20% DMG) and adds +20 Starglow."
+          }
+        },
+        {
+          "phase": { "fr": "RELANCE (~80 S)", "en": "REFRESH (~80S)" },
+          "short": { "fr": "Entrée → Aide rapide", "en": "Entry Skill → Quick Assist" },
+          "detail": {
+            "fr": "Quand sa barre atteint le cran 120, basculez sur Robin : elle consomme 120 points pour déclencher son Entrée (bouclier + point lumineux + Aide rapide). Repartez aussitôt sur votre DPS.",
+            "en": "Once her bar hits the 120 notch, swap into Robin to auto-trigger her Entry Skill (shield + Accent Beat + Quick Assist), then immediately swap back to your DPS."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Ne lui donnez jamais le terrain", "en": "Never Keep Her On-Field" },
+        "desc": {
+          "fr": "Ignorez ses attaques normales, esquives, parades et Enchaînements : elle n'inflige ni dégâts ni confusion. Ne la sortez qu'au début puis une fois toutes les 80 secondes.",
+          "en": "Skip her Basic Attacks, Dodges, Parries, and Chain Attacks—she deals no real DMG or Daze. Only bring her in at the start and once every 80 seconds."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Priorité aux 26 000 PV initiaux", "en": "Prioritize 26,000 Initial HP" },
+        "desc": {
+          "fr": "Son bonus de DÉF dépend des PV affichés hors combat. Gardez PV % sur les disques 4, 5 et 6 pour atteindre le cap ; ne passez le 6 en Impact % que si vous êtes déjà à 26 000 PV.",
+          "en": "Her DEF buff scales off stat-screen HP. Run HP% on slots 4, 5, and 6 to hit the cap—only switch slot 6 to Impact% if you already have 26,000 HP."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Équipes Armurier & alternative Rina", "en": "Armorer Teams & Rina Comparison" },
+        "desc": {
+          "fr": "Inutilisable hors équipes Armurier (Dame de l'Aurore ou Clarette, avec Roxy, Norma, Koleda, Ju Fufu ou Trigger). Sans sa signature, Rina M1 reste proche en dégâts, mais Robin est bien plus simple à jouer.",
+          "en": "Only works in Armorer teams (Sunbringer or Claret, with Roxy, Norma, Koleda, Ju Fufu, or Trigger). Without her signature, M1 Rina matches her damage, though Robin is much easier to play."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Selon votre DPS (ex. Sleepwalkerboo)", "en": "Matches Your DPS (e.g. Sleepwalkerboo)" },
+      "desc": {
+        "fr": "Robin n'impose aucun Bangbou spécifique : gardez celui de votre carry Armurier (Sleepwalkerboo avec Dame de l'Aurore).",
+        "en": "Robin has no dedicated Bangboo—stick with your Armorer carry's best option (such as Sleepwalkerboo with Sunbringer)."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature", "en": "Signature" },
+        "note": { "fr": "Priorité n°1 (+8 à +15 % sur l'équipe vs alternatives)", "en": "Top priority (+8–15% team DMG over alternatives)" },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Réduction DÉF", "en": "DEF Shred" },
+        "note": { "fr": "Excellent avec Dame de l'Aurore (faible avec Clarette)", "en": "Great with Sunbringer (weaker with PEN-based Claret)" },
+        "highlight": false
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Meilleur arrêt", "en": "Best Stop Point" },
+        "note": { "fr": "-15 % RÉS ennemie (+15 % DGT nets d'équipe)", "en": "-15% enemy RES (flat +15% team DMG)" },
+        "highlight": true
+      }
+    ]
   }
 }
