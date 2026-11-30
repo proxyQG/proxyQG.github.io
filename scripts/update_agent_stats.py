@@ -5,7 +5,7 @@ Niveau 60 + cumul des passifs Core A–F de chaque agent présent dans js/data/a
 
 Sources :
 1. Prydwen (/zenless/characters/) -> stats Lv.60 + Core A–F cumulées
-2. Gachabase (zzz.gachabase.net/agents & /agents/beta) -> agents 3.x / bêta
+2. Gachabase (zzz.gachabase.net SvelteKit __data.json Live & Beta) -> agents 3.x / bêta
 """
 
 import html as html_lib
@@ -43,6 +43,8 @@ ALIAS_SLUGS = {
     "sunbringer": ["sunbringer", "lady-sunbringer"],
 }
 
+DIAG_ONCE = {"prydwen_miss": False, "gb_detail": False}
+
 
 def norm_key(text: str) -> str:
     s = unicodedata.normalize("NFD", str(text or ""))
@@ -65,12 +67,25 @@ def fetch_url(url: str, timeout: int = 18):
         return None, str(e)
 
 
+def fetch_json(url: str, timeout: int = 18):
+    raw, st = fetch_url(url, timeout=timeout)
+    if not raw:
+        return None, st
+    try:
+        return json.loads(raw), st
+    except Exception:
+        return None, "json-error"
+
+
 def parse_num(val):
     if val is None or val == "":
         return None
     if isinstance(val, (int, float)):
         return float(val)
-    s = str(val).replace(",", ".").replace("%", "").replace("\u00a0", "").replace(" ", "").strip()
+    s = str(val).replace("\u00a0", "").replace(" ", "").replace("%", "").strip()
+    # Retire les virgules de milliers (ex: 10,328 -> 10328) sans casser les décimales (ex: 19,4 -> 19.4)
+    s = re.sub(r"(\d),(\d{3})(?!\d)", r"\1\2", s)
+    s = s.replace(",", ".")
     m = re.search(r"-?\d+(?:\.\d+)?", s)
     return float(m.group(0)) if m else None
 
@@ -120,6 +135,29 @@ def normalize_stat_entry(raw_stats: dict, require_secondary: bool = True):
 # ==========================================================
 # SOURCE 1 : PRYDWEN (HTML)
 # ==========================================================
+STAT_TEXT_PATTERNS = {
+    "hp": r"\bHP\s+(\d[\d,.]*)",
+    "def": r"\bDEF\s+(\d[\d,.]*)",
+    "atk": r"\bATK\s+(\d[\d,.]*)",
+    "cr": r"CRIT\s*Rate\s+(\d+(?:[.,]\d+)?)\s*%?",
+    "cd": r"CRIT\s*DMG\s+(\d+(?:[.,]\d+)?)\s*%?",
+    "pen": r"PEN\s*Ratio\s+(\d+(?:[.,]\d+)?)\s*%?",
+    "imp": r"\bImpact\s+(\d+(?:[.,]\d+)?)",
+    "am": r"Anomaly\s*Mastery\s+(\d+(?:[.,]\d+)?)",
+    "ap": r"Anomaly\s*Proficiency\s+(\d+(?:[.,]\d+)?)",
+    "er": r"Energy\s*Regen\s+(\d+(?:[.,]\d+)?)",
+}
+
+
+def extract_stats_from_text_chunk(chunk: str):
+    raw = {}
+    for k, pat in STAT_TEXT_PATTERNS.items():
+        m = re.search(pat, chunk, re.IGNORECASE)
+        if m:
+            raw[k] = m.group(1)
+    return normalize_stat_entry(raw, require_secondary=True)
+
+
 def load_prydwen_slug_index():
     idx = {}
     unique_slugs = set()
@@ -144,42 +182,35 @@ def load_prydwen_slug_index():
     return idx, unique_slugs
 
 
-def extract_prydwen_stats_from_html(html: str):
+def extract_prydwen_stats_from_html(html: str, slug_debug: str = ""):
     if not html:
         return None
-    marker = -1
-    for needle in ("Stats at level 60", "level 60 (including Core", "Anomaly Mastery"):
-        pos = html.find(needle)
-        if pos != -1:
-            marker = max(0, pos - 1200) if needle == "Anomaly Mastery" else pos
-            break
-    if marker == -1:
-        return None
 
-    chunk = strip_html_noise(html[marker : marker + 45000])
-    end_m = re.search(r"(Energy\s*Regen\s+\d+(?:[.,]\d+)?)", chunk, re.IGNORECASE)
-    if end_m:
-        chunk = chunk[: end_m.end() + 40]
+    # 1) Recherche prioritaire autour de "Stats at level 60"
+    pos = html.find("Stats at level 60")
+    if pos != -1:
+        chunk = strip_html_noise(html[pos : pos + 45000])
+        end_m = re.search(r"(Energy\s*Regen\s+\d+(?:[.,]\d+)?)", chunk, re.IGNORECASE)
+        if end_m:
+            chunk = chunk[: end_m.end() + 40]
+        entry = extract_stats_from_text_chunk(chunk)
+        if entry:
+            return entry
 
-    patterns = {
-        "hp": r"\bHP\s+(\d[\d,.]*)",
-        "def": r"\bDEF\s+(\d[\d,.]*)",
-        "atk": r"\bATK\s+(\d[\d,.]*)",
-        "cr": r"CRIT\s*Rate\s+(\d+(?:[.,]\d+)?)\s*%?",
-        "cd": r"CRIT\s*DMG\s+(\d+(?:[.,]\d+)?)\s*%?",
-        "pen": r"PEN\s*Ratio\s+(\d+(?:[.,]\d+)?)\s*%?",
-        "imp": r"\bImpact\s+(\d+(?:[.,]\d+)?)",
-        "am": r"Anomaly\s*Mastery\s+(\d+(?:[.,]\d+)?)",
-        "ap": r"Anomaly\s*Proficiency\s+(\d+(?:[.,]\d+)?)",
-        "er": r"Energy\s*Regen\s+(\d+(?:[.,]\d+)?)",
-    }
-    raw = {}
-    for k, pat in patterns.items():
-        m = re.search(pat, chunk, re.IGNORECASE)
-        if m:
-            raw[k] = m.group(1)
+    # 2) Fallback : scanne tout le texte nettoyé sur chaque bloc contenant HP + ATK + DEF
+    full_text = strip_html_noise(html)
+    for m in re.finditer(r"\bHP\s+\d[\d,.]*", full_text):
+        seg = full_text[m.start() : m.start() + 700]
+        entry = extract_stats_from_text_chunk(seg)
+        if entry:
+            return entry
 
-    return normalize_stat_entry(raw, require_secondary=True)
+    if not DIAG_ONCE["prydwen_miss"]:
+        DIAG_ONCE["prydwen_miss"] = True
+        idx_s = full_text.lower().find("stats")
+        snippet = full_text[max(0, idx_s - 40) : idx_s + 320] if idx_s != -1 else full_text[:320]
+        print(f"[DIAG] Prydwen snippet ({slug_debug}) : {snippet}")
+    return None
 
 
 def resolve_prydwen_slugs(agent_name: str, slug_index: dict, unique_slugs: set):
@@ -200,7 +231,6 @@ def resolve_prydwen_slugs(agent_name: str, slug_index: dict, unique_slugs: set):
     if tokens:
         for sl in sorted(unique_slugs):
             sl_tokens = set(norm_key(sl.replace("-", " ")).split())
-            # Match si tous les mots clés de l'agent sont dans le slug (ex: "soldier 0 anby" ou "phoenix" -> "phoenix-reffaella")
             if tokens.issubset(sl_tokens):
                 if len(tokens) == 1 and any(b in sl_tokens for b in ("soldier", "starlight", "silver")):
                     continue
@@ -210,114 +240,195 @@ def resolve_prydwen_slugs(agent_name: str, slug_index: dict, unique_slugs: set):
 
 
 def fetch_from_prydwen(agent_name: str, slug_index: dict, unique_slugs: set):
-    diag_pages = []
     for sl in resolve_prydwen_slugs(agent_name, slug_index, unique_slugs):
-        html, st = fetch_url(f"https://www.prydwen.gg/zenless/characters/{sl}")
+        html, _ = fetch_url(f"https://www.prydwen.gg/zenless/characters/{sl}")
         if html:
-            parsed = extract_prydwen_stats_from_html(html)
+            parsed = extract_prydwen_stats_from_html(html, sl)
             if parsed:
-                return parsed, "prydwen", sl, diag_pages
-            diag_pages.append(f"{sl}(HTTP {st}, stats non parsées)")
-    return None, None, None, diag_pages
+                return parsed, "prydwen", sl
+    return None, None, None
 
 
 # ==========================================================
-# SOURCE 2 : GACHABASE (zzz.gachabase.net - Live & Beta)
+# SOURCE 2 : GACHABASE (SvelteKit __data.json Live & Beta)
 # ==========================================================
+def decode_sveltekit_node(data_list):
+    """Décode un tableau SvelteKit __data.json (format devalue)."""
+    if not isinstance(data_list, list) or not data_list:
+        return None
+    cache = {}
+    visiting = set()
+
+    def resolve(idx, depth=0):
+        if depth > 14 or not isinstance(idx, int):
+            return idx
+        if idx < 0 or idx >= len(data_list):
+            return None
+        if idx in cache:
+            return cache[idx]
+        if idx in visiting:
+            return None
+        visiting.add(idx)
+        raw = data_list[idx]
+        if isinstance(raw, dict):
+            out = {k: resolve(v, depth + 1) if isinstance(v, int) else v for k, v in raw.items()}
+        elif isinstance(raw, list):
+            if raw and isinstance(raw[0], str) and raw[0] in ("Date", "RegExp", "BigInt", "URL"):
+                out = raw[1] if len(raw) > 1 else None
+            elif raw and isinstance(raw[0], str) and raw[0] in ("Set", "Map"):
+                out = [resolve(x, depth + 1) if isinstance(x, int) else x for x in raw[1:]]
+            else:
+                out = [resolve(x, depth + 1) if isinstance(x, int) else x for x in raw]
+        else:
+            out = raw
+        visiting.discard(idx)
+        cache[idx] = out
+        return out
+
+    return resolve(0, 0)
+
+
+def fetch_sveltekit_data(path: str):
+    """Appelle <path>/__data.json?lang=en et renvoie la liste des nodes décodés."""
+    clean = path.split("?")[0].rstrip("/")
+    url = f"https://zzz.gachabase.net{clean}/__data.json?lang=en"
+    payload, st = fetch_json(url)
+    if not isinstance(payload, dict) or not isinstance(payload.get("nodes"), list):
+        return None, st
+    decoded = []
+    for node in payload["nodes"]:
+        if isinstance(node, dict) and node.get("type") == "data" and isinstance(node.get("data"), list):
+            d = decode_sveltekit_node(node["data"])
+            if d is not None:
+                decoded.append(d)
+    return decoded, st
+
+
 def load_gachabase_index():
+    """Récupère la liste des agents Live + Beta depuis les endpoints __data.json de Gachabase."""
     idx = {}
-    sample_diag = None
-    for url in (
-        "https://zzz.gachabase.net/agents?lang=en",
-        "https://zzz.gachabase.net/agents/beta?lang=en",
-    ):
-        html, st = fetch_url(url)
-        if not html:
-            print(f"[DIAG] Gachabase {url} status={st}")
+    sample_logged = False
+
+    for path in ("/agents/beta", "/agents"):
+        nodes, st = fetch_sveltekit_data(path)
+        if not nodes:
+            print(f"[DIAG] Gachabase {path}/__data.json status={st}")
             continue
 
-        # 1) Liens classiques ou avec préfixe langue (/en/agents/..., /agents/..., /agent/...)
-        for m in re.finditer(r'href=["\']([^"\']*agents?/([a-z0-9\-_]+)(?:\?[^"\']*)?)["\']', html, re.IGNORECASE):
-            full_path = m.group(1)
-            sl = m.group(2).strip("/").lower()
-            if sl and sl not in ("beta", "tier-list", "builds", "stats"):
-                idx[norm_key(sl.replace("-", " ").replace("_", " "))] = full_path
+        def walk(obj):
+            nonlocal sample_logged
+            if isinstance(obj, dict):
+                # Identifie un objet agent (id ou slug + nom)
+                ident = obj.get("slug") or obj.get("id") or obj.get("code")
+                names = [
+                    obj.get(k)
+                    for k in ("name", "en", "nameEn", "fullName", "codename", "codeName", "title")
+                    if isinstance(obj.get(k), str) and 2 <= len(obj.get(k).strip()) <= 45
+                ]
+                if ident is not None and names:
+                    ident_str = str(ident).strip("/")
+                    if not sample_logged:
+                        sample_logged = True
+                        print(f"[DIAG] Gachabase exemple objet ({path}) : keys={sorted(obj.keys())[:16]} id={ident_str} names={names[:2]}")
+                    for nm in names:
+                        idx[norm_key(nm)] = {"id": ident_str, "is_beta": "beta" in path, "raw": obj}
+                    idx[norm_key(ident_str.replace("-", " ").replace("_", " "))] = {"id": ident_str, "is_beta": "beta" in path, "raw": obj}
+                for v in obj.values():
+                    walk(v)
+            elif isinstance(obj, list):
+                for it in obj:
+                    walk(it)
 
-        # 2) Scan des slugs/noms dans le JSON/RSC embarqué
-        unesc = html.replace('\\"', '"')
-        for m in re.finditer(r'"slug"\s*:\s*"([a-z0-9\-_]+)"[^\}]{0,200}?"name"\s*:\s*"([^"]{2,40})"', unesc, re.IGNORECASE):
-            sl, nm = m.group(1).lower(), m.group(2)
-            idx[norm_key(nm)] = f"/agents/{sl}?lang=en"
-            idx[norm_key(sl.replace("-", " "))] = f"/agents/{sl}?lang=en"
+        for n in nodes:
+            walk(n)
 
-        if not idx and sample_diag is None:
-            hrefs = re.findall(r'href=["\']([^"\']{2,80})["\']', html)[:12]
-            api_hints = re.findall(r'https?://[a-z0-9.\-]*gachabase[a-z0-9./\-_]*|/api/[a-z0-9./\-_]+', unesc, re.IGNORECASE)[:8]
-            sample_diag = f"status={st} len={len(html)} hrefs={hrefs} apis={api_hints}"
-
-    if not idx and sample_diag:
-        print(f"[DIAG] Gachabase structure : {sample_diag}")
     return idx
 
 
-def parse_gachabase_page(html: str):
-    if not html:
-        return None
-    text = strip_html_noise(html)
+def compute_core_datamine_stats(node_obj):
+    """Tente de calculer les stats Lv.60 + Core A–F si l'objet suit le format datamine ZZZ."""
+    best = None
 
-    patterns = {
-        "hp": r"\bHP\s+(\d[\d,.]*)",
-        "atk": r"\bATK\s+(\d[\d,.]*)",
-        "def": r"\bDEF\s+(\d[\d,.]*)",
-        "imp": r"\bImpact\s+(\d+(?:[.,]\d+)?)",
-        "cr": r"CRIT\s*Rate\s+(\d+(?:[.,]\d+)?)\s*%?",
-        "cd": r"CRIT\s*DMG\s+(\d+(?:[.,]\d+)?)\s*%?",
-        "am": r"Anomaly\s*Mastery\s+(\d+(?:[.,]\d+)?)",
-        "ap": r"Anomaly\s*Proficiency\s+(\d+(?:[.,]\d+)?)",
-        "pen": r"PEN\s*Ratio\s+(\d+(?:[.,]\d+)?)\s*%?",
-        "er": r"Energy\s*Regen\s+(\d+(?:[.,]\d+)?)",
-    }
+    def walk(obj):
+        nonlocal best
+        if best is not None:
+            return
+        if isinstance(obj, dict):
+            # Format 1 : stats déjà calculées dans un dict plat (hp, atk, def, ...)
+            keys_low = {re.sub(r"[^a-z0-9]", "", k.lower()): k for k in obj.keys()}
+            if ("hp" in keys_low or "hpmax" in keys_low) and ("atk" in keys_low or "attack" in keys_low) and ("def" in keys_low or "defence" in keys_low or "defense" in keys_low):
+                mapped = {}
+                for kn, ok in keys_low.items():
+                    v = obj.get(ok)
+                    if isinstance(v, (dict, list)) or v is None:
+                        continue
+                    if kn in ("hp", "hpmax"):
+                        mapped["hp"] = v
+                    elif kn in ("atk", "attack"):
+                        mapped["atk"] = v
+                    elif kn in ("def", "defence", "defense"):
+                        mapped["def"] = v
+                    elif "impact" in kn or kn in ("imp", "breakstun"):
+                        mapped["imp"] = v
+                    elif "critrate" in kn or kn in ("cr", "crit"):
+                        mapped["cr"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 100 else v
+                    elif "critdmg" in kn or kn == "cd":
+                        mapped["cd"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 500 else v
+                    elif "mastery" in kn or kn in ("am", "elementabnormalpower"):
+                        mapped["am"] = v
+                    elif "proficiency" in kn or kn in ("ap", "elementmystery"):
+                        mapped["ap"] = v
+                    elif "penratio" in kn or kn == "pen":
+                        mapped["pen"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 100 else v
+                    elif "energy" in kn or "sprecover" in kn or kn == "er":
+                        mapped["er"] = (float(v) / 100.0) if isinstance(v, (int, float)) and v > 10 else v
+                cand = normalize_stat_entry(mapped, require_secondary=True)
+                if cand:
+                    best = cand
+                    return
 
-    anchor = -1
-    for needle in ("Base Stats", "Lv. 60", "Level 60", "Anomaly Mastery"):
-        pos = text.find(needle)
-        if pos != -1:
-            anchor = max(0, pos - 400)
-            break
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, list):
+            for it in obj:
+                walk(it)
 
-    if anchor != -1:
-        seg = text[anchor : anchor + 3500]
-        raw = {}
-        for k, pat in patterns.items():
-            m = re.search(pat, seg, re.IGNORECASE)
-            if m:
-                raw[k] = m.group(1)
-        entry = normalize_stat_entry(raw, require_secondary=True)
-        if entry:
-            return entry
-    return None
+    walk(node_obj)
+    return best
 
 
 def fetch_from_gachabase(agent_name: str, gb_index: dict):
     nk = norm_key(agent_name)
-    paths = []
+    candidates = []
     if nk in gb_index:
-        paths.append(gb_index[nk])
+        candidates.append(gb_index[nk])
     for al in ALIAS_SLUGS.get(nk, []):
-        p = f"/agents/{al}?lang=en"
-        if p not in paths:
-            paths.append(p)
-    auto_p = f"/agents/{slugify(agent_name)}?lang=en"
-    if auto_p not in paths:
-        paths.append(auto_p)
+        k_al = norm_key(al.replace("-", " "))
+        if k_al in gb_index and gb_index[k_al] not in candidates:
+            candidates.append(gb_index[k_al])
 
-    for p in paths:
-        url = p if p.startswith("http") else f"https://zzz.gachabase.net{p}"
-        html, _ = fetch_url(url)
-        if html:
-            parsed = parse_gachabase_page(html)
-            if parsed:
-                return parsed, "gachabase"
+    # Fallback slug direct si index vide
+    if not candidates:
+        candidates.append({"id": slugify(agent_name), "is_beta": True, "raw": None})
+
+    for info in candidates:
+        ident = info["id"]
+        paths = [f"/agents/{ident}", f"/agents/beta/{ident}"] if not info["is_beta"] else [f"/agents/beta/{ident}", f"/agents/{ident}"]
+        for p in paths:
+            nodes, st = fetch_sveltekit_data(p)
+            if nodes:
+                parsed = compute_core_datamine_stats(nodes)
+                if parsed:
+                    return parsed, "gachabase"
+                if not DIAG_ONCE["gb_detail"]:
+                    DIAG_ONCE["gb_detail"] = True
+                    # Affiche un aperçu compact des clés du JSON détail Gachabase pour calibrage exact
+                    summary = []
+                    for n in nodes:
+                        if isinstance(n, dict):
+                            summary.append({k: (list(v.keys())[:10] if isinstance(v, dict) else type(v).__name__) for k, v in list(n.items())[:10]})
+                    print(f"[DIAG] Gachabase détail ({p}, status={st}) : {json.dumps(summary, ensure_ascii=False)[:450]}")
+
     return None, None
 
 
@@ -340,7 +451,6 @@ def main():
     print(f"Index Gachabase chargé : {len(gb_idx)} entrées")
 
     result = {}
-    used_prydwen_slugs = set()
     counts = {"prydwen": 0, "gachabase": 0, "kept_manual": 0, "kept_prev": 0}
     missing = []
 
@@ -355,9 +465,7 @@ def main():
             counts["kept_manual"] += 1
             continue
 
-        entry, source, matched_slug, diag_pages = fetch_from_prydwen(name, prydwen_idx, unique_prydwen_slugs)
-        if matched_slug:
-            used_prydwen_slugs.add(matched_slug)
+        entry, source, _ = fetch_from_prydwen(name, prydwen_idx, unique_prydwen_slugs)
 
         if not entry:
             entry, source = fetch_from_gachabase(name, gb_idx)
@@ -375,22 +483,18 @@ def main():
             print(f"[KEPT] {name} (conservation ancienne valeur)")
         else:
             missing.append(name)
-            extra = f" | Prydwen: {', '.join(diag_pages)}" if diag_pages else ""
-            print(f"[MISS] {name}{extra}")
+            print(f"[MISS] {name}")
 
-        time.sleep(0.1)
+        time.sleep(0.08)
 
     OUTPUT_JSON.write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
-    unused = sorted(unique_prydwen_slugs - used_prydwen_slugs)
     print("\n--- RÉSUMÉ ---")
     print(f"Prydwen: {counts['prydwen']} | Gachabase: {counts['gachabase']} | Manuels: {counts['kept_manual']} | Conservés: {counts['kept_prev']}")
     print(f"Manquants ({len(missing)}) : {', '.join(missing) or 'Aucun'}")
-    if unused:
-        print(f"[DIAG] Slugs Prydwen non utilisés ({len(unused)}) : {', '.join(unused)}")
 
 
 if __name__ == "__main__":
