@@ -148,7 +148,7 @@
         "badge": { "fr": "01 • DÉBUT DE COMBAT", "en": "01 • FIGHT OPENER" },
         "title": { "fr": "Lancez son Ultime", "en": "Cast Her Ultimate" },
         "desc": {
-          "fr": "Avec un allié Armurier ou Confusion, Robin démarre directement à 3 000 décibels. Lancez son Ultime tout de suite pour allumer le petit point lumineux à côté de sa jauge (+25 % de DÉF en plus sur son concert).",
+          "fr": "Avec un allié Forge ou Confusion, Robin démarre directement à 3 000 décibels. Lancez son Ultime tout de suite pour allumer le petit point lumineux à côté de sa jauge (+25 % de DÉF en plus sur son concert).",
           "en": "With an Armorer or Stun ally, Robin starts at 3,000 Decibels. Pop her Ultimate immediately to fill the Accent Beat dot next to her bar (+25% extra DEF on her concerto)."
         }
       },
@@ -156,7 +156,7 @@
         "badge": { "fr": "02 • HORS TERRAIN (80 S)", "en": "02 • OFF-FIELD (80S)" },
         "title": { "fr": "Laissez-la en coulisses", "en": "Leave Her Off-Field" },
         "desc": {
-          "fr": "Dès que vous changez de personnage, elle reste inactive en arrière-plan pendant 80 s : bouclier, +20 % DGT, jusqu'à +1 000 DÉF pour les DPS Armuriers et +800 ATQ pour vos agents Confusion.",
+          "fr": "Dès que vous changez de personnage, elle reste inactive en arrière-plan pendant 80 s : bouclier, +20 % DGT, jusqu'à +1 000 DÉF pour les DPS Forges et +800 ATQ pour vos agents Confusion.",
           "en": "As soon as you swap out, she stays off-field for 80s granting shields, +20% DMG, up to +1,000 combat DEF for Armorer DPS, and +800 combat ATK for Stun allies."
         }
       },
@@ -177,7 +177,7 @@
           "phase": { "fr": "OUVERTURE", "en": "OPENER" },
           "short": { "fr": "Ultime immédiat", "en": "Immediate Ultimate" },
           "detail": {
-            "fr": "Dès le début du combat, lancez son Ultime (3 000 décibels prêts). Il charge son point lumineux, donne +20 Tranchant à vos Armuriers et ouvre une Aide rapide.",
+            "fr": "Dès le début du combat, lancez son Ultime (3 000 décibels prêts). Il charge son point lumineux, donne +20 Tranchant à vos Forges et ouvre une Aide rapide.",
             "en": "Cast her Ultimate right at the start (3,000 Decibels ready). It grants 1 Accent Beat, +20 Sharpness to Armorer allies, and triggers a Quick Assist."
           }
         },
@@ -226,9 +226,9 @@
       },
       {
         "type": "tip",
-        "title": { "fr": "Équipes Armurier & alternative Rina", "en": "Armorer Teams & Rina Comparison" },
+        "title": { "fr": "Équipes Forge & alternative Rina", "en": "Armorer Teams & Rina Comparison" },
         "desc": {
-          "fr": "Inutilisable hors équipes Armurier (Dame de l'Aurore ou Clarette, avec Roxy, Norma, Koleda, Ju Fufu ou Trigger). Sans sa signature, Rina M1 reste proche en dégâts, mais Robin est bien plus simple à jouer.",
+          "fr": "Inutilisable hors équipes Forge (Dame de l'Aurore ou Clarette, avec Roxy, Norma, Koleda, Ju Fufu ou Trigger). Sans sa signature, Rina M1 reste proche en dégâts, mais Robin est bien plus simple à jouer.",
           "en": "Only works in Armorer teams (Sunbringer or Claret, with Roxy, Norma, Koleda, Ju Fufu, or Trigger). Without her signature, M1 Rina matches her damage, though Robin is much easier to play."
         }
       }
@@ -236,7 +236,7 @@
     "bangboo": {
       "name": { "fr": "Selon votre DPS (ex. Sleepwalkerboo)", "en": "Matches Your DPS (e.g. Sleepwalkerboo)" },
       "desc": {
-        "fr": "Robin n'impose aucun Bangbou spécifique : gardez celui de votre carry Armurier (Sleepwalkerboo avec Dame de l'Aurore).",
+        "fr": "Robin n'impose aucun Bangbou spécifique : gardez celui de votre carry Forge (Sleepwalkerboo avec Dame de l'Aurore).",
         "en": "Robin has no dedicated Bangboo—stick with your Armorer carry's best option (such as Sleepwalkerboo with Sunbringer)."
       }
     },
