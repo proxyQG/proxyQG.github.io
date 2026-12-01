@@ -151,7 +151,7 @@
         </div>
     </div>
 
-    <header class="bg-gradient-to-b from-[#0d0d10] to-[#070709] h-16 md:h-20 border-b border-zinc-800/90 shadow-[0_10px_30px_rgba(0,0,0,0.85)] z-50 shrink-0 relative flex items-center justify-between px-3.5 md:pl-4 md:pr-8">
+    <header class="bg-gradient-to-b from-[#0d0d10] to-[#070709] h-16 md:h-20 border-b border-zinc-800/90 shadow-[0_10px_30px_rgba(0,0,0,0.85)] z-50 shrink-0 relative flex items-center justify-between gap-3 px-3.5 md:pl-4 md:pr-8">
         <!-- Filet lumineux H.D.D. inférieur -->
         <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#d7f70c]/35 to-transparent pointer-events-none"></div>
 
@@ -177,8 +177,8 @@
             </div>
         </div>
 
-        <!-- Module Central : Logo ZZZ PROXYQG (Action instantanée 0ms) -->
-        <a href="./" onclick="window.handleLogoClick(event)" class="group flex items-center gap-2.5 md:gap-4 hover:scale-[1.03] active:scale-95 transition-transform duration-300 cursor-pointer lg:absolute lg:left-1/2 lg:-translate-x-1/2 z-10">
+        <!-- Logo ZZZ PROXYQG (Centré sur grands écrans >= 1640px, flex fluide en dessous) -->
+        <a href="./" onclick="window.handleLogoClick(event)" class="hdr-logo group flex items-center gap-2.5 md:gap-4 hover:scale-[1.03] active:scale-95 transition-transform duration-300 cursor-pointer z-10 shrink-0">
             <div class="relative overflow-hidden bg-[#d7f70c] px-2.5 sm:px-3.5 md:px-5 py-1 md:py-1.5 skew-x-[-15deg] shadow-[0_0_20px_rgba(215,247,12,0.3)] group-hover:shadow-[0_0_28px_rgba(215,247,12,0.6)] transition-shadow duration-300">
                 <div class="absolute inset-0 w-[60%] bg-gradient-to-r from-transparent via-white/70 to-transparent -translate-x-[150%] group-hover:translate-x-[250%] transition-transform duration-700 ease-in-out"></div>
                 <span class="relative z-10 block text-black font-display font-black italic text-lg sm:text-xl md:text-3xl skew-x-[15deg] tracking-tight">ZZZ</span>
@@ -186,8 +186,36 @@
             <h1 class="text-white font-display font-black italic text-lg sm:text-xl md:text-3xl uppercase chromatic-text drop-shadow-lg tracking-wider group-hover:text-zinc-100 transition-colors">PROXYQG</h1>
         </a>
 
-        <!-- Conteneur Droit (Boutons PWA & Langue) -->
+        <!-- Conteneur Droit (Recherche PC + Recherche Signal + PWA + Langue) -->
         <div class="ml-auto flex items-center gap-2.5 md:gap-3.5 shrink-0 z-20">
+            <!-- Outils Desktop (>= 768px) -->
+            <div class="hdr-desktop-tools">
+                <!-- Barre de recherche globale -->
+                <div class="hdr-search-wrap relative z-50 group">
+                    <div class="relative flex items-center">
+                        <svg class="w-4 h-4 text-zinc-500 group-focus-within:text-[#d7f70c] transition-colors absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" id="searchInput" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#121214] border border-zinc-800 rounded-xl py-2.5 pl-10 pr-10 text-white text-xs font-semibold focus:outline-none focus:border-[#d7f70c] focus:bg-[#161619] focus:shadow-[0_0_15px_rgba(215,247,12,0.12)] transition-all placeholder-zinc-500">
+                        <div class="hidden md:flex items-center absolute right-3 pointer-events-none">
+                            <kbd id="searchShortcutHint" class="px-1.5 py-0.5 text-[10px] font-mono font-bold text-zinc-500 bg-zinc-900 border border-zinc-800 rounded">/</kbd>
+                        </div>
+                        <button id="clearSearchBtn" aria-label="Effacer la recherche" class="absolute right-2.5 text-zinc-500 hover:text-[#d7f70c] transition-colors hidden p-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                    </div>
+                    <div id="searchDropdown" class="hdr-search-dropdown absolute top-full mt-2 bg-[#0c0c0e]/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.95)] max-h-72 overflow-y-auto flex flex-col hidden divide-y divide-zinc-800/80 backdrop-blur-xl transform origin-top transition-all duration-300 z-[150]"></div>
+                </div>
+
+                <!-- Bouton Recherche Signal -->
+                <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="hdr-signal-btn group">
+                    <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
+                        <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
+                        <circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
+                        <circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
+                    </svg>
+                    <span data-i18n-extra="signalSearch" class="hdr-signal-label group-hover:text-[#d7f70c] transition-colors">Recherche Signal</span>
+                    <span class="gacha-quest-dot-global hdr-signal-dot" style="display:none;"></span>
+                </button>
+            </div>
+
             <!-- Bouton PWA harmonisé en #d7f70c -->
             <button id="pwa-install-btn" class="hidden group relative overflow-hidden items-center justify-center gap-1.5 px-3 py-1.5 md:px-4 md:py-1.5 rounded-full font-black uppercase tracking-wider bg-[#121214] border border-[#d7f70c]/45 text-[#d7f70c] transition-all duration-300 hover:border-[#d7f70c] hover:bg-[#d7f70c]/10 hover:shadow-[0_0_18px_rgba(215,247,12,0.3)] hover:scale-105 active:scale-95 cursor-pointer shrink-0 z-50">
                 <svg class="w-3.5 h-3.5 md:w-4 md:h-4 md:transition-transform md:duration-300 md:group-hover:-translate-y-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -214,19 +242,6 @@
         <!-- SIDEBAR BUREAU -->
         <aside class="md:w-[340px] bg-[#09090b] border-r border-zinc-800/90 flex flex-col shrink-0 z-40 relative hidden md:flex">
             <div class="p-4 pb-3 flex flex-col shrink-0 z-10 bg-[#09090b] border-b border-zinc-800/80 shadow-[0_10px_25px_rgba(0,0,0,0.6)] relative">
-                <!-- Barre de recherche Cyber-Tactique -->
-                <div class="relative w-full z-50 group mb-3.5">
-                    <div class="relative flex items-center">
-                        <svg class="w-4 h-4 text-zinc-500 group-focus-within:text-[#d7f70c] transition-colors absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        <input type="text" id="searchInput" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#121214] border border-zinc-800 rounded-xl py-2.5 pl-10 pr-10 text-white text-xs font-semibold focus:outline-none focus:border-[#d7f70c] focus:bg-[#161619] focus:shadow-[0_0_15px_rgba(215,247,12,0.12)] transition-all placeholder-zinc-500">
-                        <div class="hidden md:flex items-center absolute right-3 pointer-events-none">
-                            <kbd id="searchShortcutHint" class="px-1.5 py-0.5 text-[10px] font-mono font-bold text-zinc-500 bg-zinc-900 border border-zinc-800 rounded">/</kbd>
-                        </div>
-                        <button id="clearSearchBtn" aria-label="Effacer la recherche" class="absolute right-2.5 text-zinc-500 hover:text-[#d7f70c] transition-colors hidden p-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-                    </div>
-                    <div id="searchDropdown" class="absolute left-0 right-0 top-full mt-2 bg-[#0c0c0e]/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.95)] max-h-72 overflow-y-auto flex flex-col hidden divide-y divide-zinc-800/80 backdrop-blur-xl transform origin-top transition-all duration-300 z-[150]"></div>
-                </div>
-
                 <!-- Sélecteur d'onglets -->
                 <div id="mainTabContainer" class="tab-container mb-3" data-active="elements">
                     <div class="tab-slider"></div>
@@ -290,15 +305,7 @@
 
                 <!-- Bouton Favoris & Faction Active -->
                 <div class="flex flex-col gap-2">
-                    <button type="button" onclick="window.openGachaModal()" class="relative w-full mb-2.5 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#18181c] to-[#121215] border border-[#d7f70c]/50 hover:border-[#d7f70c] text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all cursor-pointer group">
-                    <div class="flex items-center gap-2.5">
-                        <span class="text-[#d7f70c] text-sm">📺</span>
-                        <span data-i18n-extra="signalSearch" class="group-hover:text-[#d7f70c] transition-colors">Recherche Signal</span>
-                    </div>
-                    <span class="gacha-quest-dot-global w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" style="display:none;"></span>
-                </button>
-
-                <button class="favorite-filter-btn w-full py-2.5 px-4 rounded-xl bg-[#111] border border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all cursor-pointer group">
+                    <button class="favorite-filter-btn w-full py-2.5 px-4 rounded-xl bg-[#111] border border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all cursor-pointer group">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-zinc-500 group-hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             <span data-i18n="favorites">Mes Favoris</span>
