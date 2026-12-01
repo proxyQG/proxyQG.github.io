@@ -264,18 +264,18 @@
   "Ju Fufu": {
     "mechanics": [
       {
-        "badge": { "fr": "01 • BARRE DE PUISSANCE (200)", "en": "01 • MIGHT BAR (200)" },
-        "title": { "fr": "Chaîne auto hors terrain", "en": "Auto Off-Field Chain" },
+        "badge": { "fr": "01 • BARRE SOUS LES PV (200)", "en": "01 • MIGHT BAR (200)" },
+        "title": { "fr": "Elle attaque toute seule", "en": "Auto Off-Field Chain" },
         "desc": {
-          "fr": "Son petit tigre mécanique (Hu Wei) reste sur le terrain et frappe toutes les 4 s (+20 Puissance). Dès que sa barre sous les PV atteint la moitié (100/200), Ju Fufu lance toute seule son Enchaînement hors terrain et active Rugissement du tigre pendant 30 s (+20 % Chaîne, +40 % Ultime, jusqu'à +50 % DGT CRIT).",
+          "fr": "Son petit tigre mécanique (Hu Wei) reste sur le terrain et frappe toutes les 4 s (+20 points). Dès que sa barre atteint la moitié (100/200), Ju Fufu lance toute seule un Enchaînement hors terrain et offre Rugissement du tigre pendant 30 s (+20 % DGT d'Enchaînement, +40 % Ultime et jusqu'à +50 % DGT CRIT).",
           "en": "Her mech tiger (Hu Wei) stays on-field and attacks every 4s (+20 Might). Once the bar below her HP reaches halfway (100/200), Ju Fufu automatically triggers her off-field Chain Attack and grants Tiger's Roar for 30s (+20% Chain, +40% Ult, up to +50% CRIT DMG)."
         }
       },
       {
-        "badge": { "fr": "02 • POINTS D'ÉLAN (MAX 15)", "en": "02 • MOMENTUM (MAX 15)" },
+        "badge": { "fr": "02 • BARRE EN FEU (ÉLAN MAX 15)", "en": "02 • MOMENTUM (MAX 15)" },
         "title": { "fr": "Toupie automatique", "en": "Auto Spin Attacks" },
         "desc": {
-          "fr": "Si sa barre brille en feu, elle a de l'Élan (EX = +3, Ultime = +6, Parade = +1, boss étourdi = +4). Après chaque Chaîne auto, elle monte sur Hu Wei et tourne sur l'ennemi en convertissant chaque point d'Élan en +25 Puissance jusqu'à relancer une nouvelle Chaîne.",
+          "fr": "Quand sa barre brille en feu, elle a des points d'Élan (EX = +3, Ultime = +6, Parade = +1, boss étourdi = +4). Après son Enchaînement automatique, elle tourne sur l'ennemi avec Hu Wei en transformant chaque point en +25 sur sa barre, jusqu'à relancer un autre Enchaînement.",
           "en": "When her bar glows fiery, she has Momentum (EX = +3, Ult = +6, Assist Follow-up = +1, stunned boss = +4). After an auto Chain, she rides Hu Wei and spins repeatedly, turning each Momentum into +25 Might until another Chain triggers."
         }
       },
@@ -283,7 +283,7 @@
         "badge": { "fr": "03 • ÉVEILS & 4 000 DÉCIBELS", "en": "03 • POTENTIALS & 4,000 DB" },
         "title": { "fr": "Machine à Ultimes", "en": "Ultimate Battery" },
         "desc": {
-          "fr": "Avec un DPS Attaque ou Rupture, elle monte le plafond d'Ultime à 4 000 décibels, rend 300 décibels après chaque Ultime allié et ajoute +20 % au multiplicateur d'étourdissement. Montez ses Éveils de Potentiel (P1/P2 en priorité, jusqu'à P6 pour +25 % DGT finaux d'Ultime).",
+          "fr": "Avec un DPS Attaque ou Rupture, elle monte le plafond d'Ultime à 4 000 décibels, rend 300 décibels après chaque Ultime allié et ajoute +20 % au multiplicateur d'étourdissement. Pensez à monter ses Éveils de Potentiel (P1 et P2 en priorité, jusqu'à P6 pour +25 % de DGT finaux d'Ultime).",
           "en": "With an Attack or Rupture DPS, she raises max Decibels to 4,000, refunds 300 Decibels after ally Ultimates, and adds +20% Stun DMG multiplier. Level her Potentials (P1/P2 first, up to P6 for +25% final Ultimate DMG)."
         }
       }
@@ -293,34 +293,34 @@
       "title": { "fr": "Routine de combat en 4 étapes", "en": "Simple 4-Step Combat Loop" },
       "steps": [
         {
-          "phase": { "fr": "OUVERTURE", "en": "OPENER" },
-          "short": { "fr": "EX dès le début", "en": "Opening EX Special" },
+          "phase": { "fr": "DÉBUT DU COMBAT", "en": "OPENER" },
+          "short": { "fr": "Attaque spéciale EX immédiate", "en": "Opening EX Special" },
           "detail": {
-            "fr": "Ju Fufu commence le combat avec 60 d'Énergie : lancez son Attaque spéciale EX dès l'ouverture (+3 Élan) puis passez sur votre DPS. (Avec Blazing Laurel en équipe Glace/Feu, placez d'abord quelques attaques normales pour charger le moteur.)",
+            "fr": "Ju Fufu démarre le combat avec 60 d'Énergie : lancez son EX dès l'ouverture (+3 points d'Élan) puis passez tout de suite sur votre DPS. (Si vous jouez Laurier flamboyant avec un DPS Glace ou Feu, placez quelques attaques normales au début pour charger le moteur.)",
             "en": "Ju Fufu starts combat with 60 Energy: cast her EX Special right away (+3 Momentum) and swap to your DPS. (With Blazing Laurel in Ice/Fire teams, weave a few Basic Attacks first to stack it.)"
           }
         },
         {
-          "phase": { "fr": "HORS STUN", "en": "OUT OF STUN" },
-          "short": { "fr": "EX / Ultime / Parades", "en": "EX / Ult / Parries" },
+          "phase": { "fr": "HORS ÉTOURDISSEMENT", "en": "OUT OF STUN" },
+          "short": { "fr": "EX, Ultime et Parades", "en": "EX, Ult & Parries" },
           "detail": {
-            "fr": "Revenez brièvement sur elle hors stun uniquement pour lancer son EX, son Ultime ou une Parade afin de garder sa barre brillante (Élan) sans jamais dépasser 15 points ni 200 de Puissance.",
+            "fr": "Ne revenez brièvement sur Ju Fufu que pour lancer son EX, son Ultime ou une Parade afin de garder sa barre brillante, sans laisser sa jauge bloquer au maximum (15 points d'Élan / 200 en barre).",
             "en": "Briefly swap into her outside of stun only to press EX, Ultimate, or parry—keeping her bar glowing with Momentum without overcapping 15 Momentum or 200 Might."
           }
         },
         {
-          "phase": { "fr": "ÉTOURDISSEMENT", "en": "STUN WINDOW" },
+          "phase": { "fr": "PENDANT L'ÉTOURDISSEMENT", "en": "STUN WINDOW" },
           "short": { "fr": "Laissez-la agir seule", "en": "Let Her Auto-Trigger" },
           "detail": {
-            "fr": "À chaque stun, elle gagne +100 Puissance automatiquement et récupère +4 Élan quand sa Chaîne touche le boss étourdi. Elle maintient Rugissement du tigre (30 s) sans vous voler de temps de terrain.",
+            "fr": "À chaque étourdissement, elle gagne +100 points automatiquement et récupère +4 points d'Élan en touchant le boss. Elle maintient tous ses bonus pendant 30 s sans prendre la place de votre DPS.",
             "en": "Every stun window grants her +100 Might automatically and refunds +4 Momentum when her Chain hits a stunned boss—keeping Tiger's Roar (30s) up without stealing field time."
           }
         },
         {
           "phase": { "fr": "OPTIMISATION", "en": "OPTIMIZATION" },
-          "short": { "fr": "Évitez le switch forcé", "en": "Watch Aftershock Swaps" },
+          "short": { "fr": "Ne restez pas sur elle", "en": "Don't Stay On-Field" },
           "detail": {
-            "fr": "Ne restez pas sur le terrain pour ses attaques normales. Avec un Disque 6 Énergie (ou Chief Sidekick), pensez juste à revenir plus souvent vider son EX pour ne pas plafonner en énergie.",
+            "fr": "Évitez de taper avec ses attaques normales. Si vous utilisez un Disque 6 Réc. d'énergie (ou Bras droit en chef), pensez simplement à revenir un peu plus souvent dépenser son EX pour ne pas gaspiller d'énergie.",
             "en": "Never stay on-field for regular Basic Attacks. If running an Energy Regen Slot 6 (or Chief Sidekick), just swap in slightly more often to cast EX so her energy doesn't overcap."
           }
         }
@@ -329,17 +329,17 @@
     "tips": [
       {
         "type": "do",
-        "title": { "fr": "Respectez les paliers fixes de 100 ATQ", "en": "Watch the Strict 100-ATK Thresholds" },
+        "title": { "fr": "Visez des centaines rondes en ATQ", "en": "Watch the Strict 100-ATK Thresholds" },
         "desc": {
-          "fr": "Son nouveau bonus d'Impact (+3,4 par 100 ATQ entre 2 800 et 3 400) fonctionne par paliers secs : 3 299 ATQ compte comme 3 200. Visez une centaine ronde (3 000, 3 200 ou 3 400 ATQ affichés).",
+          "fr": "Son bonus d'Impact (+3,4 par tranche de 100 ATQ entre 2 800 et 3 400) fonctionne par paliers secs : 3 299 ATQ donne exactement le même bonus que 3 200. Visez une centaine ronde (3 000, 3 200 ou 3 400 sur sa fiche).",
           "en": "Her new Impact scaling (+3.4 per 100 ATK between 2,800 and 3,400) uses hard breakpoints: 3,299 ATK counts as 3,200. Always aim for clean 100-ATK breakpoints up to 3,400."
         }
       },
       {
         "type": "warn",
-        "title": { "fr": "Attention aux cancels avec ses Répliques", "en": "Watch Out for Aftershock Interrupts" },
+        "title": { "fr": "Attention aux changements d'agent rapides", "en": "Watch Out for Aftershock Interrupts" },
         "desc": {
-          "fr": "Comme Ju Fufu apparaît souvent sur le terrain en Réplique (Aftershock), changer d'agent au mauvais moment peut casser certaines rotations rapides (ex. les cancels de Yixuan).",
+          "fr": "Comme Ju Fufu bondit souvent sur le terrain toute seule (Onde de choc), changer d'agent au mauvais moment peut parfois casser des enchaînements très rapides (surtout avec Yixuan).",
           "en": "Because Ju Fufu frequently jumps in as an Aftershock, switching into her mid-animation can disrupt tight swap-cancel rotations (such as Yixuan cancels)."
         }
       },
@@ -347,15 +347,15 @@
         "type": "tip",
         "title": { "fr": "Disque 6 : Impact % ou Énergie ?", "en": "Slot 6: Impact% or Energy Regen?" },
         "desc": {
-          "fr": "L'Impact % est plus simple à jouer. La Réc. d'énergie donne un peu plus de DPS global et d'EX (obligatoire avec Chief Sidekick + 4p Swing Jazz), mais demande de switcher plus souvent sur Ju Fufu.",
+          "fr": "L'Impact % est le plus simple et confortable à jouer. La Réc. d'énergie donne un peu plus de dégâts globaux (et reste obligatoire avec Bras droit en chef + 4p Jazz swing), mais demande de revenir plus souvent lancer son EX.",
           "en": "Impact% is easier to pilot. Energy Regen yields slightly more team DPS and EX casts (mandatory with Chief Sidekick + 4pc Swing Jazz), but requires more frequent EX swaps."
         }
       }
     ],
     "bangboo": {
-      "name": { "fr": "Selon votre DPS (ex. Belion / Cryboo / Sleepwalkerboo)", "en": "Matches Your DPS (e.g. Belion / Sleepwalkerboo)" },
+      "name": { "fr": "Selon votre DPS (ex. Belion / Sleepwalkerboo)", "en": "Matches Your DPS (e.g. Belion / Sleepwalkerboo)" },
       "desc": {
-        "fr": "Ju Fufu s'adapte à presque toutes les équipes : équipez le Bangbou de faction de votre carry (Sommet de Yunkui avec Yixuan, ou Sleepwalkerboo avec Dame de l'Aurore).",
+        "fr": "Ju Fufu s'adapte à presque toutes les équipes : équipez simplement le meilleur Bangbou de votre DPS principal (Cimes de Yunkui avec Yixuan, ou Sleepwalkerboo avec Dame de l'Aurore).",
         "en": "Ju Fufu fits almost any squad—equip your main carry's synergy Bangboo (Yunkui Summit with Yixuan, or Sleepwalkerboo with Sunbringer)."
       }
     },
@@ -363,19 +363,19 @@
       {
         "step": "P1–P6",
         "label": { "fr": "Potentiels (Priorité n°1)", "en": "Potentials (Top Priority)" },
-        "note": { "fr": "P1 & P2 = >50 % du gain ; P6 = +25 % DGT finaux d'Ultime", "en": "P1 & P2 = over half the gain; P6 = +25% final Ult DMG" },
+        "note": { "fr": "P1 & P2 = plus de la moitié du gain ; P6 = +25 % DGT finaux d'Ultime", "en": "P1 & P2 = over half the gain; P6 = +25% final Ult DMG" },
         "highlight": true
       },
       {
         "step": "M1",
-        "label": { "fr": "Meilleur arrêt (> W1)", "en": "Best Stop Point (> W1)" },
-        "note": { "fr": "+12 % Taux CRIT et +35 % DGT d'étourdissement (devant sa signature avec Chief Sidekick)", "en": "+12% CRIT Rate & +35% Stun DMG (beats her signature if you have Chief Sidekick or great subs)" },
+        "label": { "fr": "Meilleur arrêt (> Signature)", "en": "Best Stop Point (> W1)" },
+        "note": { "fr": "+12 % Taux CRIT et +35 % DGT d'étourdissement (devant son moteur si tu as Bras droit en chef ou de bons disques)", "en": "+12% CRIT Rate & +35% Stun DMG (beats her signature if you have Chief Sidekick or great subs)" },
         "highlight": true
       },
       {
         "step": "W1",
-        "label": { "fr": "Roaring Fur-nace / Chief Sidekick", "en": "Roaring Fur-nace / Chief Sidekick" },
-        "note": { "fr": "Facilite les 3 400 ATQ ; Chief Sidekick la dépasse légèrement en 4p Swing Jazz", "en": "Makes hitting 3,400 ATK easy; Chief Sidekick slightly beats it on 4pc Swing Jazz" },
+        "label": { "fr": "Fu-fourneau rugissant / Bras droit en chef", "en": "Roaring Fur-nace / Chief Sidekick" },
+        "note": { "fr": "Facilite les 3 400 ATQ ; Bras droit en chef le dépasse légèrement avec 4p Jazz swing", "en": "Makes hitting 3,400 ATK easy; Chief Sidekick slightly beats it on 4pc Swing Jazz" },
         "highlight": false
       }
     ]
