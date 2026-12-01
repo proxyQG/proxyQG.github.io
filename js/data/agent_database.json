@@ -10326,8 +10326,8 @@
                 },
                 "value": "2 800 - 3 400",
                 "note": {
-                    "fr": "Objectif maximal à 3 400 ATQ sur la fiche : +50 % DGT CRIT pour l'équipe et +20 Impact (par paliers fixes de 100 ATQ)",
-                    "en": "Caps at 3,400 stat-screen ATK (+50% squad CRIT DMG and +20 Impact in strict 100-ATK thresholds)"
+                    "fr": "Objectif maximal à 3 400 ATQ sur la fiche.",
+                    "en": "Caps at 3,400 stat-screen ATK."
                 }
             },
             {
@@ -10364,13 +10364,13 @@
                 "set1Name": "4pc King of the Summit",
                 "set2Name": "+ 2pc Shockstar Disco / Swing Jazz",
                 "note": {
-                    "fr": "Le meilleur choix en équipe classique Attaque ou Rupture (ex. Yixuan + Lucia ou Sigrid + Sunna). En 2 pièces, Jazz swing ou Berceuse au clair de lune donnent quasiment les mêmes dégâts (+0,1 %) contre un peu moins de Stupeur.",
-                    "en": "Best setup in classic Attack or Rupture teams (e.g., Yixuan + Lucia or Sigrid + Sunna). 2pc Swing Jazz / Moonlight Lullaby matches team DPS (+0.1%) for slightly less Daze."
+                    "fr": "Le meilleur choix en équipe classique Attaque ou Rupture (ex. Yixuan + Lucia ou Sigrid + Sunna). En 2 pièces, Jazz swing ou Berceuse au clair de lune donnent quasiment les mêmes dégâts contre un peu moins de Stun.",
+                    "en": "Best setup in classic Attack or Rupture teams (e.g., Yixuan + Lucia or Sigrid + Sunna). 2pc Swing Jazz / Moonlight Lullaby matches team DPS for slightly less Daze."
                 }
             },
             {
                 "tag": {
-                    "fr": "Polyvalent / Double Étourdissement",
+                    "fr": "Polyvalent / Double Stun",
                     "en": "Generalist / Double Stun"
                 },
                 "set1": "Swing_Jazz",
@@ -10378,7 +10378,7 @@
                 "set1Name": "4pc Swing Jazz",
                 "set2Name": "+ 2pc Moonlight Lullaby / Shockstar Disco",
                 "note": {
-                    "fr": "Meilleur choix avec Bras droit en chef (moteur de Norma) et dans les équipes à 2 agents Étourdissement avec Dialyn (qui porte Reine des cimes). C'est aussi le set le plus simple si tu ne veux équiper qu'un seul build pour toutes ses équipes.",
+                    "fr": "Meilleur choix avec Bras droit en chef (moteur de Norma) et dans les équipes à 2 agents Stun avec Dialyn (qui porte Reine des cimes). C'est aussi le set le plus simple si tu ne veux équiper qu'un seul build pour toutes ses équipes.",
                     "en": "Best choice with Chief Sidekick (Norma's signature) and in Double Stun alongside Dialyn (who carries King of the Summit). Also her best generalist set if you only want to farm one build."
                 }
             },
@@ -10392,7 +10392,7 @@
                 "set1Name": "4pc Crimson Wing Nocturne",
                 "set2Name": "+ 2pc Shockstar Disco",
                 "note": {
-                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT tranchants (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
                     "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
