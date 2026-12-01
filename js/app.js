@@ -2455,7 +2455,9 @@ async function initPatchCountdown() {
             }
         }
 
-        const diffSec = Math.max(0, Math.floor((endMs - now) / 1000));
+        const isUpcoming = !rolledOver && now < startMs;
+        const targetMs = isUpcoming ? startMs : endMs;
+        const diffSec = Math.max(0, Math.floor((targetMs - now) / 1000));
         const days = Math.floor(diffSec / 86400);
         const hours = Math.floor((diffSec % 86400) / 3600);
         const mins = Math.floor((diffSec % 3600) / 60);
@@ -2463,9 +2465,11 @@ async function initPatchCountdown() {
 
         const dUnit = isEn ? 'D' : 'J';
         const phaseTxt = `PATCH ${patch} • P${phase}`;
-        const subTxt = phase === 1
-            ? (isEn ? 'P2 IN:' : 'P2 DANS :')
-            : (isEn ? 'NEXT PATCH:' : 'PATCH SUIV. :');
+        const subTxt = isUpcoming
+            ? (isEn ? `PATCH ${patch} IN:` : `PATCH ${patch} DANS :`)
+            : (phase === 1
+                ? (isEn ? 'P2 IN:' : 'P2 DANS :')
+                : (isEn ? 'NEXT PATCH:' : 'PATCH SUIV. :'));
         const clockTxt = `${days}${dUnit} ${String(hours).padStart(2, '0')}H ${String(mins).padStart(2, '0')}M ${String(secs).padStart(2, '0')}S`;
 
         if (forceText || phaseTxt !== lastLabelTxt) {
