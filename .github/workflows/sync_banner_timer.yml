@@ -37,65 +37,94 @@ jobs:
           res = subprocess.run(cmd, capture_output=True, text=True)
           raw_html = res.stdout or ""
 
-          if not raw_html or ("current-banners" not in raw_html and "CURRENT CHARACTER BANNERS" not in raw_html.upper()):
+          if not raw_html or ("CHARACTER BANNERS" not in raw_html.upper() and "current-banners" not in raw_html):
               print("Prydwen indisponible ou structure modifiée : conservation du timer actuel.")
               raise SystemExit(0)
 
-          # Cible uniquement la zone des bannières actuelles (avant UPCOMING BANNERS)
-          up_split = re.split(r'id="upcoming-banners"|UPCOMING\s+BANNERS', raw_html, maxsplit=1, flags=re.I)
-          current_zone = up_split[0]
-          sec_match = re.search(r'(?:id="current-banners"|CURRENT\s+CHARACTER\s+BANNERS)(.*)', current_zone, re.S | re.I)
-          chunk = sec_match.group(1) if sec_match else current_zone
+          # Isole les bannières actuelles, ou bascule sur NEXT CHARACTER BANNERS pendant la maintenance inter-patch
+          has_current = bool(re.search(r'id="current-banners"|CURRENT\s+CHARACTER\s+BANNERS', raw_html, re.I))
+          if has_current:
+              up_split = re.split(r'id="upcoming-banners"|UPCOMING\s+BANNERS|NEXT\s+CHARACTER\s+BANNERS', raw_html, maxsplit=1, flags=re.I)
+              current_zone = up_split[0]
+              sec_match = re.search(r'(?:id="current-banners"|CURRENT\s+CHARACTER\s+BANNERS)(.*)', current_zone, re.S | re.I)
+              chunk = sec_match.group(1) if sec_match else current_zone
+              upcoming_zone = up_split[1] if len(up_split) > 1 else ""
+          else:
+              sec_match = re.search(r'NEXT\s+CHARACTER\s+BANNERS(.*?)(?:NEXT\s+WEAPON\s+BANNERS|$)', raw_html, re.S | re.I)
+              chunk = sec_match.group(1) if sec_match else raw_html
+              upcoming_zone = chunk
 
-          clean_text = html_lib.unescape(re.sub(r'<[^>]+>', ' ', chunk))
-          clean_text = re.sub(r'\s+', ' ', clean_text)
+          def clean_str(s):
+              return re.sub(r'\s+', ' ', html_lib.unescape(re.sub(r'<[^>]+>', ' ', s)))
 
-          # Trouve toutes les mentions "PATCH X.Y PHASE Z Mois Jour, Année – Mois Jour, Année"
-          pattern = r'PATCH\s+(\d+\.\d+)(?:\s+PHASE\s+(\d+))?\s+([A-Za-z]+\s+\d{1,2})(?:,\s*(\d{4}))?\s*[–—\-]\s*([A-Za-z]+\s+\d{1,2}),\s*(\d{4})'
+          clean_text = clean_str(chunk)
+          clean_upcoming = clean_str(upcoming_zone)
+
+          # Gère aussi les variantes "| HSR COLLAB" entre PATCH X.Y et la plage de dates
+          pattern = r'PATCH\s+(\d+\.\d+)(?:\s+PHASE\s+(\d+))?(?:\s*\|\s*[A-Z0-9\s]+)?\s+([A-Za-z]+\s+\d{1,2})(?:,\s*(\d{4}))?\s*[–—\-]\s*([A-Za-z]+\s+\d{1,2}),\s*(\d{4})'
           matches = list(re.finditer(pattern, clean_text, re.I))
 
           if not matches:
               print("Aucune date détectée : conservation du timer actuel.")
               raise SystemExit(0)
 
-          # Corrige les coquilles de Prydwen (ex: titre dit PHASE 1 mais les badges disent PHASE 2)
-          m = matches[0]
-          patch_num = m.group(1)
-          detected_phases = [int(x.group(2)) for x in matches if x.group(1) == patch_num and x.group(2)]
-          phase_num = str(max(detected_phases)) if detected_phases else "1"
-
-          end_year = m.group(6)
-          start_year = m.group(4) or end_year
-
-          start_str = f"{m.group(3)}, {start_year}".replace("Sept ", "Sep ")
-          end_str = f"{m.group(5)}, {end_year}".replace("Sept ", "Sep ")
-
-          def parse_date(d_str, hour_utc):
+          def parse_dt(d_str, hour_utc):
+              d_str = d_str.replace("Sept ", "Sep ").strip()
               for fmt in ("%b %d, %Y", "%B %d, %Y"):
                   try:
-                      dt = datetime.strptime(d_str.strip(), fmt)
-                      return dt.strftime(f"%Y-%m-%dT{hour_utc:02d}:00:00Z")
+                      return datetime.strptime(d_str, fmt).replace(hour=hour_utc)
                   except ValueError:
                       pass
               return None
 
-          # 14:00:00Z (15h00 CET) correspond exactement au compteur EU Server de Prydwen
-          start_iso = parse_date(start_str, 11)
-          end_iso = parse_date(end_str, 14)
+          entries = []
+          for m in matches:
+              p_num = m.group(1)
+              ph_num = int(m.group(2)) if m.group(2) else 1
+              end_y = m.group(6)
+              start_y = m.group(4) or end_y
+              s_dt = parse_dt(f"{m.group(3)}, {start_y}", 3 if ph_num == 1 else 14)
+              e_dt = parse_dt(f"{m.group(5)}, {end_y}", 14)
+              if s_dt and e_dt:
+                  entries.append((p_num, ph_num, s_dt, e_dt, f"{m.group(3)}, {start_y} – {m.group(5)}, {end_y}"))
 
-          if not start_iso or not end_iso:
+          if not entries:
               print("Format de date non reconnu : conservation du timer actuel.")
               raise SystemExit(0)
 
-          # Extraction multi-sources des personnages et armes vedettes (Featured Rate Up + Cartes S-Rank)
+          patch_num = entries[0][0]
+          same_patch = [e for e in entries if e[0] == patch_num]
+
+          if has_current:
+              phase_num = max(e[1] for e in same_patch)
+          else:
+              phase_num = min(e[1] for e in same_patch)
+
+          phase_entries = [e for e in same_patch if e[1] == phase_num] or same_patch
+          start_dt = min(e[2] for e in phase_entries)
+          end_dt = min(e[3] for e in phase_entries)
+
+          # Si Phase 1 dure tout le patch, on cible le début de Phase 2 pour le chrono "P2 DANS :"
+          if phase_num == 1:
+              p2_starts = []
+              for m2 in re.finditer(pattern, clean_upcoming, re.I):
+                  if m2.group(1) == patch_num and m2.group(2) == "2":
+                      sy = m2.group(4) or m2.group(6)
+                      dt2 = parse_dt(f"{m2.group(3)}, {sy}", 14)
+                      if dt2 and dt2 > start_dt:
+                          p2_starts.append(dt2)
+              if p2_starts:
+                  end_dt = min(end_dt, min(p2_starts))
+
+          start_iso = start_dt.strftime("%Y-%m-%dT%H:00:00Z")
+          end_iso = end_dt.strftime("%Y-%m-%dT%H:00:00Z")
+
           featured = []
-          # 1. Via les badges "FEATURED RATE UP" de Prydwen
           for f_match in re.finditer(r'FEATURED\s+RATE\s+UP\s*(?:</[^>]+>\s*)*<[^>]+>([^<]+)<', chunk, re.I):
               name = html_lib.unescape(f_match.group(1)).strip()
               if name and name not in featured:
                   featured.append(name)
 
-          # 2. Fallback via aria-label ou noms de cartes si FEATURED RATE UP est absent
           if not featured:
               for name in re.findall(r'aria-label="Open\s+([^"]+)"', chunk):
                   clean_name = html_lib.unescape(name).strip()
@@ -104,10 +133,10 @@ jobs:
 
           data = {
               "patch": patch_num,
-              "phase": phase_num,
+              "phase": str(phase_num),
               "startDate": start_iso,
               "endDate": end_iso,
-              "rawRange": f"{m.group(3)}, {start_year} – {m.group(5)}, {end_year}",
+              "rawRange": f"{start_dt.strftime('%b %-d, %Y')} – {end_dt.strftime('%b %-d, %Y')}",
               "featured": featured[:4]
           }
 
@@ -135,7 +164,7 @@ jobs:
               )
               index_path.write_text(idx_html, encoding="utf-8")
 
-          print(f"Timer synchronisé : Patch {patch_num} Phase {phase_num} ({', '.join(featured[:4])}) -> fin le {end_iso}")
+          print(f"Timer synchronisé : Patch {patch_num} Phase {phase_num} ({', '.join(featured[:4])}) -> {start_iso} à {end_iso}")
           EOF
 
       - name: Commit & Push if changed
