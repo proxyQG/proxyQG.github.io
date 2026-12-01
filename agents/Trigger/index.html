@@ -200,7 +200,7 @@
                         </div>
                         <button id="clearSearchBtn" aria-label="Effacer la recherche" class="absolute right-2.5 text-zinc-500 hover:text-[#d7f70c] transition-colors hidden p-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
                     </div>
-                    <div id="searchDropdown" class="hdr-search-dropdown absolute top-full mt-2 bg-[#0c0c0e]/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.95)] max-h-72 overflow-y-auto flex flex-col hidden divide-y divide-zinc-800/80 backdrop-blur-xl transform origin-top transition-all duration-300 z-[150]"></div>
+                    <div id="searchDropdown" class="hdr-search-dropdown custom-scrollbar absolute top-full mt-2 bg-[#0c0c0e]/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.95)] overflow-y-auto flex flex-col hidden divide-y divide-zinc-800/80 backdrop-blur-xl transform origin-top transition-all duration-300 z-[150]"></div>
                 </div>
 
                 <!-- Bouton Recherche Signal -->
@@ -215,6 +215,8 @@
                     <span class="gacha-quest-dot-global hdr-signal-dot" style="display:none;"></span>
                 </button>
             </div>
+
+            <div class="hdr-divider" aria-hidden="true"></div>
 
             <!-- Bouton PWA harmonisé en #d7f70c -->
             <button id="pwa-install-btn" class="hidden group relative overflow-hidden items-center justify-center gap-1.5 px-3 py-1.5 md:px-4 md:py-1.5 rounded-full font-black uppercase tracking-wider bg-[#121214] border border-[#d7f70c]/45 text-[#d7f70c] transition-all duration-300 hover:border-[#d7f70c] hover:bg-[#d7f70c]/10 hover:shadow-[0_0_18px_rgba(215,247,12,0.3)] hover:scale-105 active:scale-95 cursor-pointer shrink-0 z-50">
@@ -265,18 +267,18 @@
                 <!-- Grilles de filtres -->
                 <div class="mb-3">
                     <div id="groupElements">
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button data-filter="All" class="filter-btn filter-elem-btn active col-span-3 px-3 py-1.5 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
-                            <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/physique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Physical">Physique</span></button>
-                            <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/feu.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Fire">Feu</span></button>
-                            <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ice">Glace</span></button>
-                            <button data-filter="Electric" style="--btn-color: #3182eb;" class="filter-btn filter-elem-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/electrique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Electric">Électrique</span></button>
-                            <button data-filter="Ether" style="--btn-color: #f23c8a;" class="filter-btn filter-elem-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ether.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ether">Éther</span></button>
-                            <button data-filter="Wind" style="--btn-color: #4da2f8;" class="filter-btn filter-elem-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Vent.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Wind">Vent</span></button>
-                            <button data-filter="Lumiflux" style="--btn-color: #fba2d0;" class="filter-btn filter-elem-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Lumiflux.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Lumiflux">Lumen</span></button>
-                            <button data-filter="Honed Edge" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn px-1 py-2 rounded-xl text-[11px] font-bold gap-1"><img src="assets/Icone/Honed_Edge.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term tracking-tight" data-term="Honed Edge">Lame affûtée</span></button>
-                            <button data-filter="Auric Ink" style="--btn-color: #c88e34;" class="filter-btn filter-elem-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Auric_Ink.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Auric Ink">Sépia</span></button>
-                            <button data-filter="Genesis Flare" style="--btn-color: #38bdf8;" class="filter-btn filter-elem-btn col-span-3 px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Genesis_Flare.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Genesis Flare">Flambeau de la genèse</span></button>
+                        <div class="elem-grid">
+                            <button data-filter="All" class="filter-btn filter-elem-btn active elem-span-all px-3 py-1.5 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
+                            <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/physique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Physical">Physique</span></button>
+                            <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/feu.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Fire">Feu</span></button>
+                            <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ice">Glace</span></button>
+                            <button data-filter="Electric" style="--btn-color: #3182eb;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/electrique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Electric">Électrique</span></button>
+                            <button data-filter="Ether" style="--btn-color: #f23c8a;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ether.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ether">Éther</span></button>
+                            <button data-filter="Wind" style="--btn-color: #4da2f8;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Vent.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Wind">Vent</span></button>
+                            <button data-filter="Lumiflux" style="--btn-color: #fba2d0;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Lumiflux.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Lumiflux">Lumen</span></button>
+                            <button data-filter="Honed Edge" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Honed_Edge.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Honed Edge">Lame affûtée</span></button>
+                            <button data-filter="Auric Ink" style="--btn-color: #c88e34;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Auric_Ink.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Auric Ink">Sépia</span></button>
+                            <button data-filter="Genesis Flare" style="--btn-color: #38bdf8;" class="filter-btn filter-elem-btn elem-span-spec elem-btn-long px-1.5 py-2 rounded-xl font-bold gap-1"><img src="assets/Icone/Genesis_Flare.webp" alt="" loading="lazy" class="w-3.5 h-3.5 object-contain shrink-0"><span class="dyn-term truncate" data-term="Genesis Flare">Flambeau de la genèse</span></button>
                         </div>
                     </div>
 
@@ -324,7 +326,7 @@
             </div>
 
             <!-- Défilement Factions -->
-            <div class="flex-1 overflow-hidden relative marquee-mask px-4 py-2 z-0 hidden md:block" id="sidebarMarqueeWrapper">
+            <div class="flex-1 overflow-hidden relative marquee-mask px-4 z-0 hidden md:block" id="sidebarMarqueeWrapper">
                 <div class="marquee-track-vertical" id="sidebarFactionsList"></div>
             </div>
 
@@ -339,7 +341,7 @@
         </aside>
 
         <!-- MAIN CONTENT (Grille principale) -->
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10 relative z-20">
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 main-grid-area relative z-20">
 
             <!-- Bandeau Compte à rebours Patch Mobile/Tablette -->
             <div id="patchTimerMobile" class="xl:hidden flex items-center justify-between gap-2 bg-[#121214] border border-zinc-800/90 rounded-xl px-3.5 py-2 mb-3.5 shadow-inner">
@@ -472,18 +474,18 @@
             <!-- Groupes Filtres Mobile -->
             <div class="mb-6">
                 <div id="groupElementsMobile">
-                    <div class="grid grid-cols-3 gap-2">
-                        <button data-filter="All" class="filter-btn filter-elem-btn active col-span-3 px-3 py-2.5 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
-                        <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/physique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Physical">Physique</span></button>
-                        <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/feu.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Fire">Feu</span></button>
-                        <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ice">Glace</span></button>
-                        <button data-filter="Electric" style="--btn-color: #3182eb;" class="filter-btn filter-elem-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/electrique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Electric">Électrique</span></button>
-                        <button data-filter="Ether" style="--btn-color: #f23c8a;" class="filter-btn filter-elem-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ether.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ether">Éther</span></button>
-                        <button data-filter="Wind" style="--btn-color: #4da2f8;" class="filter-btn filter-elem-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Vent.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Wind">Vent</span></button>
-                        <button data-filter="Lumiflux" style="--btn-color: #fba2d0;" class="filter-btn filter-elem-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Lumiflux.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Lumiflux">Lumen</span></button>
-                        <button data-filter="Honed Edge" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn px-1 py-2.5 rounded-xl text-[11px] font-bold gap-1"><img src="assets/Icone/Honed_Edge.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term tracking-tight" data-term="Honed Edge">Lame affûtée</span></button>
-                        <button data-filter="Auric Ink" style="--btn-color: #c88e34;" class="filter-btn filter-elem-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Auric_Ink.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Auric Ink">Sépia</span></button>
-                        <button data-filter="Genesis Flare" style="--btn-color: #38bdf8;" class="filter-btn filter-elem-btn col-span-3 px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Genesis_Flare.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Genesis Flare">Flambeau de la genèse</span></button>
+                    <div class="elem-grid elem-grid-mobile">
+                        <button data-filter="All" class="filter-btn filter-elem-btn active elem-span-all px-3 py-2.5 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
+                        <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/physique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Physical">Physique</span></button>
+                        <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/feu.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Fire">Feu</span></button>
+                        <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ice">Glace</span></button>
+                        <button data-filter="Electric" style="--btn-color: #3182eb;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/electrique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Electric">Électrique</span></button>
+                        <button data-filter="Ether" style="--btn-color: #f23c8a;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ether.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ether">Éther</span></button>
+                        <button data-filter="Wind" style="--btn-color: #4da2f8;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Vent.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Wind">Vent</span></button>
+                        <button data-filter="Lumiflux" style="--btn-color: #fba2d0;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Lumiflux.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Lumiflux">Lumen</span></button>
+                        <button data-filter="Honed Edge" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Honed_Edge.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Honed Edge">Lame affûtée</span></button>
+                        <button data-filter="Auric Ink" style="--btn-color: #c88e34;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Auric_Ink.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Auric Ink">Sépia</span></button>
+                        <button data-filter="Genesis Flare" style="--btn-color: #38bdf8;" class="filter-btn filter-elem-btn elem-span-spec elem-btn-long px-1.5 py-2.5 rounded-xl font-bold gap-1"><img src="assets/Icone/Genesis_Flare.webp" alt="" loading="lazy" class="w-3.5 h-3.5 object-contain shrink-0"><span class="dyn-term truncate" data-term="Genesis Flare">Flambeau de la genèse</span></button>
                     </div>
                 </div>
 
