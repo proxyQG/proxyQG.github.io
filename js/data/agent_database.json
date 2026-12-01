@@ -10311,12 +10311,12 @@
         ]
     },
     "Ju Fufu": {
-        "color": "#ff5252",
+        "color": "#f05432",
         "element": "Fire",
         "rank": "S",
         "factionTitle": {
-            "fr": "Sommet de Yunkui",
-            "en": "Yunkui Summit"
+            "fr": "Cimes de Yunkui",
+            "en": "Yunkui Peaks"
         },
         "stats": [
             {
@@ -10531,12 +10531,12 @@
                 "members": [
                     {
                         "img": "Ju Fufu.webp",
-                        "color": "#ff5252",
+                        "color": "#f05432",
                         "initial": "J"
                     },
                     {
                         "img": "Yixuan.webp",
-                        "color": "#e8a838",
+                        "color": "#c88e34",
                         "initial": "Y"
                     },
                     {
@@ -10555,12 +10555,12 @@
                 "members": [
                     {
                         "img": "Ju Fufu.webp",
-                        "color": "#ff5252",
+                        "color": "#f05432",
                         "initial": "J"
                     },
                     {
                         "img": "Sigrid.webp",
-                        "color": "#38bdf8",
+                        "color": "#3bbedb",
                         "initial": "S"
                     },
                     {
@@ -10579,12 +10579,12 @@
                 "members": [
                     {
                         "img": "Ju Fufu.webp",
-                        "color": "#ff5252",
+                        "color": "#f05432",
                         "initial": "J"
                     },
                     {
                         "img": "Severian.webp",
-                        "color": "#4da2f8",
+                        "color": "#3bbedb",
                         "initial": "S"
                     },
                     {
@@ -10603,7 +10603,7 @@
                 "members": [
                     {
                         "img": "Ju Fufu.webp",
-                        "color": "#ff5252",
+                        "color": "#f05432",
                         "initial": "J"
                     },
                     {
@@ -14594,7 +14594,7 @@
                     },
                     {
                         "img": "Norma.webp",
-                        "color": "#e8a838",
+                        "color": "#f05432",
                         "initial": "N"
                     },
                     {
