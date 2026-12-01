@@ -602,3 +602,122 @@ main { transition: opacity 0.3s ease; }
         transition: none !important;
     }
 }
+/* ========================================================
+   OUTILS HEADER DESKTOP (RECHERCHE + RECHERCHE SIGNAL)
+======================================================== */
+.hdr-desktop-tools {
+    display: none;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (min-width: 768px) {
+    .hdr-desktop-tools {
+        display: flex;
+    }
+    .hdr-search-wrap {
+        width: 170px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hdr-search-wrap {
+        width: 225px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .hdr-search-wrap {
+        width: 205px;
+    }
+}
+
+@media (min-width: 1440px) {
+    .hdr-search-wrap {
+        width: 255px;
+    }
+}
+
+@media (min-width: 1640px) {
+    .hdr-logo {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .hdr-logo:hover {
+        transform: translateX(-50%) scale(1.03);
+    }
+    .hdr-logo:active {
+        transform: translateX(-50%) scale(0.95);
+    }
+    .hdr-search-wrap {
+        width: 270px;
+    }
+}
+
+.hdr-search-dropdown {
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    left: auto;
+    right: 0;
+}
+
+.hdr-signal-btn {
+    position: relative;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 0.75rem;
+    background: linear-gradient(90deg, #18181c 0%, #121215 100%);
+    border: 1px solid rgba(215, 247, 12, 0.5);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.hdr-signal-btn:hover {
+    border-color: #d7f70c;
+    box-shadow: 0 0 18px rgba(215, 247, 12, 0.22);
+    transform: translateY(-1px);
+}
+
+.hdr-signal-btn:active {
+    transform: scale(0.96);
+}
+
+.hdr-signal-label {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .hdr-signal-btn {
+        padding: 0 14px;
+    }
+    .hdr-signal-label {
+        display: inline;
+    }
+}
+
+.hdr-signal-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+    border: 2px solid #070709;
+    pointer-events: none;
+}
