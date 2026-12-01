@@ -10311,60 +10311,95 @@
         ]
     },
     "Ju Fufu": {
-        "color": "#f05432",
+        "color": "#ff5252",
         "element": "Fire",
         "rank": "S",
         "factionTitle": {
-            "fr": "Cimes de Yunkui",
-            "en": "Yunkui Peaks"
+            "fr": "Sommet de Yunkui",
+            "en": "Yunkui Summit"
         },
         "stats": [
             {
-                "label": "Impact",
-                "value": "139 - 160+"
+                "label": {
+                    "fr": "ATQ initiale",
+                    "en": "Initial ATK"
+                },
+                "value": "2 800 - 3 400",
+                "note": {
+                    "fr": "Cap max à 3 400 ATQ (+50 % DGT CRIT d'équipe et +20 Impact par paliers stricts de 100 ATQ)",
+                    "en": "Caps at 3,400 stat-screen ATK (+50% squad CRIT DMG and +20 Impact in strict 100-ATK thresholds)"
+                }
             },
             {
-                "label": "Attaque",
-                "value": "3100 - 3400"
+                "label": {
+                    "fr": "Taux CRIT",
+                    "en": "CRIT Rate"
+                },
+                "value": "50 %+",
+                "note": {
+                    "fr": "Obligatoire pour activer 4p Reine des cimes et 4p Nocturne des ailes écarlates (38 % si M1 ou avec Nicole)",
+                    "en": "Required to trigger 4pc King of the Summit and 4pc Crimson Wing Nocturne (38% at M1 or with Nicole)"
+                }
             },
             {
-                "label": "Taux Crit",
-                "value": "≥ 50 %"
+                "label": {
+                    "fr": "Impact / Énergie",
+                    "en": "Impact / Energy"
+                },
+                "value": "Disque 6 au choix",
+                "note": {
+                    "fr": "Impact % pour la simplicité ; Réc. d'énergie souvent meilleur en pratique et obligatoire avec Chief Sidekick",
+                    "en": "Impact% for ease of use; Energy Regen is often slightly stronger and mandatory with Chief Sidekick"
+                }
             }
         ],
         "discs": [
             {
                 "tag": {
-                    "fr": "Stun Optimal 👑",
-                    "en": "Best Stun 👑"
+                    "fr": "Attaque / Rupture 👑",
+                    "en": "Attack / Rupture 👑"
                 },
                 "set1": "King_of_the_Summit",
                 "set2": "Shockstar_Disco",
                 "set1Name": "4pc King of the Summit",
-                "set2Name": "+ 2pc Shockstar Disco",
+                "set2Name": "+ 2pc Shockstar Disco / Swing Jazz",
                 "note": {
-                    "fr": "Meilleur set si l'équipe a besoin du buff de DGT CRIT (nécessite 50% de Taux CRIT).",
-                    "en": "Best set if the squad needs the CRIT DMG buff (requires 50% CRIT Rate)."
+                    "fr": "Le meilleur build en équipe classique Attaque ou Rupture (ex. Yixuan + Lucia ou Sigrid + Sunna). 2pc Swing Jazz / Moonlight Lullaby fait jeu égal en dégâts (+0,1 %) contre un peu moins de Confusion.",
+                    "en": "Best setup in classic Attack or Rupture teams (e.g., Yixuan + Lucia or Sigrid + Sunna). 2pc Swing Jazz / Moonlight Lullaby matches team DPS (+0.1%) for slightly less Daze."
                 }
             },
             {
                 "tag": {
-                    "fr": "Alternative Soutien",
-                    "en": "Support Alternative"
+                    "fr": "Double Stun / Sig. Norma / Polyvalent",
+                    "en": "Double Stun / Norma Sig / Generalist"
                 },
                 "set1": "Swing_Jazz",
-                "set2": "King_of_the_Summit",
+                "set2": "Moonlight_Lullaby",
                 "set1Name": "4pc Swing Jazz",
-                "set2Name": "+ 2pc King of the Summit",
+                "set2Name": "+ 2pc Moonlight Lullaby / Shockstar Disco",
                 "note": {
-                    "fr": "Confère un buff de dégâts de 15% à l'équipe. À utiliser si un autre membre possède déjà King of the Summit.",
-                    "en": "Grants a 15% team DMG buff. Use if King of the Summit is already equipped by a teammate."
+                    "fr": "BiS avec Chief Sidekick (signature de Norma) et en Double Stun aux côtés de Dialyn (qui porte Reine des cimes). C'est aussi le set le plus polyvalent si tu ne veux farmer qu'un seul build pour toutes ses équipes.",
+                    "en": "BiS with Chief Sidekick (Norma's signature) and in Double Stun alongside Dialyn (who carries King of the Summit). Also her best generalist set if you only want to farm one build."
+                }
+            },
+            {
+                "tag": {
+                    "fr": "Équipe Armurier (Forge)",
+                    "en": "Armorer Team"
+                },
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Shockstar_Disco",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Shockstar Disco",
+                "note": {
+                    "fr": "Meilleur choix avec Dame de l'Aurore (Sunbringer) : offre +8 % de DGT tranchants (multiplicateur rare) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
         "skills": [
             {
-                "name": "Chain",
+                "name": "Ult",
                 "level": "12",
                 "icon": "Ultime.webp"
             },
@@ -10374,18 +10409,18 @@
                 "icon": "Ex.webp"
             },
             {
-                "name": "Basic",
-                "level": "11",
-                "icon": "Attaque_basic.webp"
-            },
-            {
                 "name": "Assist",
-                "level": "8",
+                "level": "11",
                 "icon": "Assist.webp"
             },
             {
+                "name": "Basic",
+                "level": "10",
+                "icon": "Attaque_basic.webp"
+            },
+            {
                 "name": "Dodge",
-                "level": "6",
+                "level": "1",
                 "icon": "Esquive.webp"
             }
         ],
@@ -10394,8 +10429,8 @@
                 {
                     "slot": "6",
                     "label": {
-                        "fr": "Impact = ATQ %",
-                        "en": "Impact = ATK %"
+                        "fr": "Impact % (confort) / Réc. d'énergie (BiS avec Chief Sidekick)",
+                        "en": "Impact % (easy) / Energy Regen (BiS with Chief Sidekick)"
                     }
                 },
                 {
@@ -10408,37 +10443,37 @@
                 {
                     "slot": "4",
                     "label": {
-                        "fr": "Taux CRIT = ATQ %",
-                        "en": "CRIT Rate = ATK %"
+                        "fr": "Taux CRIT (standard) / ATQ % (avec Chief Sidekick)",
+                        "en": "CRIT Rate (standard) / ATK % (with Chief Sidekick)"
                     }
                 }
             ],
             "sub": [
                 {
                     "label": {
-                        "fr": "Taux CRIT (Jusqu'à 50%)",
-                        "en": "CRIT Rate (Up to 50%)"
+                        "fr": "Taux CRIT (jusqu'à 50 % sur la fiche avec KOTS / Nocturne)",
+                        "en": "CRIT Rate (until 50% stat-screen with KOTS / Crimson Wing)"
                     },
                     "highlight": true
                 },
                 {
                     "label": {
-                        "fr": "ATQ % / Flat ATQ (Jusqu'à 3400)",
-                        "en": "ATK % / Flat ATK (Up to 3400)"
+                        "fr": "ATQ % (jusqu'à 3 400 ATQ initiaux)",
+                        "en": "ATK % (until 3,400 stat-screen ATK)"
                     },
                     "highlight": true
                 },
                 {
                     "label": {
-                        "fr": "DGT CRIT",
-                        "en": "CRIT DMG"
+                        "fr": "Flat ATQ (jusqu'à 3 400 ATQ)",
+                        "en": "Flat ATK (until 3,400 ATK)"
                     },
-                    "highlight": false
+                    "highlight": true
                 },
                 {
                     "label": {
-                        "fr": "PÉN",
-                        "en": "PEN"
+                        "fr": "DGT CRIT > Flat PÉN",
+                        "en": "CRIT DMG > Flat PEN"
                     },
                     "highlight": false
                 }
@@ -10446,43 +10481,63 @@
         },
         "engines": [
             {
-                "tag": "Signature (100 %)",
+                "tag": {
+                    "fr": "BiS DGT (103,4 % • 4p Swing Jazz)",
+                    "en": "BiS Team DMG (103.4% • 4pc Swing Jazz)"
+                },
+                "name": "Chief Sidekick",
+                "img": "W-Engine_Chief_Sidekick.webp"
+            },
+            {
+                "tag": {
+                    "fr": "Signature (100 % • Confort) 👑",
+                    "en": "Signature (100% • Best Balance) 👑"
+                },
                 "name": "Roaring Fur-nace",
                 "img": "W-Engine_Roaring_Fur-nace.webp"
             },
             {
-                "tag": "Meilleure Option S (107.82%)",
+                "tag": {
+                    "fr": "Alternative S (92,3 % • +Stun)",
+                    "en": "S-Rank Alt (92.3% • +Daze)"
+                },
                 "name": "Blazing Laurel",
                 "img": "W-Engine_Blazing_Laurel.webp"
             },
             {
-                "tag": "Alternative S (99.54%)",
+                "tag": {
+                    "fr": "Alternative S (92,3 %)",
+                    "en": "S-Rank Alt (92.3%)"
+                },
                 "name": "Hellfire Gears",
                 "img": "W-Engine_Hellfire_Gears.webp"
             },
             {
-                "tag": "F2P Craftable A",
-                "name": "Precious Fossilized Core",
-                "img": "W-Engine_Precious_Fossilized.webp"
+                "tag": {
+                    "fr": "F2P Craftable R5 (89,9 %)",
+                    "en": "F2P Craftable R5 (89.9%)"
+                },
+                "name": "Steam Oven",
+                "img": "W-Engine_Steam_Oven.webp"
             }
         ],
         "teams": [
             {
                 "name": "TEAM 01",
                 "tag": {
-                    "fr": "Synergie Rupture 👑",
-                    "en": "Rupture Synergy 👑"
+                    "fr": "Rupture (BiS Yixuan) 👑",
+                    "en": "Rupture (Yixuan BiS) 👑"
                 },
                 "members": [
                     {
-                        "img": "Yixuan.webp",
-                        "color": "#c88e34",
-                        "initial": "Y"
+                        "img": "Ju Fufu.webp",
+                        "color": "#ff5252",
+                        "initial": "J"
                     },
                     {
-                        "img": "Ju Fufu.webp",
-                        "color": "#f05432",
-                        "initial": "J"
+                        "img": "Yixuan.webp",
+                        "color": "#e8a838",
+                        "initial": "Y"
                     },
                     {
                         "img": "Lucia.webp",
@@ -10494,48 +10549,72 @@
             {
                 "name": "TEAM 02",
                 "tag": {
-                    "fr": "Off-field Stun",
-                    "en": "Off-field Stun"
+                    "fr": "Hypercarry Attaque",
+                    "en": "Attacker Hypercarry"
                 },
                 "members": [
                     {
-                        "img": "Evelyn.webp",
-                        "color": "#f05432",
-                        "initial": "E"
-                    },
-                    {
                         "img": "Ju Fufu.webp",
-                        "color": "#f05432",
+                        "color": "#ff5252",
                         "initial": "J"
                     },
                     {
-                        "img": "Astra.webp",
-                        "color": "#f23c8a",
-                        "initial": "A"
+                        "img": "Sigrid.webp",
+                        "color": "#38bdf8",
+                        "initial": "S"
+                    },
+                    {
+                        "img": "Sunna.webp",
+                        "color": "#e8a838",
+                        "initial": "S"
                     }
                 ]
             },
             {
                 "name": "TEAM 03",
                 "tag": {
-                    "fr": "Double Stun",
-                    "en": "Dual Stun"
+                    "fr": "Double Stun (BiS Severian)",
+                    "en": "Double Stun (Severian BiS)"
                 },
                 "members": [
                     {
-                        "img": "Lighter.webp",
-                        "color": "#f05432",
-                        "initial": "L"
-                    },
-                    {
                         "img": "Ju Fufu.webp",
-                        "color": "#f05432",
+                        "color": "#ff5252",
                         "initial": "J"
                     },
                     {
-                        "img": "Trigger.webp",
-                        "color": "#3182eb",
-                        "initial": "T"
+                        "img": "Severian.webp",
+                        "color": "#4da2f8",
+                        "initial": "S"
+                    },
+                    {
+                        "img": "Dialyn.webp",
+                        "color": "#e8a838",
+                        "initial": "D"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 04",
+                "tag": {
+                    "fr": "Armurier (Nocturne 4p)",
+                    "en": "Armorer (4pc Crimson Wing)"
+                },
+                "members": [
+                    {
+                        "img": "Ju Fufu.webp",
+                        "color": "#ff5252",
+                        "initial": "J"
+                    },
+                    {
+                        "img": "Sunbringer.webp",
+                        "color": "#38bdf8",
+                        "initial": "S"
+                    },
+                    {
+                        "img": "Robin.webp",
+                        "color": "#f23c8a",
+                        "initial": "R"
                     }
                 ]
             }
