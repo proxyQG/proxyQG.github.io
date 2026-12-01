@@ -1,13 +1,13 @@
 {
-  "patch": "3.3",
-  "phase": "2",
-  "startDate": "2026-11-11T11:00:00Z",
-  "endDate": "2026-12-01T14:00:00Z",
-  "rawRange": "Nov 11, 2026 – Dec 1, 2026",
+  "patch": "3.4",
+  "phase": "1",
+  "startDate": "2026-12-02T03:00:00Z",
+  "endDate": "2027-01-01T14:00:00Z",
+  "rawRange": "Dec 2, 2026 – Jan 1, 2027",
   "featured": [
-    "Severian",
-    "Norma",
-    "Incarcerating Grip",
-    "Chief Sidekick"
+    "Sunbringer",
+    "Robin",
+    "Dragonfire Mirage",
+    "Iridescent Starsong"
   ]
 }
