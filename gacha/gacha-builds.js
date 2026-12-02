@@ -90,6 +90,7 @@
                     "Taux CRIT": "Taux CRIT", "Dégâts CRIT": "DGT CRIT",
                     "Maîtrise d'anomalie": "Maîtrise d'anomalie", "Adresse d'anomalie": "Adresse d'anomalie",
                     "Ratio de PÉN": "Taux de PÉN", "Régénération d'énergie": "Récup. d'énergie",
+                    "DGT de Lacération": "DGT de Lacération", "Affûtage auto": "Accumulation auto. d'Affûtage",
                     "PV (flat)": "PV", "ATQ (flat)": "ATQ", "DÉF (flat)": "DÉF",
                     "PV%": "PV %", "ATQ%": "ATQ %", "DÉF%": "DÉF %", "PÉN (flat)": "PÉN",
                     "DGT Physique": "DGT Physique", "DGT Feu": "DGT Feu", "DGT Glace": "DGT Glace",
@@ -184,6 +185,7 @@
                     "Taux CRIT": "CRIT Rate", "Dégâts CRIT": "CRIT DMG",
                     "Maîtrise d'anomalie": "Anomaly Mastery", "Adresse d'anomalie": "Anomaly Proficiency",
                     "Ratio de PÉN": "PEN Ratio", "Régénération d'énergie": "Energy Regen",
+                    "DGT de Lacération": "Laceration DMG", "Affûtage auto": "Auto Honing Accumulation",
                     "PV (flat)": "HP", "ATQ (flat)": "ATK", "DÉF (flat)": "DEF",
                     "PV%": "HP %", "ATQ%": "ATK %", "DÉF%": "DEF %", "PÉN (flat)": "PEN",
                     "DGT Physique": "Physical DMG", "DGT Feu": "Fire DMG", "DGT Glace": "Ice DMG",
@@ -1033,6 +1035,13 @@
                 else if (/\bHP\b|\bPV\b/.test(up) && valMatch[2] === '%') addStatContribution('PV%', val);
             });
 
+            // Passif principal Forge (Dame de l'Aurore, Claret) : +0,35 % Taux CRIT initial par 1 % de DGT CRIT initial
+            const isArmorer = agentMeta.role === 'Armorer';
+            const armorerCritBonus = isArmorer ? (cd * 0.35) : 0;
+            if (armorerCritBonus > 0) {
+                cr += armorerCritBonus;
+            }
+
             const overclockMult = 1 + Math.min(0.20, overclockLvl * 0.02);
 
             const finalHp = Math.round(((baseHp * (1 + hpPct / 100)) + hpFlat) * overclockMult);
@@ -1040,7 +1049,9 @@
             const finalDef = Math.round(((baseDef * (1 + defPct / 100)) + defFlat) * overclockMult);
             const finalImp = Math.round(base.imp * (1 + impPct / 100));
             const finalAm = Math.round(base.am * (1 + amPct / 100));
-            const finalErNum = Number((base.er * (1 + erPct / 100)).toFixed(2));
+            const finalErNum = isArmorer
+                ? Math.max(1.5, base.er || 1.5)
+                : Number((base.er * (1 + erPct / 100)).toFixed(2));
             const finalAp = Math.round(ap);
 
             const isEnLang = (window.ZZZGachaBridge?.getLang?.() || 'fr') === 'en';
@@ -1125,7 +1136,11 @@
                 hp: finalHp, hpBonus: finalHp - base.hp, atk: finalAtk, atkBonus: finalAtk - base.atk,
                 def: finalDef, defBonus: finalDef - base.def, imp: finalImp,
                 cr: `${fmtDec(cr, 1, isEnLang)} %`, cd: `${fmtDec(cd, 1, isEnLang)} %`, am: finalAm, ap: finalAp,
-                pen: `${fmtDec(penPct, 1, isEnLang)} %`, er: fmtDec(finalErNum, 2, isEnLang),
+                pen: `${fmtDec(penPct, 1, isEnLang)} %`,
+                er: isArmorer ? fmtDec(finalErNum, 1, isEnLang) : fmtDec(finalErNum, 2, isEnLang),
+                isArmorer,
+                armorerCritBonus,
+                lacerationDmg: '150 %',
                 elemDmgRows,
                 effectiveSubRolls, totalDiscLevels, matchingMainStats,
                 goalItems: goalItems.slice(0, 3), grade, finalScore,
@@ -3059,10 +3074,15 @@
                         <span>${tStat('PV')}</span>
                         <span class="zb-stat-val">${calc.hp}${calc.hpBonus > 0 ? `<span class="zb-stat-bonus">+${calc.hpBonus}</span>` : ''}</span>
                     </div>
+                    ${calc.isArmorer ? `
+                    <div class="zb-stat-row">
+                        <span>${tStat('DGT de Lacération')}</span>
+                        <span class="zb-stat-val">${calc.lacerationDmg}</span>
+                    </div>` : `
                     <div class="zb-stat-row ${(calc.recSubList.some(k => k.startsWith('ATQ')) || calc.goalProps?.includes('atk')) ? 'recommended' : ''}">
                         <span>${tStat('ATQ')}</span>
                         <span class="zb-stat-val">${calc.atk}${calc.atkBonus > 0 ? `<span class="zb-stat-bonus">+${calc.atkBonus}</span>` : ''}</span>
-                    </div>
+                    </div>`}
                     <div class="zb-stat-row ${(calc.recSubList.some(k => k.startsWith('DÉF')) || calc.goalProps?.includes('def')) ? 'recommended' : ''}">
                         <span>${tStat('DÉF')}</span>
                         <span class="zb-stat-val">${calc.def}${calc.defBonus > 0 ? `<span class="zb-stat-bonus">+${calc.defBonus}</span>` : ''}</span>
@@ -3071,7 +3091,8 @@
                         <span>${tStat('Impact')}</span><span class="zb-stat-val">${calc.imp}</span>
                     </div>
                     <div class="zb-stat-row ${(calc.recSubList.includes('Taux CRIT') || calc.goalProps?.includes('cr')) ? 'recommended' : ''}">
-                        <span>${tStat('Taux CRIT')}</span><span class="zb-stat-val">${calc.cr}</span>
+                        <span>${tStat('Taux CRIT')}</span>
+                        <span class="zb-stat-val">${calc.cr}${calc.armorerCritBonus > 0 ? `<span class="zb-stat-bonus" title="${isEn ? 'Armorer passive (CRIT DMG × 0.35)' : 'Passif Forge (DGT CRIT × 0,35)'}">+${fmtDec(calc.armorerCritBonus, 1, isEn)} %</span>` : ''}</span>
                     </div>
                     <div class="zb-stat-row ${(calc.recSubList.includes('Dégâts CRIT') || calc.goalProps?.includes('cd')) ? 'recommended' : ''}">
                         <span>${tStat('Dégâts CRIT')}</span><span class="zb-stat-val">${calc.cd}</span>
@@ -3085,8 +3106,9 @@
                     <div class="zb-stat-row ${(calc.recSubList.some(k => k.includes('PÉN')) || calc.goalProps?.includes('pen')) ? 'recommended' : ''}">
                         <span>${tStat('Ratio de PÉN')}</span><span class="zb-stat-val">${calc.pen}</span>
                     </div>
-                    <div class="zb-stat-row ${(calc.recSubList.includes("Régénération d'énergie") || calc.goalProps?.includes('er')) ? 'recommended' : ''}">
-                        <span>${tStat("Régénération d'énergie")}</span><span class="zb-stat-val">${calc.er}</span>
+                    <div class="zb-stat-row ${(!calc.isArmorer && (calc.recSubList.includes("Régénération d'énergie") || calc.goalProps?.includes('er'))) ? 'recommended' : ''}">
+                        <span>${calc.isArmorer ? tStat('Affûtage auto') : tStat("Régénération d'énergie")}</span>
+                        <span class="zb-stat-val">${calc.er}</span>
                     </div>
                     ${(calc.elemDmgRows || []).map((row, idx, arr) => {
                         const spanFull = arr.length % 2 === 1 && idx === arr.length - 1;
