@@ -633,7 +633,7 @@ main { transition: opacity 0.3s ease; }
         display: block;
     }
     .hdr-search-wrap {
-        width: 170px;
+        width: 145px;
     }
     .lang-switch-wrap {
         height: 38px;
@@ -654,7 +654,7 @@ main { transition: opacity 0.3s ease; }
 
 @media (min-width: 1280px) {
     .hdr-search-wrap {
-        width: 205px;
+        width: 175px;
     }
 }
 
