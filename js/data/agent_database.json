@@ -10451,7 +10451,7 @@
             "sub": [
                 {
                     "label": {
-                        "fr": "Taux CRIT (jusqu'à 50 % avec Reine des cimes / Nocturne)",
+                        "fr": "Taux CRIT (max 50% avec Reine des cimes / Nocturne)",
                         "en": "CRIT Rate (until 50% with KOTS / Crimson Wing)"
                     },
                     "highlight": true
@@ -15160,6 +15160,8 @@
                     "fr": "Hypercarry BiS (Plafond) 👑",
                     "en": "BiS Hypercarry (Ceiling) 👑"
                 },
+                "videoId": "Kv53121QU5I",
+                "startTime": 255,
                 "members": [
                     {
                         "img": "Sunbringer.webp",
