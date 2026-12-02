@@ -10451,8 +10451,8 @@
             "sub": [
                 {
                     "label": {
-                        "fr": "Taux CRIT (jusqu'à 50 % sur la fiche avec Reine des cimes / Nocturne)",
-                        "en": "CRIT Rate (until 50% stat-screen with KOTS / Crimson Wing)"
+                        "fr": "Taux CRIT (jusqu'à 50 % avec Reine des cimes / Nocturne)",
+                        "en": "CRIT Rate (until 50% with KOTS / Crimson Wing)"
                     },
                     "highlight": true
                 },
@@ -10465,7 +10465,7 @@
                 },
                 {
                     "label": {
-                        "fr": "ATQ fixe (jusqu'à 3 400 ATQ)",
+                        "fr": "ATQ Flat (jusqu'à 3 400 ATQ)",
                         "en": "Flat ATK (until 3,400 ATK)"
                     },
                     "highlight": true
