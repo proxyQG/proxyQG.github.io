@@ -2,8 +2,8 @@ name: Auto-Sync ZZZ Banner Timer (Prydwen)
 
 on:
   schedule:
-    # Vérifie aux heures de reset des bannières (06h15, 11h15, 12h15, 14h15 et 18h15 UTC)
-    - cron: '15 6,11,12,14,18 * * *'
+    # Vérifie aux heures de reset et sorties de patch (03h15, 06h15, 11h15, 12h15, 14h15 et 18h15 UTC)
+    - cron: '15 3,6,11,12,14,18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
           python3 - << 'EOF'
           import html as html_lib
           import json, re, subprocess
-          from datetime import datetime
+          from datetime import datetime, timezone
           from pathlib import Path
 
           url = "https://www.prydwen.gg/zenless/banners"
@@ -41,28 +41,36 @@ jobs:
               print("Prydwen indisponible ou structure modifiée : conservation du timer actuel.")
               raise SystemExit(0)
 
-          # Isole les bannières actuelles, ou bascule sur NEXT CHARACTER BANNERS pendant la maintenance inter-patch
-          has_current = bool(re.search(r'id="current-banners"|CURRENT\s+CHARACTER\s+BANNERS', raw_html, re.I))
-          if has_current:
-              up_split = re.split(r'id="upcoming-banners"|UPCOMING\s+BANNERS|NEXT\s+CHARACTER\s+BANNERS', raw_html, maxsplit=1, flags=re.I)
-              current_zone = up_split[0]
-              sec_match = re.search(r'(?:id="current-banners"|CURRENT\s+CHARACTER\s+BANNERS)(.*)', current_zone, re.S | re.I)
-              chunk = sec_match.group(1) if sec_match else current_zone
-              upcoming_zone = up_split[1] if len(up_split) > 1 else ""
-          else:
-              sec_match = re.search(r'NEXT\s+CHARACTER\s+BANNERS(.*?)(?:NEXT\s+WEAPON\s+BANNERS|$)', raw_html, re.S | re.I)
-              chunk = sec_match.group(1) if sec_match else raw_html
-              upcoming_zone = chunk
-
           def clean_str(s):
               return re.sub(r'\s+', ' ', html_lib.unescape(re.sub(r'<[^>]+>', ' ', s)))
 
-          clean_text = clean_str(chunk)
-          clean_upcoming = clean_str(upcoming_zone)
+          MONTHS = r'(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)'
+          pattern = rf'PATCH\s+(\d+\.\d+)(?:\s+PHASE\s+(\d+))?(?:\s*\|\s*[^–—\-\n]{{1,40}}?)?\s+({MONTHS}\s+\d{{1,2}})(?:,\s*(\d{{4}}))?\s*[–—\-]\s*({MONTHS}\s+\d{{1,2}}),\s*(\d{{4}})'
 
-          # Gère aussi les variantes "| HSR COLLAB" entre PATCH X.Y et la plage de dates
-          pattern = r'PATCH\s+(\d+\.\d+)(?:\s+PHASE\s+(\d+))?(?:\s*\|\s*[A-Z0-9\s]+)?\s+([A-Za-z]+\s+\d{1,2})(?:,\s*(\d{4}))?\s*[–—\-]\s*([A-Za-z]+\s+\d{1,2}),\s*(\d{4})'
-          matches = list(re.finditer(pattern, clean_text, re.I))
+          # 1. Cible d'abord la section CURRENT (en partant du titre, jamais avant)
+          has_current = False
+          chunk = ""
+          upcoming_zone = ""
+          matches = []
+
+          cur_match = re.search(r'(?:id="current-banners"|CURRENT\s+CHARACTER\s+BANNERS)(.*)', raw_html, re.S | re.I)
+          if cur_match:
+              after_cur = cur_match.group(1)
+              parts = re.split(r'id="upcoming-banners"|UPCOMING\s+BANNERS|NEXT\s+CHARACTER\s+BANNERS', after_cur, maxsplit=1, flags=re.I)
+              cur_chunk = parts[0]
+              cur_matches = list(re.finditer(pattern, clean_str(cur_chunk), re.I))
+              if cur_matches:
+                  has_current = True
+                  chunk = cur_chunk
+                  upcoming_zone = parts[1] if len(parts) > 1 else ""
+                  matches = cur_matches
+
+          # 2. Fallback propre sur NEXT CHARACTER BANNERS pendant la maintenance inter-patch
+          if not matches:
+              next_match = re.search(r'NEXT\s+CHARACTER\s+BANNERS(.*?)(?:NEXT\s+WEAPON\s+BANNERS|$)', raw_html, re.S | re.I)
+              chunk = next_match.group(1) if next_match else raw_html
+              upcoming_zone = chunk
+              matches = list(re.finditer(pattern, clean_str(chunk), re.I))
 
           if not matches:
               print("Aucune date détectée : conservation du timer actuel.")
@@ -72,7 +80,7 @@ jobs:
               d_str = d_str.replace("Sept ", "Sep ").strip()
               for fmt in ("%b %d, %Y", "%B %d, %Y"):
                   try:
-                      return datetime.strptime(d_str, fmt).replace(hour=hour_utc)
+                      return datetime.strptime(d_str, fmt).replace(hour=hour_utc, tzinfo=timezone.utc)
                   except ValueError:
                       pass
               return None
@@ -86,28 +94,26 @@ jobs:
               s_dt = parse_dt(f"{m.group(3)}, {start_y}", 3 if ph_num == 1 else 14)
               e_dt = parse_dt(f"{m.group(5)}, {end_y}", 14)
               if s_dt and e_dt:
-                  entries.append((p_num, ph_num, s_dt, e_dt, f"{m.group(3)}, {start_y} – {m.group(5)}, {end_y}"))
+                  entries.append((p_num, ph_num, s_dt, e_dt))
 
           if not entries:
               print("Format de date non reconnu : conservation du timer actuel.")
               raise SystemExit(0)
 
-          patch_num = entries[0][0]
+          # Prend toujours la version la plus récente (évite qu'une collab prolongée comme Kafka ne bloque la 3.5)
+          patch_num = max(entries, key=lambda e: tuple(int(x) for x in e[0].split('.')))[0]
           same_patch = [e for e in entries if e[0] == patch_num]
 
-          if has_current:
-              phase_num = max(e[1] for e in same_patch)
-          else:
-              phase_num = min(e[1] for e in same_patch)
-
+          phase_num = max(e[1] for e in same_patch) if has_current else min(e[1] for e in same_patch)
           phase_entries = [e for e in same_patch if e[1] == phase_num] or same_patch
+
           start_dt = min(e[2] for e in phase_entries)
           end_dt = min(e[3] for e in phase_entries)
 
-          # Si Phase 1 dure tout le patch, on cible le début de Phase 2 pour le chrono "P2 DANS :"
-          if phase_num == 1:
+          # Si Phase 1 dure tout le patch, on cible le début de Phase 2 pour "P2 DANS :"
+          if phase_num == 1 and upcoming_zone:
               p2_starts = []
-              for m2 in re.finditer(pattern, clean_upcoming, re.I):
+              for m2 in re.finditer(pattern, clean_str(upcoming_zone), re.I):
                   if m2.group(1) == patch_num and m2.group(2) == "2":
                       sy = m2.group(4) or m2.group(6)
                       dt2 = parse_dt(f"{m2.group(3)}, {sy}", 14)
@@ -131,12 +137,15 @@ jobs:
                   if clean_name and clean_name not in featured:
                       featured.append(clean_name)
 
+          raw_start = start_dt.strftime("%b %d, %Y").replace(" 0", " ")
+          raw_end = end_dt.strftime("%b %d, %Y").replace(" 0", " ")
+
           data = {
               "patch": patch_num,
               "phase": str(phase_num),
               "startDate": start_iso,
               "endDate": end_iso,
-              "rawRange": f"{start_dt.strftime('%b %-d, %Y')} – {end_dt.strftime('%b %-d, %Y')}",
+              "rawRange": f"{raw_start} – {raw_end}",
               "featured": featured[:4]
           }
 
@@ -146,7 +155,11 @@ jobs:
           index_path = Path("index.html")
           if index_path.exists():
               idx_html = index_path.read_text(encoding="utf-8")
-              sub_text = "P2 DANS :" if str(phase_num) == "1" else "PATCH SUIV. :"
+              now_utc = datetime.now(timezone.utc)
+              if now_utc < start_dt:
+                  sub_text = f"PATCH {patch_num} DANS :"
+              else:
+                  sub_text = "P2 DANS :" if str(phase_num) == "1" else "PATCH SUIV. :"
               idx_html = re.sub(
                   r'(<span class="patch-timer-badge[^>]*>)[^<]+(</span>)',
                   rf'\g<1>{patch_num} • P{phase_num}\2',
