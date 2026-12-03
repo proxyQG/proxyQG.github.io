@@ -14295,7 +14295,7 @@
                 { "label": { "fr": "Taux CRIT (jusqu'à 100 % en combat)", "en": "CRIT Rate (up to 100% in combat)" }, "highlight": true },
                 { "label": { "fr": "DGT CRIT", "en": "CRIT DMG" }, "highlight": true },
                 { "label": { "fr": "ATQ %", "en": "ATK %" }, "highlight": false },
-                { "label": { "fr": "PÉN (encore plus fort avec Disque 5 Taux de PÉN, Rina ou sa M2)", "en": "PEN (even stronger with Disc 5 PEN Ratio, Rina or his M2)" }, "highlight": false }
+                { "label": { "fr": "PÉN (+fort avec Disque 5 PÉN, Rina ou sa M2)", "en": "PEN (stronger with Disc 5 PEN, Rina or his M2)" }, "highlight": false }
             ]
         },
         "engines": [
