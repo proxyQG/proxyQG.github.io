@@ -189,6 +189,8 @@
         if (!state.inventory || typeof state.inventory !== 'object') state.inventory = {};
         if (!Array.isArray(state.recentDrops)) state.recentDrops = [];
         if (!state.achievements || typeof state.achievements !== 'object') state.achievements = { a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, a6: 0 };
+        if (!Array.isArray(state.favorites)) state.favorites = [];
+        state.favorites = [...new Set(state.favorites.filter(x => typeof x === 'string' && x.trim()))];
 
         let invSCount = 0;
         let invACount = 0;
@@ -1428,17 +1430,96 @@
 function dialogCloseBtnHTML(id, label = 'Fermer') {
         return `<button type="button" class="gacha-dialog-close" id="${id}" aria-label="${label}" title="${label}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
     }
-    
+
+    const GACHA_HEART_SVG = `<svg class="gacha-fav-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+    const GACHA_SEARCH_SVG = `<svg class="gacha-sf-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>`;
+    const GACHA_CARET_SVG = `<svg class="gacha-select-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+
+    function isGachaFav(itemId) {
+        return Array.isArray(GState.favorites) && GState.favorites.includes(itemId);
+    }
+
+    function toggleGachaFav(itemId) {
+        if (!itemId) return false;
+        if (!Array.isArray(GState.favorites)) GState.favorites = [];
+        const idx = GState.favorites.indexOf(itemId);
+        let nowFav = false;
+        if (idx !== -1) {
+            GState.favorites.splice(idx, 1);
+        } else {
+            GState.favorites.push(itemId);
+            nowFav = true;
+        }
+        saveState(GState);
+        return nowFav;
+    }
+
+    function favHeartBtnHTML(itemId, isFav) {
+        const isEn = getLang() === 'en';
+        const lbl = isFav
+            ? (isEn ? 'Remove from favorites' : 'Retirer des favoris')
+            : (isEn ? 'Add to favorites' : 'Ajouter aux favoris');
+        return `<button type="button" class="gacha-fav-btn ${isFav ? 'is-fav' : ''}" data-fav-toggle="${itemId}" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${lbl}" title="${lbl}">${GACHA_HEART_SVG}</button>`;
+    }
+
+    function triggerFavHeartAnim(btnEl, isNowFav) {
+        if (!btnEl) return;
+        const isEn = getLang() === 'en';
+        btnEl.classList.toggle('is-fav', isNowFav);
+        btnEl.setAttribute('aria-pressed', isNowFav ? 'true' : 'false');
+        const lbl = isNowFav
+            ? (isEn ? 'Remove from favorites' : 'Retirer des favoris')
+            : (isEn ? 'Add to favorites' : 'Ajouter aux favoris');
+        btnEl.setAttribute('aria-label', lbl);
+        btnEl.setAttribute('title', lbl);
+        const card = btnEl.closest('.gacha-col-card');
+        if (card) card.classList.toggle('is-fav', isNowFav);
+        btnEl.classList.remove('just-toggled');
+        if (isNowFav) {
+            void btnEl.offsetWidth;
+            btnEl.classList.add('just-toggled');
+        }
+    }
+
+    function bumpFavCounter(el, count) {
+        if (!el) return;
+        el.textContent = String(count);
+        el.classList.remove('bump');
+        void el.offsetWidth;
+        el.classList.add('bump');
+    }
+
     function showTargetSelectorModal(channelType = 'agent') {
         const tm = L().targetModal;
+        const acElems = L().agentCard?.elements || {};
+        const isEn = getLang() === 'en';
         const isEngine = channelType === 'engine';
+
         let query = '';
         let roleFilter = 'all';
+        let elemFilter = 'all';
+        let favOnly = false;
+        let unownedOnly = false;
+        let sortMode = 'recent';
 
         animOverlayEl.classList.add('active');
 
         const basePool = POOL.S_all.filter(i => i.type === (isEngine ? 'engine' : 'agent'));
+        const recentIndex = new Map(basePool.map((it, idx) => [it.id, idx]));
         const distinctRoles = [...new Set(basePool.map(i => i.role).filter(Boolean))];
+        const distinctElems = isEngine ? [] : [...new Set(basePool.map(i => i.element).filter(Boolean))];
+
+        const countFavsInPool = () => basePool.filter(i => isGachaFav(i.id)).length;
+
+        function updateToolbarMeta(shownCount) {
+            const countEl = document.getElementById('target-res-count');
+            if (countEl) countEl.innerHTML = `<strong>${shownCount}</strong> / ${basePool.length}`;
+            const hasFilter = !!(query.trim() || roleFilter !== 'all' || elemFilter !== 'all' || favOnly || unownedOnly || sortMode !== 'recent');
+            document.getElementById('target-reset-btn')?.classList.toggle('visible', hasFilter);
+            document.getElementById('target-clear-search')?.classList.toggle('visible', query.length > 0);
+            document.getElementById('target-elem-select')?.classList.toggle('is-filtered', elemFilter !== 'all');
+            document.getElementById('target-sort-select')?.classList.toggle('is-filtered', sortMode !== 'recent');
+        }
 
         function renderTargetGridOnly() {
             const grid = document.getElementById('target-selector-grid');
@@ -1447,49 +1528,111 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const activeKey = currentObj.rawKey;
 
             let candidates = basePool;
-            if (roleFilter !== 'all') {
-                candidates = candidates.filter(i => i.role === roleFilter);
-            }
+            if (favOnly) candidates = candidates.filter(i => isGachaFav(i.id));
+            if (unownedOnly) candidates = candidates.filter(i => !(GState.inventory[i.id]?.count > 0));
+            if (roleFilter !== 'all') candidates = candidates.filter(i => i.role === roleFilter);
+            if (!isEngine && elemFilter !== 'all') candidates = candidates.filter(i => i.element === elemFilter);
             if (query.trim()) {
                 const q = normSearch(query.trim());
                 candidates = candidates.filter(i =>
                     normSearch(itemName(i)).includes(q)
                     || normSearch(i.rawKey).includes(q)
                     || normSearch((tm.roles && tm.roles[i.role]) || i.role).includes(q)
+                    || (!isEngine && normSearch(acElems[i.element] || i.element).includes(q))
                 );
             }
 
-            const ordered = [...candidates].reverse().sort((a, b) => {
+            const ordered = [...candidates].sort((a, b) => {
                 const aSel = a.rawKey === activeKey ? 1 : 0;
                 const bSel = b.rawKey === activeKey ? 1 : 0;
-                return bSel - aSel;
+                if (aSel !== bSel) return bSel - aSel;
+
+                const aFav = isGachaFav(a.id) ? 1 : 0;
+                const bFav = isGachaFav(b.id) ? 1 : 0;
+                if (aFav !== bFav) return bFav - aFav;
+
+                const aCnt = GState.inventory[a.id]?.count || 0;
+                const bCnt = GState.inventory[b.id]?.count || 0;
+                if (sortMode === 'unowned') {
+                    const aUn = aCnt === 0 ? 1 : 0;
+                    const bUn = bCnt === 0 ? 1 : 0;
+                    if (aUn !== bUn) return bUn - aUn;
+                    return (recentIndex.get(b.id) || 0) - (recentIndex.get(a.id) || 0);
+                }
+                if (sortMode === 'owned') {
+                    if (aCnt !== bCnt) return bCnt - aCnt;
+                    return itemName(a).localeCompare(itemName(b));
+                }
+                if (sortMode === 'az') {
+                    return itemName(a).localeCompare(itemName(b));
+                }
+                return (recentIndex.get(b.id) || 0) - (recentIndex.get(a.id) || 0);
             });
 
-            grid.innerHTML = ordered.map(it => {
+            updateToolbarMeta(ordered.length);
+
+            if (ordered.length === 0) {
+                grid.innerHTML = `
+                    <div class="gacha-modal-empty">
+                        <span class="gacha-modal-empty-ico">${GACHA_HEART_SVG}</span>
+                        <span>${favOnly
+                            ? (isEn ? 'No favorites pinned yet — tap ♥ on any card.' : 'Aucun favori épinglé — cliquez sur le ♥ d\'une carte.')
+                            : (isEn ? 'No S-Rank matches these filters.' : 'Aucun résultat ne correspond à ces filtres.')}</span>
+                        <button type="button" class="gacha-tb-pill active" id="target-empty-reset">${isEn ? 'Show all' : 'Tout afficher'}</button>
+                    </div>`;
+                document.getElementById('target-empty-reset')?.addEventListener('click', resetAllFilters);
+                return;
+            }
+
+            grid.innerHTML = ordered.map((it, idx) => {
                 const isSelected = it.rawKey === activeKey;
+                const isFav = isGachaFav(it.id);
                 const ownedCount = GState.inventory[it.id]?.count || 0;
                 const ownedBadge = ownedCount > 0
                     ? (it.type === 'agent' ? `M${Math.min(6, ownedCount - 1)}` : `×${ownedCount}`)
                     : tm.unownedTag;
                 const roleTranslated = (tm.roles && tm.roles[it.role]) || it.role || 'S-Rank';
+                const subLine = isEngine
+                    ? roleTranslated
+                    : `${acElems[it.element] || it.element || ''} • ${roleTranslated}`;
 
                 return `
-                <div class="gacha-col-card rank-S" data-pick-key="${it.rawKey}"
-                     style="${isSelected ? 'border-color:#d7f70c;box-shadow:0 0 20px rgba(215,247,12,0.5);' : ''}">
+                <div class="gacha-col-card gacha-modal-card rank-S ${isFav ? 'is-fav' : ''}" data-pick-key="${it.rawKey}"
+                     style="--stagger:${Math.min(idx, 14)};${isSelected ? 'border-color:#d7f70c;box-shadow:0 0 20px rgba(215,247,12,0.5);' : ''}">
                     <div class="gacha-col-visual">
                         ${isSelected ? `<span class="gacha-col-rank-tag" style="background:#d7f70c;color:#000;border-color:#000;">${tm.selectedTag}</span>` : (isEngine ? `<span class="gacha-col-rank-tag">S</span>` : '')}
                         <span class="gacha-col-dupe-tag ${ownedCount > 0 ? 'maxed' : ''}">${ownedBadge}</span>
                         <img src="${it.img}" loading="lazy" alt="${itemName(it)}" class="${isEngine ? 'is-equip' : 'is-agent'}">
                     </div>
-                    <div class="gacha-col-info">
-                        <span class="gacha-col-name">${itemName(it)}</span>
-                        <span class="gacha-col-sub">${roleTranslated}</span>
+                    <div class="gacha-col-info has-fav">
+                        <div class="gacha-col-info-txt">
+                            <span class="gacha-col-name">${itemName(it)}</span>
+                            <span class="gacha-col-sub">${subLine}</span>
+                        </div>
+                        ${favHeartBtnHTML(it.id, isFav)}
                     </div>
                 </div>`;
             }).join('');
 
+            grid.querySelectorAll('[data-fav-toggle]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    const id = btn.getAttribute('data-fav-toggle');
+                    const nowFav = toggleGachaFav(id);
+                    triggerFavHeartAnim(btn, nowFav);
+                    bumpFavCounter(document.getElementById('target-fav-count'), countFavsInPool());
+                    if (favOnly && !nowFav) {
+                        const card = btn.closest('.gacha-col-card');
+                        card?.classList.add('is-fav-leaving');
+                        setTimeout(renderTargetGridOnly, 180);
+                    }
+                });
+            });
+
             grid.querySelectorAll('[data-pick-key]').forEach(card => {
-                card.addEventListener('click', () => {
+                card.addEventListener('click', (ev) => {
+                    if (ev.target.closest('.gacha-fav-btn')) return;
                     const key = card.getAttribute('data-pick-key');
                     const picked = basePool.find(i => i.rawKey === key);
                     if (isEngine) GState.selectedEngineUp = key;
@@ -1504,6 +1647,25 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             });
         }
 
+        function resetAllFilters() {
+            query = '';
+            roleFilter = 'all';
+            elemFilter = 'all';
+            favOnly = false;
+            unownedOnly = false;
+            sortMode = 'recent';
+            const inp = document.getElementById('target-search-inp');
+            if (inp) inp.value = '';
+            const elemSel = document.getElementById('target-elem-select');
+            if (elemSel) elemSel.value = 'all';
+            const sortSel = document.getElementById('target-sort-select');
+            if (sortSel) sortSel.value = 'recent';
+            document.getElementById('target-fav-btn')?.classList.remove('active');
+            document.getElementById('target-unowned-btn')?.classList.remove('active');
+            animOverlayEl.querySelectorAll('[data-trole]').forEach(b => b.classList.toggle('active', b.getAttribute('data-trole') === 'all'));
+            renderTargetGridOnly();
+        }
+
         animOverlayEl.innerHTML = `
             <div class="gacha-dialog-box">
                 <div class="gacha-dialog-head">
@@ -1515,14 +1677,51 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     ${dialogCloseBtnHTML('close-target-modal', tm.close)}
                 </div>
 
-                <div class="gacha-col-controls" style="flex-shrink:0;">
-                    <div class="gacha-col-filter-group">
-                        <button type="button" class="gacha-col-filter-btn active" data-trole="all">${tm.filterAll}</button>
-                        ${distinctRoles.map(r => `
-                            <button type="button" class="gacha-col-filter-btn" data-trole="${r}">${(tm.roles && tm.roles[r]) || r}</button>
-                        `).join('')}
+                <div class="gacha-toolbar">
+                    <div class="gacha-tb-row">
+                        <div class="gacha-search-field">
+                            ${GACHA_SEARCH_SVG}
+                            <input type="text" class="gacha-col-search" id="target-search-inp" placeholder="${isEngine ? tm.searchEngine : tm.searchAgent}">
+                            <button type="button" class="gacha-sf-clear" id="target-clear-search" aria-label="Clear">✕</button>
+                        </div>
+                        <button type="button" class="gacha-fav-filter-btn" id="target-fav-btn">
+                            ${GACHA_HEART_SVG}
+                            <span>${isEn ? 'Favorites' : 'Favoris'}</span>
+                            <span class="gacha-fav-count-pill" id="target-fav-count">${countFavsInPool()}</span>
+                        </button>
+                        <div class="gacha-select-wrap">
+                            <select class="gacha-tb-select" id="target-sort-select" aria-label="Sort">
+                                <option value="recent">${isEn ? 'Sort: Newest' : 'Tri : Récents'}</option>
+                                <option value="unowned">${isEn ? 'Sort: Unowned first' : 'Tri : Non obtenus'}</option>
+                                <option value="owned">${isEn ? 'Sort: Most copies' : 'Tri : Plus possédés'}</option>
+                                <option value="az">${isEn ? 'Sort: A → Z' : 'Tri : A → Z'}</option>
+                            </select>
+                            ${GACHA_CARET_SVG}
+                        </div>
                     </div>
-                    <input type="text" class="gacha-col-search" id="target-search-inp" placeholder="${isEngine ? tm.searchEngine : tm.searchAgent}" style="flex:1;">
+
+                    <div class="gacha-tb-row is-filters">
+                        <div class="gacha-tb-pills">
+                            <button type="button" class="gacha-tb-pill active" data-trole="all">${tm.filterAll}</button>
+                            ${distinctRoles.map(r => `
+                                <button type="button" class="gacha-tb-pill" data-trole="${r}">${(tm.roles && tm.roles[r]) || r}</button>
+                            `).join('')}
+                            <span class="gacha-tb-sep" aria-hidden="true"></span>
+                            <button type="button" class="gacha-tb-pill is-toggle" id="target-unowned-btn">${tm.unownedTag}</button>
+                            ${!isEngine && distinctElems.length > 0 ? `
+                            <div class="gacha-select-wrap">
+                                <select class="gacha-tb-select is-compact" id="target-elem-select" aria-label="Element">
+                                    <option value="all">${isEn ? 'All Elements' : 'Tous éléments'}</option>
+                                    ${distinctElems.map(el => `<option value="${el}">${acElems[el] || el}</option>`).join('')}
+                                </select>
+                                ${GACHA_CARET_SVG}
+                            </div>` : ''}
+                        </div>
+                        <div class="gacha-tb-meta">
+                            <span class="gacha-tb-count" id="target-res-count"></span>
+                            <button type="button" class="gacha-tb-reset" id="target-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="gacha-selector-scroll custom-scrollbar">
@@ -1535,6 +1734,30 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             animOverlayEl.classList.remove('active');
         });
 
+        document.getElementById('target-fav-btn')?.addEventListener('click', (e) => {
+            favOnly = !favOnly;
+            e.currentTarget.classList.toggle('active', favOnly);
+            renderTargetGridOnly();
+        });
+
+        document.getElementById('target-unowned-btn')?.addEventListener('click', (e) => {
+            unownedOnly = !unownedOnly;
+            e.currentTarget.classList.toggle('active', unownedOnly);
+            renderTargetGridOnly();
+        });
+
+        document.getElementById('target-sort-select')?.addEventListener('change', (e) => {
+            sortMode = e.target.value;
+            renderTargetGridOnly();
+        });
+
+        document.getElementById('target-elem-select')?.addEventListener('change', (e) => {
+            elemFilter = e.target.value;
+            renderTargetGridOnly();
+        });
+
+        document.getElementById('target-reset-btn')?.addEventListener('click', resetAllFilters);
+
         animOverlayEl.querySelectorAll('[data-trole]').forEach(btn => {
             btn.addEventListener('click', () => {
                 roleFilter = btn.getAttribute('data-trole');
@@ -1543,8 +1766,15 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             });
         });
 
-        document.getElementById('target-search-inp')?.addEventListener('input', (e) => {
+        const searchInp = document.getElementById('target-search-inp');
+        searchInp?.addEventListener('input', (e) => {
             query = e.target.value;
+            renderTargetGridOnly();
+        });
+
+        document.getElementById('target-clear-search')?.addEventListener('click', () => {
+            query = '';
+            if (searchInp) { searchInp.value = ''; searchInp.focus(); }
             renderTargetGridOnly();
         });
 
@@ -2211,39 +2441,143 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
     function openShopSelectorModal(targetType, cost, titleText) {
         const t = L().shop;
         const tm = L().targetModal;
+        const acElems = L().agentCard?.elements || {};
+        const isEn = getLang() === 'en';
+        const isEngine = targetType === 'engine';
         const canAfford = (GState.residual || 0) >= cost;
         const missing = Math.max(0, cost - (GState.residual || 0));
+
         let query = '';
+        let roleFilter = 'all';
+        let elemFilter = 'all';
+        let favOnly = false;
+        let unownedOnly = false;
+        let sortMode = 'recent';
 
         animOverlayEl.classList.add('active');
+
+        const basePool = POOL.S_all.filter(i => i.type === targetType);
+        const recentIndex = new Map(basePool.map((it, idx) => [it.id, idx]));
+        const distinctRoles = [...new Set(basePool.map(i => i.role).filter(Boolean))];
+        const distinctElems = isEngine ? [] : [...new Set(basePool.map(i => i.element).filter(Boolean))];
+
+        const countFavsInPool = () => basePool.filter(i => isGachaFav(i.id)).length;
+        const searchPlaceholder = (isEngine ? tm.searchEngine : tm.searchAgent)
+            || L().collection?.searchPlaceholder
+            || '';
+
+        function updateToolbarMeta(shownCount) {
+            const countEl = document.getElementById('shop-res-count');
+            if (countEl) countEl.innerHTML = `<strong>${shownCount}</strong> / ${basePool.length}`;
+            const hasFilter = !!(query.trim() || roleFilter !== 'all' || elemFilter !== 'all' || favOnly || unownedOnly || sortMode !== 'recent');
+            document.getElementById('shop-reset-btn')?.classList.toggle('visible', hasFilter);
+            document.getElementById('shop-clear-search')?.classList.toggle('visible', query.length > 0);
+            document.getElementById('shop-elem-select')?.classList.toggle('is-filtered', elemFilter !== 'all');
+            document.getElementById('shop-sort-select')?.classList.toggle('is-filtered', sortMode !== 'recent');
+        }
 
         function renderShopGridOnly() {
             const grid = document.getElementById('shop-selector-grid');
             if (!grid) return;
-            let items = [...POOL.S_all.filter(i => i.type === targetType)].reverse();
+
+            let items = basePool;
+            if (favOnly) items = items.filter(i => isGachaFav(i.id));
+            if (unownedOnly) items = items.filter(i => !(GState.inventory[i.id]?.count > 0));
+            if (roleFilter !== 'all') items = items.filter(i => i.role === roleFilter);
+            if (!isEngine && elemFilter !== 'all') items = items.filter(i => i.element === elemFilter);
             if (query.trim()) {
                 const q = normSearch(query.trim());
-                items = items.filter(i => normSearch(itemName(i)).includes(q) || normSearch(i.rawKey).includes(q));
+                items = items.filter(i =>
+                    normSearch(itemName(i)).includes(q)
+                    || normSearch(i.rawKey).includes(q)
+                    || normSearch((tm.roles && tm.roles[i.role]) || i.role).includes(q)
+                    || (!isEngine && normSearch(acElems[i.element] || i.element).includes(q))
+                );
             }
-            grid.innerHTML = items.map(it => {
+
+            const ordered = [...items].sort((a, b) => {
+                const aFav = isGachaFav(a.id) ? 1 : 0;
+                const bFav = isGachaFav(b.id) ? 1 : 0;
+                if (aFav !== bFav) return bFav - aFav;
+
+                const aCnt = GState.inventory[a.id]?.count || 0;
+                const bCnt = GState.inventory[b.id]?.count || 0;
+                if (sortMode === 'unowned') {
+                    const aUn = aCnt === 0 ? 1 : 0;
+                    const bUn = bCnt === 0 ? 1 : 0;
+                    if (aUn !== bUn) return bUn - aUn;
+                    return (recentIndex.get(b.id) || 0) - (recentIndex.get(a.id) || 0);
+                }
+                if (sortMode === 'owned') {
+                    if (aCnt !== bCnt) return bCnt - aCnt;
+                    return itemName(a).localeCompare(itemName(b));
+                }
+                if (sortMode === 'az') {
+                    return itemName(a).localeCompare(itemName(b));
+                }
+                return (recentIndex.get(b.id) || 0) - (recentIndex.get(a.id) || 0);
+            });
+
+            updateToolbarMeta(ordered.length);
+
+            if (ordered.length === 0) {
+                grid.innerHTML = `
+                    <div class="gacha-modal-empty">
+                        <span class="gacha-modal-empty-ico">${GACHA_HEART_SVG}</span>
+                        <span>${favOnly
+                            ? (isEn ? 'No favorites pinned yet — tap ♥ on any card.' : 'Aucun favori épinglé — cliquez sur le ♥ d\'une carte.')
+                            : (isEn ? 'No S-Rank matches these filters.' : 'Aucun résultat ne correspond à ces filtres.')}</span>
+                        <button type="button" class="gacha-tb-pill active" id="shop-empty-reset">${isEn ? 'Show all' : 'Tout afficher'}</button>
+                    </div>`;
+                document.getElementById('shop-empty-reset')?.addEventListener('click', resetAllFilters);
+                return;
+            }
+
+            grid.innerHTML = ordered.map((it, idx) => {
+                const isFav = isGachaFav(it.id);
                 const owned = GState.inventory[it.id]?.count || 0;
                 const badge = owned > 0 ? (it.type === 'agent' ? `M${Math.min(6, owned - 1)}` : `×${owned}`) : tm.unownedTag;
+                const roleTxt = (tm.roles && tm.roles[it.role]) || it.role || 'S-Rank';
+                const subHTML = canAfford
+                    ? `${cost} ${resIconHTML(12)}`
+                    : (isEngine ? roleTxt : `${acElems[it.element] || it.element || ''} • ${roleTxt}`);
+
                 return `
-                <div class="gacha-col-card rank-S" data-shop-pick="${it.id}">
+                <div class="gacha-col-card gacha-modal-card rank-S ${isFav ? 'is-fav' : ''}" data-shop-pick="${it.id}" style="--stagger:${Math.min(idx, 14)};">
                     <div class="gacha-col-visual">
                         ${it.type !== 'agent' ? `<span class="gacha-col-rank-tag">S</span>` : ''}
                         <span class="gacha-col-dupe-tag ${owned > 0 ? 'maxed' : ''}">${badge}</span>
                         <img src="${it.img}" loading="lazy" class="${it.type === 'agent' ? 'is-agent' : 'is-equip'}">
                     </div>
-                    <div class="gacha-col-info">
-                        <span class="gacha-col-name">${itemName(it)}</span>
-                        <span class="gacha-col-sub" style="display:inline-flex;align-items:center;gap:4px;">${canAfford ? `${cost} ${resIconHTML(12)}` : ((tm.roles && tm.roles[it.role]) || it.role || 'S-Rank')}</span>
+                    <div class="gacha-col-info has-fav">
+                        <div class="gacha-col-info-txt">
+                            <span class="gacha-col-name">${itemName(it)}</span>
+                            <span class="gacha-col-sub" style="display:inline-flex;align-items:center;gap:4px;">${subHTML}</span>
+                        </div>
+                        ${favHeartBtnHTML(it.id, isFav)}
                     </div>
                 </div>`;
             }).join('');
 
+            grid.querySelectorAll('[data-fav-toggle]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    const id = btn.getAttribute('data-fav-toggle');
+                    const nowFav = toggleGachaFav(id);
+                    triggerFavHeartAnim(btn, nowFav);
+                    bumpFavCounter(document.getElementById('shop-fav-count'), countFavsInPool());
+                    if (favOnly && !nowFav) {
+                        const card = btn.closest('.gacha-col-card');
+                        card?.classList.add('is-fav-leaving');
+                        setTimeout(renderShopGridOnly, 180);
+                    }
+                });
+            });
+
             grid.querySelectorAll('[data-shop-pick]').forEach(card => {
-                card.addEventListener('click', () => {
+                card.addEventListener('click', (ev) => {
+                    if (ev.target.closest('.gacha-fav-btn')) return;
                     const pickedId = card.getAttribute('data-shop-pick');
                     const chosen = POOL.S_all.find(i => i.id === pickedId);
                     if (!chosen) return;
@@ -2261,44 +2595,138 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             });
         }
 
-        function renderCatalog() {
-            const searchPlaceholder = (targetType === 'engine' ? tm.searchEngine : tm.searchAgent)
-                || L().collection?.searchPlaceholder
-                || '';
-            animOverlayEl.innerHTML = `
-                <div class="gacha-dialog-box">
-                    <div class="gacha-dialog-head">
-                        <div class="gacha-dialog-head-info">
-                            <span class="gacha-patch-tag" style="display:inline-flex;align-items:center;gap:5px;">SIGNAL SHOP • ${GState.residual} / ${cost} ${resIconHTML(13)}</span>
-                            <h2 class="gacha-panel-title">${titleText}</h2>
-                            ${!canAfford ? `<p class="gacha-panel-desc" style="color:#facc15;font-weight:700;">⚠️ ${t.selectorInsufficient.replace('{missing}', missing)}</p>` : ''}
-                        </div>
-                        ${dialogCloseBtnHTML('close-shop-selector', tm.close)}
-                    </div>
-
-                    <div class="gacha-col-controls" style="flex-shrink:0;">
-                        <input type="text" class="gacha-col-search" id="shop-cat-search" placeholder="${searchPlaceholder}" value="${query.replace(/"/g, '&quot;')}" style="width:100%;">
-                    </div>
-
-                    <div class="gacha-selector-scroll custom-scrollbar">
-                        <div class="gacha-selector-grid" id="shop-selector-grid"></div>
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('close-shop-selector').addEventListener('click', () => {
-                animOverlayEl.classList.remove('active');
-            });
-
-            document.getElementById('shop-cat-search')?.addEventListener('input', (e) => {
-                query = e.target.value;
-                renderShopGridOnly();
-            });
-
+        function resetAllFilters() {
+            query = '';
+            roleFilter = 'all';
+            elemFilter = 'all';
+            favOnly = false;
+            unownedOnly = false;
+            sortMode = 'recent';
+            const inp = document.getElementById('shop-cat-search');
+            if (inp) inp.value = '';
+            const elemSel = document.getElementById('shop-elem-select');
+            if (elemSel) elemSel.value = 'all';
+            const sortSel = document.getElementById('shop-sort-select');
+            if (sortSel) sortSel.value = 'recent';
+            document.getElementById('shop-fav-btn')?.classList.remove('active');
+            document.getElementById('shop-unowned-btn')?.classList.remove('active');
+            animOverlayEl.querySelectorAll('[data-srole]').forEach(b => b.classList.toggle('active', b.getAttribute('data-srole') === 'all'));
             renderShopGridOnly();
         }
 
-        renderCatalog();
+        animOverlayEl.innerHTML = `
+            <div class="gacha-dialog-box">
+                <div class="gacha-dialog-head">
+                    <div class="gacha-dialog-head-info">
+                        <span class="gacha-patch-tag" style="display:inline-flex;align-items:center;gap:5px;">SIGNAL SHOP • ${GState.residual} / ${cost} ${resIconHTML(13)}</span>
+                        <h2 class="gacha-panel-title">${titleText}</h2>
+                        ${!canAfford ? `<p class="gacha-panel-desc" style="color:#facc15;font-weight:700;">⚠️ ${t.selectorInsufficient.replace('{missing}', missing)}</p>` : ''}
+                    </div>
+                    ${dialogCloseBtnHTML('close-shop-selector', tm.close)}
+                </div>
+
+                <div class="gacha-toolbar">
+                    <div class="gacha-tb-row">
+                        <div class="gacha-search-field">
+                            ${GACHA_SEARCH_SVG}
+                            <input type="text" class="gacha-col-search" id="shop-cat-search" placeholder="${searchPlaceholder}">
+                            <button type="button" class="gacha-sf-clear" id="shop-clear-search" aria-label="Clear">✕</button>
+                        </div>
+                        <button type="button" class="gacha-fav-filter-btn" id="shop-fav-btn">
+                            ${GACHA_HEART_SVG}
+                            <span>${isEn ? 'Favorites' : 'Favoris'}</span>
+                            <span class="gacha-fav-count-pill" id="shop-fav-count">${countFavsInPool()}</span>
+                        </button>
+                        <div class="gacha-select-wrap">
+                            <select class="gacha-tb-select" id="shop-sort-select" aria-label="Sort">
+                                <option value="recent">${isEn ? 'Sort: Newest' : 'Tri : Récents'}</option>
+                                <option value="unowned">${isEn ? 'Sort: Unowned first' : 'Tri : Non obtenus'}</option>
+                                <option value="owned">${isEn ? 'Sort: Most copies' : 'Tri : Plus possédés'}</option>
+                                <option value="az">${isEn ? 'Sort: A → Z' : 'Tri : A → Z'}</option>
+                            </select>
+                            ${GACHA_CARET_SVG}
+                        </div>
+                    </div>
+
+                    <div class="gacha-tb-row is-filters">
+                        <div class="gacha-tb-pills">
+                            <button type="button" class="gacha-tb-pill active" data-srole="all">${tm.filterAll}</button>
+                            ${distinctRoles.map(r => `
+                                <button type="button" class="gacha-tb-pill" data-srole="${r}">${(tm.roles && tm.roles[r]) || r}</button>
+                            `).join('')}
+                            <span class="gacha-tb-sep" aria-hidden="true"></span>
+                            <button type="button" class="gacha-tb-pill is-toggle" id="shop-unowned-btn">${tm.unownedTag}</button>
+                            ${!isEngine && distinctElems.length > 0 ? `
+                            <div class="gacha-select-wrap">
+                                <select class="gacha-tb-select is-compact" id="shop-elem-select" aria-label="Element">
+                                    <option value="all">${isEn ? 'All Elements' : 'Tous éléments'}</option>
+                                    ${distinctElems.map(el => `<option value="${el}">${acElems[el] || el}</option>`).join('')}
+                                </select>
+                                ${GACHA_CARET_SVG}
+                            </div>` : ''}
+                        </div>
+                        <div class="gacha-tb-meta">
+                            <span class="gacha-tb-count" id="shop-res-count"></span>
+                            <button type="button" class="gacha-tb-reset" id="shop-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gacha-selector-scroll custom-scrollbar">
+                    <div class="gacha-selector-grid" id="shop-selector-grid"></div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('close-shop-selector').addEventListener('click', () => {
+            animOverlayEl.classList.remove('active');
+        });
+
+        document.getElementById('shop-fav-btn')?.addEventListener('click', (e) => {
+            favOnly = !favOnly;
+            e.currentTarget.classList.toggle('active', favOnly);
+            renderShopGridOnly();
+        });
+
+        document.getElementById('shop-unowned-btn')?.addEventListener('click', (e) => {
+            unownedOnly = !unownedOnly;
+            e.currentTarget.classList.toggle('active', unownedOnly);
+            renderShopGridOnly();
+        });
+
+        document.getElementById('shop-sort-select')?.addEventListener('change', (e) => {
+            sortMode = e.target.value;
+            renderShopGridOnly();
+        });
+
+        document.getElementById('shop-elem-select')?.addEventListener('change', (e) => {
+            elemFilter = e.target.value;
+            renderShopGridOnly();
+        });
+
+        document.getElementById('shop-reset-btn')?.addEventListener('click', resetAllFilters);
+
+        animOverlayEl.querySelectorAll('[data-srole]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                roleFilter = btn.getAttribute('data-srole');
+                animOverlayEl.querySelectorAll('[data-srole]').forEach(b => b.classList.toggle('active', b === btn));
+                renderShopGridOnly();
+            });
+        });
+
+        const searchInp = document.getElementById('shop-cat-search');
+        searchInp?.addEventListener('input', (e) => {
+            query = e.target.value;
+            renderShopGridOnly();
+        });
+
+        document.getElementById('shop-clear-search')?.addEventListener('click', () => {
+            query = '';
+            if (searchInp) { searchInp.value = ''; searchInp.focus(); }
+            renderShopGridOnly();
+        });
+
+        renderShopGridOnly();
     }
 
     // ==========================================
@@ -3053,6 +3481,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         openItemModal: openItemFromGacha,
         showToast: showGachaToast,
         resIconHTML: resIconHTML,
+        isFavorite: isGachaFav,
+        toggleFavorite: toggleGachaFav,
+        favBtnHTML: favHeartBtnHTML,
+        triggerFavAnim: triggerFavHeartAnim,
+        bumpFavCounter: bumpFavCounter,
+        HEART_SVG: GACHA_HEART_SVG,
+        SEARCH_SVG: GACHA_SEARCH_SVG,
+        CARET_SVG: GACHA_CARET_SVG,
         refreshDots: () => updateQuestNotificationDot(GState),
         pushSubState: pushGachaSubState,
         popSubState: popGachaSubState,
