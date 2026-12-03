@@ -2267,17 +2267,73 @@
             const pool = bridge.getPool();
             const ownedAgents = getOwnedAgents(st, pool);
             const t = B();
+            const isEn = (bridge.getLang?.() || 'fr') === 'en';
+
+            const heartSvg = bridge.HEART_SVG || `<svg class="gacha-fav-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+            const searchSvg = bridge.SEARCH_SVG || '';
+            const caretSvg = bridge.CARET_SVG || '';
+            const isFavFn = (id) => (bridge.isFavorite ? bridge.isFavorite(id) : false);
+
+            const recentIndex = new Map(pool.allCatalog.filter(i => i.type === 'agent').map((a, idx) => [a.rawKey, idx]));
+            const metrics = new Map();
+            ownedAgents.forEach(a => {
+                const cnt = st.inventory[a.id]?.count || 1;
+                const mLvl = Math.min(6, cnt - 1);
+                const ab = st.buildSystem?.agentBuilds?.[a.rawKey];
+                const eqDiscs = ab?.discs ? Object.values(ab.discs).filter(Boolean).length : 0;
+                const hasEng = !!ab?.engineKey;
+                let score = 0;
+                let grade = 'C';
+                if (eqDiscs > 0 || hasEng) {
+                    const c = computeAgentStats(st, pool, a);
+                    score = c.finalScore || 0;
+                    grade = c.grade || 'C';
+                }
+                metrics.set(a.rawKey, {
+                    cnt, mLvl, eqDiscs, hasEng,
+                    isEquipped: eqDiscs > 0 || hasEng,
+                    isFull: eqDiscs === 6 && hasEng,
+                    score, grade,
+                    recentIdx: recentIndex.get(a.rawKey) || 0
+                });
+            });
+
+            const distinctElems = [...new Set(ownedAgents.map(a => a.element).filter(Boolean))];
+            const distinctRoles = [...new Set(ownedAgents.map(a => a.role).filter(Boolean))];
+            const countFavs = () => ownedAgents.filter(a => isFavFn(a.id)).length;
 
             let rankFilter = 'all';
+            let elemFilter = 'all';
+            let roleFilter = 'all';
+            let gearFilter = 'all';
+            let favOnly = false;
+            let sortMode = 'default';
             let query = '';
 
             overlay.classList.add('active');
 
+            function updateToolbarMeta(shownCount) {
+                const countEl = document.getElementById('zb-picker-count');
+                if (countEl) countEl.innerHTML = `<strong>${shownCount}</strong> / ${ownedAgents.length}`;
+                const hasFilter = !!(query.trim() || rankFilter !== 'all' || elemFilter !== 'all' || roleFilter !== 'all' || gearFilter !== 'all' || favOnly || sortMode !== 'default');
+                document.getElementById('zb-picker-reset')?.classList.toggle('visible', hasFilter);
+                document.getElementById('zb-picker-clear')?.classList.toggle('visible', query.length > 0);
+                document.getElementById('zb-picker-elem')?.classList.toggle('is-filtered', elemFilter !== 'all');
+                document.getElementById('zb-picker-role')?.classList.toggle('is-filtered', roleFilter !== 'all');
+                document.getElementById('zb-picker-sort')?.classList.toggle('is-filtered', sortMode !== 'default');
+            }
+
             function renderPickerGridOnly() {
                 const grid = document.getElementById('zb-picker-grid');
                 if (!grid) return;
+
                 let list = ownedAgents;
+                if (favOnly) list = list.filter(a => isFavFn(a.id));
                 if (rankFilter !== 'all') list = list.filter(a => a.rank === rankFilter);
+                if (elemFilter !== 'all') list = list.filter(a => a.element === elemFilter);
+                if (roleFilter !== 'all') list = list.filter(a => a.role === roleFilter);
+                if (gearFilter === 'equipped') list = list.filter(a => metrics.get(a.rawKey)?.isEquipped);
+                else if (gearFilter === 'full') list = list.filter(a => metrics.get(a.rawKey)?.isFull);
                 if (query.trim()) {
                     const q = normText(query.trim());
                     list = list.filter(a =>
@@ -2288,33 +2344,109 @@
                     );
                 }
 
-                grid.innerHTML = list.map(a => {
+                const rW = { S: 0, A: 1, B: 2 };
+                const ordered = [...list].sort((a, b) => {
+                    const aAct = a.rawKey === selectedAgentKey ? 1 : 0;
+                    const bAct = b.rawKey === selectedAgentKey ? 1 : 0;
+                    if (aAct !== bAct) return bAct - aAct;
+
+                    const aFav = isFavFn(a.id) ? 1 : 0;
+                    const bFav = isFavFn(b.id) ? 1 : 0;
+                    if (aFav !== bFav) return bFav - aFav;
+
+                    const ma = metrics.get(a.rawKey);
+                    const mb = metrics.get(b.rawKey);
+                    if (sortMode === 'grade') {
+                        if (mb.score !== ma.score) return mb.score - ma.score;
+                        if (mb.eqDiscs !== ma.eqDiscs) return mb.eqDiscs - ma.eqDiscs;
+                        return bridge.itemName(a).localeCompare(bridge.itemName(b));
+                    }
+                    if (sortMode === 'progress') {
+                        const pa = ma.eqDiscs + (ma.hasEng ? 1 : 0);
+                        const pb = mb.eqDiscs + (mb.hasEng ? 1 : 0);
+                        if (pb !== pa) return pb - pa;
+                        return mb.score - ma.score;
+                    }
+                    if (sortMode === 'mindscape') {
+                        if (mb.cnt !== ma.cnt) return mb.cnt - ma.cnt;
+                        return (rW[a.rank] ?? 9) - (rW[b.rank] ?? 9);
+                    }
+                    if (sortMode === 'recent') {
+                        return mb.recentIdx - ma.recentIdx;
+                    }
+                    if (sortMode === 'az') {
+                        return bridge.itemName(a).localeCompare(bridge.itemName(b));
+                    }
+                    const rw = (rW[a.rank] ?? 9) - (rW[b.rank] ?? 9);
+                    if (rw !== 0) return rw;
+                    return bridge.itemName(a).localeCompare(bridge.itemName(b));
+                });
+
+                updateToolbarMeta(ordered.length);
+
+                if (ordered.length === 0) {
+                    grid.innerHTML = `
+                        <div class="gacha-modal-empty">
+                            <span class="gacha-modal-empty-ico">${heartSvg}</span>
+                            <span>${favOnly
+                                ? (isEn ? 'No favorite Agents yet — tap ♥ on any card.' : 'Aucun Agent favori — cliquez sur le ♥ d\'une carte.')
+                                : (isEn ? 'No Agent matches these filters.' : 'Aucun Agent ne correspond à ces filtres.')}</span>
+                            <button type="button" class="gacha-tb-pill active" id="zb-picker-empty-reset">${isEn ? 'Show all' : 'Tout afficher'}</button>
+                        </div>`;
+                    document.getElementById('zb-picker-empty-reset')?.addEventListener('click', resetAllFilters);
+                    return;
+                }
+
+                grid.innerHTML = ordered.map((a, idx) => {
                     const isAct = a.rawKey === selectedAgentKey;
-                    const cnt = st.inventory[a.id]?.count || 1;
-                    const mLvl = Math.min(6, cnt - 1);
-                    const mLabel = cnt > 7 ? `M6 +${cnt - 7}` : (mLvl >= 6 ? 'M6 MAX' : `M${mLvl}`);
-                    const ab = st.buildSystem?.agentBuilds?.[a.rawKey];
-                    const eqDiscs = ab?.discs ? Object.values(ab.discs).filter(Boolean).length : 0;
-                    const isFull = eqDiscs === 6 && !!ab?.engineKey;
+                    const isFav = isFavFn(a.id);
+                    const m = metrics.get(a.rawKey);
+                    const mLabel = m.cnt > 7 ? `M6 +${m.cnt - 7}` : (m.mLvl >= 6 ? 'M6 MAX' : `M${m.mLvl}`);
+                    const buildTxt = (sortMode === 'grade' && m.eqDiscs >= 4)
+                        ? `${m.grade} • ${m.eqDiscs}/6`
+                        : `${m.eqDiscs}/6`;
+                    const favBtn = bridge.favBtnHTML
+                        ? bridge.favBtnHTML(a.id, isFav)
+                        : `<button type="button" class="gacha-fav-btn ${isFav ? 'is-fav' : ''}" data-fav-toggle="${a.id}">${heartSvg}</button>`;
 
                     return `
-                    <div class="gacha-col-card rank-${a.rank}" data-zb-pick-modal="${a.rawKey}"
-                         style="${isAct ? 'border-color:#d7f70c;box-shadow:0 0 20px rgba(215,247,12,0.5);' : ''}">
+                    <div class="gacha-col-card gacha-modal-card rank-${a.rank} ${isFav ? 'is-fav' : ''}" data-zb-pick-modal="${a.rawKey}"
+                         style="--stagger:${Math.min(idx, 14)};${isAct ? 'border-color:#d7f70c;box-shadow:0 0 20px rgba(215,247,12,0.5);' : ''}">
                         <div class="gacha-col-visual">
                             ${isAct ? `<span class="gacha-col-rank-tag" style="background:#d7f70c;color:#000;border-color:#000;">${t.pickerActive}</span>` : ''}
-                            ${(eqDiscs > 0 || ab?.engineKey) ? `<span class="zb-col-build-badge ${isFull ? 'is-full' : ''}">${eqDiscs}/6</span>` : ''}
-                            <span class="gacha-col-dupe-tag ${mLvl >= 6 ? 'maxed' : ''}">${mLabel}</span>
+                            ${m.isEquipped ? `<span class="zb-col-build-badge ${m.isFull ? 'is-full' : ''}">${buildTxt}</span>` : ''}
+                            <span class="gacha-col-dupe-tag ${m.mLvl >= 6 ? 'maxed' : ''}">${mLabel}</span>
                             <img src="${a.img}" loading="lazy" alt="${bridge.itemName(a)}" class="is-agent">
                         </div>
-                        <div class="gacha-col-info">
-                            <span class="gacha-col-name">${bridge.itemName(a)}</span>
-                            <span class="gacha-col-sub">${tElem(a.element)} • ${tRole(a.role)}</span>
+                        <div class="gacha-col-info has-fav">
+                            <div class="gacha-col-info-txt">
+                                <span class="gacha-col-name">${bridge.itemName(a)}</span>
+                                <span class="gacha-col-sub">${tElem(a.element)} • ${tRole(a.role)}</span>
+                            </div>
+                            ${favBtn}
                         </div>
                     </div>`;
                 }).join('');
 
+                grid.querySelectorAll('[data-fav-toggle]').forEach(btn => {
+                    btn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        ev.preventDefault();
+                        const id = btn.getAttribute('data-fav-toggle');
+                        const nowFav = bridge.toggleFavorite ? bridge.toggleFavorite(id) : false;
+                        bridge.triggerFavAnim?.(btn, nowFav);
+                        bridge.bumpFavCounter?.(document.getElementById('zb-picker-fav-count'), countFavs());
+                        if (favOnly && !nowFav) {
+                            const card = btn.closest('.gacha-col-card');
+                            card?.classList.add('is-fav-leaving');
+                            setTimeout(renderPickerGridOnly, 180);
+                        }
+                    });
+                });
+
                 grid.querySelectorAll('[data-zb-pick-modal]').forEach(card => {
-                    card.addEventListener('click', () => {
+                    card.addEventListener('click', (ev) => {
+                        if (ev.target.closest('.gacha-fav-btn')) return;
                         const key = card.getAttribute('data-zb-pick-modal');
                         overlay.classList.remove('active');
                         switchBuildAgent(mount, key);
@@ -2322,54 +2454,158 @@
                 });
             }
 
-            function renderPicker() {
-                overlay.innerHTML = `
-                    <div class="gacha-dialog-box">
-                        <div class="gacha-dialog-head">
-                            <div class="gacha-dialog-head-info">
-                                <span class="gacha-patch-tag">BUILDS • ${ownedAgents.length} AGENTS</span>
-                                <h2 class="gacha-panel-title">${t.pickerTitle}</h2>
-                                <p class="gacha-panel-desc">${t.pickerSub.replace('{n}', ownedAgents.length)}</p>
-                            </div>
-                            <button type="button" class="gacha-dialog-close" id="zb-close-agent-picker" aria-label="${t.close}" title="${t.close}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-                        </div>
-
-                        <div class="gacha-col-controls" style="flex-shrink:0;">
-                            <div class="gacha-col-filter-group">
-                                <button type="button" class="gacha-col-filter-btn ${rankFilter === 'all' ? 'active' : ''}" data-zb-prank="all">${t.pickerAll}</button>
-                                <button type="button" class="gacha-col-filter-btn ${rankFilter === 'S' ? 'active' : ''}" data-zb-prank="S">S</button>
-                                <button type="button" class="gacha-col-filter-btn ${rankFilter === 'A' ? 'active' : ''}" data-zb-prank="A">A</button>
-                            </div>
-                            <input type="text" class="gacha-col-search" id="zb-picker-search" placeholder="${t.pickerSearch}" value="${query.replace(/"/g, '&quot;')}" style="flex:1;">
-                        </div>
-
-                        <div class="gacha-selector-scroll custom-scrollbar">
-                            <div class="gacha-selector-grid" id="zb-picker-grid"></div>
-                        </div>
-                    </div>
-                `;
-
-                document.getElementById('zb-close-agent-picker')?.addEventListener('click', () => {
-                    overlay.classList.remove('active');
-                });
-
-                overlay.querySelectorAll('[data-zb-prank]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        rankFilter = btn.getAttribute('data-zb-prank');
-                        overlay.querySelectorAll('[data-zb-prank]').forEach(b => b.classList.toggle('active', b === btn));
-                        renderPickerGridOnly();
-                    });
-                });
-
-                document.getElementById('zb-picker-search')?.addEventListener('input', (e) => {
-                    query = e.target.value;
-                    renderPickerGridOnly();
-                });
-
+            function resetAllFilters() {
+                rankFilter = 'all';
+                elemFilter = 'all';
+                roleFilter = 'all';
+                gearFilter = 'all';
+                favOnly = false;
+                sortMode = 'default';
+                query = '';
+                const inp = document.getElementById('zb-picker-search');
+                if (inp) inp.value = '';
+                const elSel = document.getElementById('zb-picker-elem');
+                if (elSel) elSel.value = 'all';
+                const roSel = document.getElementById('zb-picker-role');
+                if (roSel) roSel.value = 'all';
+                const soSel = document.getElementById('zb-picker-sort');
+                if (soSel) soSel.value = 'default';
+                document.getElementById('zb-picker-fav-btn')?.classList.remove('active');
+                overlay.querySelectorAll('[data-zb-prank]').forEach(b => b.classList.toggle('active', b.getAttribute('data-zb-prank') === 'all'));
+                overlay.querySelectorAll('[data-zb-pgear]').forEach(b => b.classList.remove('active'));
                 renderPickerGridOnly();
             }
 
-            renderPicker();
+            overlay.innerHTML = `
+                <div class="gacha-dialog-box">
+                    <div class="gacha-dialog-head">
+                        <div class="gacha-dialog-head-info">
+                            <span class="gacha-patch-tag">BUILDS • ${ownedAgents.length} AGENTS</span>
+                            <h2 class="gacha-panel-title">${t.pickerTitle}</h2>
+                            <p class="gacha-panel-desc">${t.pickerSub.replace('{n}', ownedAgents.length)}</p>
+                        </div>
+                        <button type="button" class="gacha-dialog-close" id="zb-close-agent-picker" aria-label="${t.close}" title="${t.close}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+                    </div>
+
+                    <div class="gacha-toolbar">
+                        <div class="gacha-tb-row">
+                            <div class="gacha-search-field">
+                                ${searchSvg}
+                                <input type="text" class="gacha-col-search" id="zb-picker-search" placeholder="${t.pickerSearch}">
+                                <button type="button" class="gacha-sf-clear" id="zb-picker-clear" aria-label="Clear">✕</button>
+                            </div>
+                            <button type="button" class="gacha-fav-filter-btn" id="zb-picker-fav-btn">
+                                ${heartSvg}
+                                <span>${isEn ? 'Favorites' : 'Favoris'}</span>
+                                <span class="gacha-fav-count-pill" id="zb-picker-fav-count">${countFavs()}</span>
+                            </button>
+                            <div class="gacha-select-wrap">
+                                <select class="gacha-tb-select" id="zb-picker-sort" aria-label="Sort">
+                                    <option value="default">${isEn ? 'Sort: Default' : 'Tri : Par défaut'}</option>
+                                    <option value="grade">${isEn ? 'Sort: Build Grade (SSS)' : 'Tri : Note (SSS → C)'}</option>
+                                    <option value="progress">${isEn ? 'Sort: Equipped (6/6)' : 'Tri : Avancement (6/6)'}</option>
+                                    <option value="mindscape">${isEn ? 'Sort: Mindscape (M6)' : 'Tri : Mindscape (M6)'}</option>
+                                    <option value="recent">${isEn ? 'Sort: Newest' : 'Tri : Récents'}</option>
+                                    <option value="az">${isEn ? 'Sort: A → Z' : 'Tri : A → Z'}</option>
+                                </select>
+                                ${caretSvg}
+                            </div>
+                        </div>
+
+                        <div class="gacha-tb-row is-filters">
+                            <div class="gacha-tb-pills">
+                                <button type="button" class="gacha-tb-pill active" data-zb-prank="all">${t.pickerAll}</button>
+                                <button type="button" class="gacha-tb-pill" data-zb-prank="S">S</button>
+                                <button type="button" class="gacha-tb-pill" data-zb-prank="A">A</button>
+                                <span class="gacha-tb-sep" aria-hidden="true"></span>
+                                <button type="button" class="gacha-tb-pill is-toggle" data-zb-pgear="equipped">${isEn ? 'Equipped' : 'Équipés'}</button>
+                                <button type="button" class="gacha-tb-pill is-toggle" data-zb-pgear="full">6/6</button>
+                                <span class="gacha-tb-sep" aria-hidden="true"></span>
+                                <div class="gacha-select-wrap">
+                                    <select class="gacha-tb-select is-compact" id="zb-picker-elem" aria-label="Element">
+                                        <option value="all">${isEn ? 'All Elements' : 'Tous éléments'}</option>
+                                        ${distinctElems.map(el => `<option value="${el}">${tElem(el)}</option>`).join('')}
+                                    </select>
+                                    ${caretSvg}
+                                </div>
+                                <div class="gacha-select-wrap">
+                                    <select class="gacha-tb-select is-compact" id="zb-picker-role" aria-label="Role">
+                                        <option value="all">${isEn ? 'All Roles' : 'Tous rôles'}</option>
+                                        ${distinctRoles.map(ro => `<option value="${ro}">${tRole(ro)}</option>`).join('')}
+                                    </select>
+                                    ${caretSvg}
+                                </div>
+                            </div>
+                            <div class="gacha-tb-meta">
+                                <span class="gacha-tb-count" id="zb-picker-count"></span>
+                                <button type="button" class="gacha-tb-reset" id="zb-picker-reset">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gacha-selector-scroll custom-scrollbar">
+                        <div class="gacha-selector-grid" id="zb-picker-grid"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('zb-close-agent-picker')?.addEventListener('click', () => {
+                overlay.classList.remove('active');
+            });
+
+            document.getElementById('zb-picker-fav-btn')?.addEventListener('click', (e) => {
+                favOnly = !favOnly;
+                e.currentTarget.classList.toggle('active', favOnly);
+                renderPickerGridOnly();
+            });
+
+            document.getElementById('zb-picker-sort')?.addEventListener('change', (e) => {
+                sortMode = e.target.value;
+                renderPickerGridOnly();
+            });
+
+            document.getElementById('zb-picker-elem')?.addEventListener('change', (e) => {
+                elemFilter = e.target.value;
+                renderPickerGridOnly();
+            });
+
+            document.getElementById('zb-picker-role')?.addEventListener('change', (e) => {
+                roleFilter = e.target.value;
+                renderPickerGridOnly();
+            });
+
+            document.getElementById('zb-picker-reset')?.addEventListener('click', resetAllFilters);
+
+            overlay.querySelectorAll('[data-zb-prank]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    rankFilter = btn.getAttribute('data-zb-prank');
+                    overlay.querySelectorAll('[data-zb-prank]').forEach(b => b.classList.toggle('active', b === btn));
+                    renderPickerGridOnly();
+                });
+            });
+
+            overlay.querySelectorAll('[data-zb-pgear]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.getAttribute('data-zb-pgear');
+                    gearFilter = (gearFilter === mode) ? 'all' : mode;
+                    overlay.querySelectorAll('[data-zb-pgear]').forEach(b => b.classList.toggle('active', b.getAttribute('data-zb-pgear') === gearFilter));
+                    renderPickerGridOnly();
+                });
+            });
+
+            const searchInp = document.getElementById('zb-picker-search');
+            searchInp?.addEventListener('input', (e) => {
+                query = e.target.value;
+                renderPickerGridOnly();
+            });
+
+            document.getElementById('zb-picker-clear')?.addEventListener('click', () => {
+                query = '';
+                if (searchInp) { searchInp.value = ''; searchInp.focus(); }
+                renderPickerGridOnly();
+            });
+
+            renderPickerGridOnly();
         }
 
         function bindRosterAndSubViewEvents(mount, ownedAgents) {
