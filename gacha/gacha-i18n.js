@@ -188,10 +188,20 @@ export const GACHA_I18N = {
             card5Desc: "Recrutez directement l'Agent de Rang S de votre choix (ou débloquez son Mindscape suivant).",
             card5Cost: "Progression : {cur} / 500",
             buySelectAgent: "Recruter un Agent S (500 ✦)",
-            previewAgent: "Voir Catalogue ({cur}/500 ✦)",
+            previewAgent: "Voir Catalogue ({cur}/500)",
             selectorAgentTitle: "Catalogue — Agent Rang S au choix (500 ✦)",
             selectorEngineTitle: "Catalogue — Moteur Rang S au choix (300 ✦)",
-            selectorInsufficient: "Il vous manque {missing} ✦ pour valider cet échange. Cliquez sur une carte pour inspecter ses statistiques."
+            selectorInsufficient: "Il vous manque {missing} ✦ pour valider cet échange. Cliquez sur une carte pour inspecter ses statistiques.",
+            confirmTitle: "Confirmer l'échange",
+            confirmBoxATitle: "Ouvrir la Boîte Mystère Rang A ?",
+            confirmBoxADesc: "Vous obtiendrez immédiatement un Agent ou un Moteur-Ampli de Rang A aléatoire.",
+            confirmCost: "Coût",
+            confirmBalance: "Solde après échange",
+            confirmProg: "Évolution",
+            confirmUnlock: "Déblocage",
+            confirmInspect: "Voir la fiche",
+            confirmCancel: "Annuler",
+            confirmBuy: "Confirmer"
         },
         collection: {
             title: "Archives & Collection",
@@ -460,7 +470,17 @@ export const GACHA_I18N = {
             previewAgent: "Browse Catalog ({cur}/500 ✦)",
             selectorAgentTitle: "Catalog — S-Rank Agent Selector (500 ✦)",
             selectorEngineTitle: "Catalog — S-Rank W-Engine Selector (300 ✦)",
-            selectorInsufficient: "You need {missing} more ✦ to redeem this contract. Click any card to inspect its stats."
+            selectorInsufficient: "You need {missing} more ✦ to redeem this contract. Click any card to inspect its stats.",
+            confirmTitle: "Confirm Exchange",
+            confirmBoxATitle: "Open A-Rank Mystery Box?",
+            confirmBoxADesc: "You will immediately receive a random A-Rank Agent or W-Engine.",
+            confirmCost: "Cost",
+            confirmBalance: "Balance after",
+            confirmProg: "Upgrade",
+            confirmUnlock: "Unlock",
+            confirmInspect: "View Info",
+            confirmCancel: "Cancel",
+            confirmBuy: "Confirm"
         },
         collection: {
             title: "Unlocked Archives & Vault",
