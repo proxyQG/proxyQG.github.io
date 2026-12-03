@@ -5341,3 +5341,151 @@ button.gacha-hero-nameplate:active {
         animation: none !important;
     }
 }
+/* ========================================================
+   21. COLLECTION : SWITCH NON-OBTENUS, GROUPES SEGMENTÉS & STATS CLIQUABLES
+======================================================== */
+.gacha-col-stat-box.is-clickable {
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.gacha-col-stat-box.is-clickable:hover {
+    border-color: #3f4150;
+    transform: translateY(-2px);
+}
+
+.gacha-col-stat-box.is-clickable.is-active-filter {
+    border-color: rgba(215, 247, 12, 0.72);
+    background: linear-gradient(145deg, rgba(215, 247, 12, 0.08) 0%, #121217 70%);
+    box-shadow: 0 0 18px rgba(215, 247, 12, 0.14);
+}
+
+/* Switch moderne pour "Non obtenus" (remplace la checkbox native) */
+.gacha-switch-pill {
+    height: 36px;
+    padding: 0 10px 0 9px;
+    border-radius: 10px;
+    border: 1.5px solid #2c2d3a;
+    background: #13141c;
+    color: #d4d4d8;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gacha-switch-pill:hover {
+    border-color: #52525b;
+    color: #fff;
+}
+
+.gacha-switch-pill.active {
+    border-color: rgba(215, 247, 12, 0.75);
+    background: rgba(215, 247, 12, 0.12);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(215, 247, 12, 0.16);
+}
+
+.gacha-sw-track {
+    position: relative;
+    width: 30px;
+    height: 16px;
+    border-radius: 999px;
+    background: #09090d;
+    border: 1.5px solid #353746;
+    flex-shrink: 0;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.gacha-sw-thumb {
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #71717a;
+    transform: translateY(-50%);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+}
+
+.gacha-switch-pill.active .gacha-sw-track {
+    background: rgba(215, 247, 12, 0.24);
+    border-color: #d7f70c;
+}
+
+.gacha-switch-pill.active .gacha-sw-thumb {
+    transform: translate(13px, -50%);
+    background: #d7f70c;
+    box-shadow: 0 0 8px rgba(215, 247, 12, 0.8);
+}
+
+.gacha-switch-pill .gacha-fav-count-pill {
+    margin-left: -2px;
+}
+
+.gacha-switch-pill.active .gacha-fav-count-pill {
+    background: #d7f70c;
+    border-color: #e9ff59;
+    color: #09090d;
+}
+
+/* Blocs segmentés Types / Rangs */
+.gacha-seg-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #09090d;
+    border: 1px solid #242530;
+    border-radius: 10px;
+    padding: 3px;
+    flex-shrink: 0;
+}
+
+.gacha-seg-group .gacha-tb-pill {
+    height: 26px;
+    border-radius: 7px;
+    border-color: transparent;
+    background: transparent;
+}
+
+.gacha-seg-group .gacha-tb-pill:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: transparent;
+}
+
+.gacha-seg-group .gacha-tb-pill.active {
+    background: #d7f70c;
+    border-color: #d7f70c;
+    color: #09090d;
+}
+
+/* Wishlist & lisibilité au survol sur les éléments non obtenus */
+.gacha-col-card.is-locked:hover {
+    opacity: 0.74;
+    filter: grayscale(0.35);
+}
+
+.gacha-col-card.is-locked.is-fav {
+    opacity: 0.68;
+    filter: grayscale(0.3);
+    border-color: rgba(244, 63, 94, 0.55);
+}
+
+@media (max-width: 639px) {
+    .gacha-switch-pill {
+        flex: 1 1 100%;
+        justify-content: space-between;
+    }
+    .gacha-col-toolbar .gacha-tb-pills {
+        gap: 6px;
+    }
+}
