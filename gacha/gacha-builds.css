@@ -2799,8 +2799,8 @@
 
 .zb-mini-wheel {
     position: relative;
-    width: 142px;
-    height: 142px;
+    width: 164px;
+    height: 164px;
     border-radius: 26%;
     background: radial-gradient(circle at 50% 50%, #111218 0%, #1c1d25 65%, #121319 100%);
     border: 2px solid #2e303c;
@@ -2810,7 +2810,7 @@
 
 .zb-mini-driver-lbl {
     position: absolute;
-    top: 10%;
+    top: 5.5%;
     left: 50%;
     transform: translateX(-50%);
     font-family: 'Montserrat', sans-serif;
@@ -2820,15 +2820,15 @@
     color: #9ca3af;
     background: #0a0a0e;
     border: 1px solid #2c2e38;
-    padding: 1px 4px;
+    padding: 1px 5px;
     border-radius: 3px;
     pointer-events: none;
 }
 
 .zb-mini-slot {
     position: absolute;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     transform: translate(-50%, -50%);
     border-radius: 999px;
     background: #14151c;
@@ -2837,7 +2837,7 @@
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 13px;
+    font-size: 12.5px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -2845,20 +2845,20 @@
     transition: all 0.14s ease;
 }
 
-.zb-mini-slot.pos-1 { top: 21%; left: 31%; }
-.zb-mini-slot.pos-2 { top: 50%; left: 16%; }
-.zb-mini-slot.pos-3 { top: 79%; left: 31%; }
-.zb-mini-slot.pos-4 { top: 79%; left: 69%; }
-.zb-mini-slot.pos-5 { top: 50%; left: 84%; }
-.zb-mini-slot.pos-6 { top: 21%; left: 69%; }
+.zb-mini-slot.pos-1 { top: 25%; left: 26.5%; }
+.zb-mini-slot.pos-2 { top: 52%; left: 15%; }
+.zb-mini-slot.pos-3 { top: 79%; left: 26.5%; }
+.zb-mini-slot.pos-4 { top: 79%; left: 73.5%; }
+.zb-mini-slot.pos-5 { top: 52%; left: 85%; }
+.zb-mini-slot.pos-6 { top: 25%; left: 73.5%; }
 
 .zb-mini-center {
     position: absolute;
-    top: 50%;
+    top: 52%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border-radius: 999px;
     background: #0d0e13;
     border: 2px solid #30323f;
@@ -3171,4 +3171,32 @@
 
 .zzz-mob-slot-sets .zb-hud-set-name {
     max-width: 115px;
+}
+/* Correctifs mobiles Magasin de musique (compteurs alignés + badge 100% UP dégagé) */
+.zb-set-grid-scroll {
+    padding: 8px 4px 6px 6px;
+}
+
+@media (max-width: 639px) {
+    .zb-bardic-top-curr {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 479px) {
+    .zb-set-card {
+        padding: 6px 7px;
+        gap: 6px;
+    }
+    .zb-set-card img {
+        width: 30px;
+        height: 30px;
+    }
+    .zb-up-burst {
+        top: -6px;
+        left: -4px;
+        font-size: 7px;
+        padding: 1.5px 4px;
+    }
 }
