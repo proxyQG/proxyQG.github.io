@@ -5506,3 +5506,47 @@ button.gacha-hero-nameplate:active {
         height: 33px;
     }
 }
+/* ========================================================
+   22. CORRECTIFS MOBILE : QUÊTES & ARCHIVES / COLLECTION
+======================================================== */
+/* Empêche le texte et le compteur de se coller dans la bannière Quêtes */
+.gacha-daily-summary-banner > div:first-child {
+    gap: 4px 12px;
+    flex-wrap: wrap;
+}
+
+.gacha-daily-summary-banner > div:first-child > span:last-child {
+    white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+    /* Collection : 1 ligne complète Types + 1 ligne Rangs & filtres (fini "TOUS R" coupé) */
+    .gacha-col-toolbar .gacha-tb-pills {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        gap: 6px;
+    }
+    .gacha-col-toolbar .gacha-seg-group:first-child {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .gacha-col-toolbar .gacha-seg-group:first-child .gacha-tb-pill {
+        padding: 0 4px;
+        text-align: center;
+    }
+    .gacha-col-toolbar .gacha-tb-sep {
+        display: none;
+    }
+    #col-ctx-selects {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 479px) {
+    /* 2 colonnes lisibles sur smartphone (comme les modales) pour ne plus tronquer "DAME D..." */
+    .gacha-col-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+}
