@@ -1515,9 +1515,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
 
         const countFavsInPool = () => basePool.filter(i => isGachaFav(i.id)).length;
 
-        function updateToolbarMeta(shownCount) {
-            const countEl = document.getElementById('target-res-count');
-            if (countEl) countEl.innerHTML = `<strong>${shownCount}</strong> / ${basePool.length}`;
+        function updateToolbarMeta() {
             const hasFilter = !!(query.trim() || roleFilter !== 'all' || elemFilter !== 'all' || favOnly || unownedOnly || sortMode !== 'recent');
             document.getElementById('target-reset-btn')?.classList.toggle('visible', hasFilter);
             document.getElementById('target-clear-search')?.classList.toggle('visible', query.length > 0);
@@ -1721,10 +1719,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                                 ${GACHA_CARET_SVG}
                             </div>` : ''}
                         </div>
-                        <div class="gacha-tb-meta">
-                            <span class="gacha-tb-count" id="target-res-count"></span>
-                            <button type="button" class="gacha-tb-reset" id="target-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
-                        </div>
+                        <button type="button" class="gacha-tb-reset" id="target-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
                     </div>
                 </div>
 
@@ -2470,9 +2465,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             || L().collection?.searchPlaceholder
             || '';
 
-        function updateToolbarMeta(shownCount) {
-            const countEl = document.getElementById('shop-res-count');
-            if (countEl) countEl.innerHTML = `<strong>${shownCount}</strong> / ${basePool.length}`;
+        function updateToolbarMeta() {
             const hasFilter = !!(query.trim() || roleFilter !== 'all' || elemFilter !== 'all' || favOnly || unownedOnly || sortMode !== 'recent');
             document.getElementById('shop-reset-btn')?.classList.toggle('visible', hasFilter);
             document.getElementById('shop-clear-search')?.classList.toggle('visible', query.length > 0);
@@ -2669,10 +2662,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                                 ${GACHA_CARET_SVG}
                             </div>` : ''}
                         </div>
-                        <div class="gacha-tb-meta">
-                            <span class="gacha-tb-count" id="shop-res-count"></span>
-                            <button type="button" class="gacha-tb-reset" id="shop-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
-                        </div>
+                        <button type="button" class="gacha-tb-reset" id="shop-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
                     </div>
                 </div>
 
@@ -2851,10 +2841,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                             <div id="col-ctx-selects" style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;"></div>
                         </div>
 
-                        <div class="gacha-tb-meta">
-                            <span class="gacha-tb-count" id="col-res-count"></span>
-                            <button type="button" class="gacha-tb-reset" id="col-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
-                        </div>
+                        <button type="button" class="gacha-tb-reset" id="col-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
                     </div>
                 </div>
 
@@ -2915,10 +2902,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             }
         }
 
-        function updateColToolbarMeta(shownCount, scopeTotal) {
-            const countEl = document.getElementById('col-res-count');
-            if (countEl) countEl.innerHTML = `<strong>${shownCount}</strong> / ${scopeTotal}`;
-
+        function updateColToolbarMeta() {
             const favCntEl = document.getElementById('col-fav-count');
             if (favCntEl) favCntEl.textContent = String(countFavsInScope());
 
