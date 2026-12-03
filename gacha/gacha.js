@@ -47,6 +47,10 @@
     let activeTab = 'search';
     let colFilterType = 'all';
     let colFilterRank = 'all';
+    let colFilterElem = 'all';
+    let colFilterRole = 'all';
+    let colFavOnly = false;
+    let colSortMode = 'default';
     let colSearchQuery = '';
     let colShowLocked = false;
     let skipRequested = false;
@@ -2734,6 +2738,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
     // ==========================================
     function renderCollectionTab(mount) {
         const t = L().collection;
+        const isEn = getLang() === 'en';
         const inv = GState.inventory || {};
 
         const catalog = POOL.allCatalog;
@@ -2749,12 +2754,23 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         const discsCat = catalog.filter(c => c.type === 'disc');
         const unlockedDiscs = discsCat.filter(c => inv[c.id]?.count > 0).length;
 
+        const typeCounters = { agent: 0, engine: 0, disc: 0 };
+        const recentById = new Map();
+        catalog.forEach(c => {
+            const tp = c.type || 'other';
+            recentById.set(c.id, typeCounters[tp] || 0);
+            typeCounters[tp] = (typeCounters[tp] || 0) + 1;
+        });
+
         const rankWeight = { S: 0, A: 1, B: 2 };
         const typeWeight = { agent: 0, engine: 1, disc: 2 };
         const acElems = L().agentCard?.elements || {};
         const tmRoles = L().targetModal?.roles || {};
-
         const typeLabel = (tp) => tp === 'agent' ? t.typeAgent : (tp === 'engine' ? t.typeEngine : t.typeDisc);
+
+        const getScopeCatalog = () => (colFilterType === 'all' ? catalog : catalog.filter(c => c.type === colFilterType));
+        const countFavsInScope = () => getScopeCatalog().filter(c => isGachaFav(c.id)).length;
+        const countLockedInScope = () => getScopeCatalog().filter(c => !(inv[c.id]?.count > 0)).length;
 
         mount.innerHTML = `
             <div class="gacha-page-wrap">
@@ -2766,59 +2782,223 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 </div>
 
                 <div class="gacha-col-stats-bar">
-                    <div class="gacha-col-stat-box is-primary-stat">
+                    <div class="gacha-col-stat-box is-primary-stat is-clickable ${colFilterType === 'all' ? 'is-active-filter' : ''}" data-col-stat="all">
                         <div class="gacha-col-stat-top"><span>${t.totalUnlocked}</span><strong>${unlockedAll}/${totalAll}</strong></div>
                         <div class="gacha-col-bar-track"><div class="gacha-col-bar-fill" style="width:${Math.round(unlockedAll / totalAll * 100)}%"></div></div>
                     </div>
-                    <div class="gacha-col-stat-box is-sub-stat">
+                    <div class="gacha-col-stat-box is-sub-stat is-clickable ${colFilterType === 'agent' ? 'is-active-filter' : ''}" data-col-stat="agent">
                         <div class="gacha-col-stat-top"><span>${t.filterAgents}</span><strong>${unlockedAgents}/${agentsCat.length}</strong></div>
                         <div class="gacha-col-bar-track"><div class="gacha-col-bar-fill" style="width:${Math.round(unlockedAgents / (agentsCat.length || 1) * 100)}%"></div></div>
                     </div>
-                    <div class="gacha-col-stat-box is-sub-stat">
+                    <div class="gacha-col-stat-box is-sub-stat is-clickable ${colFilterType === 'engine' ? 'is-active-filter' : ''}" data-col-stat="engine">
                         <div class="gacha-col-stat-top"><span>${t.filterEngines}</span><strong>${unlockedEngines}/${enginesCat.length}</strong></div>
                         <div class="gacha-col-bar-track"><div class="gacha-col-bar-fill" style="width:${Math.round(unlockedEngines / (enginesCat.length || 1) * 100)}%;background:#c084fc;"></div></div>
                     </div>
-                    <div class="gacha-col-stat-box is-sub-stat">
+                    <div class="gacha-col-stat-box is-sub-stat is-clickable ${colFilterType === 'disc' ? 'is-active-filter' : ''}" data-col-stat="disc">
                         <div class="gacha-col-stat-top"><span>${t.filterDiscs}</span><strong>${unlockedDiscs}/${discsCat.length}</strong></div>
                         <div class="gacha-col-bar-track"><div class="gacha-col-bar-fill" style="width:${Math.round(unlockedDiscs / (discsCat.length || 1) * 100)}%;background:#38bdf8;"></div></div>
                     </div>
                 </div>
 
-                <div class="gacha-col-controls">
-                    <div class="gacha-col-filter-group">
-                        <button type="button" class="gacha-col-filter-btn ${colFilterType === 'all' ? 'active' : ''}" data-cfilter="all">${t.filterAll}</button>
-                        <button type="button" class="gacha-col-filter-btn ${colFilterType === 'agent' ? 'active' : ''}" data-cfilter="agent">${t.filterAgents}</button>
-                        <button type="button" class="gacha-col-filter-btn ${colFilterType === 'engine' ? 'active' : ''}" data-cfilter="engine">${t.filterEngines}</button>
-                        <button type="button" class="gacha-col-filter-btn ${colFilterType === 'disc' ? 'active' : ''}" data-cfilter="disc">${t.filterDiscs}</button>
+                <div class="gacha-toolbar gacha-col-toolbar">
+                    <div class="gacha-tb-row">
+                        <div class="gacha-search-field">
+                            ${GACHA_SEARCH_SVG}
+                            <input type="text" class="gacha-col-search" id="col-search-input" placeholder="${t.searchPlaceholder}" value="${colSearchQuery.replace(/"/g, '&quot;')}">
+                            <button type="button" class="gacha-sf-clear ${colSearchQuery.length > 0 ? 'visible' : ''}" id="col-clear-search" aria-label="Clear">✕</button>
+                        </div>
+
+                        <button type="button" class="gacha-fav-filter-btn ${colFavOnly ? 'active' : ''}" id="col-fav-btn">
+                            ${GACHA_HEART_SVG}
+                            <span>${isEn ? 'Favorites' : 'Favoris'}</span>
+                            <span class="gacha-fav-count-pill" id="col-fav-count">${countFavsInScope()}</span>
+                        </button>
+
+                        <div class="gacha-select-wrap">
+                            <select class="gacha-tb-select ${colSortMode !== 'default' ? 'is-filtered' : ''}" id="col-sort-select" aria-label="Sort">
+                                <option value="default" ${colSortMode === 'default' ? 'selected' : ''}>${isEn ? 'Sort: Default' : 'Tri : Par défaut'}</option>
+                                <option value="recent" ${colSortMode === 'recent' ? 'selected' : ''}>${isEn ? 'Sort: Newest' : 'Tri : Récents'}</option>
+                                <option value="owned" ${colSortMode === 'owned' ? 'selected' : ''}>${isEn ? 'Sort: Most copies' : 'Tri : Plus possédés'}</option>
+                                <option value="unowned" ${colSortMode === 'unowned' ? 'selected' : ''}>${isEn ? 'Sort: Unowned first' : 'Tri : Non obtenus'}</option>
+                                <option value="az" ${colSortMode === 'az' ? 'selected' : ''}>${isEn ? 'Sort: A → Z' : 'Tri : A → Z'}</option>
+                            </select>
+                            ${GACHA_CARET_SVG}
+                        </div>
+
+                        <button type="button" class="gacha-switch-pill ${colShowLocked ? 'active' : ''}" id="col-locked-toggle" aria-pressed="${colShowLocked ? 'true' : 'false'}">
+                            <span class="gacha-sw-track" aria-hidden="true"><span class="gacha-sw-thumb"></span></span>
+                            <span>${isEn ? 'Unowned' : 'Non obtenus'}</span>
+                            <span class="gacha-fav-count-pill" id="col-locked-count">${countLockedInScope()}</span>
+                        </button>
                     </div>
-                    <div class="gacha-col-filter-group">
-                        <button type="button" class="gacha-col-filter-btn ${colFilterRank === 'all' ? 'active' : ''}" data-rfilter="all">${t.rankAll}</button>
-                        <button type="button" class="gacha-col-filter-btn ${colFilterRank === 'S' ? 'active' : ''}" data-rfilter="S">S</button>
-                        <button type="button" class="gacha-col-filter-btn ${colFilterRank === 'A' ? 'active' : ''}" data-rfilter="A">A</button>
-                        <button type="button" class="gacha-col-filter-btn ${colFilterRank === 'B' ? 'active' : ''}" data-rfilter="B">B</button>
+
+                    <div class="gacha-tb-row is-filters">
+                        <div class="gacha-tb-pills">
+                            <div class="gacha-seg-group">
+                                <button type="button" class="gacha-tb-pill ${colFilterType === 'all' ? 'active' : ''}" data-cfilter="all">${t.filterAll}</button>
+                                <button type="button" class="gacha-tb-pill ${colFilterType === 'agent' ? 'active' : ''}" data-cfilter="agent">${t.filterAgents}</button>
+                                <button type="button" class="gacha-tb-pill ${colFilterType === 'engine' ? 'active' : ''}" data-cfilter="engine">${t.filterEngines}</button>
+                                <button type="button" class="gacha-tb-pill ${colFilterType === 'disc' ? 'active' : ''}" data-cfilter="disc">${t.filterDiscs}</button>
+                            </div>
+
+                            <div class="gacha-seg-group">
+                                <button type="button" class="gacha-tb-pill ${colFilterRank === 'all' ? 'active' : ''}" data-rfilter="all">${t.rankAll}</button>
+                                <button type="button" class="gacha-tb-pill ${colFilterRank === 'S' ? 'active' : ''}" data-rfilter="S">S</button>
+                                <button type="button" class="gacha-tb-pill ${colFilterRank === 'A' ? 'active' : ''}" data-rfilter="A">A</button>
+                                <button type="button" class="gacha-tb-pill ${colFilterRank === 'B' ? 'active' : ''}" data-rfilter="B">B</button>
+                            </div>
+
+                            <div id="col-ctx-selects" style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;"></div>
+                        </div>
+
+                        <div class="gacha-tb-meta">
+                            <span class="gacha-tb-count" id="col-res-count"></span>
+                            <button type="button" class="gacha-tb-reset" id="col-reset-btn">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
+                        </div>
                     </div>
-                    <input type="text" class="gacha-col-search" id="col-search-input" placeholder="${t.searchPlaceholder}" value="${colSearchQuery.replace(/"/g, '&quot;')}">
-                    <label class="gacha-col-toggle-locked">
-                        <input type="checkbox" id="toggle-show-locked" ${colShowLocked ? 'checked' : ''}>
-                        <span>${t.showLocked}</span>
-                    </label>
                 </div>
 
                 <div id="gacha-col-grid-wrap"></div>
             </div>
         `;
 
+        function renderContextualSelects() {
+            const box = document.getElementById('col-ctx-selects');
+            if (!box) return;
+
+            if (colFilterType === 'agent') {
+                const distinctElems = [...new Set(agentsCat.map(a => a.element).filter(Boolean))];
+                const distinctRoles = [...new Set(agentsCat.map(a => a.role).filter(Boolean))];
+                box.innerHTML = `
+                    <span class="gacha-tb-sep" aria-hidden="true"></span>
+                    <div class="gacha-select-wrap">
+                        <select class="gacha-tb-select is-compact ${colFilterElem !== 'all' ? 'is-filtered' : ''}" id="col-elem-select" aria-label="Element">
+                            <option value="all">${isEn ? 'All Elements' : 'Tous éléments'}</option>
+                            ${distinctElems.map(el => `<option value="${el}" ${colFilterElem === el ? 'selected' : ''}>${acElems[el] || el}</option>`).join('')}
+                        </select>
+                        ${GACHA_CARET_SVG}
+                    </div>
+                    <div class="gacha-select-wrap">
+                        <select class="gacha-tb-select is-compact ${colFilterRole !== 'all' ? 'is-filtered' : ''}" id="col-role-select" aria-label="Role">
+                            <option value="all">${isEn ? 'All Roles' : 'Tous rôles'}</option>
+                            ${distinctRoles.map(ro => `<option value="${ro}" ${colFilterRole === ro ? 'selected' : ''}>${tmRoles[ro] || ro}</option>`).join('')}
+                        </select>
+                        ${GACHA_CARET_SVG}
+                    </div>`;
+
+                document.getElementById('col-elem-select')?.addEventListener('change', (e) => {
+                    colFilterElem = e.target.value;
+                    renderCollectionGridOnly();
+                });
+                document.getElementById('col-role-select')?.addEventListener('change', (e) => {
+                    colFilterRole = e.target.value;
+                    renderCollectionGridOnly();
+                });
+            } else if (colFilterType === 'engine') {
+                const distinctRoles = [...new Set(enginesCat.map(e => e.role).filter(Boolean))];
+                box.innerHTML = `
+                    <span class="gacha-tb-sep" aria-hidden="true"></span>
+                    <div class="gacha-select-wrap">
+                        <select class="gacha-tb-select is-compact ${colFilterRole !== 'all' ? 'is-filtered' : ''}" id="col-role-select" aria-label="Specialty">
+                            <option value="all">${isEn ? 'All Specialties' : 'Toutes spécialités'}</option>
+                            ${distinctRoles.map(ro => `<option value="${ro}" ${colFilterRole === ro ? 'selected' : ''}>${tmRoles[ro] || ro}</option>`).join('')}
+                        </select>
+                        ${GACHA_CARET_SVG}
+                    </div>`;
+
+                document.getElementById('col-role-select')?.addEventListener('change', (e) => {
+                    colFilterRole = e.target.value;
+                    renderCollectionGridOnly();
+                });
+            } else {
+                box.innerHTML = '';
+            }
+        }
+
+        function updateColToolbarMeta(shownCount, scopeTotal) {
+            const countEl = document.getElementById('col-res-count');
+            if (countEl) countEl.innerHTML = `<strong>${shownCount}</strong> / ${scopeTotal}`;
+
+            const favCntEl = document.getElementById('col-fav-count');
+            if (favCntEl) favCntEl.textContent = String(countFavsInScope());
+
+            const lockedCntEl = document.getElementById('col-locked-count');
+            if (lockedCntEl) lockedCntEl.textContent = String(countLockedInScope());
+
+            const lockedBtn = document.getElementById('col-locked-toggle');
+            if (lockedBtn) {
+                lockedBtn.classList.toggle('active', colShowLocked);
+                lockedBtn.setAttribute('aria-pressed', colShowLocked ? 'true' : 'false');
+            }
+            document.getElementById('col-fav-btn')?.classList.toggle('active', colFavOnly);
+            document.getElementById('col-clear-search')?.classList.toggle('visible', colSearchQuery.length > 0);
+            document.getElementById('col-sort-select')?.classList.toggle('is-filtered', colSortMode !== 'default');
+            document.getElementById('col-elem-select')?.classList.toggle('is-filtered', colFilterElem !== 'all');
+            document.getElementById('col-role-select')?.classList.toggle('is-filtered', colFilterRole !== 'all');
+
+            mount.querySelectorAll('[data-col-stat]').forEach(box => {
+                box.classList.toggle('is-active-filter', box.getAttribute('data-col-stat') === colFilterType);
+            });
+            mount.querySelectorAll('[data-cfilter]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-cfilter') === colFilterType);
+            });
+            mount.querySelectorAll('[data-rfilter]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-rfilter') === colFilterRank);
+            });
+
+            const hasFilter = !!(
+                colFilterType !== 'all'
+                || colFilterRank !== 'all'
+                || colFilterElem !== 'all'
+                || colFilterRole !== 'all'
+                || colFavOnly
+                || colShowLocked
+                || colSortMode !== 'default'
+                || colSearchQuery.trim()
+            );
+            document.getElementById('col-reset-btn')?.classList.toggle('visible', hasFilter);
+        }
+
+        function resetAllCollectionFilters() {
+            colFilterType = 'all';
+            colFilterRank = 'all';
+            colFilterElem = 'all';
+            colFilterRole = 'all';
+            colFavOnly = false;
+            colSortMode = 'default';
+            colSearchQuery = '';
+            colShowLocked = false;
+            const inp = document.getElementById('col-search-input');
+            if (inp) inp.value = '';
+            const sortSel = document.getElementById('col-sort-select');
+            if (sortSel) sortSel.value = 'default';
+            renderContextualSelects();
+            renderCollectionGridOnly();
+        }
+
+        function setCollectionType(nextType) {
+            if (colFilterType === nextType) return;
+            colFilterType = nextType;
+            if (nextType !== 'agent') colFilterElem = 'all';
+            if (nextType !== 'agent' && nextType !== 'engine') colFilterRole = 'all';
+            renderContextualSelects();
+            renderCollectionGridOnly();
+        }
+
         function renderCollectionGridOnly() {
             const wrap = document.getElementById('gacha-col-grid-wrap');
             if (!wrap) return;
 
-            let filtered = catalog.map(item => {
+            const scopeItems = getScopeCatalog();
+            let filtered = scopeItems.map(item => {
                 const owned = inv[item.id];
                 return { ...item, count: owned ? owned.count : 0, unlocked: !!(owned && owned.count > 0) };
             });
 
-            if (colFilterType !== 'all') filtered = filtered.filter(i => i.type === colFilterType);
+            if (colFavOnly) filtered = filtered.filter(i => isGachaFav(i.id));
             if (colFilterRank !== 'all') filtered = filtered.filter(i => i.rank === colFilterRank);
+            if (colFilterType === 'agent' && colFilterElem !== 'all') filtered = filtered.filter(i => i.element === colFilterElem);
+            if ((colFilterType === 'agent' || colFilterType === 'engine') && colFilterRole !== 'all') filtered = filtered.filter(i => i.role === colFilterRole);
             if (!colShowLocked) filtered = filtered.filter(i => i.unlocked);
             if (colSearchQuery.trim()) {
                 const q = normSearch(colSearchQuery.trim());
@@ -2831,20 +3011,65 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             }
 
             filtered.sort((a, b) => {
+                const aFav = isGachaFav(a.id) ? 1 : 0;
+                const bFav = isGachaFav(b.id) ? 1 : 0;
+
+                if (colSortMode === 'unowned') {
+                    if (a.unlocked !== b.unlocked) return a.unlocked ? 1 : -1;
+                    if (aFav !== bFav) return bFav - aFav;
+                    const rw = (rankWeight[a.rank] ?? 9) - (rankWeight[b.rank] ?? 9);
+                    if (rw !== 0) return rw;
+                    return (recentById.get(b.id) || 0) - (recentById.get(a.id) || 0);
+                }
+
+                if (colSortMode === 'recent') {
+                    if (aFav !== bFav) return bFav - aFav;
+                    const tw = (typeWeight[a.type] ?? 9) - (typeWeight[b.type] ?? 9);
+                    if (tw !== 0) return tw;
+                    return (recentById.get(b.id) || 0) - (recentById.get(a.id) || 0);
+                }
+
+                if (colSortMode === 'owned') {
+                    if (aFav !== bFav) return bFav - aFav;
+                    if (b.count !== a.count) return b.count - a.count;
+                    const rw = (rankWeight[a.rank] ?? 9) - (rankWeight[b.rank] ?? 9);
+                    if (rw !== 0) return rw;
+                    return itemName(a).localeCompare(itemName(b));
+                }
+
+                if (colSortMode === 'az') {
+                    if (aFav !== bFav) return bFav - aFav;
+                    return itemName(a).localeCompare(itemName(b));
+                }
+
                 if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
+                if (aFav !== bFav) return bFav - aFav;
                 const rw = (rankWeight[a.rank] ?? 9) - (rankWeight[b.rank] ?? 9);
                 if (rw !== 0) return rw;
                 const tw = (typeWeight[a.type] ?? 9) - (typeWeight[b.type] ?? 9);
                 if (tw !== 0) return tw;
-                return b.count - a.count;
+                if (b.count !== a.count) return b.count - a.count;
+                return itemName(a).localeCompare(itemName(b));
             });
 
+            const scopeTotal = colShowLocked ? scopeItems.length : scopeItems.filter(i => inv[i.id]?.count > 0).length;
+            updateColToolbarMeta(filtered.length, scopeTotal);
+
             if (filtered.length === 0) {
-                wrap.innerHTML = `<div style="text-align:center;padding:44px 10px;color:#71717a;font-weight:700;">${t.emptyFilter}</div>`;
+                wrap.innerHTML = `
+                    <div class="gacha-modal-empty">
+                        <span class="gacha-modal-empty-ico">${GACHA_HEART_SVG}</span>
+                        <span>${colFavOnly
+                            ? (isEn ? 'No favorites pinned in this category — tap ♥ on any card.' : 'Aucun favori épinglé ici — cliquez sur le ♥ d\'une carte.')
+                            : t.emptyFilter}</span>
+                        <button type="button" class="gacha-tb-pill active" id="col-empty-reset">${isEn ? 'Reset filters' : 'Réinitialiser'}</button>
+                    </div>`;
+                document.getElementById('col-empty-reset')?.addEventListener('click', resetAllCollectionFilters);
                 return;
             }
 
-            wrap.innerHTML = `<div class="gacha-col-grid">${filtered.map(it => {
+            wrap.innerHTML = `<div class="gacha-col-grid">${filtered.map((it, idx) => {
+                const isFav = isGachaFav(it.id);
                 let progBadge = '';
                 let isMax = false;
                 if (it.unlocked) {
@@ -2879,23 +3104,43 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     : (it.type === 'engine' && it.role ? roleTxt : typeLabel(it.type));
 
                 return `
-                <div class="gacha-col-card rank-${it.rank} ${it.unlocked ? '' : 'is-locked'}"
-                     data-col-type="${it.type}" data-col-key="${it.rawKey}">
+                <div class="gacha-col-card gacha-modal-card rank-${it.rank} ${it.unlocked ? '' : 'is-locked'} ${isFav ? 'is-fav' : ''}"
+                     data-col-type="${it.type}" data-col-key="${it.rawKey}" style="--stagger:${Math.min(idx, 12)};">
                     <div class="gacha-col-visual">
                         ${rankBadgeHTML}
                         ${buildBadgeHTML}
                         <span class="gacha-col-dupe-tag ${isMax ? 'maxed' : ''}">${progBadge}</span>
                         <img src="${it.img}" loading="lazy" alt="${itemName(it)}" class="${it.type === 'agent' ? 'is-agent' : 'is-equip'}">
                     </div>
-                    <div class="gacha-col-info">
-                        <span class="gacha-col-name">${itemName(it)}</span>
-                        <span class="gacha-col-sub">${subText}</span>
+                    <div class="gacha-col-info has-fav">
+                        <div class="gacha-col-info-txt">
+                            <span class="gacha-col-name">${itemName(it)}</span>
+                            <span class="gacha-col-sub">${subText}</span>
+                        </div>
+                        ${favHeartBtnHTML(it.id, isFav)}
                     </div>
                 </div>`;
             }).join('')}</div>`;
 
+            wrap.querySelectorAll('[data-fav-toggle]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    const id = btn.getAttribute('data-fav-toggle');
+                    const nowFav = toggleGachaFav(id);
+                    triggerFavHeartAnim(btn, nowFav);
+                    bumpFavCounter(document.getElementById('col-fav-count'), countFavsInScope());
+                    if (colFavOnly && !nowFav) {
+                        const card = btn.closest('.gacha-col-card');
+                        card?.classList.add('is-fav-leaving');
+                        setTimeout(renderCollectionGridOnly, 180);
+                    }
+                });
+            });
+
             wrap.querySelectorAll('[data-col-type]').forEach(card => {
-                card.addEventListener('click', () => {
+                card.addEventListener('click', (ev) => {
+                    if (ev.target.closest('.gacha-fav-btn')) return;
                     const type = card.getAttribute('data-col-type');
                     const key = card.getAttribute('data-col-key');
                     const isUnlocked = !card.classList.contains('is-locked');
@@ -2908,32 +3153,54 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             });
         }
 
+        mount.querySelectorAll('[data-col-stat]').forEach(box => {
+            box.addEventListener('click', () => setCollectionType(box.getAttribute('data-col-stat')));
+        });
+
         mount.querySelectorAll('[data-cfilter]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                colFilterType = btn.getAttribute('data-cfilter');
-                mount.querySelectorAll('[data-cfilter]').forEach(b => b.classList.toggle('active', b === btn));
-                renderCollectionGridOnly();
-            });
+            btn.addEventListener('click', () => setCollectionType(btn.getAttribute('data-cfilter')));
         });
 
         mount.querySelectorAll('[data-rfilter]').forEach(btn => {
             btn.addEventListener('click', () => {
                 colFilterRank = btn.getAttribute('data-rfilter');
-                mount.querySelectorAll('[data-rfilter]').forEach(b => b.classList.toggle('active', b === btn));
                 renderCollectionGridOnly();
             });
         });
 
-        document.getElementById('col-search-input')?.addEventListener('input', (e) => {
+        document.getElementById('col-fav-btn')?.addEventListener('click', () => {
+            colFavOnly = !colFavOnly;
+            renderCollectionGridOnly();
+        });
+
+        document.getElementById('col-sort-select')?.addEventListener('change', (e) => {
+            colSortMode = e.target.value;
+            if (colSortMode === 'unowned' && !colShowLocked) {
+                colShowLocked = true;
+            }
+            renderCollectionGridOnly();
+        });
+
+        document.getElementById('col-locked-toggle')?.addEventListener('click', () => {
+            colShowLocked = !colShowLocked;
+            renderCollectionGridOnly();
+        });
+
+        document.getElementById('col-reset-btn')?.addEventListener('click', resetAllCollectionFilters);
+
+        const searchInp = document.getElementById('col-search-input');
+        searchInp?.addEventListener('input', (e) => {
             colSearchQuery = e.target.value;
             renderCollectionGridOnly();
         });
 
-        document.getElementById('toggle-show-locked')?.addEventListener('change', (e) => {
-            colShowLocked = e.target.checked;
+        document.getElementById('col-clear-search')?.addEventListener('click', () => {
+            colSearchQuery = '';
+            if (searchInp) { searchInp.value = ''; searchInp.focus(); }
             renderCollectionGridOnly();
         });
 
+        renderContextualSelects();
         renderCollectionGridOnly();
     }
 
