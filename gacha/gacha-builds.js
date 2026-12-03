@@ -2312,9 +2312,7 @@
 
             overlay.classList.add('active');
 
-            function updateToolbarMeta(shownCount) {
-                const countEl = document.getElementById('zb-picker-count');
-                if (countEl) countEl.innerHTML = `<strong>${shownCount}</strong> / ${ownedAgents.length}`;
+            function updateToolbarMeta() {
                 const hasFilter = !!(query.trim() || rankFilter !== 'all' || elemFilter !== 'all' || roleFilter !== 'all' || gearFilter !== 'all' || favOnly || sortMode !== 'default');
                 document.getElementById('zb-picker-reset')?.classList.toggle('visible', hasFilter);
                 document.getElementById('zb-picker-clear')?.classList.toggle('visible', query.length > 0);
@@ -2536,10 +2534,7 @@
                                     ${caretSvg}
                                 </div>
                             </div>
-                            <div class="gacha-tb-meta">
-                                <span class="gacha-tb-count" id="zb-picker-count"></span>
-                                <button type="button" class="gacha-tb-reset" id="zb-picker-reset">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
-                            </div>
+                            <button type="button" class="gacha-tb-reset" id="zb-picker-reset">↺ ${isEn ? 'Reset' : 'Réinit.'}</button>
                         </div>
                     </div>
 
