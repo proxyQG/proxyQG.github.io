@@ -1425,6 +1425,10 @@
         });
     }
 
+function dialogCloseBtnHTML(id, label = 'Fermer') {
+        return `<button type="button" class="gacha-dialog-close" id="${id}" aria-label="${label}" title="${label}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
+    }
+    
     function showTargetSelectorModal(channelType = 'agent') {
         const tm = L().targetModal;
         const isEngine = channelType === 'engine';
@@ -1502,13 +1506,13 @@
 
         animOverlayEl.innerHTML = `
             <div class="gacha-dialog-box">
-                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                    <div>
+                <div class="gacha-dialog-head">
+                    <div class="gacha-dialog-head-info">
                         <span class="gacha-patch-tag" style="${isEngine ? 'background:#38bdf8;color:#000;' : ''}">${isEngine ? tm.badgeEngine : tm.badgeAgent}</span>
                         <h2 class="gacha-panel-title">${isEngine ? tm.titleEngine : tm.titleAgent}</h2>
                         <p class="gacha-panel-desc">${isEngine ? tm.subtitleEngine : tm.subtitleAgent}</p>
                     </div>
-                    <button type="button" class="gacha-res-btn" id="close-target-modal">${tm.close}</button>
+                    ${dialogCloseBtnHTML('close-target-modal', tm.close)}
                 </div>
 
                 <div class="gacha-col-controls" style="flex-shrink:0;">
@@ -1579,13 +1583,13 @@
         animOverlayEl.classList.add('active');
         animOverlayEl.innerHTML = `
             <div class="gacha-dialog-box" style="max-width:780px;">
-                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                    <div>
+                <div class="gacha-dialog-head">
+                    <div class="gacha-dialog-head-info">
                         <span class="gacha-patch-tag">${tm.badge || 'TÉLÉMÉTRIE PROXY'}</span>
                         <h2 class="gacha-panel-title">${tm.title || 'Historique & Statistiques'}</h2>
                         <p class="gacha-panel-desc">${tm.subtitle || ''}</p>
                     </div>
-                    <button type="button" class="gacha-res-btn" id="close-telemetry-modal">${tm.close || 'Fermer'}</button>
+                    ${dialogCloseBtnHTML('close-telemetry-modal', tm.close || 'Fermer')}
                 </div>
 
                 <div class="gacha-telem-pity-box">
@@ -1644,13 +1648,13 @@
         animOverlayEl.classList.add('active');
         animOverlayEl.innerHTML = `
             <div class="gacha-dialog-box" style="max-width:660px;">
-                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0;">
-                    <div style="min-width:0;">
+                <div class="gacha-dialog-head">
+                    <div class="gacha-dialog-head-info">
                         <span class="gacha-patch-tag">ZENLESS ZONE ZERO</span>
                         <h2 class="gacha-panel-title">${r.title}</h2>
                         <p class="gacha-panel-desc">${r.subtitle}</p>
                     </div>
-                    <button type="button" class="gacha-res-btn primary" id="close-rates-modal" style="flex-shrink:0;">${r.close}</button>
+                    ${dialogCloseBtnHTML('close-rates-modal', r.close)}
                 </div>
                 <div class="custom-scrollbar" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:#d4d4d8;line-height:1.58;background:#0a0a0e;padding:14px 16px;border-radius:14px;border:1px solid #26262f;">
                     <strong style="color:#d7f70c;text-transform:uppercase;font-size:11px;letter-spacing:0.06em;">${r.rulesTitle}</strong>
@@ -2258,19 +2262,22 @@
         }
 
         function renderCatalog() {
+            const searchPlaceholder = (targetType === 'engine' ? tm.searchEngine : tm.searchAgent)
+                || L().collection?.searchPlaceholder
+                || '';
             animOverlayEl.innerHTML = `
                 <div class="gacha-dialog-box">
-                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                        <div>
+                    <div class="gacha-dialog-head">
+                        <div class="gacha-dialog-head-info">
                             <span class="gacha-patch-tag" style="display:inline-flex;align-items:center;gap:5px;">SIGNAL SHOP • ${GState.residual} / ${cost} ${resIconHTML(13)}</span>
                             <h2 class="gacha-panel-title">${titleText}</h2>
                             ${!canAfford ? `<p class="gacha-panel-desc" style="color:#facc15;font-weight:700;">⚠️ ${t.selectorInsufficient.replace('{missing}', missing)}</p>` : ''}
                         </div>
-                        <button type="button" class="gacha-res-btn" id="close-shop-selector">${tm.close}</button>
+                        ${dialogCloseBtnHTML('close-shop-selector', tm.close)}
                     </div>
 
                     <div class="gacha-col-controls" style="flex-shrink:0;">
-                        <input type="text" class="gacha-col-search" id="shop-cat-search" placeholder="${tm.searchPlaceholder}" value="${query.replace(/"/g, '&quot;')}" style="width:100%;">
+                        <input type="text" class="gacha-col-search" id="shop-cat-search" placeholder="${searchPlaceholder}" value="${query.replace(/"/g, '&quot;')}" style="width:100%;">
                     </div>
 
                     <div class="gacha-selector-scroll custom-scrollbar">
@@ -2540,10 +2547,13 @@
         animOverlayEl.classList.add('active');
         animOverlayEl.innerHTML = `
             <div class="gacha-dialog-box" style="max-width:600px;">
-                <div>
-                    <span class="gacha-patch-tag">CLOUD & LOCAL BACKUP</span>
-                    <h2 class="gacha-panel-title">${b.title}</h2>
-                    <p class="gacha-panel-desc">${b.subtitle}</p>
+                <div class="gacha-dialog-head">
+                    <div class="gacha-dialog-head-info">
+                        <span class="gacha-patch-tag">CLOUD & LOCAL BACKUP</span>
+                        <h2 class="gacha-panel-title">${b.title}</h2>
+                        <p class="gacha-panel-desc">${b.subtitle}</p>
+                    </div>
+                    ${dialogCloseBtnHTML('close-backup-modal', b.close)}
                 </div>
 
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -2561,8 +2571,6 @@
                         <button type="button" id="btn-upload-backup" class="gacha-shop-btn secondary-purple" style="flex:1;">${b.importFileBtn || 'Importer (.json)'}</button>
                     </div>
                 </div>
-
-                <button type="button" class="gacha-res-btn" id="close-backup-modal" style="align-self:flex-end;">${b.close}</button>
             </div>
         `;
 
