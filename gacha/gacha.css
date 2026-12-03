@@ -4712,3 +4712,60 @@ button.gacha-hero-nameplate:active {
         color: #c084fc;
     }
 }
+/* ========================================================
+   19. EN-TÊTES DE SOUS-MENUS & BOUTON FERMER VERROUILLÉ EN HAUT À DROITE
+======================================================== */
+.gacha-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.gacha-dialog-head-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.gacha-dialog-head-info .gacha-panel-title {
+    font-size: clamp(17px, 2.3vw, 26px);
+    line-height: 1.12;
+}
+
+.gacha-dialog-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 2px solid #3c3e4c;
+    background: #181922;
+    color: #e4e4e7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.15s ease;
+}
+
+.gacha-dialog-close:hover {
+    background: #f05432;
+    border-color: #f05432;
+    color: #09090d;
+    transform: scale(1.06);
+}
+
+.gacha-dialog-close:active {
+    transform: scale(0.95);
+}
+
+@media (max-width: 639px) {
+    .gacha-dialog-head {
+        gap: 10px;
+    }
+    .gacha-dialog-close {
+        width: 34px;
+        height: 34px;
+    }
+}
