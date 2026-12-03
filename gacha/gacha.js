@@ -60,7 +60,7 @@
     async function ensureDictLoaded() {
         if (DICT) return;
         try {
-            const mod = await import('./gacha-i18n.js?v=11');
+            const mod = await import('./gacha-i18n.js?v=12');
             DICT = mod.GACHA_I18N;
         } catch (e) {
             console.error('Erreur chargement gacha-i18n.js :', e);
@@ -828,17 +828,26 @@
         return { ...chosen, isNew, qtyAdded, count: GState.inventory[chosen.id].count };
     }
 
+    function getBannerPityConfig(isEngine = GState.activeBanner === 'engine') {
+        return isEngine
+            ? { hard: 80, soft: 65, base: 0.01 }
+            : { hard: 90, soft: 75, base: 0.006 };
+    }
+
     function rollSingleItem() {
         GState.pityS += 1;
         GState.pityA += 1;
         GState.totalPulls += 1;
         GState.daily.pullsToday = (GState.daily.pullsToday || 0) + 1;
 
-        let sChance = 0.006;
-        if (GState.pityS >= 90) {
+        const isEngineBanner = GState.activeBanner === 'engine';
+        const pityCfg = getBannerPityConfig(isEngineBanner);
+
+        let sChance = pityCfg.base;
+        if (GState.pityS >= pityCfg.hard) {
             sChance = 1.0;
-        } else if (GState.pityS >= 75) {
-            sChance = 0.006 + (GState.pityS - 74) * 0.06;
+        } else if (GState.pityS >= pityCfg.soft) {
+            sChance = pityCfg.base + (GState.pityS - (pityCfg.soft - 1)) * 0.06;
         }
 
         const rand = Math.random();
@@ -848,8 +857,6 @@
             GState.pityS = 0;
             GState.pityA = 0;
             GState.totalSPulls = (GState.totalSPulls || 0) + 1;
-
-            const isEngineBanner = GState.activeBanner === 'engine';
             const target = isEngineBanner ? getFeaturedEngine() : getFeaturedAgent();
             const rateUpChance = isEngineBanner ? 0.75 : 0.50;
             const sameTypeS = POOL.S_all.filter(i => i.type === (isEngineBanner ? 'engine' : 'agent'));
@@ -1115,10 +1122,12 @@
         const featEngine = getFeaturedEngine();
         const activeTarget = isEngine ? featEngine : featAgent;
 
-        const sLeft = Math.max(1, 90 - GState.pityS);
+        const pityCfg = getBannerPityConfig(isEngine);
+        const sShown = Math.min(GState.pityS, pityCfg.hard);
+        const sLeft = Math.max(1, pityCfg.hard - GState.pityS);
         const aLeft = Math.max(1, 10 - GState.pityA);
-        const sPct = Math.min(100, Math.round((GState.pityS / 90) * 100));
-        const inSoftPity = GState.pityS >= 74;
+        const sPct = Math.min(100, Math.round((GState.pityS / pityCfg.hard) * 100));
+        const inSoftPity = GState.pityS >= (pityCfg.soft - 1);
 
         const fmtPullsLeft = (n) => isEn
             ? `${n} ${n > 1 ? 'searches' : 'search'}`
@@ -1303,7 +1312,7 @@
                             <div class="gacha-v2-desk-pitybar">
                                 <span class="gacha-hps-rate ${GState.guaranteedFeatured ? 'is-guaranteed' : ''}">${rateText}</span>
                                 <span class="gacha-hps-track"><i style="width:${sPct}%;background:${inSoftPity ? '#ef4444' : '#facc15'};"></i></span>
-                                <span class="gacha-hps-num">${GState.pityS}/90</span>
+                                <span class="gacha-hps-num">${sShown}/${pityCfg.hard}</span>
                             </div>
                         </div>
                     </div>
@@ -1311,7 +1320,7 @@
                     <!-- PIED INTÉGRÉ MOBILE : MICRO-BARRE PITY SANS COLLISION -->
                     <div class="gacha-v2-mob-pity">
                         <div class="gacha-v2-mp-row">
-                            <span class="gacha-v2-mp-s"><strong>S</strong> ${GState.pityS}/90 <em class="${GState.guaranteedFeatured ? 'is-guar' : ''}">${rateText}</em></span>
+                            <span class="gacha-v2-mp-s"><strong>S</strong> ${sShown}/${pityCfg.hard} <em class="${GState.guaranteedFeatured ? 'is-guar' : ''}">${rateText}</em></span>
                             <span class="gacha-v2-mp-a"><strong>A</strong> ${fmtPullsMob(aLeft)}</span>
                         </div>
                         <div class="gacha-pity-bar-track" style="height:4px;">
@@ -1786,11 +1795,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         const sRateAcct = GState.totalPulls > 0
             ? `${((GState.totalSPulls || 0) / GState.totalPulls * 100).toFixed(2)}%`
             : '0.00%';
-        const sPct = Math.min(100, Math.round((GState.pityS / 90) * 100));
-        const inSoftPity = GState.pityS >= 74;
+        const isEngine = GState.activeBanner === 'engine';
+        const pityCfg = getBannerPityConfig(isEngine);
+        const sShown = Math.min(GState.pityS, pityCfg.hard);
+        const sPct = Math.min(100, Math.round((GState.pityS / pityCfg.hard) * 100));
+        const inSoftPity = GState.pityS >= (pityCfg.soft - 1);
         const nextStatus = GState.guaranteedFeatured
             ? (tb.guaranteed || 'GARANTIE 100 %')
-            : (GState.activeBanner === 'engine' ? '75 / 25' : '50 / 50');
+            : (isEngine ? '75 / 25' : '50 / 50');
 
         const rWord = tb.rankWord || 'RANG';
         const recentList = GState.recentDrops || [];
@@ -1823,7 +1835,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
 
                 <div class="gacha-telem-pity-box">
                     <div class="gacha-telem-pity-row">
-                        <span>${tm.pitySLabel || 'Pity Rang S'} : <strong style="color:#facc15;">${GState.pityS} / 90</strong></span>
+                        <span>${tm.pitySLabel || 'Pity Rang S'} : <strong style="color:#facc15;">${sShown} / ${pityCfg.hard}</strong></span>
                         <span>${tm.pityALabel || 'Pity Rang A'} : <strong style="color:#c084fc;">${GState.pityA} / 10</strong></span>
                         <span>${tm.nextSLabel || 'Prochain S'} : <strong style="color:${GState.guaranteedFeatured ? '#d7f70c' : '#fff'};">${nextStatus}</strong></span>
                     </div>
