@@ -5481,11 +5481,55 @@ button.gacha-hero-nameplate:active {
 }
 
 @media (max-width: 639px) {
+    .gacha-tb-row {
+        gap: 6px;
+    }
+    .gacha-tb-row:first-child .gacha-select-wrap {
+        min-width: 0;
+    }
+    .gacha-tb-select {
+        min-width: 0;
+        text-overflow: ellipsis;
+    }
     .gacha-switch-pill {
         flex: 1 1 100%;
+        justify-content: flex-start;
+        height: 34px;
+    }
+    .gacha-switch-pill .gacha-fav-count-pill {
+        margin-left: auto;
+    }
+    .gacha-tb-row.is-filters {
+        padding-top: 7px;
+        gap: 7px;
+    }
+    .gacha-tb-pills {
+        flex: 1 1 100%;
+        width: 100%;
+        gap: 6px;
+    }
+    .gacha-tb-meta {
+        width: 100%;
+        margin-left: 0;
         justify-content: space-between;
     }
-    .gacha-col-toolbar .gacha-tb-pills {
-        gap: 6px;
+    .gacha-fav-btn {
+        width: 30px;
+        height: 30px;
+    }
+    .gacha-fav-btn .gacha-fav-ico {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@media (max-width: 479px) {
+    .gacha-dialog-head-info .gacha-panel-desc {
+        display: none;
+    }
+    .gacha-search-field .gacha-col-search,
+    .gacha-fav-filter-btn,
+    .gacha-tb-row:first-child .gacha-tb-select {
+        height: 33px;
     }
 }
