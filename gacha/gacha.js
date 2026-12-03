@@ -3779,7 +3779,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             link.href = 'gacha/gacha-builds.css?v=19';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=27').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=28').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
