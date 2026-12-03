@@ -2325,13 +2325,13 @@
             function renderPicker() {
                 overlay.innerHTML = `
                     <div class="gacha-dialog-box">
-                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                            <div>
+                        <div class="gacha-dialog-head">
+                            <div class="gacha-dialog-head-info">
                                 <span class="gacha-patch-tag">BUILDS • ${ownedAgents.length} AGENTS</span>
                                 <h2 class="gacha-panel-title">${t.pickerTitle}</h2>
                                 <p class="gacha-panel-desc">${t.pickerSub.replace('{n}', ownedAgents.length)}</p>
                             </div>
-                            <button type="button" class="gacha-res-btn" id="zb-close-agent-picker">${t.close}</button>
+                            <button type="button" class="gacha-dialog-close" id="zb-close-agent-picker" aria-label="${t.close}" title="${t.close}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
                         </div>
 
                         <div class="gacha-col-controls" style="flex-shrink:0;">
@@ -3247,16 +3247,20 @@
                 overlay.classList.add('active');
                 overlay.innerHTML = `
                     <div class="gacha-dialog-box zb-bardic-dialog">
-                        <div class="zb-bardic-top">
-                            <div>
-                                <span class="gacha-patch-tag">${t.bardicTag}</span>
-                                <h2 class="gacha-panel-title zb-bardic-main-title">${t.bardicTitle}</h2>
+                        <div class="gacha-dialog-head">
+                            <div class="gacha-dialog-head-info">
+                                <div class="zb-bardic-top" style="align-items:center;">
+                                    <div>
+                                        <span class="gacha-patch-tag">${t.bardicTag}</span>
+                                        <h2 class="gacha-panel-title zb-bardic-main-title">${t.bardicTitle}</h2>
+                                    </div>
+                                    <div class="zb-bardic-top-curr">
+                                        <span class="gacha-reset-pill" style="display:inline-flex;align-items:center;gap:5px;color:#38bdf8;">${bridge.resIconHTML ? bridge.resIconHTML(15) : '✦'} ${st.residual}</span>
+                                        <span class="gacha-reset-pill" style="color:#d7f70c;">Poly : ${st.polychromes}</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="zb-bardic-top-curr">
-                                <span class="gacha-reset-pill" style="display:inline-flex;align-items:center;gap:5px;color:#38bdf8;">${bridge.resIconHTML ? bridge.resIconHTML(15) : '✦'} ${st.residual}</span>
-                                <span class="gacha-reset-pill" style="color:#d7f70c;">Poly : ${st.polychromes}</span>
-                                <button type="button" class="gacha-res-btn" id="close-bardic-modal">${t.close}</button>
-                            </div>
+                            <button type="button" class="gacha-dialog-close" id="close-bardic-modal" aria-label="${t.close}" title="${t.close}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
                         </div>
 
                         <div class="zb-bardic-layout">
