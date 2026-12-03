@@ -96,6 +96,12 @@
                 allDiscsModalHint: "Cliquez sur un disque pour le modifier, ou sur une sous-stat pour la localiser.",
                 emptySlotLbl: "Emplacement vide",
                 noDiscsEquipped: "Aucun disque équipé sur cet Agent.",
+                filterAllMains: "Toutes stats princ.",
+                sortDiscLevel: "Tri : Niv. (15 → 0)",
+                sortDiscScore: "Tri : Score Guide",
+                sortDiscSubs: "Tri : Sous-stats utiles",
+                sortDiscRecent: "Tri : Récents",
+                resetFiltersBtn: "Réinit.",
                 stats: {
                     "PV": "PV", "ATQ": "ATQ", "DÉF": "DÉF", "Impact": "Impact",
                     "Taux CRIT": "Taux CRIT", "Dégâts CRIT": "DGT CRIT",
@@ -202,6 +208,12 @@
                 allDiscsModalHint: "Click any disc to edit its partition, or tap a sub-stat to highlight it.",
                 emptySlotLbl: "Empty Slot",
                 noDiscsEquipped: "No Drive Discs equipped on this Agent.",
+                filterAllMains: "All Main Stats",
+                sortDiscLevel: "Sort: Lv. (15 → 0)",
+                sortDiscScore: "Sort: Guide Score",
+                sortDiscSubs: "Sort: Useful Subs",
+                sortDiscRecent: "Sort: Newest",
+                resetFiltersBtn: "Reset",
                 stats: {
                     "PV": "HP", "ATQ": "ATK", "DÉF": "DEF", "Impact": "Impact",
                     "Taux CRIT": "CRIT Rate", "Dégâts CRIT": "CRIT DMG",
@@ -254,8 +266,10 @@
         const ELEM_FR_MAP = {
             Physical: 'Physique', Fire: 'Feu', Ice: 'Glace', Frost: 'Givre',
             Electric: 'Électrique', Ether: 'Éther', Wind: 'Vent',
-            Lumiflux: 'Lumen', 'Honed Edge': 'Lame affûtée',
-            'Auric Ink': 'Sépia', 'Genesis Flare': 'Flambeau de la genèse'
+            Aurora: 'Lumen', Lumiflux: 'Lumen',
+            HonedEdge: 'Lame affûtée', Honed_Edge: 'Lame affûtée', 'Honed Edge': 'Lame affûtée',
+            Sepia: 'Sépia', Auric_Ink: 'Sépia', 'Auric Ink': 'Sépia',
+            Genesis_Flare: 'Flambeau de la genèse', 'Genesis Flare': 'Flambeau de la genèse'
         };
         const ROLE_FR_MAP = {
             Attack: 'Attaque', Stun: 'Stun', Anomaly: 'Anomalie',
@@ -799,8 +813,16 @@
             return score;
         }
 
+        function countDiscUsefulSubs(disc, agentKey) {
+            if (!disc || !Array.isArray(disc.substats)) return 0;
+            const prof = getGuideProfile(agentKey);
+            const subPool = prof.subPrio || [];
+            if (subPool.length === 0) return 0;
+            return disc.substats.reduce((acc, s) => acc + (subPool.includes(s.key) ? (1 + (s.upgrades || 0)) : 0), 0);
+        }
+
         // ========================================================
-        // 5. ÉQUIPEMENT RECOMMANDÉ AUTO V2 (4P + 2P)
+        // 5. ÉQUIPEMENT RECOMMANDÉ AUTO V3 (REPLI 4P + VRAI BONUS 2P)
         // ========================================================
         function autoEquipFromGuide(st, pool, agent) {
             const bs = ensureBuildState(st);
@@ -847,16 +869,17 @@
                 availBySlot[s].sort((a, b) => scoreDiscForAgent(b, agent.rawKey) - scoreDiscForAgent(a, agent.rawKey));
             }
 
-            const target4P = prof.sets4[0] || null;
-            const target2P = prof.sets2[0] || null;
             const chosenBySlot = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+            let used4PSet = null;
 
-            if (target4P) {
-                const slotsWith4P = [1, 2, 3, 4, 5, 6].map(s => {
-                    const best4P = availBySlot[s].find(d => d.setKey === target4P) || null;
-                    const best2P = target2P ? (availBySlot[s].find(d => d.setKey === target2P) || null) : null;
-                    return { slot: s, best4P, best2P };
-                }).filter(x => x.best4P !== null);
+            // 1. Teste les sets 4P recommandés du guide dans l'ordre jusqu'à trouver 4 partitions disponibles
+            for (const candidate4P of prof.sets4) {
+                const paired2P = prof.sets.find(cb => cb.set1 === candidate4P)?.set2 || prof.sets2[0] || null;
+                const slotsWith4P = [1, 2, 3, 4, 5, 6].map(s => ({
+                    slot: s,
+                    best4P: availBySlot[s].find(d => d.setKey === candidate4P) || null,
+                    best2P: paired2P ? (availBySlot[s].find(d => d.setKey === paired2P) || null) : null
+                })).filter(x => x.best4P !== null);
 
                 if (slotsWith4P.length >= 4) {
                     slotsWith4P.sort((a, b) => {
@@ -867,21 +890,42 @@
                     slotsWith4P.slice(0, 4).forEach(x => {
                         chosenBySlot[x.slot] = x.best4P;
                     });
+                    used4PSet = candidate4P;
+                    break;
                 }
             }
 
-            for (let s = 1; s <= 6; s++) {
-                if (chosenBySlot[s]) continue;
-                const best2P = target2P ? availBySlot[s].find(d => d.setKey === target2P) : null;
-                const bestAny = availBySlot[s][0] || null;
-                if (best2P && (!bestAny || scoreDiscForAgent(best2P, agent.rawKey) >= scoreDiscForAgent(bestAny, agent.rawKey) - 35)) {
-                    chosenBySlot[s] = best2P;
-                } else if (bestAny) {
-                    chosenBySlot[s] = bestAny;
+            // 2. Complète les slots restants avec un vrai bonus 2P (vérifie qu'au moins 2 partitions existent)
+            const remSlots = [1, 2, 3, 4, 5, 6].filter(s => !chosenBySlot[s]);
+            if (remSlots.length >= 2) {
+                const paired2P = used4PSet ? (prof.sets.find(cb => cb.set1 === used4PSet)?.set2 || null) : null;
+                const rec2PCandidates = [...new Set([paired2P, ...prof.sets2].filter(k => k && k !== used4PSet))];
+
+                let picked2PPair = null;
+                for (const c2P of rec2PCandidates) {
+                    const hits = remSlots.map(s => {
+                        const d2 = availBySlot[s].find(d => d.setKey === c2P) || null;
+                        const dAny = availBySlot[s][0] || null;
+                        return { slot: s, disc: d2, delta: d2 && dAny ? (scoreDiscForAgent(d2, agent.rawKey) - scoreDiscForAgent(dAny, agent.rawKey)) : -999 };
+                    }).filter(x => x.disc !== null);
+
+                    if (hits.length >= 2) {
+                        hits.sort((a, b) => b.delta - a.delta);
+                        picked2PPair = hits.slice(0, 2);
+                        break;
+                    }
+                }
+
+                if (picked2PPair) {
+                    picked2PPair.forEach(x => { chosenBySlot[x.slot] = x.disc; });
                 }
             }
 
+            // 3. Remplit tout slot encore vide avec le meilleur disque disponible
             for (let s = 1; s <= 6; s++) {
+                if (!chosenBySlot[s] && availBySlot[s][0]) {
+                    chosenBySlot[s] = availBySlot[s][0];
+                }
                 if (chosenBySlot[s]) {
                     equipDiscUnique(st, agent.rawKey, s, chosenBySlot[s].uid);
                 }
@@ -902,11 +946,11 @@
         };
 
         const AGENT_ELEM_DMG_KEY = {
-            Physical: 'DGT Physique', 'Honed Edge': 'DGT Physique',
-            Fire: 'DGT Feu', 'Genesis Flare': 'DGT Feu',
+            Physical: 'DGT Physique', HonedEdge: 'DGT Physique', Honed_Edge: 'DGT Physique', 'Honed Edge': 'DGT Physique',
+            Fire: 'DGT Feu', Genesis_Flare: 'DGT Feu', 'Genesis Flare': 'DGT Feu',
             Ice: 'DGT Glace', Frost: 'DGT Glace',
             Electric: 'DGT Électrique',
-            Ether: 'DGT Éther', 'Auric Ink': 'DGT Éther',
+            Ether: 'DGT Éther', Sepia: 'DGT Éther', Auric_Ink: 'DGT Éther', 'Auric Ink': 'DGT Éther',
             Wind: 'DGT Vent'
         };
 
@@ -919,9 +963,11 @@
             'DGT Vent': 'Vent.webp'
         };
 
-        function computeAgentStats(st, pool, agentMeta) {
-            const bs = ensureBuildState(st);
-            const ab = getOrInitAgentBuild(st, agentMeta.rawKey);
+        function computeAgentStats(st, pool, agentMeta, skipSanitize = false) {
+            const bs = skipSanitize ? (st.buildSystem || { craftedDiscs: [], agentBuilds: {} }) : ensureBuildState(st);
+            const ab = skipSanitize
+                ? (bs.agentBuilds?.[agentMeta.rawKey] || { engineKey: null, discs: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null } })
+                : getOrInitAgentBuild(st, agentMeta.rawKey);
             const roleDefaults = ROLE_BASE_STATS[agentMeta.role] || ROLE_BASE_STATS.Attack;
             const exactStats = EXT_DATA.agentStats?.[agentMeta.rawKey]
                 || (agentMeta.rawKey === 'Jane' ? EXT_DATA.agentStats?.['Jane Doe'] : null)
@@ -1171,7 +1217,9 @@
                 grade = 'B';
             }
 
-            const nativeElemKey = AGENT_ELEM_DMG_KEY[agentMeta.element] || null;
+            const nativeElemKey = AGENT_ELEM_DMG_KEY[agentMeta.element]
+                || (prof.mainBySlot[5] || []).find(k => Object.prototype.hasOwnProperty.call(elemDmgMap, k))
+                || null;
             const elemDmgRows = [];
             if (nativeElemKey) {
                 elemDmgRows.push({
@@ -1214,6 +1262,8 @@
         let showFilterBar = false;
         let filterSetKey = 'all';
         let showAllPartitions = false;
+        let filterMainStat = 'all';
+        let discSortMode = 'level';
         let filterEngineSpecialtyOnly = false;
         let bardicSetKey = '';
         let bardicSlot = 0;
@@ -1534,6 +1584,16 @@
                 }
             }
 
+            const mainStatOptions = isEngineMode
+                ? []
+                : (showAllPartitions
+                    ? [...new Set([4, 5, 6].flatMap(sl => Object.keys(PARTITION_WEIGHTS[sl])))]
+                    : (slotNum >= 4 ? Object.keys(PARTITION_WEIGHTS[slotNum]) : []));
+            if (filterMainStat !== 'all' && !mainStatOptions.includes(filterMainStat)) {
+                filterMainStat = 'all';
+            }
+            const hasActiveDiscFilter = filterSetKey !== 'all' || showAllPartitions || filterMainStat !== 'all' || discSortMode !== 'level';
+
             let gridItems = [];
             if (isEngineMode) {
                 gridItems = pool.allCatalog.filter(i => {
@@ -1551,7 +1611,16 @@
                 if (filterSetKey !== 'all') {
                     gridItems = gridItems.filter(d => d.setKey === filterSetKey);
                 }
-                gridItems.sort((a, b) => b.level - a.level || scoreDiscForAgent(b, agent.rawKey) - scoreDiscForAgent(a, agent.rawKey));
+                if (filterMainStat !== 'all') {
+                    gridItems = gridItems.filter(d => d.mainStat === filterMainStat);
+                }
+                if (discSortMode === 'score') {
+                    gridItems.sort((a, b) => scoreDiscForAgent(b, agent.rawKey) - scoreDiscForAgent(a, agent.rawKey) || b.level - a.level);
+                } else if (discSortMode === 'subs') {
+                    gridItems.sort((a, b) => countDiscUsefulSubs(b, agent.rawKey) - countDiscUsefulSubs(a, agent.rawKey) || b.level - a.level || scoreDiscForAgent(b, agent.rawKey) - scoreDiscForAgent(a, agent.rawKey));
+                } else if (discSortMode !== 'recent') {
+                    gridItems.sort((a, b) => b.level - a.level || scoreDiscForAgent(b, agent.rawKey) - scoreDiscForAgent(a, agent.rawKey));
+                }
                 if (!selectedItemId || !gridItems.some(d => d.uid === selectedItemId)) {
                     selectedItemId = ab.discs[slotNum] || gridItems[0]?.uid || null;
                 }
@@ -1608,9 +1677,11 @@
                 ? (gridItems.find(e => e.rawKey === selectedItemId) || null)
                 : (bs.craftedDiscs.find(d => d.uid === selectedItemId) || null);
 
+            const effectiveSlot = (!isEngineMode && selectedObj) ? (selectedObj.slot || slotNum) : slotNum;
+
             const equippedObj = isEngineMode
                 ? (ab.engineKey ? pool.allCatalog.find(i => i.type === 'engine' && i.rawKey === ab.engineKey) : null)
-                : (ab.discs[slotNum] ? bs.craftedDiscs.find(d => d.uid === ab.discs[slotNum]) : null);
+                : (ab.discs[effectiveSlot] ? bs.craftedDiscs.find(d => d.uid === ab.discs[effectiveSlot]) : null);
 
             let centerHTML = '';
             if (isCompareMode && selectedObj && equippedObj && ((isEngineMode && selectedObj.rawKey !== equippedObj.rawKey) || (!isEngineMode && selectedObj.uid !== equippedObj.uid))) {
@@ -1691,9 +1762,9 @@
 
             const isSelectedEquippedHere = isEngineMode
                 ? (selectedObj && ab.engineKey === selectedObj.rawKey)
-                : (selectedObj && ab.discs[slotNum] === selectedObj.uid);
+                : (selectedObj && ab.discs[effectiveSlot] === selectedObj.uid);
 
-            const hasEquippedInSlot = isEngineMode ? !!ab.engineKey : !!ab.discs[slotNum];
+            const hasEquippedInSlot = isEngineMode ? !!ab.engineKey : !!ab.discs[effectiveSlot];
             const equipBtnLabel = isSelectedEquippedHere ? t.removeBtn : (hasEquippedInSlot ? t.replaceBtn : t.equipBtn);
             const canEnhanceSelected = !isEngineMode && selectedObj && selectedObj.level < 15 && st.residual >= 4;
             const stepsToMax = (!isEngineMode && selectedObj && selectedObj.level < 12)
@@ -1940,9 +2011,9 @@
 
                         <div class="zzz-eq-topbar">
                             <div class="zzz-eq-top-left">
-                                <button type="button" class="zzz-pill-btn ${(showFilterBar || (isEngineMode ? filterEngineSpecialtyOnly : (filterSetKey !== 'all' || showAllPartitions))) ? 'active' : ''}" id="zzz-btn-filter">
+                                <button type="button" class="zzz-pill-btn ${(showFilterBar || (isEngineMode ? filterEngineSpecialtyOnly : hasActiveDiscFilter)) ? 'active' : ''}" id="zzz-btn-filter">
                                     <span class="zzz-pill-icon dark">${UI_SVGS.funnel}</span>
-                                    <span>${t.filterBtn}${(isEngineMode ? filterEngineSpecialtyOnly : (filterSetKey !== 'all' || showAllPartitions)) ? ' •' : ''}</span>
+                                    <span>${t.filterBtn}${(isEngineMode ? filterEngineSpecialtyOnly : hasActiveDiscFilter) ? ' •' : ''}</span>
                                 </button>
                             </div>
 
@@ -1982,12 +2053,23 @@
 
                         ${showFilterBar && !isEngineMode ? `
                         <div class="zzz-filter-drawer">
-                            <select id="zzz-select-set-filter" class="gacha-col-search" style="min-width:160px;">
+                            <select id="zzz-select-set-filter" class="gacha-col-search zb-f-sel">
                                 <option value="all">${t.filterAllSets}</option>
                                 ${distinctSets.map(sk => {
                                     const sObj = pool.allCatalog.find(i => i.type === 'disc' && i.rawKey === sk);
                                     return `<option value="${sk}" ${filterSetKey === sk ? 'selected' : ''}>${sObj ? bridge.itemName(sObj) : sk}</option>`;
                                 }).join('')}
+                            </select>
+                            ${mainStatOptions.length > 0 ? `
+                            <select id="zzz-select-main-filter" class="gacha-col-search zb-f-sel">
+                                <option value="all">${t.filterAllMains}</option>
+                                ${mainStatOptions.map(mk => `<option value="${mk}" ${filterMainStat === mk ? 'selected' : ''}>${tStat(mk)}</option>`).join('')}
+                            </select>` : ''}
+                            <select id="zzz-select-disc-sort" class="gacha-col-search zb-f-sel">
+                                <option value="level" ${discSortMode === 'level' ? 'selected' : ''}>${t.sortDiscLevel}</option>
+                                <option value="score" ${discSortMode === 'score' ? 'selected' : ''}>${t.sortDiscScore}</option>
+                                <option value="subs" ${discSortMode === 'subs' ? 'selected' : ''}>${t.sortDiscSubs}</option>
+                                <option value="recent" ${discSortMode === 'recent' ? 'selected' : ''}>${t.sortDiscRecent}</option>
                             </select>
                             <button type="button" class="gacha-col-filter-btn ${!showAllPartitions ? 'active' : ''}" id="zzz-btn-slot-only">
                                 ${t.slotOnly.replace('{s}', slotNum)}
@@ -1995,6 +2077,7 @@
                             <button type="button" class="gacha-col-filter-btn ${showAllPartitions ? 'active' : ''}" id="zzz-btn-all-slots">
                                 ${t.allPartitions}
                             </button>
+                            ${hasActiveDiscFilter ? `<button type="button" class="gacha-tb-reset visible" id="zzz-btn-reset-disc-filters">↺ ${t.resetFiltersBtn}</button>` : ''}
                         </div>` : (showFilterBar && isEngineMode ? `
                         <div class="zzz-filter-drawer">
                             <button type="button" class="gacha-col-filter-btn ${!filterEngineSpecialtyOnly ? 'active' : ''}" id="zzz-btn-eng-all">
@@ -2151,7 +2234,7 @@
                     const slotTitle = isEngineMode
                         ? (t.mobEngineTitle || 'Moteur-Ampli')
                         : (t.mobSlotTitle || 'Partition [{s}]').replace('{s}', slotNum);
-                    const hasActiveFilter = isEngineMode ? filterEngineSpecialtyOnly : (filterSetKey !== 'all' || showAllPartitions);
+                    const hasActiveFilter = isEngineMode ? filterEngineSpecialtyOnly : hasActiveDiscFilter;
 
                     let mobInspHTML = '';
                     if (!selectedObj) {
@@ -2257,16 +2340,30 @@
                                 ${dismantleBarHTML}
 
                                 ${showFilterBar && !isEngineMode ? `
-                                <div class="zzz-filter-drawer" style="margin-top:0;flex-shrink:0;">
-                                    <select id="zzz-mob-select-set" class="gacha-col-search" style="flex:1;min-width:130px;">
+                                <div class="zzz-filter-drawer zb-mob-f-drawer" style="margin-top:0;flex-shrink:0;">
+                                    <select id="zzz-mob-select-set" class="gacha-col-search zb-f-sel">
                                         <option value="all">${t.filterAllSets}</option>
                                         ${distinctSets.map(sk => {
                                             const sObj = pool.allCatalog.find(i => i.type === 'disc' && i.rawKey === sk);
                                             return `<option value="${sk}" ${filterSetKey === sk ? 'selected' : ''}>${sObj ? bridge.itemName(sObj) : sk}</option>`;
                                         }).join('')}
                                     </select>
-                                    <button type="button" class="gacha-col-filter-btn ${!showAllPartitions ? 'active' : ''}" id="zzz-mob-slot-only">[${slotNum}]</button>
-                                    <button type="button" class="gacha-col-filter-btn ${showAllPartitions ? 'active' : ''}" id="zzz-mob-all-slots">I–VI</button>
+                                    ${mainStatOptions.length > 0 ? `
+                                    <select id="zzz-mob-select-main" class="gacha-col-search zb-f-sel">
+                                        <option value="all">${t.filterAllMains}</option>
+                                        ${mainStatOptions.map(mk => `<option value="${mk}" ${filterMainStat === mk ? 'selected' : ''}>${tStat(mk)}</option>`).join('')}
+                                    </select>` : ''}
+                                    <select id="zzz-mob-select-disc-sort" class="gacha-col-search zb-f-sel">
+                                        <option value="level" ${discSortMode === 'level' ? 'selected' : ''}>${t.sortDiscLevel}</option>
+                                        <option value="score" ${discSortMode === 'score' ? 'selected' : ''}>${t.sortDiscScore}</option>
+                                        <option value="subs" ${discSortMode === 'subs' ? 'selected' : ''}>${t.sortDiscSubs}</option>
+                                        <option value="recent" ${discSortMode === 'recent' ? 'selected' : ''}>${t.sortDiscRecent}</option>
+                                    </select>
+                                    <div style="display:flex;align-items:center;gap:5px;width:100%;">
+                                        <button type="button" class="gacha-col-filter-btn ${!showAllPartitions ? 'active' : ''}" id="zzz-mob-slot-only">[${slotNum}]</button>
+                                        <button type="button" class="gacha-col-filter-btn ${showAllPartitions ? 'active' : ''}" id="zzz-mob-all-slots">I–VI</button>
+                                        ${hasActiveDiscFilter ? `<button type="button" class="gacha-tb-reset visible" id="zzz-mob-reset-disc-filters">↺ ${t.resetFiltersBtn}</button>` : ''}
+                                    </div>
                                 </div>` : (showFilterBar && isEngineMode ? `
                                 <div class="zzz-filter-drawer" style="margin-top:0;flex-shrink:0;">
                                     <button type="button" class="gacha-col-filter-btn ${!filterEngineSpecialtyOnly ? 'active' : ''}" id="zzz-mob-eng-all">${isLangEn ? 'All' : 'Tous'}</button>
@@ -2342,6 +2439,7 @@
             const caretSvg = bridge.CARET_SVG || '';
             const isFavFn = (id) => (bridge.isFavorite ? bridge.isFavorite(id) : false);
 
+            ensureBuildState(st);
             const recentIndex = new Map(pool.allCatalog.filter(i => i.type === 'agent').map((a, idx) => [a.rawKey, idx]));
             const metrics = new Map();
             ownedAgents.forEach(a => {
@@ -2353,7 +2451,7 @@
                 let score = 0;
                 let grade = 'C';
                 if (eqDiscs > 0 || hasEng) {
-                    const c = computeAgentStats(st, pool, a);
+                    const c = computeAgentStats(st, pool, a, true);
                     score = c.finalScore || 0;
                     grade = c.grade || 'C';
                 }
@@ -2448,7 +2546,7 @@
                     return bridge.itemName(a).localeCompare(bridge.itemName(b));
                 });
 
-                updateToolbarMeta(ordered.length);
+                updateToolbarMeta();
 
                 if (ordered.length === 0) {
                     grid.innerHTML = `
@@ -2834,6 +2932,29 @@
             document.getElementById('zzz-select-set-filter')?.addEventListener('change', (e) => {
                 resetConfirmStates();
                 filterSetKey = e.target.value;
+                selectedItemId = null;
+                renderBuildsTab(mount);
+            });
+
+            document.getElementById('zzz-select-main-filter')?.addEventListener('change', (e) => {
+                resetConfirmStates();
+                filterMainStat = e.target.value;
+                selectedItemId = null;
+                renderBuildsTab(mount);
+            });
+
+            document.getElementById('zzz-select-disc-sort')?.addEventListener('change', (e) => {
+                resetConfirmStates();
+                discSortMode = e.target.value;
+                renderBuildsTab(mount);
+            });
+
+            document.getElementById('zzz-btn-reset-disc-filters')?.addEventListener('click', () => {
+                resetConfirmStates();
+                filterSetKey = 'all';
+                filterMainStat = 'all';
+                showAllPartitions = false;
+                discSortMode = 'level';
                 selectedItemId = null;
                 renderBuildsTab(mount);
             });
@@ -3283,6 +3404,26 @@
                 document.getElementById('zzz-mob-select-set')?.addEventListener('change', (e) => {
                     resetConfirmStates();
                     filterSetKey = e.target.value;
+                    selectedItemId = null;
+                    renderBuildsTab(mount);
+                });
+                document.getElementById('zzz-mob-select-main')?.addEventListener('change', (e) => {
+                    resetConfirmStates();
+                    filterMainStat = e.target.value;
+                    selectedItemId = null;
+                    renderBuildsTab(mount);
+                });
+                document.getElementById('zzz-mob-select-disc-sort')?.addEventListener('change', (e) => {
+                    resetConfirmStates();
+                    discSortMode = e.target.value;
+                    renderBuildsTab(mount);
+                });
+                document.getElementById('zzz-mob-reset-disc-filters')?.addEventListener('click', () => {
+                    resetConfirmStates();
+                    filterSetKey = 'all';
+                    filterMainStat = 'all';
+                    showAllPartitions = false;
+                    discSortMode = 'level';
                     selectedItemId = null;
                     renderBuildsTab(mount);
                 });
