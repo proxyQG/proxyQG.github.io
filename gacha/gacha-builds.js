@@ -85,6 +85,17 @@
                 deselectAllBtn: "Tout vider",
                 dismantleConfirmBtn: "Démanteler ({n})",
                 cantSelectDisc: "Verrouillé ou équipé : impossible à sélectionner",
+                subBreakdownTitle: "Sous-stats des disques",
+                usefulCountTag: "{n} utiles",
+                showOtherSubs: "+{n} autres",
+                hideOtherSubs: "Utiles seules",
+                allDiscsBtn: "6 Disques",
+                allDiscsShowBtn: "Détails des 6 disques",
+                allDiscsHideBtn: "Masquer les disques",
+                allDiscsModalTitle: "Vue d'ensemble des 6 Disques",
+                allDiscsModalHint: "Cliquez sur un disque pour le modifier, ou sur une sous-stat pour la localiser.",
+                emptySlotLbl: "Emplacement vide",
+                noDiscsEquipped: "Aucun disque équipé sur cet Agent.",
                 stats: {
                     "PV": "PV", "ATQ": "ATQ", "DÉF": "DÉF", "Impact": "Impact",
                     "Taux CRIT": "Taux CRIT", "Dégâts CRIT": "DGT CRIT",
@@ -180,6 +191,17 @@
                 deselectAllBtn: "Clear",
                 dismantleConfirmBtn: "Dismantle ({n})",
                 cantSelectDisc: "Locked or equipped: cannot select",
+                subBreakdownTitle: "Drive Disc Sub-Stats",
+                usefulCountTag: "{n} useful",
+                showOtherSubs: "+{n} other",
+                hideOtherSubs: "Useful only",
+                allDiscsBtn: "All 6 Discs",
+                allDiscsShowBtn: "All 6 Discs Details",
+                allDiscsHideBtn: "Hide Discs",
+                allDiscsModalTitle: "All 6 Drive Discs Overview",
+                allDiscsModalHint: "Click any disc to edit its partition, or tap a sub-stat to highlight it.",
+                emptySlotLbl: "Empty Slot",
+                noDiscsEquipped: "No Drive Discs equipped on this Agent.",
                 stats: {
                     "PV": "HP", "ATQ": "ATK", "DÉF": "DEF", "Impact": "Impact",
                     "Taux CRIT": "CRIT Rate", "Dégâts CRIT": "CRIT DMG",
@@ -211,7 +233,8 @@
             moreDots: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>`,
             infoCircle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
             navBuilds: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>`,
-            navBadges: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`
+            navBadges: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+            gridDiscs: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`
         };
 
         function B() {
@@ -946,8 +969,10 @@
             let cr = base.cr, cd = base.cd;
             let ap = base.ap, amPct = 0, impPct = 0, erPct = 0, penPct = base.pen;
             let effectiveSubRolls = 0;
+            let totalSubRolls = 0;
             let totalDiscLevels = 0;
             let matchingMainStats = 0;
+            const substatMap = {};
 
             const setCounts = {};
             const elemDmgMap = {
@@ -1000,12 +1025,41 @@
 
                 (d.substats || []).forEach(sub => {
                     const units = 1 + (sub.upgrades || 0);
-                    addStatContribution(sub.key, units * sub.step);
-                    if (recSubList.includes(sub.key)) {
+                    const totalVal = units * sub.step;
+                    addStatContribution(sub.key, totalVal);
+                    totalSubRolls += units;
+                    const isRec = recSubList.includes(sub.key);
+                    if (isRec) {
                         effectiveSubRolls += units;
+                    }
+                    if (!substatMap[sub.key]) {
+                        substatMap[sub.key] = {
+                            key: sub.key,
+                            rolls: 0,
+                            upgrades: 0,
+                            value: 0,
+                            isPct: !!sub.isPct,
+                            isRec,
+                            slots: []
+                        };
+                    }
+                    substatMap[sub.key].rolls += units;
+                    substatMap[sub.key].upgrades += (sub.upgrades || 0);
+                    substatMap[sub.key].value += totalVal;
+                    if (!substatMap[sub.key].slots.includes(slot)) {
+                        substatMap[sub.key].slots.push(slot);
                     }
                 });
             }
+
+            const substatBreakdown = Object.values(substatMap).sort((a, b) => {
+                if (a.isRec !== b.isRec) return a.isRec ? -1 : 1;
+                if (b.rolls !== a.rolls) return b.rolls - a.rolls;
+                const ia = recSubList.indexOf(a.key);
+                const ib = recSubList.indexOf(b.key);
+                if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+                return a.key.localeCompare(b.key);
+            });
 
             // Application réelle des bonus de sets 2-pièces actifs
             Object.entries(setCounts).forEach(([setKey, count]) => {
@@ -1142,7 +1196,7 @@
                 armorerCritBonus,
                 lacerationDmg: '150 %',
                 elemDmgRows,
-                effectiveSubRolls, totalDiscLevels, matchingMainStats,
+                effectiveSubRolls, totalSubRolls, substatBreakdown, totalDiscLevels, matchingMainStats,
                 goalItems: goalItems.slice(0, 3), grade, finalScore,
                 mindscape, overclockLvl, setCounts, recSubList,
                 goalProps: Object.keys(gTargets)
@@ -1174,6 +1228,9 @@
         let lastMobTapTime = 0;
         let isMultiDismantleMode = false;
         let multiDismantleIds = new Set();
+        let showStatsAllDiscs = false;
+        let showAllSubstatPills = false;
+        let highlightSubKey = '';
 
         function resetMultiDismantle() {
             isMultiDismantleMode = false;
@@ -1442,6 +1499,7 @@
 
             if (currentSubMenu === 'stats') {
                 clearBuildsPortal();
+                const prevStatsScroll = mount.scrollTop;
                 mount.innerHTML = `
                     <div class="zb-wrap">
                         <div class="zb-roster-strip">
@@ -1453,11 +1511,13 @@
                             </button>
                         </div>
                         <div class="zb-panel-card">
-                            ${renderSubMenuStats(agent, calc, pool, bridge, t)}
+                            ${renderSubMenuStats(st, agent, ab, calc, pool, prof, bridge, t)}
                         </div>
                     </div>
                 `;
+                mount.scrollTop = prevStatsScroll;
                 bindRosterAndSubViewEvents(mount, ownedAgents);
+                bindStatsOverviewEvents(mount, st, agent);
                 return;
             }
 
@@ -2023,6 +2083,9 @@
                             </div>
                             ${mobileMoreMenuOpen ? `
                             <div class="zzz-mob-more-bar">
+                                <button type="button" class="zzz-action-pill primary-highlight zb-mob-ov-full" id="zzz-mob-all-discs">
+                                    ${t.allDiscsShowBtn} (${Object.values(ab.discs).filter(Boolean).length}/6)
+                                </button>
                                 <button type="button" class="zzz-action-pill ${unequipConfirmArmed ? 'confirm-danger' : ''}" id="zzz-mob-unequip-all" ${!hasAnyEquipped ? 'disabled' : ''}>
                                     ${unequipConfirmArmed ? t.confirmUnequipBtn : t.unequipAllBtn}
                                 </button>
@@ -2043,6 +2106,10 @@
                                 <button type="button" class="zzz-pill-btn ${window.__zzzRecOpen ? 'active' : ''}" id="zzz-btn-recommended">
                                     <span class="zzz-pill-icon green">${UI_SVGS.recommend}</span>
                                     <span>${t.recommendedBtn}</span>
+                                </button>
+                                <button type="button" class="zzz-pill-btn" id="zzz-btn-all-discs">
+                                    <span class="zzz-pill-icon cyan">${UI_SVGS.gridDiscs}</span>
+                                    <span>${t.allDiscsBtn} (${Object.values(ab.discs).filter(Boolean).length}/6)</span>
                                 </button>
                             </div>
 
@@ -2252,6 +2319,7 @@
             resetConfirmStates();
             mobileMoreMenuOpen = false;
             mobileEffectExpanded = false;
+            highlightSubKey = '';
             selectedAgentKey = newAgentKey;
             selectedItemId = null;
             window.__zzzRecEngKey = null;
@@ -2942,6 +3010,14 @@
             document.getElementById('zzz-btn-recommended')?.addEventListener('click', openRecDrawer);
             document.getElementById('zzz-mob-open-rec')?.addEventListener('click', openRecDrawer);
 
+            const openSixDiscsModal = () => {
+                resetConfirmStates();
+                mobileMoreMenuOpen = false;
+                openAllDiscsOverviewModal(mount, st, pool, agent, ab);
+            };
+            document.getElementById('zzz-btn-all-discs')?.addEventListener('click', openSixDiscsModal);
+            document.getElementById('zzz-mob-all-discs')?.addEventListener('click', openSixDiscsModal);
+
             document.getElementById('zzz-close-rec')?.addEventListener('click', closeRecDrawerUI);
             document.getElementById('zzz-mob-slot-close')?.addEventListener('click', closeMobSlotDrawerUI);
 
@@ -3258,12 +3334,263 @@
             }
         }
 
-        function renderSubMenuStats(agent, calc, pool, bridge, t) {
+        function formatAggSubVal(item, isEn) {
+            if (!item.isPct) return `+${Math.round(item.value)}`;
+            const clean = Number(item.value).toFixed(1).replace('.0', '');
+            return `+${isEn ? clean : clean.replace('.', ',')} %`;
+        }
+
+        function buildSubstatSummaryHTML(calc, bridge, t, showAll = false, activeHlKey = '', idPrefix = 'zb-st') {
+            const isEn = (bridge.getLang?.() || 'fr') === 'en';
+            const list = calc.substatBreakdown || [];
+            if (list.length === 0) {
+                return `
+                    <div class="zb-sub-panel">
+                        <div class="zb-sub-head">
+                            <span class="zb-sub-title">${t.subBreakdownTitle}</span>
+                        </div>
+                        <div class="zb-sub-empty">${t.noDiscsEquipped}</div>
+                    </div>`;
+            }
+
+            const usefulList = list.filter(s => s.isRec);
+            const otherList = list.filter(s => !s.isRec);
+            const showEverything = showAll || usefulList.length === 0;
+            const visibleList = showEverything ? list : usefulList;
+
+            return `
+                <div class="zb-sub-panel">
+                    <div class="zb-sub-head">
+                        <div class="zb-sub-head-left">
+                            <span class="zb-sub-title">${t.subBreakdownTitle}</span>
+                            <span class="zb-sub-useful-tag">${t.usefulCountTag.replace('{n}', calc.effectiveSubRolls)}</span>
+                        </div>
+                        <div class="zb-sub-head-actions">
+                            ${activeHlKey ? `<button type="button" class="zb-sub-mini-btn active" data-sub-clear="1">✕ ${tStat(activeHlKey)}</button>` : ''}
+                            ${usefulList.length > 0 && otherList.length > 0 ? `
+                            <button type="button" class="zb-sub-mini-btn ${showAll ? 'active' : ''}" id="${idPrefix}-toggle-other">
+                                ${showAll ? t.hideOtherSubs : t.showOtherSubs.replace('{n}', otherList.length)}
+                            </button>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="zb-sub-grid">
+                        ${visibleList.map(item => {
+                            const isHl = activeHlKey === item.key;
+                            const valStr = formatAggSubVal(item, isEn);
+                            return `
+                            <button type="button" class="zb-sub-pill ${item.isRec ? 'is-rec' : ''} ${isHl ? 'is-hl' : ''}"
+                                    data-sub-hl="${item.key}" title="${tStat(item.key)} : ×${item.rolls} (${valStr})">
+                                <span class="zb-sub-roll">×${item.rolls}</span>
+                                <span class="zb-sub-name">${tStat(item.key)}</span>
+                                <span class="zb-sub-val">${valStr}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, activeHlKey = '') {
+            const bs = ensureBuildState(st);
+            const isEn = (bridge.getLang?.() || 'fr') === 'en';
+
+            const cardsHTML = [1, 2, 3, 4, 5, 6].map(slot => {
+                const uid = ab.discs?.[slot];
+                const disc = uid ? bs.craftedDiscs.find(x => x.uid === uid) : null;
+                if (!disc) {
+                    return `
+                    <div class="zb-disc-ov-card is-empty ${activeHlKey ? 'is-dimmed' : ''}" data-ov-slot="${slot}" data-ov-uid="">
+                        <span class="zzz-wheel-empty-num" style="font-size:20px;">[${slot}]</span>
+                        <span style="font-size:11px;font-weight:800;">${t.emptySlotLbl}</span>
+                    </div>`;
+                }
+
+                const sObj = pool.allCatalog.find(i => i.type === 'disc' && i.rawKey === disc.setKey);
+                const setName = sObj ? bridge.itemName(sObj) : disc.setKey;
+                const subs = disc.substats || [];
+                const hasHlSub = !!(activeHlKey && subs.some(s => s.key === activeHlKey));
+                const isRecMain = slot >= 4 && (prof.mainBySlot[slot] || []).includes(disc.mainStat);
+
+                return `
+                <div class="zb-disc-ov-card ${activeHlKey ? (hasHlSub ? 'is-match' : 'is-dimmed') : ''}"
+                     data-ov-slot="${slot}" data-ov-uid="${disc.uid}">
+                    <div class="zb-disc-ov-head">
+                        <div class="zb-disc-ov-head-info">
+                            <span class="zb-disc-ov-title">${setName} [${slot}]</span>
+                            <div class="zb-disc-ov-meta">
+                                <span class="zzz-rank-circle" style="width:17px;height:17px;font-size:10px;">S</span>
+                                <span>${isEn ? 'Lv.' : 'Niv.'} ${disc.level}</span>
+                                ${disc.locked ? `<span style="color:#facc15;display:inline-flex;">${UI_SVGS.lockMini}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="zb-disc-ov-art">
+                            ${sObj ? `<img src="${sObj.img}" alt="${setName}">` : ''}
+                        </div>
+                    </div>
+
+                    <div class="zb-disc-ov-main ${isRecMain ? 'is-rec-main' : ''}">
+                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tStat(disc.mainStat)}</span>
+                        <span style="white-space:nowrap;">${formatMainStatValue(disc.mainStat, disc.level)}</span>
+                    </div>
+
+                    <div class="zb-disc-ov-subs">
+                        ${subs.map(sub => {
+                            const isRec = prof.subPrio.includes(sub.key);
+                            const isHlLine = activeHlKey === sub.key;
+                            return `
+                            <div class="zb-disc-ov-sub ${isRec ? 'is-rec' : ''} ${isHlLine ? 'is-hl-line' : ''}">
+                                <span class="zb-disc-ov-sub-left">
+                                    <span class="zb-disc-ov-sub-name">${tStat(sub.key)}</span>
+                                    ${sub.upgrades > 0 ? `<span class="zb-ov-up">+${sub.upgrades}</span>` : ''}
+                                </span>
+                                <span class="zb-disc-ov-sub-val">${formatSubstatValue(sub)}</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+
+            return `<div class="zb-discs-ov-wrap"><div class="zb-discs-ov-grid">${cardsHTML}</div></div>`;
+        }
+
+        function jumpToDiscSlotFromOverview(mount, slot, uid) {
+            const bridge = window.ZZZGachaBridge;
+            resetConfirmStates();
+            currentSubMenu = 'equip';
+            activeWheelTarget = slot;
+            selectedItemId = uid || null;
+            mobileEffectExpanded = false;
+            if (isMobileViewport()) {
+                mobileSlotDrawerOpen = true;
+                mobileMoreMenuOpen = false;
+                window.__zzzRecOpen = false;
+                bridge?.pushSubState?.('slot');
+            }
+            renderBuildsTab(mount);
+        }
+
+        function bindStatsOverviewEvents(mount) {
+            document.getElementById('zb-btn-toggle-all-discs')?.addEventListener('click', () => {
+                showStatsAllDiscs = !showStatsAllDiscs;
+                if (!showStatsAllDiscs) highlightSubKey = '';
+                renderBuildsTab(mount);
+            });
+
+            document.getElementById('zb-st-toggle-other')?.addEventListener('click', () => {
+                showAllSubstatPills = !showAllSubstatPills;
+                renderBuildsTab(mount);
+            });
+
+            mount.querySelectorAll('[data-sub-clear]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    highlightSubKey = '';
+                    renderBuildsTab(mount);
+                });
+            });
+
+            mount.querySelectorAll('[data-sub-hl]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-sub-hl');
+                    highlightSubKey = (highlightSubKey === key) ? '' : key;
+                    if (highlightSubKey && !showStatsAllDiscs) {
+                        showStatsAllDiscs = true;
+                    }
+                    renderBuildsTab(mount);
+                });
+            });
+
+            mount.querySelectorAll('[data-ov-slot]').forEach(card => {
+                card.addEventListener('click', () => {
+                    const slot = parseInt(card.getAttribute('data-ov-slot'), 10) || 1;
+                    const uid = card.getAttribute('data-ov-uid') || null;
+                    jumpToDiscSlotFromOverview(mount, slot, uid);
+                });
+            });
+        }
+
+        function openAllDiscsOverviewModal(mount, st, pool, agent, ab) {
+            const bridge = window.ZZZGachaBridge;
+            const overlay = document.getElementById('gacha-anim-overlay');
+            if (!bridge || !overlay) return;
+
+            const t = B();
+            const prof = getGuideProfile(agent.rawKey);
+            const calc = computeAgentStats(st, pool, agent);
+            let localShowAllSubs = showAllSubstatPills;
+            let localHlKey = '';
+
+            overlay.classList.add('active');
+
+            function renderModal() {
+                const prevScroll = overlay.querySelector('.zb-ov-modal-scroll')?.scrollTop || 0;
+                const eqCount = Object.values(ab.discs || {}).filter(Boolean).length;
+
+                overlay.innerHTML = `
+                    <div class="gacha-dialog-box zb-ov-modal-box">
+                        <div class="gacha-dialog-head">
+                            <div class="gacha-dialog-head-info">
+                                <span class="gacha-patch-tag">${bridge.itemName(agent)} • ${eqCount}/6 • ${calc.grade}</span>
+                                <h2 class="gacha-panel-title">${t.allDiscsModalTitle}</h2>
+                                <p class="gacha-panel-desc">${t.allDiscsModalHint}</p>
+                            </div>
+                            <button type="button" class="gacha-dialog-close" id="zb-close-ov-modal" aria-label="${t.close}" title="${t.close}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+                        </div>
+
+                        <div class="zb-ov-modal-scroll custom-scrollbar">
+                            ${buildSubstatSummaryHTML(calc, bridge, t, localShowAllSubs, localHlKey, 'zb-ovm')}
+                            ${buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, localHlKey)}
+                        </div>
+                    </div>
+                `;
+
+                const sc = overlay.querySelector('.zb-ov-modal-scroll');
+                if (sc) sc.scrollTop = prevScroll;
+
+                document.getElementById('zb-close-ov-modal')?.addEventListener('click', () => {
+                    overlay.classList.remove('active');
+                });
+
+                document.getElementById('zb-ovm-toggle-other')?.addEventListener('click', () => {
+                    localShowAllSubs = !localShowAllSubs;
+                    showAllSubstatPills = localShowAllSubs;
+                    renderModal();
+                });
+
+                overlay.querySelectorAll('[data-sub-clear]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        localHlKey = '';
+                        renderModal();
+                    });
+                });
+
+                overlay.querySelectorAll('[data-sub-hl]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.getAttribute('data-sub-hl');
+                        localHlKey = (localHlKey === key) ? '' : key;
+                        renderModal();
+                    });
+                });
+
+                overlay.querySelectorAll('[data-ov-slot]').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const slot = parseInt(card.getAttribute('data-ov-slot'), 10) || 1;
+                        const uid = card.getAttribute('data-ov-uid') || null;
+                        overlay.classList.remove('active');
+                        jumpToDiscSlotFromOverview(mount, slot, uid);
+                    });
+                });
+            }
+
+            renderModal();
+        }
+
+        function renderSubMenuStats(st, agent, ab, calc, pool, prof, bridge, t) {
             const elemIcon = ELEM_ICON_MAP[agent.element] || 'physique.webp';
             const isEn = (bridge.getLang?.() || 'fr') === 'en';
             const elemLabel = tElem(agent.element);
             const roleLabel = tRole(agent.role);
             const factionLabel = (typeof window.translateFactionName === 'function' ? window.translateFactionName(agent.faction) : agent.faction) || 'New Eridu';
+            const eqDiscsCount = Object.values(ab.discs || {}).filter(Boolean).length;
 
             const activeSetsHTML = Object.entries(calc.setCounts)
                 .filter(([, cnt]) => cnt >= 2)
@@ -3372,16 +3699,27 @@
 
                 ${activeSetsHTML ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${activeSetsHTML}</div>` : ''}
 
+                ${buildSubstatSummaryHTML(calc, bridge, t, showAllSubstatPills, highlightSubKey, 'zb-st')}
+
                 <div class="zb-eval-bar">
                     <span class="zb-eval-subs-lbl">
                         <span>${t.effectiveSubs}</span>
                         <strong>${calc.effectiveSubRolls}</strong>
                     </span>
-                    <div class="zb-eval-grade">
-                        <span class="zb-eval-grade-ring">${calc.grade}</span>
-                        <span>${t.combatEval}</span>
+                    <div class="zb-eval-right">
+                        <button type="button" class="zb-all-discs-toggle ${showStatsAllDiscs ? 'active' : ''}" id="zb-btn-toggle-all-discs">
+                            ${UI_SVGS.gridDiscs}
+                            <span>${showStatsAllDiscs ? t.allDiscsHideBtn : `${t.allDiscsShowBtn} (${eqDiscsCount}/6)`}</span>
+                            <svg class="zb-ov-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                        </button>
+                        <div class="zb-eval-grade">
+                            <span class="zb-eval-grade-ring">${calc.grade}</span>
+                            <span>${t.combatEval}</span>
+                        </div>
                     </div>
                 </div>
+
+                ${showStatsAllDiscs ? buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, highlightSubKey) : ''}
             `;
         }
 
