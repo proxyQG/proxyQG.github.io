@@ -840,14 +840,14 @@
                         const link = document.createElement('link');
                         link.id = 'zzz-gacha-core-css';
                         link.rel = 'stylesheet';
-                        link.href = 'gacha/gacha.css?v=23';
+                        link.href = 'gacha/gacha.css?v=24';
                         link.onload = resCss;
                         link.onerror = resCss;
                         document.head.appendChild(link);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'gacha/gacha.js?v=28';
+                    s.src = 'gacha/gacha.js?v=29';
                     s.onload = () => {
                         window.__zzzGachaLoaded = true;
                         if (passiveObs) { passiveObs.disconnect(); passiveObs = null; }
