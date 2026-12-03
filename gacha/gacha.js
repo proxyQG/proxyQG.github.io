@@ -55,12 +55,12 @@
     let colShowLocked = false;
     let skipRequested = false;
     let questMobTab = 'daily';
-    let mobTelemetryOpen = false;
+    let localStorageQuotaWarned = false;
 
     async function ensureDictLoaded() {
         if (DICT) return;
         try {
-            const mod = await import('./gacha-i18n.js?v=12');
+            const mod = await import('./gacha-i18n.js?v=13');
             DICT = mod.GACHA_I18N;
         } catch (e) {
             console.error('Erreur chargement gacha-i18n.js :', e);
@@ -196,6 +196,20 @@
         if (!Array.isArray(state.favorites)) state.favorites = [];
         state.favorites = [...new Set(state.favorites.filter(x => typeof x === 'string' && x.trim()))];
 
+        if (state.buildSystem !== undefined) {
+            if (!state.buildSystem || typeof state.buildSystem !== 'object') {
+                state.buildSystem = { craftedDiscs: [], agentBuilds: {}, usedGachaDiscs: {}, claimedBadges: {} };
+            } else {
+                if (!Array.isArray(state.buildSystem.craftedDiscs)) state.buildSystem.craftedDiscs = [];
+                state.buildSystem.craftedDiscs = state.buildSystem.craftedDiscs.filter(d =>
+                    d && typeof d === 'object' && typeof d.uid === 'string' && typeof d.setKey === 'string'
+                );
+                if (!state.buildSystem.agentBuilds || typeof state.buildSystem.agentBuilds !== 'object') state.buildSystem.agentBuilds = {};
+                if (!state.buildSystem.usedGachaDiscs || typeof state.buildSystem.usedGachaDiscs !== 'object') state.buildSystem.usedGachaDiscs = {};
+                if (!state.buildSystem.claimedBadges || typeof state.buildSystem.claimedBadges !== 'object') state.buildSystem.claimedBadges = {};
+            }
+        }
+
         let invSCount = 0;
         let invACount = 0;
         const fallbackRecent = [];
@@ -247,14 +261,25 @@
             state.discPackV2Migrated = true;
         }
 
-        state.updatedAt = Date.now();
+        if (!Number.isFinite(state.updatedAt)) state.updatedAt = Date.now();
         return state;
     }
 
     function scoreState(st) {
         if (!st || typeof st !== 'object') return -1;
         const invCount = Object.keys(st.inventory || {}).length;
-        return (st.totalPulls || 0) * 100 + invCount * 10 + (st.polychromes || 0) * 0.001;
+        const invCopies = Object.values(st.inventory || {}).reduce((acc, it) => acc + (Number(it?.count) || 0), 0);
+        const craftedCount = Array.isArray(st.buildSystem?.craftedDiscs) ? st.buildSystem.craftedDiscs.length : 0;
+        const buildsCount = Object.values(st.buildSystem?.agentBuilds || {}).filter(ab =>
+            ab && (ab.engineKey || Object.values(ab.discs || {}).some(Boolean))
+        ).length;
+        const currencyEq = (Number(st.polychromes) || 0) + (Number(st.tapes) || 0) * 160 + (Number(st.residual) || 0) * 8;
+        return (st.totalPulls || 0) * 100
+            + invCount * 15
+            + invCopies * 2
+            + craftedCount * 5
+            + buildsCount * 10
+            + currencyEq * 0.001;
     }
 
     // Séparation stricte entre les notifications de Quêtes et la notification du Pack Gratuit Magasin
@@ -307,16 +332,38 @@
     }
 
     function saveState(state) {
+        state.updatedAt = Date.now();
         try {
             const raw = JSON.stringify(state);
-            localStorage.setItem(STORAGE_KEY, raw);
-            localStorage.setItem(STORAGE_BACKUP_KEY, raw);
+            try {
+                localStorage.setItem(STORAGE_KEY, raw);
+            } catch (err) {
+                try {
+                    localStorage.removeItem(STORAGE_BACKUP_KEY);
+                    localStorage.setItem(STORAGE_KEY, raw);
+                } catch (err2) {
+                    if (!localStorageQuotaWarned) {
+                        localStorageQuotaWarned = true;
+                        showGachaToast(
+                            getLang() === 'en'
+                                ? 'Storage full — saved in IndexedDB (export a backup).'
+                                : 'Stockage local saturé — sauvé dans IndexedDB (exportez un Backup).',
+                            'warn'
+                        );
+                    }
+                }
+            }
+            if (raw.length < 1500000) {
+                try { localStorage.setItem(STORAGE_BACKUP_KEY, raw); } catch (e) {}
+            } else {
+                try { localStorage.removeItem(STORAGE_BACKUP_KEY); } catch (e) {}
+            }
         } catch (e) {}
         saveToIDB(state);
         updateQuestNotificationDot(state);
     }
 
-    function loadState() {
+    function loadState(persist = true) {
         let s1 = null, s2 = null;
         try {
             const r1 = localStorage.getItem(STORAGE_KEY);
@@ -329,7 +376,9 @@
 
         const best = scoreState(s2) > scoreState(s1) ? s2 : s1;
         const normalized = normalizeState(best);
-        saveState(normalized);
+        if (persist || !s1) {
+            saveState(normalized);
+        }
         return normalized;
     }
 
@@ -436,12 +485,18 @@
         }
         if (miniCardOverlayEl && miniCardOverlayEl.classList.contains('active')) {
             miniCardOverlayEl.classList.remove('active');
+            if (!window.history.state?.gachaOpen) {
+                try { window.history.pushState({ gachaOpen: true }, '', window.location.href); } catch (err) {}
+            }
             return;
         }
         if (animOverlayEl && animOverlayEl.classList.contains('active')) {
             clearTVAnimTimers();
             animOverlayEl.classList.remove('active');
             renderCurrentTab(false);
+            if (!window.history.state?.gachaOpen) {
+                try { window.history.pushState({ gachaOpen: true }, '', window.location.href); } catch (err) {}
+            }
             return;
         }
         if (window.ZZZBuilds?.closeTopDrawer?.(true)) {
@@ -456,7 +511,14 @@
     });
 
     readFromIDB().then(idbState => {
-        if (idbState && scoreState(idbState) > scoreState(GState)) {
+        if (!idbState || typeof idbState !== 'object') return;
+        const idbScore = scoreState(idbState);
+        const curScore = scoreState(GState);
+        const idbTs = Number(idbState.updatedAt) || 0;
+        const curTs = Number(GState.updatedAt) || 0;
+        const shouldRecover = (idbScore > curScore + 50)
+            || (idbTs > curTs && idbScore >= curScore * 0.85);
+        if (shouldRecover) {
             GState = normalizeState(idbState);
             saveState(GState);
             if (modalEl && modalEl.classList.contains('visible')) renderCurrentTab(false);
@@ -479,7 +541,7 @@
     function trackGuideOpen(agentName) {
         const clean = normalizeTrackedAgentName(agentName);
         if (!clean) return;
-        GState = loadState();
+        GState = loadState(false);
         // 1 seul comptage par agent par jour + plafond strict de 10 guides par jour
         const alreadyTracked = GState.daily.guidesOpened.some(
             n => normalizeTrackedAgentName(n).toLowerCase() === clean.toLowerCase()
@@ -495,7 +557,7 @@
     function trackEquipmentInspect(itemKey) {
         const clean = String(itemKey || '').trim();
         if (!clean) return;
-        GState = loadState();
+        GState = loadState(false);
         if (!GState.daily.itemsInspected.includes(clean)) {
             GState.daily.itemsInspected.push(clean);
             saveState(GState);
@@ -1580,7 +1642,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 return (recentIndex.get(b.id) || 0) - (recentIndex.get(a.id) || 0);
             });
 
-            updateToolbarMeta(ordered.length);
+            updateToolbarMeta();
 
             if (ordered.length === 0) {
                 grid.innerHTML = `
@@ -2430,14 +2492,22 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
 
         document.getElementById('buy-box-a').addEventListener('click', () => {
             const boxAPool = POOL.A_all.filter(i => i.type === 'agent' || i.type === 'engine');
-            if (GState.residual >= 80 && boxAPool.length > 0) {
-                GState.residual -= 80;
-                const won = registerItemToInventory(pickRandom(boxAPool));
-                saveState(GState);
-                updateTopCurrencies();
-                renderSearchResultsScreen([won], true);
-                animOverlayEl.classList.add('active');
-            }
+            if (GState.residual < 80 || boxAPool.length === 0) return;
+            showShopConfirmDialog({
+                title: t.confirmBoxATitle || 'Ouvrir la Boîte Mystère Rang A ?',
+                desc: t.confirmBoxADesc || '',
+                cost: 80,
+                borderCol: '#c084fc',
+                onConfirm: () => {
+                    if (GState.residual < 80) return;
+                    GState.residual -= 80;
+                    const won = registerItemToInventory(pickRandom(boxAPool));
+                    saveState(GState);
+                    updateTopCurrencies();
+                    renderSearchResultsScreen([won], true);
+                    animOverlayEl.classList.add('active');
+                }
+            });
         });
 
         document.getElementById('buy-select-engine').addEventListener('click', () => {
@@ -2447,6 +2517,66 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         document.getElementById('buy-select-agent').addEventListener('click', () => {
             openShopSelectorModal('agent', 500, t.selectorAgentTitle);
         });
+    }
+
+    function showShopConfirmDialog({ title, desc = '', img = '', isEquip = false, progText = '', cost = 0, borderCol = '#facc15', onInspect = null, onConfirm = null }) {
+        if (!miniCardOverlayEl) return;
+        const ts = L().shop || {};
+        const afterBal = Math.max(0, (GState.residual || 0) - cost);
+
+        miniCardOverlayEl.innerHTML = `
+            <div class="gacha-minicard-box gacha-confirm-box" style="border-color:${borderCol};">
+                <div class="gacha-minicard-top">
+                    ${img ? `
+                    <div class="gacha-minicard-avatar ${isEquip ? 'is-equip-ava' : ''}" style="border-color:${borderCol};">
+                        <img src="${img}" alt="">
+                    </div>` : ''}
+                    <div class="gacha-minicard-meta">
+                        <span class="gacha-patch-tag" style="width:fit-content;margin-bottom:2px;background:${borderCol};color:#09090d;">${ts.confirmTitle || "Confirmer l'échange"}</span>
+                        <h3 class="gacha-minicard-name" style="font-size:17px;">${title}</h3>
+                        ${desc ? `<p style="margin:2px 0 0;font-size:11.5px;color:#a1a1aa;line-height:1.4;">${desc}</p>` : ''}
+                    </div>
+                </div>
+
+                <div class="gacha-confirm-rows">
+                    ${progText ? `
+                    <div class="gacha-confirm-row">
+                        <span>${ts.confirmProg || 'Évolution'}</span>
+                        <strong style="color:#4ade80;">${progText}</strong>
+                    </div>` : ''}
+                    <div class="gacha-confirm-row">
+                        <span>${ts.confirmCost || 'Coût'}</span>
+                        <strong style="color:#facc15;display:inline-flex;align-items:center;gap:4px;">${cost} ${resIconHTML(14)}</strong>
+                    </div>
+                    <div class="gacha-confirm-row">
+                        <span>${ts.confirmBalance || 'Solde après échange'}</span>
+                        <strong style="display:inline-flex;align-items:center;gap:4px;">${GState.residual} → <span style="color:#38bdf8;">${afterBal}</span> ${resIconHTML(14)}</strong>
+                    </div>
+                </div>
+
+                <div class="gacha-confirm-actions">
+                    ${onInspect ? `<button type="button" class="gacha-res-btn" id="shop-cfm-inspect">${ts.confirmInspect || 'Voir la fiche'}</button>` : ''}
+                    <button type="button" class="gacha-res-btn" id="shop-cfm-cancel">${ts.confirmCancel || 'Annuler'}</button>
+                    <button type="button" class="gacha-res-btn primary" id="shop-cfm-ok">${ts.confirmBuy || 'Confirmer'}</button>
+                </div>
+            </div>
+        `;
+
+        miniCardOverlayEl.classList.add('active');
+
+        const closeConfirm = () => miniCardOverlayEl.classList.remove('active');
+        document.getElementById('shop-cfm-cancel')?.addEventListener('click', closeConfirm);
+        document.getElementById('shop-cfm-inspect')?.addEventListener('click', () => {
+            closeConfirm();
+            onInspect?.();
+        });
+        document.getElementById('shop-cfm-ok')?.addEventListener('click', () => {
+            closeConfirm();
+            onConfirm?.();
+        });
+        miniCardOverlayEl.onclick = (ev) => {
+            if (ev.target === miniCardOverlayEl) closeConfirm();
+        };
     }
 
     function openShopSelectorModal(targetType, cost, titleText) {
@@ -2527,7 +2657,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 return (recentIndex.get(b.id) || 0) - (recentIndex.get(a.id) || 0);
             });
 
-            updateToolbarMeta(ordered.length);
+            updateToolbarMeta();
 
             if (ordered.length === 0) {
                 grid.innerHTML = `
@@ -2591,13 +2721,35 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     const chosen = POOL.S_all.find(i => i.id === pickedId);
                     if (!chosen) return;
                     if (GState.residual >= cost) {
-                        GState.residual -= cost;
-                        const won = registerItemToInventory(chosen);
-                        saveState(GState);
-                        updateTopCurrencies();
-                        renderSearchResultsScreen([won], true);
+                        const curOwned = GState.inventory[chosen.id]?.count || 0;
+                        let progText = '';
+                        if (chosen.type === 'agent') {
+                            progText = curOwned === 0
+                                ? `${t.confirmUnlock || 'Déblocage'} (M0)`
+                                : (curOwned <= 6 ? `M${curOwned - 1} → M${curOwned}` : `M6 +${curOwned - 7} → M6 +${curOwned - 6}`);
+                        } else {
+                            progText = curOwned === 0
+                                ? `${t.confirmUnlock || 'Déblocage'} (★1)`
+                                : `×${curOwned} (★${Math.min(5, curOwned)}) → ×${curOwned + 1} (★${Math.min(5, curOwned + 1)})`;
+                        }
+                        showShopConfirmDialog({
+                            title: itemName(chosen),
+                            img: chosen.img,
+                            isEquip: chosen.type !== 'agent',
+                            progText,
+                            cost,
+                            borderCol: '#facc15',
+                            onInspect: () => openItemFromGacha(chosen.type, chosen.rawKey),
+                            onConfirm: () => {
+                                if (GState.residual < cost) return;
+                                GState.residual -= cost;
+                                const won = registerItemToInventory(chosen);
+                                saveState(GState);
+                                updateTopCurrencies();
+                                renderSearchResultsScreen([won], true);
+                            }
+                        });
                     } else {
-                        animOverlayEl.classList.remove('active');
                         openItemFromGacha(chosen.type, chosen.rawKey);
                     }
                 });
@@ -2995,7 +3147,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             if (colFilterRank !== 'all') filtered = filtered.filter(i => i.rank === colFilterRank);
             if (colFilterType === 'agent' && colFilterElem !== 'all') filtered = filtered.filter(i => i.element === colFilterElem);
             if ((colFilterType === 'agent' || colFilterType === 'engine') && colFilterRole !== 'all') filtered = filtered.filter(i => i.role === colFilterRole);
-            if (!colShowLocked) filtered = filtered.filter(i => i.unlocked);
+            if (!colShowLocked && !colFavOnly) filtered = filtered.filter(i => i.unlocked);
             if (colSearchQuery.trim()) {
                 const q = normSearch(colSearchQuery.trim());
                 filtered = filtered.filter(i =>
@@ -3048,8 +3200,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 return itemName(a).localeCompare(itemName(b));
             });
 
-            const scopeTotal = colShowLocked ? scopeItems.length : scopeItems.filter(i => inv[i.id]?.count > 0).length;
-            updateColToolbarMeta(filtered.length, scopeTotal);
+            updateColToolbarMeta();
 
             if (filtered.length === 0) {
                 wrap.innerHTML = `
@@ -3776,10 +3927,10 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=19';
+            link.href = 'gacha/gacha-builds.css?v=20';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=28').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=29').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
