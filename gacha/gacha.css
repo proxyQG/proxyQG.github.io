@@ -5060,30 +5060,6 @@ button.gacha-hero-nameplate:active {
     flex-shrink: 0;
 }
 
-.gacha-tb-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    flex-shrink: 0;
-    margin-left: auto;
-}
-
-.gacha-tb-count {
-    font-family: monospace;
-    font-size: 10.5px;
-    font-weight: 900;
-    color: #a1a1aa;
-    background: #09090d;
-    border: 1px solid #242530;
-    padding: 4px 8px;
-    border-radius: 7px;
-    white-space: nowrap;
-}
-
-.gacha-tb-count strong {
-    color: #d7f70c;
-}
-
 .gacha-tb-reset {
     height: 28px;
     padding: 0 9px;
@@ -5100,6 +5076,8 @@ button.gacha-hero-nameplate:active {
     align-items: center;
     gap: 4px;
     white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: auto;
     transition: all 0.15s ease;
 }
 
@@ -5507,11 +5485,6 @@ button.gacha-hero-nameplate:active {
         flex: 1 1 100%;
         width: 100%;
         gap: 6px;
-    }
-    .gacha-tb-meta {
-        width: 100%;
-        margin-left: 0;
-        justify-content: space-between;
     }
     .gacha-fav-btn {
         width: 30px;
