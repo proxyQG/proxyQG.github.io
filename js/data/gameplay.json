@@ -142,6 +142,125 @@
       }
     ]
   },
+  "Vivian": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • 2 TYPES DE PLUMES", "en": "01 • 2 FEATHER TYPES" },
+        "title": { "fr": "Centre → Anneau extérieur", "en": "Center → Outer Ring" },
+        "desc": {
+          "fr": "Sous sa barre de PV, les points du centre sont ses Plumes de vol (max 5 + 3 en réserve sous la barre) et l'anneau extérieur ses Plumes de garde (max 5). Elle ne gaspille plus ses plumes : elle ne convertit le centre vers l'anneau que jusqu'à 5/5.",
+          "en": "Below her HP bar, the center dots are Flight Feathers (max 5 + 3 overstacks below the bar) and the outer ring holds Guard Feathers (max 5). She no longer wastes feathers—conversion stops cleanly once Guard Feathers hit 5/5."
+        }
+      },
+      {
+        "badge": { "fr": "02 • HORS TERRAIN", "en": "02 • OFF-FIELD DPS" },
+        "title": { "fr": "Éclosions automatiques", "en": "Auto Off-Field Ablooms" },
+        "desc": {
+          "fr": "Dès que Vivian a des Plumes de garde, chaque Attaque spéciale EX ou Anomalie déclenchée par l'équipe consomme 1 plume pour frapper hors terrain et déclencher une Éclosion (dégâts basés sur l'Adresse d'Anomalie de Vivian).",
+          "en": "Whenever Vivian has Guard Feathers, any ally EX Special or Anomaly proc spends 1 feather to fire an off-field Feather Bloom, triggering Abloom (scaling directly off Vivian's Anomaly Proficiency)."
+        }
+      },
+      {
+        "badge": { "fr": "03 • BUFFS & ÉVEIL P2", "en": "03 • BUFFS & POTENTIAL 2" },
+        "title": { "fr": "Éveil de potentiel clé", "en": "Key Potential Buffs" },
+        "desc": {
+          "fr": "Grâce à ses buffs, elle convertit aussi 1 plume hors terrain quand un allié lance une EX sur un ennemi affecté par une Anomalie. Dès l'Éveil P2, ses Éclosions donnent +21 % DGT d'équipe (3×7 %), +15 % DGT de Dysfonction et +18 Maîtrise d'Anomalie.",
+          "en": "Thanks to her buffs, she also converts 1 feather off-field whenever an ally uses an EX Special on an Anomaly-afflicted enemy. At Potential 2, her blooms already unlock +21% squad DMG (3×7%), +15% Disorder DMG, and +18 flat Anomaly Mastery."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "TRÈS SIMPLE • SUB-DPS HORS TERRAIN", "en": "VERY EASY • OFF-FIELD SUB-DPS" },
+      "title": { "fr": "Boucle de combat en 4 étapes", "en": "Simple 4-Step Combat Loop" },
+      "steps": [
+        {
+          "phase": { "fr": "GÉNÉRATION", "en": "GENERATE" },
+          "short": { "fr": "Parades, EX ou Ultime", "en": "Parries, EX or Ultimate" },
+          "detail": {
+            "fr": "Vivian démarre avec 2 plumes. Rechargez-les surtout via ses Parades (+2), son EX classique (+3 pour 60 d'énergie), son Ultime (+5) ou une Aide rapide suivie d'une Attaque normale (+1, +2 si esquive parfaite).",
+            "en": "Vivian starts with 2 feathers. Refill them mainly via Assist Follow-ups (+2), regular EX (+3 for 60 Energy), Ultimate (+5), or Quick Assist into Basic Attack (+1, or +2 on Perfect Dodge)."
+          }
+        },
+        {
+          "phase": { "fr": "COMBO 80 ÉNERGIE", "en": "80 ENERGY COMBO" },
+          "short": { "fr": "EX 1 → EX 2 (Plongeon)", "en": "EX 1 → EX 2 (Plunge)" },
+          "detail": {
+            "fr": "Si vous avez 80 d'énergie, enchaînez son EX classique (60) puis immédiatement sa nouvelle EX Plongeon (20) : elle ajoute +1 plume, applique beaucoup d'Anomalie Éther et convertit aussitôt ses plumes en Plumes de garde.",
+            "en": "When you have 80 Energy, chain her regular EX (60) straight into her new Plunge EX (20): it adds +1 feather, builds strong Ether Anomaly, and immediately converts her Flight Feathers into Guard Feathers."
+          }
+        },
+        {
+          "phase": { "fr": "CHANGEMENT RAPIDE", "en": "SWAP CANCEL" },
+          "short": { "fr": "Changez en plein vol", "en": "Swap Out Mid-Flight" },
+          "detail": {
+            "fr": "Pas besoin d'attendre la fin de son animation : changez de personnage dès qu'elle est en l'air (après EX, Ultime ou Parade). Elle lancera toute seule son attaque flottante pour transformer ses Plumes de vol en Plumes de garde.",
+            "en": "No need to wait for animations to finish: swap out as soon as she's airborne (after EX, Ult, or Assist Follow-up). She automatically performs her floating attack to convert Flight Feathers into Guard Feathers."
+          }
+        },
+        {
+          "phase": { "fr": "DÉGÂTS HORS TERRAIN", "en": "OFF-FIELD PAYOFF" },
+          "short": { "fr": "Jouez votre carry Anomalie", "en": "Play Your Anomaly Carry" },
+          "detail": {
+            "fr": "Laissez votre DPS Anomalie (Kafka, Promeia, Velina, Alice…) déclencher ses Éclosions et Dysfonctions. Une Parade parfaite avec un autre allié rend aussi +1 plume à Vivian toutes les 10 s.",
+            "en": "Let your main Anomaly carry (Kafka, Promeia, Velina, Alice…) trigger her off-field Ablooms and Disorders. Even parrying on another squad member grants Vivian +1 Flight Feather every 10s."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Ne bouclez pas ses nouvelles EX", "en": "Don't Loop Her New EX Specials" },
+        "desc": {
+          "fr": "Ses nouvelles EX (Plongeon et Piroutte) peuvent s'enchaîner tant qu'elle a de l'énergie, mais évitez de le faire : elle resterait trop longtemps sur le terrain à la place de votre DPS principal. Limitez-vous au combo EX 1 → EX 2.",
+          "en": "Even though you can loop her new Plunge and Twirl EX specials with enough energy, avoid doing so—it steals valuable field time from your main carry. Stick to EX 1 → EX 2."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Oubliez ses attaques normales 1 à 4", "en": "Skip Basic Attacks 1–4" },
+        "desc": {
+          "fr": "Ne tapez jamais avec son combo de base classique et laissez son Esquive niveau 1. Utilisez plutôt ses Parades (Assistance niv. 12 en priorité) pour générer de la Stupeur et garder ses plumes pleines sans perdre de temps.",
+          "en": "Never use her regular 4-hit Basic string and leave Dodge at Lv.1. Rely on Assist Follow-ups (level Assist to 12 first) for solid Daze and effortless feather uptime."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Toujours Remielle ou Yuzuha en 3e", "en": "Pair With Remielle or Yuzuha" },
+        "desc": {
+          "fr": "Vivian fonctionne dans presque toutes les équipes Anomalie (avec un allié Anomalie ou Éther pour son passif), mais elle brille vraiment accompagnée de Remielle ou Yuzuha. Avec Promeia, Yuzuha est nettement plus simple à jouer que Remielle.",
+          "en": "Vivian works in almost every Anomaly team (pair with an Anomaly or Ether ally for her passive), especially alongside Remielle or Yuzuha. With Promeia, Yuzuha is much easier to pilot than Remielle."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Résonabou / Bangbou de votre équipe Anomalie", "en": "Resonaboo / Matches Your Anomaly Squad" },
+      "desc": {
+        "fr": "Résonabou (si un autre allié Éther est présent) ou le Bangbou correspondant à l'élément de votre DPS Anomalie pour accélérer les Dysfonctions.",
+        "en": "Resonaboo (with another Ether ally) or whichever Anomaly Bangboo matches your main carry's element to speed up Disorders."
+      }
+    },
+    "investment": [
+      {
+        "step": "P2–P6",
+        "label": { "fr": "Éveils de potentiel (Priorité n°1)", "en": "Potentials (Top Priority)" },
+        "note": { "fr": "P2 = 100 % des buffs d'équipe (+21 % DGT & +15 % Dysfonction) ; P6 conseillé pour +35 % accumulation & +65 % ratio Éclosion", "en": "P2 unlocks all squad buffs (+21% DMG & +15% Disorder); maxing to P6 adds up to +35% buildup & +65% Abloom ratio" },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Meilleur arrêt (> Signature)", "en": "Best Stop Point (> W1)" },
+        "note": { "fr": "Plus de plumes + +16 % DGT Anomalie et Dysfonction pour toute l'équipe — plus rentable que son moteur signature", "en": "Easier feather upkeep + +16% squad Anomaly & Disorder DMG—better value than her Signature W-Engine" },
+        "highlight": true
+      },
+      {
+        "step": "W1 / M2",
+        "label": { "fr": "Optionnel (Moteur ou M2)", "en": "Optional (Signature or M2)" },
+        "note": { "fr": "Gémeaux éplorés R5 suffit très bien ; M2 booste surtout ses Éclosions (+15 % RÉS ignorée), moins décisif en équipe pure Dysfonction (Kafka)", "en": "F2P Weeping Gemini R5 is very close; M2 boosts Ablooms (+15% RES ignore), though weaker in heavy Disorder teams like Kafka" },
+        "highlight": false
+      }
+    ]
+  },
   "Robin": {
     "mechanics": [
       {
