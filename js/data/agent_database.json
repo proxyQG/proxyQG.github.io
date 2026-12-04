@@ -2203,8 +2203,8 @@
                 {
                     "slot": "5",
                     "label": {
-                        "fr": "Taux de PÉN > DGT Éther % > ATQ % (prenez vos meilleures sous-stats)",
-                        "en": "PEN Ratio > Ether DMG % > ATK % (pick best substats)"
+                        "fr": "Taux de PÉN > DGT Éther % > ATQ % (Prenez selon vos meilleures substats)",
+                        "en": "PEN Ratio > Ether DMG % > ATK % (Pick based on your best substats)"
                     }
                 },
                 {
