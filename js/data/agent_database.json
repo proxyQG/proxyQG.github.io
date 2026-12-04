@@ -2083,84 +2083,111 @@
         "rank": "S",
         "factionTitle": {
             "fr": "Oiseaux-moqueurs",
-            "en": "Megadere"
+            "en": "Mockingbird"
         },
         "stats": [
             {
-                "label": "Adresse d'Anomalie",
-                "value": "380 - 450+"
+                "label": {
+                    "fr": "Adresse d'Anomalie",
+                    "en": "Anomaly Proficiency"
+                },
+                "value": "380 - 450+",
+                "note": {
+                    "fr": "Priorité n°1 : augmente directement les dégâts de ses Éclosions (Abloom) et de la Corruption.",
+                    "en": "#1 priority: directly scales her Abloom and Corruption damage."
+                }
             },
             {
-                "label": "Attaque",
-                "value": "2300+"
+                "label": {
+                    "fr": "ATQ",
+                    "en": "ATK"
+                },
+                "value": "2 300 - 2 600+",
+                "note": {
+                    "fr": "Bonne stat secondaire, sans jamais sacrifier l'Adresse d'Anomalie.",
+                    "en": "Good secondary stat, never sacrifice Anomaly Proficiency for it."
+                }
             },
             {
-                "label": "Maîtrise d'Anomalie",
-                "value": "= 198"
+                "label": {
+                    "fr": "Maîtrise d'Anomalie",
+                    "en": "Anomaly Mastery"
+                },
+                "value": "198+",
+                "note": {
+                    "fr": "Atteint avec Disque 6 Maîtrise d'Anomalie + 2p La mélodie de Phaéthon (+18 pts en combat via son Éveil).",
+                    "en": "Reached with Slot 6 Anomaly Mastery + 2pc Phaethon's Melody (+18 flat AM in combat via Potential Awakening)."
+                }
             }
         ],
         "discs": [
             {
                 "tag": {
-                    "fr": "Set 1 👑",
-                    "en": "Set 1 👑"
+                    "fr": "Meilleur Set (100 %) 👑",
+                    "en": "Best Set (100%) 👑"
                 },
                 "set1": "Phaethon_Melody",
                 "set2": "Freedom_Blues",
                 "set1Name": "4pc Phaethon's Melody",
-                "set2Name": "+ 2pc Freedom Blues",
+                "set2Name": "+ 2pc Freedom Blues / Chaos Jazz / Feathered Fate",
                 "note": {
-                    "fr": "Non négociable. Indispensable pour récupérer +30 d'AP.",
-                    "en": "Non-negotiable. Crucial to gain +30 Anomaly Proficiency."
+                    "fr": "Le 4 pièces La mélodie de Phaéthon est indispensable (ne pas remplacer). En 2 pièces, prenez n'importe quel set +30 Adresse d'Anomalie : Blues libre, Jazz chaotique ou Plumes du destin offrent exactement les mêmes performances.",
+                    "en": "4pc Phaethon's Melody is mandatory (do not replace). For the 2-piece, any +30 Anomaly Proficiency set works identically: Freedom Blues, Chaos Jazz, or Feathered Fate."
                 }
             },
             {
                 "tag": {
-                    "fr": "Set 2 (100%)",
-                    "en": "Set 2 (100%)"
-                },
-                "set1": "Phaethon_Melody",
-                "set2": "Chaotic_Metal",
-                "set1Name": "4pc Phaethon's Melody",
-                "set2Name": "+ 2pc Chaotic Metal",
-                "note": ""
-            },
-            {
-                "tag": {
-                    "fr": "Set 3 (99.53%)",
-                    "en": "Set 3 (99.53%)"
+                    "fr": "Alternative PÉN (99,8 %)",
+                    "en": "PEN Alternative (99.8%)"
                 },
                 "set1": "Phaethon_Melody",
                 "set2": "Puffer_Electro",
                 "set1Name": "4pc Phaethon's Melody",
                 "set2Name": "+ 2pc Puffer Electro",
-                "note": ""
+                "note": {
+                    "fr": "Quasi identique au meilleur set (0,25 % d'écart). Très bon choix si vous avez de meilleures sous-stats dessus ou un Disque 5 Taux de PÉN.",
+                    "en": "Virtually tied with her best setup (0.25% behind). Great pick if you have better substats or a Slot 5 PEN Ratio disc."
+                }
+            },
+            {
+                "tag": {
+                    "fr": "Alternative ATQ / Éther (99,2 %)",
+                    "en": "ATK / Ether Alt (99.2%)"
+                },
+                "set1": "Phaethon_Melody",
+                "set2": "Astral_Voice",
+                "set1Name": "4pc Phaethon's Melody",
+                "set2Name": "+ 2pc Astral Voice / Shining Aria",
+                "note": {
+                    "fr": "Voix astrale (99,2 %) ou Aria rayonnante / Métal chaotique (98,9 %) restent tout à fait viables en 2 pièces si leurs sous-stats d'Adresse d'Anomalie sont supérieures.",
+                    "en": "Astral Voice (99.2%) or Shining Aria / Chaotic Metal (98.9%) remain solid 2-piece picks whenever they have better Anomaly Proficiency substats."
+                }
             }
         ],
         "skills": [
             {
-                "name": "Ult",
-                "level": "",
-                "icon": "Ultime.webp"
-            },
-            {
                 "name": "Assist",
-                "level": "",
+                "level": "12",
                 "icon": "Assist.webp"
             },
             {
-                "name": "Basic",
-                "level": "",
-                "icon": "Attaque_basic.webp"
-            },
-            {
                 "name": "Ex",
-                "level": "",
+                "level": "11",
                 "icon": "Ex.webp"
             },
             {
+                "name": "Basic",
+                "level": "10",
+                "icon": "Attaque_basic.webp"
+            },
+            {
+                "name": "Ult",
+                "level": "9",
+                "icon": "Ultime.webp"
+            },
+            {
                 "name": "Dodge",
-                "level": "",
+                "level": "1",
                 "icon": "Esquive.webp"
             }
         ],
@@ -2168,55 +2195,98 @@
             "main": [
                 {
                     "slot": "6",
-                    "label": "Maîtrise d'Anomalie"
+                    "label": {
+                        "fr": "Maîtrise d'Anomalie",
+                        "en": "Anomaly Mastery"
+                    }
                 },
                 {
                     "slot": "5",
-                    "label": "DGT Éther %"
+                    "label": {
+                        "fr": "Taux de PÉN > DGT Éther % > ATQ % (prenez vos meilleures sous-stats)",
+                        "en": "PEN Ratio > Ether DMG % > ATK % (pick best substats)"
+                    }
                 },
                 {
                     "slot": "4",
-                    "label": "Adresse d'Anomalie"
+                    "label": {
+                        "fr": "Adresse d'Anomalie",
+                        "en": "Anomaly Proficiency"
+                    }
                 }
             ],
             "sub": [
                 {
-                    "label": "Adresse d'anomalie",
+                    "label": {
+                        "fr": "Adresse d'Anomalie (priorité absolue)",
+                        "en": "Anomaly Proficiency (top priority)"
+                    },
                     "highlight": true
                 },
                 {
-                    "label": "Attaque %",
-                    "highlight": false
+                    "label": {
+                        "fr": "ATQ %",
+                        "en": "ATK %"
+                    },
+                    "highlight": true
                 },
                 {
-                    "label": "Flat PEN",
+                    "label": {
+                        "fr": "ATQ Flat > PÉN Flat",
+                        "en": "Flat ATK > Flat PEN"
+                    },
                     "highlight": false
                 }
             ]
         },
         "engines": [
             {
-                "tag": "Baseline 100%",
+                "tag": {
+                    "fr": "Signature (100 % • Non obligatoire) 👑",
+                    "en": "Signature (100% • Optional) 👑"
+                },
                 "name": "Flight of Fancy",
                 "img": "W-Engine_Flight_of_Fancy.webp"
             },
             {
-                "tag": "Alt 4★ (93.06%)",
+                "tag": {
+                    "fr": "Alternative S (93,4 % • Signature d'Aria)",
+                    "en": "S-Rank Alt (93.4% • Aria's Signature)"
+                },
+                "name": "Angel in the Shell",
+                "img": "W-Engine_Angel_in_the_Shell.webp"
+            },
+            {
+                "tag": {
+                    "fr": "Meilleur F2P Craftable R5 (92,8 %)",
+                    "en": "Best F2P Craftable R5 (92.8%)"
+                },
                 "name": "Weeping Gemini",
                 "img": "W-Engine_Weeping_Gemini.webp"
             },
             {
-                "tag": "Alt (91.12%)",
+                "tag": {
+                    "fr": "Alternative Passe de combat R5 (91,6 %)",
+                    "en": "Battle Pass Alt R5 (91.6%)"
+                },
                 "name": "Electro-Lip Gloss",
                 "img": "W-Engine_Electro-Lip_Gloss.webp"
+            },
+            {
+                "tag": {
+                    "fr": "Alternative S (91,5 % • Stat stick AP)",
+                    "en": "S-Rank Alt (91.5% • AP Stat Stick)"
+                },
+                "name": "Ode of Resurrected Wings",
+                "img": "W-Engine_Ode_of_Resurrected_Wings.webp"
             }
         ],
         "teams": [
             {
                 "name": "TEAM 01",
                 "tag": {
-                    "fr": "Lune rosée",
-                    "en": "Pink Moon"
+                    "fr": "Dysfonction Kafka (Remielle / Yuzuha) 👑",
+                    "en": "Kafka Disorder (Remielle / Yuzuha) 👑"
                 },
                 "members": [
                     {
@@ -2230,17 +2300,17 @@
                         "initial": "R"
                     },
                     {
-                        "img": "Promeia.webp",
-                        "color": "#3bbedb",
-                        "initial": "P"
+                        "img": "Kafka.webp",
+                        "color": "#3182eb",
+                        "initial": "K"
                     }
                 ]
             },
             {
                 "name": "TEAM 02",
                 "tag": {
-                    "fr": "Hypercarry",
-                    "en": "Hypercarry"
+                    "fr": "Anomalie Glace (Confort Yuzuha)",
+                    "en": "Ice Anomaly (Yuzuha Comfort)"
                 },
                 "members": [
                     {
@@ -2249,22 +2319,22 @@
                         "initial": "V"
                     },
                     {
-                        "img": "Promeia.webp",
-                        "color": "#3bbedb",
-                        "initial": "P"
-                    },
-                    {
                         "img": "Yuzuha.webp",
                         "color": "#e8a838",
                         "initial": "Y"
+                    },
+                    {
+                        "img": "Promeia.webp",
+                        "color": "#3bbedb",
+                        "initial": "P"
                     }
                 ]
             },
             {
                 "name": "TEAM 03",
                 "tag": {
-                    "fr": "Équipe Glace",
-                    "en": "Ice Squad"
+                    "fr": "Dysfonction Vent (Remielle / Yuzuha)",
+                    "en": "Wind Disorder (Remielle / Yuzuha)"
                 },
                 "members": [
                     {
@@ -2273,13 +2343,37 @@
                         "initial": "V"
                     },
                     {
-                        "img": "Miyabi.webp",
-                        "color": "#6d67f8",
-                        "initial": "M"
+                        "img": "Remielle.webp",
+                        "color": "#fba2d0",
+                        "initial": "R"
                     },
                     {
-                        "img": "Astra.webp",
+                        "img": "Velina.webp",
+                        "color": "#3bbedb",
+                        "initial": "V"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 04",
+                "tag": {
+                    "fr": "Dysfonction Physique (Yuzuha / Remielle)",
+                    "en": "Physical Disorder (Yuzuha / Remielle)"
+                },
+                "members": [
+                    {
+                        "img": "Vivian.webp",
                         "color": "#f23c8a",
+                        "initial": "V"
+                    },
+                    {
+                        "img": "Yuzuha.webp",
+                        "color": "#e8a838",
+                        "initial": "Y"
+                    },
+                    {
+                        "img": "Alice.webp",
+                        "color": "#e8a838",
                         "initial": "A"
                     }
                 ]
