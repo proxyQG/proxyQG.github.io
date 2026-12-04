@@ -145,27 +145,27 @@
   "Vivian": {
     "mechanics": [
       {
-        "badge": { "fr": "01 • 2 TYPES DE PLUMES", "en": "01 • 2 FEATHER TYPES" },
-        "title": { "fr": "Centre → Anneau extérieur", "en": "Center → Outer Ring" },
+        "badge": { "fr": "01 • SES PLUMES (SOUS LES PV)", "en": "01 • HER FEATHERS (UNDER HP)" },
+        "title": { "fr": "Chargez, puis activez", "en": "Charge, Then Activate" },
         "desc": {
-          "fr": "Sous sa barre de PV, les points du centre sont ses Plumes de vol (max 5 + 3 en réserve sous la barre) et l'anneau extérieur ses Plumes de garde (max 5). Elle ne gaspille plus ses plumes : elle ne convertit le centre vers l'anneau que jusqu'à 5/5.",
-          "en": "Below her HP bar, the center dots are Flight Feathers (max 5 + 3 overstacks below the bar) and the outer ring holds Guard Feathers (max 5). She no longer wastes feathers—conversion stops cleanly once Guard Feathers hit 5/5."
+          "fr": "Vivian fonctionne en 2 temps : ses compétences chargent des Plumes de vol (points au centre, max 5 + 3 en réserve). Changez simplement d'agent quand elle est en l'air pour les transformer en Plumes de garde (anneau autour, max 5), prêtes à attaquer hors terrain.",
+          "en": "Vivian works in 2 simple steps: her skills charge Flight Feathers (center dots, max 5 + 3 in reserve). Simply swap out while she is airborne to turn them into Guard Feathers (outer ring, max 5), ready to attack off-field."
         }
       },
       {
-        "badge": { "fr": "02 • HORS TERRAIN", "en": "02 • OFF-FIELD DPS" },
+        "badge": { "fr": "02 • ATTAQUES HORS TERRAIN", "en": "02 • OFF-FIELD ATTACKS" },
         "title": { "fr": "Éclosions automatiques", "en": "Auto Off-Field Ablooms" },
         "desc": {
-          "fr": "Dès que Vivian a des Plumes de garde, chaque Attaque spéciale EX ou Anomalie déclenchée par l'équipe consomme 1 plume pour frapper hors terrain et déclencher une Éclosion (dégâts basés sur l'Adresse d'Anomalie de Vivian).",
-          "en": "Whenever Vivian has Guard Feathers, any ally EX Special or Anomaly proc spends 1 feather to fire an off-field Feather Bloom, triggering Abloom (scaling directly off Vivian's Anomaly Proficiency)."
+          "fr": "Tant que l'anneau (Plumes de garde) est chargé, chaque Attaque spéciale EX ou Anomalie d'un allié consomme 1 plume pour faire frapper Vivian automatiquement depuis le banc (Éclosion, dont les dégâts dépendent de son Adresse d'Anomalie).",
+          "en": "As long as her outer ring (Guard Feathers) is charged, every ally EX Special or Anomaly proc spends 1 feather so Vivian strikes automatically from off-field (Abloom, scaling with her Anomaly Proficiency)."
         }
       },
       {
-        "badge": { "fr": "03 • BUFFS & ÉVEIL P2", "en": "03 • BUFFS & POTENTIAL 2" },
-        "title": { "fr": "Éveil de potentiel clé", "en": "Key Potential Buffs" },
+        "badge": { "fr": "03 • RECHARGE & ÉVEIL P2", "en": "03 • AUTO REFILL & P2" },
+        "title": { "fr": "Buffs d'équipe (Éveil P2)", "en": "Squad Buffs (Potential 2)" },
         "desc": {
-          "fr": "Grâce à ses buffs, elle convertit aussi 1 plume hors terrain quand un allié lance une EX sur un ennemi affecté par une Anomalie. Dès l'Éveil P2, ses Éclosions donnent +21 % DGT d'équipe (3×7 %), +15 % DGT de Dysfonction et +18 Maîtrise d'Anomalie.",
-          "en": "Thanks to her buffs, she also converts 1 feather off-field whenever an ally uses an EX Special on an Anomaly-afflicted enemy. At Potential 2, her blooms already unlock +21% squad DMG (3×7%), +15% Disorder DMG, and +18 flat Anomaly Mastery."
+          "fr": "Si un allié lance une EX sur un ennemi déjà sous Anomalie, Vivian convertit aussi 1 plume toute seule hors terrain. Montez son Éveil de potentiel au moins au niveau 2 (P2) : il débloque +21 % DGT d'équipe, +15 % DGT de Dysfonction et +18 Maîtrise d'Anomalie.",
+          "en": "When an ally casts an EX Special on an Anomaly-afflicted enemy, Vivian also converts 1 feather automatically from off-field. Level her Potential Awakening to at least P2 to unlock +21% squad DMG, +15% Disorder DMG, and +18 Anomaly Mastery."
         }
       }
     ],
@@ -212,7 +212,7 @@
         "type": "warn",
         "title": { "fr": "Ne bouclez pas ses nouvelles EX", "en": "Don't Loop Her New EX Specials" },
         "desc": {
-          "fr": "Ses nouvelles EX (Plongeon et Piroutte) peuvent s'enchaîner tant qu'elle a de l'énergie, mais évitez de le faire : elle resterait trop longtemps sur le terrain à la place de votre DPS principal. Limitez-vous au combo EX 1 → EX 2.",
+          "fr": "Ses nouvelles EX (Plongeon et Pirouette) peuvent s'enchaîner tant qu'elle a de l'énergie, mais évitez de le faire : elle resterait trop longtemps sur le terrain à la place de votre DPS principal. Limitez-vous au combo EX 1 → EX 2.",
           "en": "Even though you can loop her new Plunge and Twirl EX specials with enough energy, avoid doing so—it steals valuable field time from your main carry. Stick to EX 1 → EX 2."
         }
       },
