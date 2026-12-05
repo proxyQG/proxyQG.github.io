@@ -142,6 +142,133 @@
       }
     ]
   },
+  "Evelyn": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • BARRE ROUGE & 3 POINTS", "en": "01 • RED BAR & 3 DOTS" },
+        "title": { "fr": "Stockez 3 points pour le Stun", "en": "Bank 3 Points for Stun" },
+        "desc": {
+          "fr": "Sous ses PV, ses attaques remplissent sa barre rouge (surtout son EX : +50 %). Maintenez Attaque normale dès qu'elle atteint la moitié pour transformer 50 % de barre en 1 point rouge. À 3 points, maintenir Attaque normale lance un Enchaînement gratuit à tout moment.",
+          "en": "Below her HP, dealing damage fills her red bar (EX Special gives +50%). Hold Basic Attack whenever it's at least half full to convert 50% bar into 1 Tether Point. At 3 points, holding Basic Attack unleashes a free Chain Attack anytime."
+        }
+      },
+      {
+        "badge": { "fr": "02 • LE FIL (+25 % TAUX CRIT)", "en": "02 • THE TETHER (+25% CR)" },
+        "title": { "fr": "Ne cassez jamais son fil", "en": "Never Detonate Her Tether" },
+        "desc": {
+          "fr": "Tant qu'un ennemi est relié à Evelyn par son fil, elle gagne +25 % de Taux CRIT et peut lancer son EX. L'astuce en or : après Spéciale ou EX, spammez Attaque normale pour empêcher l'explosion qui casserait le fil.",
+          "en": "While an enemy is bound by her rope, Evelyn gains +25% CRIT Rate and unlocks her EX Special. Golden rule: after pressing Special or EX, spam Basic Attack to skip the detonation that breaks the rope."
+        }
+      },
+      {
+        "badge": { "fr": "03 • 1ER ULTIME (SANS CAPE)", "en": "03 • 1ST ULT (CAPELESS)" },
+        "title": { "fr": "1 point offert à vie", "en": "1 Permanent Point" },
+        "desc": {
+          "fr": "Son 1er Ultime retire sa cape pour tout le reste du combat : après chaque Enchaînement gratuit, elle conserve désormais automatiquement 1 point rouge (plus besoin que de 2 points pour le suivant). De plus, son Ultime tape ~3× plus fort qu'un Enchaînement.",
+          "en": "Her 1st Ultimate removes her cape for the rest of the fight, permanently keeping at least 1 Tether Point after spending them (only 2 more needed for the next free Chain). Her Ultimate also deals ~3× a single Chain Attack."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "BURST EN ÉTOURDISSEMENT", "en": "STUN WINDOW BURST" },
+      "title": { "fr": "Combo d'étourdissement en 5 étapes", "en": "5-Step Stun Window Combo" },
+      "steps": [
+        {
+          "phase": { "fr": "PRÉPARATION", "en": "SETUP" },
+          "short": { "fr": "Arrivez avec 3 points + Barre pleine", "en": "Enter With 3 Dots + Full Bar" },
+          "detail": {
+            "fr": "Hors étourdissement, chargez sa barre rouge (EX puis spam Attaque normale), convertissez-la en maintenant Attaque normale (vous pouvez esquiver ou changer d'agent dès le début de l'animation : le point est déjà validé) et gardez 3 points pour le Stun.",
+            "en": "Outside of stun, fill her red bar (EX → spam Basic), convert halves by holding Basic (you can dash/swap-cancel immediately—the point is granted on cast), and enter stun with 3 points banked."
+          }
+        },
+        {
+          "phase": { "fr": "OUVERTURE STUN", "en": "STUN OPENER" },
+          "short": { "fr": "Enchaînement classique", "en": "Regular Chain Attack" },
+          "detail": {
+            "fr": "Déclenchez l'étourdissement et sélectionnez Evelyn en Enchaînement. Il rattache automatiquement son fil (+25 % Taux CRIT) et charge 169 décibels pour son Ultime.",
+            "en": "Trigger stun and select Evelyn for the Chain Attack. It automatically re-attaches her Binding Seal (+25% CRIT Rate) and builds 169 Decibels toward her Ultimate."
+          }
+        },
+        {
+          "phase": { "fr": "BURST ULTIME", "en": "ULTIMATE BURST" },
+          "short": { "fr": "Ultime (×2 avec Dialyn)", "en": "Ultimate (×2 with Dialyn)" },
+          "detail": {
+            "fr": "Lancez son Ultime pendant que tous vos buffs sont actifs : c'est sa plus grosse source de dégâts (~3× un Enchaînement), il retire sa cape au 1er lancer et offre +1 point rouge.",
+            "en": "Cast her Ultimate while all buffs are active—it's her biggest nuke (~3× a Chain Attack), puts her in Capeless state on first cast, and grants +1 Tether Point."
+          }
+        },
+        {
+          "phase": { "fr": "ENCHAÎNEMENT GRATUIT", "en": "FREE CHAIN" },
+          "short": { "fr": "Maintenir Att. Normale (3 pts)", "en": "Hold Basic Attack (3 Dots)" },
+          "detail": {
+            "fr": "Dépensez vos 3 points pour lancer un Enchaînement gratuit. Vous pouvez changer d'agent dès le départ de l'animation (swap-cancel) pour rafraîchir un buff ou lancer une EX alliée pendant qu'elle finit l'attaque.",
+            "en": "Spend 3 points to trigger a free Chain Attack. You can swap-cancel right after it starts to refresh a support buff or cast an ally EX while she finishes the strike."
+          }
+        },
+        {
+          "phase": { "fr": "PROLONGATION", "en": "FOLLOW-UP" },
+          "short": { "fr": "EX → Spam Base → Re-Maintenir", "en": "EX → Spam Basic → Hold Again" },
+          "detail": {
+            "fr": "Si vous avez encore de l'énergie et du temps de Stun, faites EX + spam Attaque normale (+50 % barre rouge sans casser le fil), convertissez puis relancez un nouvel Enchaînement gratuit avant la fin du Stun.",
+            "en": "If you still have Energy and stun time left, cast EX + spam Basic (+50% red bar without breaking the tether), convert, and squeeze in one more free Chain Attack before stun ends."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Jamais de 4p Électro pivert", "en": "Never Use 4pc Woodpecker" },
+        "desc": {
+          "fr": "Ses dégâts viennent presque entièrement de ses Enchaînements et Ultimes en Stun. Électro pivert est mauvais sur elle : prenez 4p Électro fugu (avec Dialyn) ou 4p Voix astrale (avec Astra).",
+          "en": "Almost all of her damage comes from Chain Attacks and Ultimates during stun. 4pc Woodpecker performs poorly—run 4pc Puffer Electro (with Dialyn) or 4pc Astral Voice (with Astra)."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Bloquez à 75 % Taux CRIT (fiche)", "en": "Cap at 75% Stat-Screen CRIT" },
+        "desc": {
+          "fr": "Entre son kit (19,4 % de base) et son fil (+25 % en combat), dépasser 75 % sur la fiche est du gaspillage. Une fois ce cap atteint, visez autant d'ATQ % (objectif 3 500+) que de DGT CRIT.",
+          "en": "With her kit (19.4% base) and Binding Seal (+25% in combat), anything above 75% on the stat screen is wasted. Once capped, stack ATK% (aim for 3,500+) equally with CRIT DMG."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Attention au changement d'agent", "en": "Watch Out When Swapping Out" },
+        "desc": {
+          "fr": "Quitter le terrain sur Evelyn déclenche l'explosion de son fil automatiquement. Pour le rattacher sans perdre de temps, faites-la revenir via une Aide rapide, une Parade ou un Enchaînement.",
+          "en": "Swapping off Evelyn automatically detonates and ends her tether. To re-attach it cleanly without wasting time, bring her back via Quick Assist, Assist Follow-up, or Chain Attack."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Snap ou Bangbou Feu / Faction", "en": "Snap or Fire / Faction Bangboo" },
+      "desc": {
+        "fr": "Snap si vous jouez avec Astra (Étoiles de la Lyre), sinon un Bangbou synergique avec vos soutiens (Cimes de Yunkui avec Ju Fufu, ou Bangbou Feu).",
+        "en": "Run Snap when paired with Astra (Stars of Lyra), or match your stunner/support faction (such as Belion with Ju Fufu, or a Fire Bangboo)."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (Priorité)", "en": "Signature (Top Pick)" },
+        "note": { "fr": "Écart massif (+13 à +19 % de DGT d'équipe) et excellent sur la plupart des Attaquants (dont Soldat 11).", "en": "Massive gap (+13–19% team DMG) and an amazing stat stick for most Attackers (including Soldier 11)." },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Confort (Optionnel)", "en": "Comfort (Optional)" },
+        "note": { "fr": "12 % DÉF ignorée et 1er Ultime plus rapide, mais reste un gain modeste.", "en": "12% DEF ignore and faster 1st Ultimate, though overall value is modest." },
+        "highlight": false
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Non recommandé", "en": "Skip Recommended" },
+        "note": { "fr": "+15 % ATQ en combat et recharge de braises. Ses Mindscapes sont moyens : arrêtez-vous à M0W1.", "en": "+15% combat ATK and ember refund. Her Mindscapes are middling—stop at M0W1." },
+        "highlight": false
+      }
+    ]
+  },
   "Vivian": {
     "mechanics": [
       {
