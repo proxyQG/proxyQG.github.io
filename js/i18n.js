@@ -29,7 +29,9 @@ export const ui = {
         teams: "Synergies & Équipes",
         installApp: "INSTALLER L'APP",
         agentsFound: "Agents",
-        resetFilters: "Réinitialiser"
+        resetFilters: "Réinitialiser",
+        zfaeTitle: "Voir mes builds",
+        zfaeSub: "UID en jeu • FAE"
     },
     en: {
         searchPlaceholder: "Agent, disc, W-Engine...",
@@ -60,7 +62,9 @@ export const ui = {
         teams: "Synergies & Teams",
         installApp: "INSTALL APP",
         agentsFound: "Agents",
-        resetFilters: "Reset"
+        resetFilters: "Reset",
+        zfaeTitle: "View my builds",
+        zfaeSub: "In-game UID • FAE"
     }
 };
 
