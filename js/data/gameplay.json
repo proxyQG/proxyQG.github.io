@@ -210,53 +210,53 @@
     "tips": [
       {
         "type": "warn",
-        "title": { "fr": "Ne bouclez pas ses nouvelles EX", "en": "Don't Loop Her New EX Specials" },
+        "title": { "fr": "Ne bouclez pas ses EX", "en": "Don't Loop Her EX Specials" },
         "desc": {
-          "fr": "Ses nouvelles EX (Plongeon et Pirouette) peuvent s'enchaîner tant qu'elle a de l'énergie, mais évitez de le faire : elle resterait trop longtemps sur le terrain à la place de votre DPS principal. Limitez-vous au combo EX 1 → EX 2.",
-          "en": "Even though you can loop her new Plunge and Twirl EX specials with enough energy, avoid doing so—it steals valuable field time from your main carry. Stick to EX 1 → EX 2."
+          "fr": "Ses nouvelles EX (Plongeon et Pirouette) peuvent s'enchaîner, mais évitez de les boucler : elle volerait le temps de terrain de votre DPS. Faites simplement EX1 → EX2 à 80 d'énergie, puis changez d'agent.",
+          "en": "You can loop her new Plunge and Twirl EX skills, but avoid doing so—it steals field time from your carry. Just cast EX1 → EX2 at 80 Energy and swap out."
         }
       },
       {
         "type": "do",
-        "title": { "fr": "Oubliez ses attaques normales 1 à 4", "en": "Skip Basic Attacks 1–4" },
+        "title": { "fr": "Parades avant tout", "en": "Prioritize Parries" },
         "desc": {
-          "fr": "Ne tapez jamais avec son combo de base classique et laissez son Esquive niveau 1. Utilisez plutôt ses Parades (Assistance niv. 12 en priorité) pour générer de la Stupeur et garder ses plumes pleines sans perdre de temps.",
-          "en": "Never use her regular 4-hit Basic string and leave Dodge at Lv.1. Rely on Assist Follow-ups (level Assist to 12 first) for solid Daze and effortless feather uptime."
+          "fr": "N'utilisez jamais ses attaques normales 1 à 4 et laissez son Esquive niv. 1. Passez surtout sur elle pour parer (Assistance niv. 12 en priorité) : ça étourdit vite et garde ses plumes toujours pleines.",
+          "en": "Skip her Basic Attacks 1–4 and leave Dodge at Lv.1. Bring her in mainly to parry (level Assist to 12 first) for fast Daze and effortless feather uptime."
         }
       },
       {
         "type": "tip",
-        "title": { "fr": "Toujours Remielle ou Yuzuha en 3e", "en": "Pair With Remielle or Yuzuha" },
+        "title": { "fr": "Remielle ou Yuzuha en 3e", "en": "Pair With Remielle or Yuzuha" },
         "desc": {
-          "fr": "Vivian fonctionne dans presque toutes les équipes Anomalie (avec un allié Anomalie ou Éther pour son passif), mais elle brille vraiment accompagnée de Remielle ou Yuzuha. Avec Promeia, Yuzuha est nettement plus simple à jouer que Remielle.",
-          "en": "Vivian works in almost every Anomaly team (pair with an Anomaly or Ether ally for her passive), especially alongside Remielle or Yuzuha. With Promeia, Yuzuha is much easier to pilot than Remielle."
+          "fr": "Elle s'intègre dans presque toute équipe Anomalie (avec 1 allié Anomalie ou Éther pour son passif), surtout avec Remielle ou Yuzuha. En duo avec Promeia, Yuzuha est bien plus simple à jouer.",
+          "en": "She fits almost any Anomaly team (needs 1 Anomaly or Ether ally for her passive), especially with Remielle or Yuzuha. Alongside Promeia, Yuzuha is much easier to pilot."
         }
       }
     ],
     "bangboo": {
-      "name": { "fr": "Résonabou / Bangbou de votre équipe Anomalie", "en": "Resonaboo / Matches Your Anomaly Squad" },
+      "name": { "fr": "Résonabou ou Bangbou du DPS", "en": "Resonaboo or Carry's Bangboo" },
       "desc": {
-        "fr": "Résonabou (si un autre allié Éther est présent) ou le Bangbou correspondant à l'élément de votre DPS Anomalie pour accélérer les Dysfonctions.",
-        "en": "Resonaboo (with another Ether ally) or whichever Anomaly Bangboo matches your main carry's element to speed up Disorders."
+        "fr": "Équipez Résonabou (si vous avez un 2e allié Éther) ou le Bangbou correspondant à l'élément de votre DPS Anomalie pour déclencher plus de Dysfonctions.",
+        "en": "Run Resonaboo (with a 2nd Ether ally) or whichever Anomaly Bangboo matches your main carry's element to trigger faster Disorders."
       }
     },
     "investment": [
       {
-        "step": "P2–P6",
-        "label": { "fr": "Éveils de potentiel (Priorité n°1)", "en": "Potentials (Top Priority)" },
-        "note": { "fr": "P2 = 100 % des buffs d'équipe (+21 % DGT & +15 % Dysfonction) ; P6 conseillé pour +35 % accumulation & +65 % ratio Éclosion", "en": "P2 unlocks all squad buffs (+21% DMG & +15% Disorder); maxing to P6 adds up to +35% buildup & +65% Abloom ratio" },
+        "step": "P2+",
+        "label": { "fr": "Éveils (Priorité n°1)", "en": "Potentials (Top Pick)" },
+        "note": { "fr": "Gratuit : P2 débloque tous les buffs d'équipe (+21 % DGT & +15 % Dysfonction) ; montez jusqu'à P6 pour ses propres dégâts.", "en": "Free: P2 unlocks all squad buffs (+21% DMG & +15% Disorder); push to P6 for her personal damage." },
         "highlight": true
       },
       {
         "step": "M1",
-        "label": { "fr": "Meilleur arrêt (> Signature)", "en": "Best Stop Point (> W1)" },
-        "note": { "fr": "Plus de plumes + +16 % DGT Anomalie et Dysfonction pour toute l'équipe — plus rentable que son moteur signature", "en": "Easier feather upkeep + +16% squad Anomaly & Disorder DMG—better value than her Signature W-Engine" },
+        "label": { "fr": "Meilleur arrêt (> W1)", "en": "Best Stop (> W1)" },
+        "note": { "fr": "Plus de plumes et +16 % DGT Anomalie / Dysfonction pour toute l'équipe. Plus rentable que sa signature.", "en": "More feathers plus +16% squad Anomaly & Disorder DMG. Better value than her signature." },
         "highlight": true
       },
       {
-        "step": "W1 / M2",
-        "label": { "fr": "Optionnel (Moteur ou M2)", "en": "Optional (Signature or M2)" },
-        "note": { "fr": "Gémeaux éplorés R5 suffit très bien ; M2 booste surtout ses Éclosions (+15 % RÉS ignorée), moins décisif en équipe pure Dysfonction (Kafka)", "en": "F2P Weeping Gemini R5 is very close; M2 boosts Ablooms (+15% RES ignore), though weaker in heavy Disorder teams like Kafka" },
+        "step": "W1",
+        "label": { "fr": "Signature (Optionnel)", "en": "Signature (Optional)" },
+        "note": { "fr": "Gémeaux éplorés R5 suffit très bien. M2 reste un bonus pour ses Éclosions (moins utile avec Kafka).", "en": "F2P Weeping Gemini R5 is very close. M2 is a nice bonus for Ablooms (less impactful with Kafka)." },
         "highlight": false
       }
     ]
