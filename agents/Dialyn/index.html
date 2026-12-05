@@ -330,8 +330,22 @@
                 <div class="marquee-track-vertical" id="sidebarFactionsList"></div>
             </div>
 
-            <!-- Bouton Toutes les factions Bureau -->
+            <!-- Boutons Bas de Sidebar (ZFAE + Toutes les factions) -->
             <div class="p-4 bg-[#09090b] shrink-0 md:border-t border-zinc-800/80 relative z-10 md:shadow-[0_-15px_30px_rgba(0,0,0,0.8)]">
+                <a href="https://zfae.net/" target="_blank" rel="noopener noreferrer" class="zfae-cta-btn zfae-cta-desk" aria-label="Voir mes builds en jeu sur FAE (zfae.net)">
+                    <span class="zfae-cta-ambient" aria-hidden="true"></span>
+                    <span class="zfae-cta-shine" aria-hidden="true"></span>
+                    <span class="zfae-cta-content">
+                        <span class="zfae-cta-text">
+                            <span class="zfae-cta-sub">
+                                <span data-i18n="zfaeSub">UID en jeu • FAE</span>
+                                <svg class="zfae-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                            </span>
+                            <span class="zfae-cta-title" data-i18n="zfaeTitle">Voir mes builds</span>
+                        </span>
+                        <img src="assets/Icone/LogoZfae.webp" alt="FAE" loading="lazy" class="zfae-cta-logo">
+                    </span>
+                </a>
                 <button onclick="window.openModal('factionModal')" class="w-full bg-[#d7f70c] hover:bg-[#c4e30b] text-black font-black uppercase text-xs tracking-wider py-3.5 rounded-xl shadow-[0_0_20px_rgba(215,247,12,0.2)] transition-all duration-300 hover:shadow-[0_0_35px_rgba(215,247,12,0.5)] hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2.5 group overflow-hidden relative cursor-pointer">
                     <div class="absolute inset-0 bg-white/20 transform -skew-x-12 -translate-x-full group-hover:animate-[shimmer_1s_forwards]"></div>
                     <svg class="w-4 h-4 transition-transform group-hover:rotate-90 duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
@@ -531,6 +545,21 @@
                 </div>
                 <span class="gacha-quest-dot-global w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" style="display:none;"></span>
             </button>
+
+            <a href="https://zfae.net/" target="_blank" rel="noopener noreferrer" onclick="window.closeModal('mobileFilterModal')" class="zfae-cta-btn zfae-cta-mobile" aria-label="Voir mes builds en jeu sur FAE (zfae.net)">
+                <span class="zfae-cta-ambient" aria-hidden="true"></span>
+                <span class="zfae-cta-shine" aria-hidden="true"></span>
+                <span class="zfae-cta-content">
+                    <span class="zfae-cta-text">
+                        <span class="zfae-cta-sub">
+                            <span data-i18n="zfaeSub">UID en jeu • FAE</span>
+                            <svg class="zfae-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                        </span>
+                        <span class="zfae-cta-title" data-i18n="zfaeTitle">Voir mes builds</span>
+                    </span>
+                    <img src="assets/Icone/LogoZfae.webp" alt="FAE" loading="lazy" class="zfae-cta-logo">
+                </span>
+            </a>
 
             <button class="favorite-filter-btn w-full py-3 px-4 rounded-xl bg-[#151515] border border-zinc-800 text-zinc-400 font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all">
                     <div class="flex items-center gap-2">
