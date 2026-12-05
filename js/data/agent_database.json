@@ -9727,53 +9727,84 @@
         "rank": "S",
         "factionTitle": {
             "fr": "Étoiles de la Lyre",
-            "en": "Lyre Stars"
+            "en": "Stars of Lyra"
         },
         "stats": [
             {
-                "label": "DGT CRIT",
-                "value": "160 - 200 %+"
-            },
-            {
-                "label": "Taux Crit",
-                "value": "80 - 100 %",
+                "label": {
+                    "fr": "ATQ",
+                    "en": "ATK"
+                },
+                "value": "3 500 - 3 600+",
                 "note": {
-                    "fr": "Min. 55% requis sur la fiche de stat",
-                    "en": "Min. 55% required on stat screen"
+                    "fr": "Très rentable sur Evelyn (souvent au niveau du DGT CRIT), visé avec ATQ % sur les disques 4 et 6.",
+                    "en": "Scales extremely well on Evelyn (rivaling CRIT DMG), aimed for with ATK% on Slots 4 and 6."
                 }
             },
             {
-                "label": "Attaque",
-                "value": "2600 - 3400+"
+                "label": {
+                    "fr": "Taux CRIT",
+                    "en": "CRIT Rate"
+                },
+                "value": "max. 75 %",
+                "note": {
+                    "fr": "Sur la fiche : son fil donne +25 % en combat (75 % fiche = 100 % réels). Minimum 55 % pour activer son passif à 80 %.",
+                    "en": "On stat screen: her tether adds +25% in combat (75% stat screen = 100% real). Minimum 55% to hit her 80% passive threshold."
+                }
+            },
+            {
+                "label": {
+                    "fr": "DGT CRIT",
+                    "en": "CRIT DMG"
+                },
+                "value": "140 - 170 %+",
+                "note": {
+                    "fr": "Elle reçoit déjà beaucoup de DGT CRIT en combat (signature + soutiens), d'où l'intérêt du disque 4 ATQ %.",
+                    "en": "She already gets plenty of in-combat CRIT DMG (signature + supports), making Slot 4 ATK% slightly stronger."
+                }
             }
         ],
         "discs": [
             {
                 "tag": {
-                    "fr": "DPS Build 👑",
-                    "en": "DPS Build 👑"
+                    "fr": "Avec Dialyn (100 %) 👑",
+                    "en": "With Dialyn (100%) 👑"
                 },
-                "set1": "Astral_Voice",
-                "set2": "Puffer_Electro",
-                "set1Name": "4pc Astral Voice",
-                "set2Name": "+ 2pc Puffer Electro",
+                "set1": "Puffer_Electro",
+                "set2": "Inferno_Metal",
+                "set1Name": "4pc Puffer Electro",
+                "set2Name": "+ 2pc Inferno Metal / Branch & Blade",
                 "note": {
-                    "fr": "Le meilleur choix absolu pour maintenir un buff constant et optimiser les dégâts de son Ultime.",
-                    "en": "Absolute best choice to maintain constant buffs and optimize Ultimate burst DMG."
+                    "fr": "Le choix le plus fiable avec Dialyn (double Ultime en étourdissement). En 2 pièces, Métal infernal (100 %), Balade de l'épée de bois (99,6 %) et Voix astrale (99,5 %) se tiennent dans un mouchoir de poche. Évitez absolument 4p Électro pivert.",
+                    "en": "Most reliable choice alongside Dialyn (double Ultimate in stun). For 2-piece, Inferno Metal (100%), Branch & Blade Song (99.6%), and Astral Voice (99.5%) are nearly identical. Never use 4pc Woodpecker Electro."
                 }
             },
             {
                 "tag": {
-                    "fr": "Alternative",
-                    "en": "Alternative"
+                    "fr": "Sans Dialyn (Avec Astra)",
+                    "en": "Without Dialyn (With Astra)"
+                },
+                "set1": "Astral_Voice",
+                "set2": "Inferno_Metal",
+                "set1Name": "4pc Astral Voice",
+                "set2Name": "+ 2pc Inferno Metal / Branch & Blade",
+                "note": {
+                    "fr": "Excellente option sans Dialyn si vous jouez avec Astra (Astra porte alors 4p Berceuse au clair de lune à la place).",
+                    "en": "Great alternative without Dialyn when paired with Astra (have Astra carry 4pc Moonlight Lullaby instead)."
+                }
+            },
+            {
+                "tag": {
+                    "fr": "Experts (102,5 % théorique)",
+                    "en": "High Ceiling (102.5% Theory)"
                 },
                 "set1": "Hormone_Punk",
-                "set2": "Branch_Blade_Song",
+                "set2": "Inferno_Metal",
                 "set1Name": "4pc Hormone Punk",
-                "set2Name": "+ 2pc Branch and Blade Song",
+                "set2Name": "+ 2pc Inferno Metal / Branch & Blade",
                 "note": {
-                    "fr": "Une excellente option prisée par les experts d'Evelyn.",
-                    "en": "An excellent choice, highly recommended by the experts at Evelyn."
+                    "fr": "Meilleur plafond théorique, mais le temps de recharge du buff est strict : mal synchronisé avec les fenêtres d'étourdissement, il devient moins bon qu'Électro fugu ou Voix astrale.",
+                    "en": "Highest theoretical ceiling, but its buff cooldown is unforgiving—poor timing around stun windows makes it perform worse than Puffer Electro or Astral Voice."
                 }
             }
         ],
@@ -9784,23 +9815,23 @@
                 "icon": "Ultime.webp"
             },
             {
-                "name": "Basic",
-                "level": "12",
-                "icon": "Attaque_basic.webp"
-            },
-            {
                 "name": "Ex",
-                "level": "11",
+                "level": "10",
                 "icon": "Ex.webp"
             },
             {
+                "name": "Basic",
+                "level": "10",
+                "icon": "Attaque_basic.webp"
+            },
+            {
                 "name": "Assist",
-                "level": "8",
+                "level": "7",
                 "icon": "Assist.webp"
             },
             {
                 "name": "Dodge",
-                "level": "6",
+                "level": "1",
                 "icon": "Esquive.webp"
             }
         ],
@@ -9823,16 +9854,16 @@
                 {
                     "slot": "4",
                     "label": {
-                        "fr": "DGT CRIT %",
-                        "en": "CRIT DMG %"
+                        "fr": "ATQ % > DGT CRIT % (ou Taux CRIT sans arme CRIT)",
+                        "en": "ATK % > CRIT DMG % (or CRIT Rate without CRIT W-Engine)"
                     }
                 }
             ],
             "sub": [
                 {
                     "label": {
-                        "fr": "Taux CRIT (Jusqu'à 75% max)",
-                        "en": "CRIT Rate (Up to 75% max)"
+                        "fr": "Taux CRIT (jusqu'à 75 % sur la fiche)",
+                        "en": "CRIT Rate (until 75% on stat screen)"
                     },
                     "highlight": true
                 },
@@ -9845,15 +9876,8 @@
                 },
                 {
                     "label": {
-                        "fr": "PÉN",
-                        "en": "PEN"
-                    },
-                    "highlight": false
-                },
-                {
-                    "label": {
-                        "fr": "Flat ATQ",
-                        "en": "Flat ATK"
+                        "fr": "PÉN Flat = ATQ Flat",
+                        "en": "Flat PEN = Flat ATK"
                     },
                     "highlight": false
                 }
@@ -9861,32 +9885,60 @@
         },
         "engines": [
             {
-                "tag": "Signature (100 %)",
+                "tag": {
+                    "fr": "Signature (100 % • Fortement conseillé) 👑",
+                    "en": "Signature (100% • Highly Recommended) 👑"
+                },
                 "name": "Heartstring Nocturne",
                 "img": "W-Engine_Heartstring_Nocturne.webp"
             },
             {
-                "tag": "Stat Stick S",
+                "tag": {
+                    "fr": "Alternative S (87,0 %)",
+                    "en": "S-Rank Alt (87.0%)"
+                },
                 "name": "Severed Innocence",
                 "img": "W-Engine_Severed_Innocence.webp"
             },
             {
-                "tag": "Meilleure Option A",
+                "tag": {
+                    "fr": "Alternative S (86,7 %)",
+                    "en": "S-Rank Alt (86.7%)"
+                },
+                "name": "Cordis Germina",
+                "img": "W-Engine_Cordis_Germina.webp"
+            },
+            {
+                "tag": {
+                    "fr": "Alternative S (84,0 % • Stat stick)",
+                    "en": "S-Rank Alt (84.0% • Stat Stick)"
+                },
+                "name": "Riot Suppressor Mark VI",
+                "img": "W-Engine_Riot_Suppressor_Mark_VI.webp"
+            },
+            {
+                "tag": {
+                    "fr": "F2P Craftable R5 (81,6 % • Avec Sunna / Astra)",
+                    "en": "F2P Craftable R5 (81.6% • With Sunna / Astra)"
+                },
                 "name": "Starlight Engine",
                 "img": "Starlight_Engine.webp"
             },
             {
-                "tag": "Alternative A",
-                "name": "Steel Cushion",
-                "img": "W-Engine_Steel_Cushion.webp"
+                "tag": {
+                    "fr": "Alternative A R5 (80,7 % • Événement)",
+                    "en": "A-Rank Alt R5 (80.7% • Event)"
+                },
+                "name": "Marcato Desire",
+                "img": "Marcato_Desire.webp"
             }
         ],
         "teams": [
             {
                 "name": "TEAM 01",
                 "tag": {
-                    "fr": "Premium Meta 👑",
-                    "en": "Premium Meta 👑"
+                    "fr": "Meilleure Équipe (Double Stun) 👑",
+                    "en": "Best Team (Double Stun) 👑"
                 },
                 "members": [
                     {
@@ -9900,17 +9952,17 @@
                         "initial": "D"
                     },
                     {
-                        "img": "Astra.webp",
-                        "color": "#f23c8a",
-                        "initial": "A"
+                        "img": "Ju Fufu.webp",
+                        "color": "#f05432",
+                        "initial": "J"
                     }
                 ]
             },
             {
                 "name": "TEAM 02",
                 "tag": {
-                    "fr": "Synergie Lighter",
-                    "en": "Lighter Synergy"
+                    "fr": "Burst Dialyn (Sunna / Astra / Rina)",
+                    "en": "Dialyn Burst (Sunna / Astra / Rina)"
                 },
                 "members": [
                     {
@@ -9919,22 +9971,46 @@
                         "initial": "E"
                     },
                     {
-                        "img": "Lighter.webp",
-                        "color": "#f05432",
-                        "initial": "L"
+                        "img": "Dialyn.webp",
+                        "color": "#e8a838",
+                        "initial": "D"
                     },
                     {
-                        "img": "Astra.webp",
-                        "color": "#f23c8a",
-                        "initial": "A"
+                        "img": "Sunna.webp",
+                        "color": "#e8a838",
+                        "initial": "S"
                     }
                 ]
             },
             {
                 "name": "TEAM 03",
                 "tag": {
-                    "fr": "Double Feu",
-                    "en": "Dual Fire"
+                    "fr": "Sans Dialyn (Norma / Roxy / Ju Fufu)",
+                    "en": "No Dialyn (Norma / Roxy / Ju Fufu)"
+                },
+                "members": [
+                    {
+                        "img": "Evelyn.webp",
+                        "color": "#f05432",
+                        "initial": "E"
+                    },
+                    {
+                        "img": "Norma.webp",
+                        "color": "#f05432",
+                        "initial": "N"
+                    },
+                    {
+                        "img": "Sunna.webp",
+                        "color": "#e8a838",
+                        "initial": "S"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 04",
+                "tag": {
+                    "fr": "Classique / Débutant (Koleda + Nicole / Rina)",
+                    "en": "Classic / Beginner (Koleda + Nicole / Rina)"
                 },
                 "members": [
                     {
@@ -9948,9 +10024,9 @@
                         "initial": "K"
                     },
                     {
-                        "img": "Lucy.webp",
-                        "color": "#f05432",
-                        "initial": "L"
+                        "img": "Nicole.webp",
+                        "color": "#f23c8a",
+                        "initial": "N"
                     }
                 ]
             }
