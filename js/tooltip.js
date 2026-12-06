@@ -6,6 +6,9 @@
     let currentEngineKey = null;
     let W_ENGINES_DB = null;
     let AGENTS_DB = null;
+    let enginesLoadPromise = null;
+    let agentsLoadPromise = null;
+    let engineOpenToken = 0;
     
     // Dictionnaire local pour traduire Rôle et Attribut
     const ttDict = {
@@ -56,19 +59,25 @@
         } catch (e) {
             try { sessionStorage.removeItem('zzz_engines_db'); } catch (_) {}
         }
-        try {
-            const res = await fetch('js/data/engines.json');
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            if (data && typeof data === 'object' && Object.keys(data).length > 0) {
-                W_ENGINES_DB = data;
-                try { sessionStorage.setItem('zzz_engines_db', JSON.stringify(W_ENGINES_DB)); } catch (e) {}
-            }
-            return W_ENGINES_DB;
-        } catch (error) {
-            console.error("Erreur chargement des moteurs :", error);
-            return null;
-        }
+        if (enginesLoadPromise) return enginesLoadPromise;
+        enginesLoadPromise = fetch('js/data/engines.json')
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            })
+            .then(data => {
+                if (data && typeof data === 'object' && Object.keys(data).length > 0) {
+                    W_ENGINES_DB = data;
+                    try { sessionStorage.setItem('zzz_engines_db', JSON.stringify(W_ENGINES_DB)); } catch (e) {}
+                }
+                return W_ENGINES_DB;
+            })
+            .catch(error => {
+                console.error("Erreur chargement des moteurs :", error);
+                return null;
+            })
+            .finally(() => { enginesLoadPromise = null; });
+        return enginesLoadPromise;
     }
 
     async function getAgentsDB() {
@@ -85,18 +94,22 @@
         } catch (e) {
             try { sessionStorage.removeItem('zzz_agent_db'); } catch (_) {}
         }
-        try {
-            const res = await fetch('js/data/agent_database.json');
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            if (data && typeof data === 'object' && Object.keys(data).length > 0) {
-                AGENTS_DB = data;
-                try { sessionStorage.setItem('zzz_agent_db', JSON.stringify(AGENTS_DB)); } catch (e) {}
-            }
-            return AGENTS_DB;
-        } catch (e) {
-            return null;
-        }
+        if (agentsLoadPromise) return agentsLoadPromise;
+        agentsLoadPromise = fetch('js/data/agent_database.json')
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            })
+            .then(data => {
+                if (data && typeof data === 'object' && Object.keys(data).length > 0) {
+                    AGENTS_DB = data;
+                    try { sessionStorage.setItem('zzz_agent_db', JSON.stringify(AGENTS_DB)); } catch (e) {}
+                }
+                return AGENTS_DB;
+            })
+            .catch(() => null)
+            .finally(() => { agentsLoadPromise = null; });
+        return agentsLoadPromise;
     }
 
     let pendingCardsHTML = '';
@@ -199,17 +212,24 @@
                         return;
                     }
 
-                    const hadHistory = !!window.history.state?.tooltipOpen;
-                    hideTooltip(true);
+                    const prevState = window.history.state || {};
+                    const hadHistory = !!prevState.tooltipOpen;
+                    const nextDepth = isGuideOpen ? (prevState.prevTeammateDepth || 0) + 1 : 0;
+                    const nextAgentModal = isGuideOpen ? (prevState.prevAgentModal ?? true) : true;
+                    hideTooltip(true, true);
                     window.openAgentDetail(targetAgent, false, isGuideOpen);
-                    if (isGuideOpen && hadHistory) {
-                        window.__ignoreNextPopstate = true;
-                        window.addEventListener('popstate', () => {
-                            window.history.replaceState({ agentModal: true }, '', `/agents/${encodeURIComponent(targetAgent)}/`);
-                        }, { once: true });
-                        window.history.back();
+                    if (hadHistory) {
+                        window.history.replaceState(
+                            { agentModal: nextAgentModal, teammateDepth: nextDepth },
+                            '',
+                            `/agents/${encodeURIComponent(targetAgent)}/`
+                        );
                     } else {
-                        window.history.replaceState({ agentModal: true }, '', `/agents/${encodeURIComponent(targetAgent)}/`);
+                        window.history.pushState(
+                            { agentModal: nextAgentModal, teammateDepth: nextDepth },
+                            '',
+                            `/agents/${encodeURIComponent(targetAgent)}/`
+                        );
                     }
                 }
             }
@@ -328,6 +348,7 @@
     }
 
     function hideTooltip(fromPopstate = false, instant = false) {
+        engineOpenToken++;
         if (!tooltipEl || !tooltipEl.classList.contains('visible')) return;
 
         if (instant) {
@@ -457,11 +478,12 @@
         if (currentEngineKey !== engineKey) {
             document.getElementById('tt-name').textContent = data.name[lang] || data.name.en;
             const ttImg = document.getElementById('tt-img');
-const nextSrc = `assets/W-Engine/${data.img.replace('.png', '.webp')}`;
-ttImg.style.opacity = '0';
-ttImg.onload = () => { ttImg.style.opacity = '1'; };
-ttImg.src = nextSrc;
-if (ttImg.complete) ttImg.style.opacity = '1';
+            const nextSrc = `assets/W-Engine/${data.img.replace('.png', '.webp')}`;
+            ttImg.style.opacity = '0';
+            ttImg.onload = () => { ttImg.style.opacity = '1'; };
+            ttImg.onerror = () => { ttImg.style.opacity = '1'; };
+            ttImg.src = nextSrc;
+            if (ttImg.complete && ttImg.naturalWidth > 0) ttImg.style.opacity = '1';
             
             const tagsHtml = `<span class="tt-tag rank-${data.rank}">${rankLabel} ${data.rank}</span>
                               <span class="tt-tag dyn-term" data-term="${data.specialty}">${ttTranslate(data.specialty, lang)}</span>
@@ -498,14 +520,20 @@ if (ttImg.complete) ttImg.style.opacity = '1';
 
     async function showEngineTooltip(engineKey) {
         if (typeof window.hideDiscTooltip === 'function') window.hideDiscTooltip(true);
+        const token = ++engineOpenToken;
         if (!W_ENGINES_DB || !AGENTS_DB) {
             await Promise.all([loadEnginesDB(), getAgentsDB()]);
         }
+        if (token !== engineOpenToken) return;
         const wasVisible = !!(tooltipEl && tooltipEl.classList.contains('visible'));
         const isValid = populateTooltip(engineKey, 0);
         if (isValid) {
             if (!wasVisible && !window.history.state?.tooltipOpen) {
-                window.history.pushState({ tooltipOpen: true }, '', window.location.href);
+                window.history.pushState({
+                    tooltipOpen: true,
+                    prevAgentModal: !!window.history.state?.agentModal,
+                    prevTeammateDepth: window.history.state?.teammateDepth || 0
+                }, '', window.location.href);
             }
             requestAnimationFrame(() => {
                 tooltipEl.classList.add('visible');
@@ -552,19 +580,7 @@ if (ttImg.complete) ttImg.style.opacity = '1';
             }
         });
 
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                if (mutation.target.id === 'agentDetailModal' && !mutation.target.classList.contains('opacity-100')) {
-                    hideTooltip();
-                }
-            });
-        });
-        
-        setTimeout(() => {
-            const modal = document.getElementById('agentDetailModal');
-            if (modal) observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
-        }, 1000);
-    }
+        }
 
     window.addEventListener('DOMContentLoaded', init);
 })();
