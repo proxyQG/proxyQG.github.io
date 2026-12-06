@@ -12522,7 +12522,7 @@
                 "set1Name": "4pc Bunny in Wonderland",
                 "set2Name": "+ 2pc Yunkui Tales",
                 "note": {
-                    "fr": "Son meilleur choix absolu. Le 4-pièces donne un buff d'équipe de 18% DGT très facile à maintenir, et le 2-pièces Yunkui l'aide à atteindre ses cap de PV.",
+                    "fr": "Son meilleur choix absolu. Le 4-pièces donne un buff d'équipe de 18% DGT très facile à maintenir, et le 2-pièces Yunkui l'aide à atteindre son cap de PV.",
                     "en": "Easily best-in-slot. Grants a highly maintainable 18% team DMG buff, while the 2-pc helps meet her steep HP thresholds."
                 }
             },
@@ -12878,12 +12878,18 @@
                 "img": "W-Engine_Flight_of_Fancy.webp"
             },
             {
-                "tag": "F2P Craftable A",
+                "tag": {
+                    "fr": "Alternative BP (A)",
+                    "en": "BP Alternative (A)"
+                },
                 "name": "Electro-Lip Gloss",
                 "img": "W-Engine_Electro-Lip_Gloss.webp"
             },
             {
-                "tag": "Alternative A",
+                "tag": {
+                    "fr": "F2P Craftable (A)",
+                    "en": "F2P Craftable (A)"
+                },
                 "name": "Weeping Gemini",
                 "img": "W-Engine_Weeping_Gemini.webp"
             }
@@ -13396,9 +13402,8 @@
                 "name": "TEAM 01",
                 "tag": {
                     "fr": "Méta 👑",
-                    "en": "Meta👑"
+                    "en": "Meta 👑"
                 },
-                "videoId": "",
                 "members": [
                     {
                         "img": "Promeia.webp",
@@ -13423,7 +13428,6 @@
                     "fr": "Dysfonction Vivian",
                     "en": "Vivian Disorder"
                 },
-                "videoId": "",
                 "members": [
                     {
                         "img": "Promeia.webp",
@@ -13904,7 +13908,7 @@
             {
                 "name": "TEAM 01",
                 "tag": {
-                    "fr": "Ingènieur ailé",
+                    "fr": "Ingénieur ailé",
                     "en": "Winged Engineer"
                 },
                 "videoId": "SiXLw88JeFM",
@@ -13930,7 +13934,7 @@
             {
                 "name": "TEAM 02",
                 "tag": {
-                    "fr": "Ingènieur en G.A.V",
+                    "fr": "Ingénieur en G.A.V",
                     "en": "Engineer on duty"
                 },
                 "videoId": "6_KsOi3d1qo",
@@ -13956,7 +13960,7 @@
                 "name": "TEAM 03",
                 "tag": {
                     "fr": "Rupture",
-                    "en": "Rupture "
+                    "en": "Rupture"
                 },
                 "videoId": "w4Tg4OScQVU",
                 "startTime": 5,
@@ -14149,7 +14153,10 @@
                 "img": "W-Engine_Sol_Exuvia.webp"
             },
             {
-                "tag": "Alternative Nicole S (100.30%)",
+                "tag": {
+                    "fr": "Alternative S • Seed (100,30 %)",
+                    "en": "S-Rank Alt • Seed (100.30%)"
+                },
                 "name": "Cordis Germina",
                 "img": "W-Engine_Cordis_Germina.webp"
             }
@@ -14291,8 +14298,8 @@
                 "set1Name": "4pc Chaos Jazz",
                 "set2Name": "+ 2pc Phaethon's Melody",
                 "note": {
-                    "fr": "Chaos Jazz est un bon choix pour les équipes de Phoenix qui ne comptent pas Remielle Dan dans leurs rangs, car celle-ci bénéficiera de son effet « 2 pièces » et du bonus de dégâts de feu « 4 pièces.",
-                    "en": "Chaos Jazz is a good option for Phoenix's teams without  Remielle Dan, because she will benefit from its 2-Piece effect and the 4-Piece  Fire DMG bonus."
+                    "fr": "Chaos Jazz est un bon choix pour les équipes de Phoenix qui ne comptent pas Remielle Dan dans leurs rangs, car Phoenix bénéficiera de son effet « 2 pièces » et du bonus de dégâts de feu « 4 pièces ».",
+                    "en": "Chaos Jazz is a good option for Phoenix's teams without Remielle Dan, because she will benefit from its 2-Piece effect and the 4-Piece Fire DMG bonus."
                 }
             }
         ],
@@ -14306,7 +14313,7 @@
         "statPriority": {
             "main": [
                 { "slot": "6", "label": { "fr": "Maîtrise d'Anomalie", "en": "Anomaly Mastery" } },
-                { "slot": "5", "label": { "fr": "DGT FEU % M0 > Taux de PEN M2 ", "en": "Fire DMG M0 > PEN Ratio M2" } },
+                { "slot": "5", "label": { "fr": "DGT Feu % M0 > Taux de PÉN M2", "en": "Fire DMG M0 > PEN Ratio M2" } },
                 { "slot": "4", "label": { "fr": "Adresse d'Anomalie > ATQ %", "en": "Anomaly Proficiency > ATK %" } }
             ],
             "sub": [
@@ -14435,8 +14442,8 @@
                 "set1Name": "4pc Dawn's Bloom",
                 "set2Name": "+ 2pc Woodpecker Electro",
                 "note": {
-                    "fr": "Excellente alternative si tu manques de Taux CRIT pour activer le plein potentiel de son passif (+850 ATQ à 100 % Taux CRIT). Les coups critiques de ses Attaques de base et de son Attaque spéciale EX maintiennent facilement le bonus d'ATQ % en combat.",
-                    "en": "Great alternative if you need extra CRIT Rate to max out his passive (+850 combat ATK at 100% CRIT Rate). Critical hits from his Basic Attacks and EX Special easily keep the ATK% buff active."
+                    "fr": "Excellente alternative si tu manques de Taux CRIT pour activer le plein potentiel de son passif (+850 ATQ à 100 % Taux CRIT) grâce aux +8 % de Taux CRIT du 2-pièces.",
+                    "en": "Great alternative if you need extra CRIT Rate to max out his passive (+850 combat ATK at 100% CRIT Rate) thanks to the 2pc +8% CRIT Rate bonus."
                 }
             },
             {
@@ -14557,7 +14564,10 @@
                     "fr": "Impact (Disque 6)",
                     "en": "Impact (Slot 6)"
                 },
-                "value": "Optionnel",
+                "value": {
+                    "fr": "Optionnel",
+                    "en": "Optional"
+                },
                 "note": {
                     "fr": "Idéal uniquement si tu atteins déjà 26 000 PV initiaux sans PV % en 6",
                     "en": "Ideal only if you already reach 26,000 initial HP without HP% on slot 6"
@@ -14568,7 +14578,10 @@
                     "fr": "ATQ / CRIT",
                     "en": "ATK / CRIT"
                 },
-                "value": "Inutiles",
+                "value": {
+                    "fr": "Inutiles",
+                    "en": "Useless"
+                },
                 "note": {
                     "fr": "Robin n'inflige ni dégâts ni confusion notables : ne cherche que des PV % et PV plats",
                     "en": "Robin deals negligible DMG and Daze: focus strictly on HP% and Flat HP"
@@ -15461,7 +15474,7 @@
                 "set2Name": "+ 2pc Woodpecker Electro",
                 "note": {
                     "fr": "Fonctionne le mieux avec Dialyn pour lancer plus d'Ultimes. Augmente le Taux CRIT et les DGT CRIT nécessaires pour optimiser la 'Totalisation'.",
-                    "en": "Synergizes best with Dialyn for frequent Ultimates. Builds CRIT Rate & CRIT DMG needed for 'Tally' optimization."
+                    "en": "Synergizes best with Dialyn for frequent Ultimates. Builds CRIT Rate & CRIT DMG needed for 'Totalize' optimization."
                 }
             },
             {
@@ -15555,8 +15568,8 @@
             },
             {
                 "tag": {
-                    "fr": "Alternative 4★",
-                    "en": "4★ Alternative"
+                    "fr": "Alternative 5★",
+                    "en": "5★ Alternative"
                 },
                 "name": "Severed Innocence",
                 "img": "W-Engine_Severed_Innocence.webp"
