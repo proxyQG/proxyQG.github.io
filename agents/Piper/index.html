@@ -549,7 +549,7 @@
 
             <!-- Favoris Mobile -->
             <div class="pt-4 border-t border-zinc-800 mb-6">
-                <h2 class="text-zinc-400 text-[10px] font-black uppercase tracking-widest mb-3" data-i18n="custom">Personnalisé</h2>
+                <h2 class="text-zinc-400 text-[10px] font-black uppercase tracking-widest mb-3" data-i18n="custom">Outils &amp; Favoris</h2>
                 <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openGachaModal();" class="relative w-full mb-3 py-3 px-4 rounded-xl bg-gradient-to-r from-[#18181c] to-[#121215] border border-[#d7f70c]/50 text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all">
                 <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="14" rx="2.5"/><polyline points="17 2.5 12 6.5 7 2.5"/><circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/></svg>
@@ -959,7 +959,7 @@
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'tierlist/tierlist.js?v=6';
+                    s.src = 'tierlist/tierlist.js?v=7';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); tlPromise = null; reject(err); };
                     document.body.appendChild(s);
