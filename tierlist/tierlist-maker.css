@@ -171,13 +171,26 @@
     color: #fca5a5;
 }
 
+.ztlm-btn.is-armed {
+    background: #d7f70c;
+    border-color: #f4ff8a;
+    color: #050507;
+}
+
 .ztlm-btn.is-danger.is-armed {
     background: #dc2626;
     border-color: #f87171;
     color: #fff;
 }
 
+.ztlm-lbl-mob {
+    display: none;
+}
+
 @media (max-width: 639px) {
+    .ztlm-lbl-mob {
+        display: inline;
+    }
     .ztlm-back-btn span {
         display: none;
     }
@@ -244,11 +257,43 @@
     color: #d7f70c;
 }
 
+/* Espace de travail : empilé sous 1200px, 2 colonnes (Paliers + Réserve sticky) sur grand PC */
+.ztlm-workspace {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.ztlm-board-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+@media (min-width: 1200px) {
+    .ztlm-workspace {
+        grid-template-columns: minmax(0, 1fr) 390px;
+        gap: 16px;
+    }
+    .ztlm-pool-card {
+        position: sticky;
+        top: 0;
+        max-height: calc(100dvh - 104px);
+    }
+    .ztlm-pool-grid {
+        overflow-y: auto;
+        flex: 1;
+        padding-right: 4px;
+    }
+}
+
 /* Paliers éditables */
 .ztlm-rows {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
 }
 
 .ztlm-row {
@@ -390,25 +435,25 @@
 }
 
 .ztlm-row-dropzone {
-    min-height: 98px;
-    padding: 10px;
+    min-height: 82px;
+    padding: 9px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
     gap: 8px;
     align-content: start;
 }
 
 @media (min-width: 640px) {
     .ztlm-row-dropzone {
-        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
         gap: 9px;
-        padding: 12px;
+        padding: 11px;
     }
 }
 
 .ztlm-drop-placeholder {
     grid-column: 1 / -1;
-    min-height: 74px;
+    min-height: 60px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -592,10 +637,21 @@
 }
 
 .ztlm-pool-roles {
-    display: flex;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
-    flex-wrap: wrap;
+    width: 100%;
+}
+
+.ztlm-prole-btn {
+    justify-content: center;
+    padding: 0 5px;
+    font-size: 9px;
+}
+
+.ztlm-prole-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .ztlm-prole-btn {
