@@ -1,0 +1,985 @@
+// tierlist/tierlist-maker.js — Studio Créateur de Tier List isolé (Drag&Drop + Tap + Export PNG + JSON)
+(function () {
+    try {
+        const STORAGE_KEY = 'zzz_proxyqg_custom_tierlist_v1';
+        const COLOR_PALETTE = ['#ff3b5c', '#ff7b1c', '#d7f70c', '#38bdf8', '#a855f7', '#71717a', '#22c55e', '#f43f5e', '#eab308'];
+
+        const I18N = {
+            fr: {
+                back: 'Tier List',
+                defaultTitle: 'MA TIER LIST ZZZ',
+                loadOfficial: 'Modèle ProxyQG',
+                loadOfficialShort: 'Modèle',
+                clearAll: 'Vider',
+                confirmClear: 'Confirmer ?',
+                copyJson: 'JSON',
+                exportPng: 'Image PNG',
+                exportPngShort: 'PNG',
+                exporting: 'Export...',
+                hint: '<strong>PC :</strong> Glissez-déposez ou cliquez • <strong>Mobile :</strong> Touchez un agent puis son palier (sauvegarde auto).',
+                emptyRow: 'Déposez un agent ici ou touchez ce palier',
+                addTier: '+ Ajouter un palier',
+                poolTitle: 'Réserve d’Agents',
+                poolLeft: 'non classés',
+                poolAllPlaced: 'Tous les agents sont classés !',
+                searchPool: 'Filtrer la réserve...',
+                allRoles: 'Tous',
+                sendPool: 'Réserve',
+                toastLoaded: 'Modèle ProxyQG chargé ✓',
+                toastCleared: 'Tier List vidée',
+                toastPngOk: 'Image PNG téléchargée ✓',
+                toastPngErr: 'Export PNG bloqué en mode fichier local (fonctionne en ligne).',
+                toastJsonOk: 'JSON copié dans le presse-papiers ✓',
+                toastEmptyExport: 'Placez au moins un agent avant d’exporter.'
+            },
+            en: {
+                back: 'Tier List',
+                defaultTitle: 'MY ZZZ TIER LIST',
+                loadOfficial: 'ProxyQG Preset',
+                loadOfficialShort: 'Preset',
+                clearAll: 'Clear',
+                confirmClear: 'Confirm?',
+                copyJson: 'JSON',
+                exportPng: 'Save PNG',
+                exportPngShort: 'PNG',
+                exporting: 'Exporting...',
+                hint: '<strong>PC:</strong> Drag & drop or click • <strong>Mobile:</strong> Tap an agent then tap a tier (auto-saved).',
+                emptyRow: 'Drop an agent here or tap this tier',
+                addTier: '+ Add Tier',
+                poolTitle: 'Unranked Pool',
+                poolLeft: 'remaining',
+                poolAllPlaced: 'All agents have been ranked!',
+                searchPool: 'Filter pool...',
+                allRoles: 'All',
+                sendPool: 'Pool',
+                toastLoaded: 'ProxyQG preset loaded ✓',
+                toastCleared: 'Tier List cleared',
+                toastPngOk: 'PNG image downloaded ✓',
+                toastPngErr: 'PNG export blocked on local file:// (works online).',
+                toastJsonOk: 'JSON copied to clipboard ✓',
+                toastEmptyExport: 'Place at least one agent before exporting.'
+            }
+        };
+
+        let rootEl = null;
+        let state = null;
+        let selectedAgent = null;
+        let draggingAgent = null;
+        let poolSearch = '';
+        let poolRole = 'all';
+        let clearArmed = false;
+        let clearTimer = null;
+        let toastTimer = null;
+        let shellLang = null;
+
+        function B() {
+            return window.ZZZTierListBridge;
+        }
+
+        function getLang() {
+            return B()?.getLang?.() || 'fr';
+        }
+
+        function T() {
+            return I18N[getLang()] || I18N.fr;
+        }
+
+        function esc(s) {
+            return B()?.escapeHtml ? B().escapeHtml(s) : String(s || '');
+        }
+
+        function defaultTiers() {
+            const defs = B()?.getTierDefs?.() || [];
+            if (defs.length > 0) {
+                return defs.map((d, i) => ({ id: `t_${i}`, label: d.code, color: d.color, items: [] }));
+            }
+            return [
+                { id: 't_0', label: 'APEX', color: '#ff3b5c', items: [] },
+                { id: 't_1', label: 'S+',   color: '#ff7b1c', items: [] },
+                { id: 't_2', label: 'S',    color: '#d7f70c', items: [] },
+                { id: 't_3', label: 'A',    color: '#38bdf8', items: [] },
+                { id: 't_4', label: 'B',    color: '#a855f7', items: [] },
+                { id: 't_5', label: 'C',    color: '#71717a', items: [] }
+            ];
+        }
+
+        function loadSavedState() {
+            const validNames = new Set((B()?.getEntries?.() || []).map(e => e.name));
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.tiers) && parsed.tiers.length > 0) {
+                        const seen = new Set();
+                        const tiers = parsed.tiers.map((tr, i) => ({
+                            id: String(tr.id || `t_${i}`),
+                            label: String(tr.label || `T${i + 1}`).slice(0, 14),
+                            color: /^#[0-9a-f]{6}$/i.test(tr.color) ? tr.color : COLOR_PALETTE[i % COLOR_PALETTE.length],
+                            items: Array.isArray(tr.items)
+                                ? tr.items.filter(n => validNames.has(n) && !seen.has(n) && (seen.add(n), true))
+                                : []
+                        }));
+                        return { title: String(parsed.title || '').slice(0, 42), tiers };
+                    }
+                }
+            } catch (e) {}
+            return { title: '', tiers: defaultTiers() };
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('ztlm-toast');
+            if (!el || !msg) return;
+            el.textContent = msg;
+            el.classList.add('visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('visible'), 2300);
+        }
+
+        function getAgentLocation(name) {
+            for (const tr of state.tiers) {
+                const idx = tr.items.indexOf(name);
+                if (idx !== -1) return { tierId: tr.id, index: idx };
+            }
+            return { tierId: '__pool__', index: -1 };
+        }
+
+        function moveAgent(agentName, targetTierId, beforeAgentName = null) {
+            if (!agentName) return;
+            if (beforeAgentName && beforeAgentName === agentName) return;
+
+            state.tiers.forEach(tr => {
+                const i = tr.items.indexOf(agentName);
+                if (i !== -1) tr.items.splice(i, 1);
+            });
+
+            if (targetTierId !== '__pool__') {
+                const target = state.tiers.find(tr => tr.id === targetTierId);
+                if (target) {
+                    if (beforeAgentName) {
+                        const pos = target.items.indexOf(beforeAgentName);
+                        if (pos !== -1) target.items.splice(pos, 0, agentName);
+                        else target.items.push(agentName);
+                    } else {
+                        target.items.push(agentName);
+                    }
+                }
+            }
+            persistState();
+            renderDynamic();
+        }
+
+        function shiftSelectedInTier(delta) {
+            if (!selectedAgent) return;
+            const loc = getAgentLocation(selectedAgent);
+            if (loc.tierId === '__pool__') return;
+            const tr = state.tiers.find(t => t.id === loc.tierId);
+            if (!tr) return;
+            const nextIdx = loc.index + delta;
+            if (nextIdx < 0 || nextIdx >= tr.items.length) return;
+            tr.items.splice(loc.index, 1);
+            tr.items.splice(nextIdx, 0, selectedAgent);
+            persistState();
+            renderDynamic();
+        }
+
+        function loadOfficialPreset() {
+            const entries = B()?.getEntries?.() || [];
+            const tiers = defaultTiers();
+            const byCode = new Map(tiers.map(t => [t.label.toUpperCase(), t]));
+            entries.forEach(e => {
+                const dest = byCode.get(String(e.tier || 'C').toUpperCase()) || tiers[tiers.length - 1];
+                dest.items.push(e.name);
+            });
+            state.tiers = tiers;
+            selectedAgent = null;
+            persistState();
+            renderDynamic();
+            showToast(T().toastLoaded);
+        }
+
+        function renderShell(force = false) {
+            const lang = getLang();
+            if (!rootEl) {
+                rootEl = document.createElement('div');
+                rootEl.id = 'ztlm-root';
+                rootEl.setAttribute('role', 'dialog');
+                rootEl.setAttribute('aria-modal', 'true');
+                document.body.appendChild(rootEl);
+            }
+            if (!force && shellLang === lang && document.getElementById('ztlm-rows-slot')) {
+                const ti = document.getElementById('ztlm-title-inp');
+                if (ti) ti.value = state.title || T().defaultTitle;
+                return;
+            }
+            shellLang = lang;
+            const t = T();
+            const roles = B()?.getRoleDefs?.() || [];
+
+            rootEl.innerHTML = `
+                <header class="ztlm-topbar">
+                    <div class="ztlm-top-left">
+                        <button type="button" class="ztlm-back-btn" id="ztlm-close-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+                            <span>${t.back}</span>
+                        </button>
+                        <input type="text" id="ztlm-title-inp" class="ztlm-title-input" maxlength="42" value="${esc(state.title || t.defaultTitle)}" aria-label="Tier List Title">
+                    </div>
+                    <div class="ztlm-top-actions">
+                        <button type="button" class="ztlm-btn" id="ztlm-btn-preset" title="${esc(t.loadOfficial)}">
+                            <span class="ztlm-lbl-desk">${t.loadOfficial}</span>
+                            <span class="ztlm-lbl-mob" style="display:none;">${t.loadOfficialShort}</span>
+                        </button>
+                        <button type="button" class="ztlm-btn is-danger" id="ztlm-btn-clear">${t.clearAll}</button>
+                        <button type="button" class="ztlm-btn" id="ztlm-btn-json">${t.copyJson}</button>
+                        <button type="button" class="ztlm-btn is-primary" id="ztlm-btn-png">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>${t.exportPngShort}</span>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="ztlm-body custom-scrollbar" id="ztlm-body-scroll">
+                    <div class="ztlm-container">
+                        <div class="ztlm-hint-bar">
+                            <span>${t.hint}</span>
+                        </div>
+
+                        <div class="ztlm-rows" id="ztlm-rows-slot"></div>
+
+                        <button type="button" class="ztlm-add-tier-btn" id="ztlm-add-tier">${t.addTier}</button>
+
+                        <section class="ztlm-pool-card" id="ztlm-pool-drop">
+                            <div class="ztlm-pool-head">
+                                <span class="ztlm-pool-title">
+                                    <span>${t.poolTitle}</span>
+                                    <span class="ztlm-pool-badge" id="ztlm-pool-count">0</span>
+                                </span>
+                            </div>
+                            <div class="ztlm-pool-filters">
+                                <input type="text" id="ztlm-pool-search" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
+                                <div class="ztlm-pool-roles" id="ztlm-pool-roles">
+                                    <button type="button" class="ztlm-prole-btn ${poolRole === 'all' ? 'active' : ''}" data-mrole="all">${t.allRoles}</button>
+                                    ${roles.map(r => `
+                                        <button type="button" class="ztlm-prole-btn ${poolRole === r.id ? 'active' : ''}" data-mrole="${r.id}">
+                                            <img src="${r.icon}" alt="">
+                                            <span>${lang === 'en' ? r.en : r.fr}</span>
+                                        </button>`).join('')}
+                                </div>
+                            </div>
+                            <div class="ztlm-pool-grid" id="ztlm-pool-grid"></div>
+                        </section>
+                    </div>
+                </div>
+
+                <div class="ztlm-quickbar" id="ztlm-quickbar"></div>
+                <div class="ztlm-toast" id="ztlm-toast"></div>
+            `;
+
+            // Affichage court sur mobile pour le bouton Modèle
+            const mobSpan = rootEl.querySelector('.ztlm-lbl-mob');
+            if (mobSpan && window.innerWidth < 640) mobSpan.style.display = 'inline';
+
+            bindShellEvents();
+        }
+
+        function bindShellEvents() {
+            document.getElementById('ztlm-close-btn')?.addEventListener('click', () => closeMaker(false));
+
+            document.getElementById('ztlm-title-inp')?.addEventListener('input', (e) => {
+                state.title = e.target.value.slice(0, 42);
+                persistState();
+            });
+
+            document.getElementById('ztlm-btn-preset')?.addEventListener('click', loadOfficialPreset);
+
+            document.getElementById('ztlm-btn-clear')?.addEventListener('click', (e) => {
+                const btn = e.currentTarget;
+                if (!clearArmed) {
+                    clearArmed = true;
+                    btn.classList.add('is-armed');
+                    btn.textContent = T().confirmClear;
+                    clearTimeout(clearTimer);
+                    clearTimer = setTimeout(() => {
+                        clearArmed = false;
+                        btn.classList.remove('is-armed');
+                        btn.textContent = T().clearAll;
+                    }, 2600);
+                    return;
+                }
+                clearArmed = false;
+                clearTimeout(clearTimer);
+                btn.classList.remove('is-armed');
+                btn.textContent = T().clearAll;
+                state.tiers.forEach(tr => { tr.items = []; });
+                selectedAgent = null;
+                persistState();
+                renderDynamic();
+                showToast(T().toastCleared);
+            });
+
+            document.getElementById('ztlm-btn-json')?.addEventListener('click', copyAsProxyQGJson);
+            document.getElementById('ztlm-btn-png')?.addEventListener('click', exportAsPNG);
+
+            document.getElementById('ztlm-add-tier')?.addEventListener('click', () => {
+                if (state.tiers.length >= 10) return;
+                const idx = state.tiers.length;
+                state.tiers.push({
+                    id: 't_' + Date.now().toString(36),
+                    label: `T${idx + 1}`,
+                    color: COLOR_PALETTE[idx % COLOR_PALETTE.length],
+                    items: []
+                });
+                persistState();
+                renderDynamic();
+            });
+
+            document.getElementById('ztlm-pool-search')?.addEventListener('input', (e) => {
+                poolSearch = e.target.value;
+                renderPoolOnly();
+            });
+
+            rootEl.querySelectorAll('[data-mrole]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    poolRole = btn.getAttribute('data-mrole');
+                    rootEl.querySelectorAll('[data-mrole]').forEach(b => b.classList.toggle('active', b === btn));
+                    renderPoolOnly();
+                });
+            });
+
+            // Dropzone sur la réserve pour retirer un agent d'un palier par drag & drop
+            const poolBox = document.getElementById('ztlm-pool-drop');
+            poolBox?.addEventListener('dragover', (e) => {
+                if (!draggingAgent) return;
+                e.preventDefault();
+                poolBox.classList.add('is-drag-over');
+            });
+            poolBox?.addEventListener('dragleave', (e) => {
+                if (!poolBox.contains(e.relatedTarget)) poolBox.classList.remove('is-drag-over');
+            });
+            poolBox?.addEventListener('drop', (e) => {
+                e.preventDefault();
+                poolBox.classList.remove('is-drag-over');
+                const ag = draggingAgent || e.dataTransfer?.getData('text/plain');
+                draggingAgent = null;
+                if (ag) moveAgent(ag, '__pool__');
+            });
+        }
+
+        function cardHTML(entry, lang) {
+            const elMeta = B()?.getElemMeta?.()?.[entry.element] || { color: '#71717a' };
+            const name = B()?.displayName?.(entry.name, lang) || entry.name;
+            const isSel = selectedAgent === entry.name;
+            return `
+                <button type="button" class="ztlm-card ${isSel ? 'is-selected' : ''}" draggable="true"
+                        data-m-agent="${esc(entry.name)}" style="--el-col:${elMeta.color};" title="${esc(name)}">
+                    <img src="assets/Agents/${encodeURIComponent(entry.name)}.webp" loading="lazy" decoding="async" alt="${esc(name)}">
+                    <span class="ztlm-card-grad"></span>
+                    <span class="ztlm-card-name">${esc(name)}</span>
+                </button>`;
+        }
+
+        function renderDynamic() {
+            renderRowsOnly();
+            renderPoolOnly();
+            renderQuickBar();
+        }
+
+        function renderRowsOnly() {
+            const slot = document.getElementById('ztlm-rows-slot');
+            if (!slot) return;
+            const lang = getLang();
+            const t = T();
+            const entriesMap = new Map((B()?.getEntries?.() || []).map(e => [e.name, e]));
+
+            slot.innerHTML = state.tiers.map((tr, idx) => `
+                <div class="ztlm-row ${selectedAgent ? 'is-tap-target' : ''}" data-mtier="${esc(tr.id)}" style="--tier-col:${tr.color};">
+                    <div class="ztlm-row-head">
+                        <input type="text" class="ztlm-tier-label-input" data-mtier-lbl="${esc(tr.id)}" maxlength="14" value="${esc(tr.label)}" aria-label="Tier name">
+                        <div class="ztlm-row-tools">
+                            <input type="color" class="ztlm-color-pick" data-mtier-col="${esc(tr.id)}" value="${tr.color}" title="Couleur">
+                            <button type="button" class="ztlm-mini-btn" data-mtier-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="↑">↑</button>
+                            <button type="button" class="ztlm-mini-btn" data-mtier-down="${idx}" ${idx === state.tiers.length - 1 ? 'disabled' : ''} title="↓">↓</button>
+                            <button type="button" class="ztlm-mini-btn is-del" data-mtier-del="${esc(tr.id)}" ${state.tiers.length <= 2 ? 'disabled' : ''} title="✕">✕</button>
+                        </div>
+                    </div>
+                    <div class="ztlm-row-dropzone" data-mdrop="${esc(tr.id)}">
+                        ${tr.items.length > 0
+                            ? tr.items.map(name => {
+                                const entry = entriesMap.get(name);
+                                return entry ? cardHTML(entry, lang) : '';
+                            }).join('')
+                            : `<div class="ztlm-drop-placeholder">${t.emptyRow}</div>`}
+                    </div>
+                </div>`).join('');
+
+            // Édition label / couleur / ordre / suppression palier
+            slot.querySelectorAll('[data-mtier-lbl]').forEach(inp => {
+                inp.addEventListener('click', (e) => e.stopPropagation());
+                inp.addEventListener('input', (e) => {
+                    const tr = state.tiers.find(x => x.id === inp.getAttribute('data-mtier-lbl'));
+                    if (tr) {
+                        tr.label = e.target.value.slice(0, 14) || 'T';
+                        persistState();
+                        renderQuickBar();
+                    }
+                });
+            });
+
+            slot.querySelectorAll('[data-mtier-col]').forEach(inp => {
+                inp.addEventListener('click', (e) => e.stopPropagation());
+                inp.addEventListener('input', (e) => {
+                    const id = inp.getAttribute('data-mtier-col');
+                    const tr = state.tiers.find(x => x.id === id);
+                    if (tr) {
+                        tr.color = e.target.value;
+                        inp.closest('.ztlm-row')?.style.setProperty('--tier-col', tr.color);
+                        persistState();
+                        renderQuickBar();
+                    }
+                });
+            });
+
+            slot.querySelectorAll('[data-mtier-up]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const i = parseInt(btn.getAttribute('data-mtier-up'), 10);
+                    if (i > 0) {
+                        [state.tiers[i - 1], state.tiers[i]] = [state.tiers[i], state.tiers[i - 1]];
+                        persistState();
+                        renderDynamic();
+                    }
+                });
+            });
+
+            slot.querySelectorAll('[data-mtier-down]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const i = parseInt(btn.getAttribute('data-mtier-down'), 10);
+                    if (i < state.tiers.length - 1) {
+                        [state.tiers[i + 1], state.tiers[i]] = [state.tiers[i], state.tiers[i + 1]];
+                        persistState();
+                        renderDynamic();
+                    }
+                });
+            });
+
+            slot.querySelectorAll('[data-mtier-del]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (state.tiers.length <= 2) return;
+                    const id = btn.getAttribute('data-mtier-del');
+                    state.tiers = state.tiers.filter(x => x.id !== id);
+                    persistState();
+                    renderDynamic();
+                });
+            });
+
+            // Dropzone & tap-to-place sur chaque ligne de palier
+            slot.querySelectorAll('[data-mdrop]').forEach(dz => {
+                const tierId = dz.getAttribute('data-mdrop');
+                const rowEl = dz.closest('.ztlm-row');
+
+                dz.addEventListener('click', (e) => {
+                    if (e.target.closest('.ztlm-card')) return;
+                    if (selectedAgent) {
+                        const ag = selectedAgent;
+                        selectedAgent = null;
+                        moveAgent(ag, tierId);
+                    }
+                });
+
+                dz.addEventListener('dragover', (e) => {
+                    if (!draggingAgent) return;
+                    e.preventDefault();
+                    rowEl?.classList.add('is-drag-over');
+                });
+
+                dz.addEventListener('dragleave', (e) => {
+                    if (!dz.contains(e.relatedTarget)) rowEl?.classList.remove('is-drag-over');
+                });
+
+                dz.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    rowEl?.classList.remove('is-drag-over');
+                    const ag = draggingAgent || e.dataTransfer?.getData('text/plain');
+                    draggingAgent = null;
+                    const targetCard = e.target.closest('.ztlm-card');
+                    const beforeName = targetCard ? targetCard.getAttribute('data-m-agent') : null;
+                    if (ag) moveAgent(ag, tierId, beforeName);
+                });
+            });
+
+            bindCards(slot, true);
+        }
+
+        function renderPoolOnly() {
+            const grid = document.getElementById('ztlm-pool-grid');
+            const cntEl = document.getElementById('ztlm-pool-count');
+            if (!grid) return;
+
+            const lang = getLang();
+            const t = T();
+            const placed = new Set(state.tiers.flatMap(tr => tr.items));
+            const allEntries = B()?.getEntries?.() || [];
+            const unranked = allEntries.filter(e => !placed.has(e.name));
+
+            if (cntEl) cntEl.textContent = `${unranked.length} ${t.poolLeft}`;
+
+            const q = B()?.norm ? B().norm(poolSearch.trim()) : poolSearch.trim().toLowerCase();
+            const visible = unranked.filter(e => {
+                if (poolRole !== 'all' && e.role !== poolRole) return false;
+                if (q) {
+                    const nm = B()?.norm(B()?.displayName(e.name, lang) || e.name) || '';
+                    if (!nm.includes(q) && !e.name.toLowerCase().includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (unranked.length === 0) {
+                grid.innerHTML = `<div class="ztlm-pool-done">${t.poolAllPlaced}</div>`;
+                return;
+            }
+            if (visible.length === 0) {
+                grid.innerHTML = `<div class="ztlm-drop-placeholder" style="min-height:54px;">—</div>`;
+                return;
+            }
+
+            grid.innerHTML = visible.map(e => cardHTML(e, lang)).join('');
+            bindCards(grid, false);
+        }
+
+        function bindCards(container, insideTier) {
+            container.querySelectorAll('.ztlm-card').forEach(card => {
+                const name = card.getAttribute('data-m-agent');
+
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (selectedAgent === name) {
+                        selectedAgent = null;
+                    } else if (selectedAgent && insideTier) {
+                        // Si un agent est déjà sélectionné et qu'on clique une carte dans un palier, on insère devant elle
+                        const dz = card.closest('[data-mdrop]');
+                        const targetTierId = dz?.getAttribute('data-mdrop');
+                        const ag = selectedAgent;
+                        selectedAgent = null;
+                        if (targetTierId) {
+                            moveAgent(ag, targetTierId, name);
+                            return;
+                        }
+                    } else {
+                        selectedAgent = name;
+                    }
+                    renderDynamic();
+                });
+
+                card.addEventListener('dragstart', (e) => {
+                    draggingAgent = name;
+                    selectedAgent = null;
+                    card.classList.add('is-dragging');
+                    try { e.dataTransfer.setData('text/plain', name); } catch (_) {}
+                });
+
+                card.addEventListener('dragend', () => {
+                    draggingAgent = null;
+                    card.classList.remove('is-dragging');
+                    rootEl?.querySelectorAll('.is-drag-over, .is-drop-before').forEach(x => {
+                        x.classList.remove('is-drag-over', 'is-drop-before');
+                    });
+                });
+
+                if (insideTier) {
+                    card.addEventListener('dragover', (e) => {
+                        if (!draggingAgent || draggingAgent === name) return;
+                        e.preventDefault();
+                        card.classList.add('is-drop-before');
+                    });
+                    card.addEventListener('dragleave', () => {
+                        card.classList.remove('is-drop-before');
+                    });
+                }
+            });
+        }
+
+        function renderQuickBar() {
+            const bar = document.getElementById('ztlm-quickbar');
+            if (!bar) return;
+            if (!selectedAgent) {
+                bar.classList.remove('active');
+                return;
+            }
+            const lang = getLang();
+            const t = T();
+            const disp = B()?.displayName?.(selectedAgent, lang) || selectedAgent;
+            const loc = getAgentLocation(selectedAgent);
+
+            bar.innerHTML = `
+                <div class="ztlm-qb-who">
+                    <img src="assets/Agents/${encodeURIComponent(selectedAgent)}.webp" alt="">
+                    <span>${esc(disp)}</span>
+                </div>
+                <div class="ztlm-qb-tiers">
+                    ${state.tiers.map(tr => `
+                        <button type="button" class="ztlm-qb-tbtn" data-qb-tier="${esc(tr.id)}" style="--tier-col:${tr.color};">
+                            ${esc(tr.label)}
+                        </button>`).join('')}
+                    ${loc.tierId !== '__pool__' ? `
+                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="-1" title="←">←</button>
+                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="1" title="→">→</button>
+                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-tier="__pool__">${t.sendPool}</button>
+                    ` : ''}
+                </div>
+                <button type="button" class="ztlm-qb-close" id="ztlm-qb-close" aria-label="Close">✕</button>
+            `;
+
+            bar.classList.add('active');
+
+            bar.querySelectorAll('[data-qb-tier]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tid = btn.getAttribute('data-qb-tier');
+                    const ag = selectedAgent;
+                    selectedAgent = null;
+                    moveAgent(ag, tid);
+                });
+            });
+
+            bar.querySelectorAll('[data-qb-shift]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    shiftSelectedInTier(parseInt(btn.getAttribute('data-qb-shift'), 10));
+                });
+            });
+
+            document.getElementById('ztlm-qb-close')?.addEventListener('click', () => {
+                selectedAgent = null;
+                renderDynamic();
+            });
+        }
+
+        function copyAsProxyQGJson() {
+            const rankings = {};
+            state.tiers.forEach(tr => {
+                tr.items.forEach(name => {
+                    rankings[name] = tr.label;
+                });
+            });
+            if (Object.keys(rankings).length === 0) {
+                showToast(T().toastEmptyExport);
+                return;
+            }
+            const payload = JSON.stringify({
+                meta: { patch: B()?.getMeta?.()?.patch || '3.4 • P1', updated: new Date().toISOString().slice(0, 10) },
+                rankings
+            }, null, 2);
+
+            const onOk = () => showToast(T().toastJsonOk);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(payload).then(onOk).catch(() => fallbackCopy(payload, onOk));
+            } else {
+                fallbackCopy(payload, onOk);
+            }
+        }
+
+        function fallbackCopy(txt, cb) {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); cb(); } catch (e) {}
+            ta.remove();
+        }
+
+        // Export PNG HD 100% natif (Canvas 2D, sans librairie externe)
+        function roundedRectPath(ctx, x, y, w, h, r) {
+            const rad = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.lineTo(x + w - rad, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+            ctx.lineTo(x + w, y + h - rad);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            ctx.lineTo(x + rad, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+            ctx.lineTo(x, y + rad);
+            ctx.quadraticCurveTo(x, y, x + rad, y);
+            ctx.closePath();
+        }
+
+        function loadImageSafe(src) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const timer = setTimeout(() => resolve(null), 5000);
+                img.onload = () => { clearTimeout(timer); resolve(img); };
+                img.onerror = () => { clearTimeout(timer); resolve(null); };
+                img.src = src;
+            });
+        }
+
+        async function exportAsPNG() {
+            const activeTiers = state.tiers.filter(tr => tr.items.length > 0);
+            if (activeTiers.length === 0) {
+                showToast(T().toastEmptyExport);
+                return;
+            }
+            const btn = document.getElementById('ztlm-btn-png');
+            if (btn) btn.disabled = true;
+
+            try {
+                const lang = getLang();
+                const W = 1520;
+                const PAD = 28;
+                const MONO_W = 190;
+                const CARD_W = 114;
+                const CARD_H = 122;
+                const GAP = 10;
+                const ROW_PAD = 14;
+                const PER_ROW = Math.floor((W - PAD * 2 - MONO_W - ROW_PAD * 2 + GAP) / (CARD_W + GAP));
+
+                const rowMetrics = activeTiers.map(tr => {
+                    const lines = Math.max(1, Math.ceil(tr.items.length / PER_ROW));
+                    const h = Math.max(150, ROW_PAD * 2 + lines * CARD_H + (lines - 1) * GAP);
+                    return { tier: tr, h };
+                });
+
+                const HEAD_H = 88;
+                const FOOT_H = 44;
+                const totalH = HEAD_H + rowMetrics.reduce((a, r) => a + r.h + 14, 0) + FOOT_H;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = W;
+                canvas.height = totalH;
+                const ctx = canvas.getContext('2d');
+
+                // Fond sombre ZZZ
+                const bgGrad = ctx.createLinearGradient(0, 0, W, totalH);
+                bgGrad.addColorStop(0, '#0b0c12');
+                bgGrad.addColorStop(1, '#060609');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, W, totalH);
+
+                // En-tête
+                ctx.save();
+                ctx.translate(PAD + 8, 24);
+                ctx.transform(1, 0, -0.24, 1, 0, 0);
+                ctx.fillStyle = '#d7f70c';
+                ctx.fillRect(0, 0, 74, 34);
+                ctx.restore();
+
+                ctx.fillStyle = '#050507';
+                ctx.font = 'italic 900 20px Montserrat, sans-serif';
+                ctx.fillText('ZZZ', PAD + 22, 48);
+
+                const titleTxt = (state.title || T().defaultTitle).toUpperCase();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'italic 900 28px Montserrat, sans-serif';
+                ctx.fillText(titleTxt, PAD + 98, 50);
+
+                const patchLabel = `PATCH ${B()?.getMeta?.()?.patch || '3.4 • P1'}  •  PROXYQG.GITHUB.IO`;
+                ctx.fillStyle = '#a1a1aa';
+                ctx.font = '800 13px monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(patchLabel, W - PAD, 46);
+                ctx.textAlign = 'left';
+
+                // Chargement parallèle des portraits nécessaires
+                const uniqueNames = [...new Set(activeTiers.flatMap(tr => tr.items))];
+                const loadedPairs = await Promise.all(
+                    uniqueNames.map(async n => [n, await loadImageSafe(`assets/Agents/${encodeURIComponent(n)}.webp`)])
+                );
+                const imgMap = new Map(loadedPairs);
+
+                let y = HEAD_H;
+                for (const rm of rowMetrics) {
+                    const tr = rm.tier;
+                    const rowH = rm.h;
+
+                    // Boîte du palier
+                    ctx.save();
+                    roundedRectPath(ctx, PAD, y, W - PAD * 2, rowH, 16);
+                    ctx.fillStyle = '#11121b';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = tr.color + '66';
+                    ctx.stroke();
+                    ctx.clip();
+
+                    // Fond monolithe gauche
+                    const mGrad = ctx.createLinearGradient(PAD, y, PAD + MONO_W, y + rowH);
+                    mGrad.addColorStop(0, tr.color + '38');
+                    mGrad.addColorStop(1, '#0a0b10');
+                    ctx.fillStyle = mGrad;
+                    ctx.fillRect(PAD, y, MONO_W, rowH);
+
+                    // Barre néon gauche
+                    ctx.fillStyle = tr.color;
+                    ctx.fillRect(PAD, y, 5, rowH);
+
+                    // Séparateur monolithe
+                    ctx.fillStyle = tr.color + '44';
+                    ctx.fillRect(PAD + MONO_W, y, 1, rowH);
+
+                    // Libellé du palier
+                    ctx.fillStyle = tr.color;
+                    ctx.font = 'italic 900 32px Montserrat, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(tr.label.toUpperCase(), PAD + MONO_W / 2, y + rowH / 2 - 10, MONO_W - 24);
+
+                    ctx.fillStyle = '#a1a1aa';
+                    ctx.font = '800 12px monospace';
+                    ctx.fillText(`${tr.items.length}`, PAD + MONO_W / 2, y + rowH / 2 + 22);
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'alphabetic';
+
+                    // Cartes agents
+                    const startX = PAD + MONO_W + ROW_PAD;
+                    const startY = y + ROW_PAD;
+                    tr.items.forEach((name, idx) => {
+                        const col = idx % PER_ROW;
+                        const row = Math.floor(idx / PER_ROW);
+                        const cx = startX + col * (CARD_W + GAP);
+                        const cy = startY + row * (CARD_H + GAP);
+                        const img = imgMap.get(name);
+
+                        ctx.save();
+                        roundedRectPath(ctx, cx, cy, CARD_W, CARD_H, 11);
+                        ctx.fillStyle = '#181924';
+                        ctx.fill();
+                        ctx.clip();
+
+                        if (img) {
+                            const iw = img.naturalWidth || img.width;
+                            const ih = img.naturalHeight || img.height;
+                            const sc = Math.max(CARD_W / iw, CARD_H / ih);
+                            const sw = CARD_W / sc;
+                            const sh = CARD_H / sc;
+                            ctx.drawImage(img, (iw - sw) / 2, 0, sw, sh, cx, cy, CARD_W, CARD_H);
+                        }
+
+                        const vGrad = ctx.createLinearGradient(0, cy + CARD_H * 0.55, 0, cy + CARD_H);
+                        vGrad.addColorStop(0, 'rgba(6,7,11,0)');
+                        vGrad.addColorStop(1, 'rgba(6,7,11,0.95)');
+                        ctx.fillStyle = vGrad;
+                        ctx.fillRect(cx, cy, CARD_W, CARD_H);
+
+                        const disp = (B()?.displayName?.(name, lang) || name).toUpperCase();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'italic 900 10.5px Montserrat, sans-serif';
+                        ctx.fillText(disp, cx + 6, cy + CARD_H - 7, CARD_W - 12);
+                        ctx.restore();
+
+                        roundedRectPath(ctx, cx, cy, CARD_W, CARD_H, 11);
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeStyle = '#343648';
+                        ctx.stroke();
+                    });
+
+                    ctx.restore();
+                    y += rowH + 14;
+                }
+
+                // Pied de page
+                ctx.fillStyle = '#52525b';
+                ctx.font = '700 12px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Généré sur ProxyQG — proxyqg.github.io', W / 2, totalH - 18);
+
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        showToast(T().toastPngErr);
+                        return;
+                    }
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `ProxyQG_TierList_${new Date().toISOString().slice(0, 10)}.png`;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                    showToast(T().toastPngOk);
+                }, 'image/png');
+            } catch (e) {
+                showToast(T().toastPngErr);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function openMaker() {
+            state = loadSavedState();
+            selectedAgent = null;
+            renderShell(false);
+            renderDynamic();
+            if (!window.history.state?.tierListMaker) {
+                try { window.history.pushState({ tierListOpen: true, tierListMaker: true }, '', window.location.href); } catch (e) {}
+            }
+            rootEl.classList.add('visible');
+        }
+
+        function closeMaker(fromPop = false) {
+            if (!rootEl || !rootEl.classList.contains('visible')) return;
+            selectedAgent = null;
+            renderQuickBar();
+            rootEl.classList.remove('visible');
+            if (!fromPop && window.history.state?.tierListMaker) {
+                try { window.history.back(); } catch (e) {}
+            }
+        }
+
+        // Raccourcis clavier internes au Studio (1-9, flèches, Suppr)
+        document.addEventListener('keydown', (e) => {
+            if (!rootEl || !rootEl.classList.contains('visible')) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+            if (!selectedAgent) return;
+
+            if (/^[1-9]$/.test(e.key)) {
+                const idx = parseInt(e.key, 10) - 1;
+                if (state.tiers[idx]) {
+                    e.preventDefault();
+                    const ag = selectedAgent;
+                    selectedAgent = null;
+                    moveAgent(ag, state.tiers[idx].id);
+                }
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                e.preventDefault();
+                const ag = selectedAgent;
+                selectedAgent = null;
+                moveAgent(ag, '__pool__');
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                shiftSelectedInTier(-1);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                shiftSelectedInTier(1);
+            }
+        });
+
+        window.ZZZTierListMaker = {
+            open: openMaker,
+            close: closeMaker,
+            isOpen: () => !!(rootEl && rootEl.classList.contains('visible')),
+            handleEscape: () => {
+                if (selectedAgent) {
+                    selectedAgent = null;
+                    renderDynamic();
+                } else {
+                    closeMaker(false);
+                }
+            },
+            onLangChange: () => {
+                if (rootEl && rootEl.classList.contains('visible')) {
+                    renderShell(true);
+                    renderDynamic();
+                }
+            }
+        };
+    } catch (err) {
+        console.error('[ProxyQG TierList Maker] Erreur isolée :', err);
+    }
+})();
