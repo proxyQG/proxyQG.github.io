@@ -2144,7 +2144,7 @@
                                     <span>${t.equipAllBtn}</span>
                                 </button>
                                 <button type="button" class="zzz-mob-dock-btn is-bardic" id="zzz-mob-open-bardic">
-                                    <span>${t.mobStoreShort || t.customDiscBtn}${freeDiscsTotal > 0 ? ` (${freeDiscsTotal})` : ''}</span>
+                                    <span>${t.mobStoreShort || t.customDiscBtn}${freeDiscsTotal > 0 ? ` (${freeDiscsTotal > 99 ? '99+' : freeDiscsTotal})` : ''}</span>
                                 </button>
                                 <button type="button" class="zzz-mob-dock-btn is-rec" id="zzz-mob-open-rec">
                                     <span>${t.recommendedBtn}</span>
