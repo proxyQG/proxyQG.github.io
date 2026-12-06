@@ -233,7 +233,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initFavorites();
     initLanguageSwitcher();
     initKeyboardNavigation();
-    initModals();
     initMobileDrawer();
     initPatchCountdown();
 
@@ -470,6 +469,9 @@ function ensureSearchDatabases() {
                     if (d && typeof d === 'object' && Object.keys(d).length > 0) {
                         searchDiscsCache = d;
                         try { sessionStorage.setItem('zzz_discs_db', JSON.stringify(d)); } catch (_) {}
+                        if (State.search.trim().length >= 2 && DOM.dropdowns.some(dr => dr && !dr.classList.contains('hidden'))) {
+                            updateDropdownUI(State.search);
+                        }
                     }
                 }).catch(() => {});
         }
@@ -493,6 +495,9 @@ function ensureSearchDatabases() {
                     if (e && typeof e === 'object' && Object.keys(e).length > 0) {
                         searchEnginesCache = e;
                         try { sessionStorage.setItem('zzz_engines_db', JSON.stringify(e)); } catch (_) {}
+                        if (State.search.trim().length >= 2 && DOM.dropdowns.some(dr => dr && !dr.classList.contains('hidden'))) {
+                            updateDropdownUI(State.search);
+                        }
                     }
                 }).catch(() => {});
         }
@@ -566,9 +571,10 @@ function initSearch() {
         }, { passive: true });
     }
 
-    // Ferme le menu déroulant uniquement si l'utilisateur clique en dehors de la zone de recherche
+    // Ferme le menu déroulant uniquement si l'utilisateur clique en dehors du champ et de la liste de résultats
     document.addEventListener('pointerdown', (e) => {
-        const insideSearch = DOM.searchInputs.some(inp => inp && inp.parentElement?.parentElement?.contains(e.target));
+        const insideSearch = DOM.searchInputs.some(inp => inp && inp.parentElement?.contains(e.target))
+            || DOM.dropdowns.some(d => d && d.contains(e.target));
         if (!insideSearch) {
             DOM.dropdowns.forEach(d => d && d.classList.add('hidden'));
         }
@@ -1199,10 +1205,6 @@ function buildInitialGrid() {
     
     init3DParallax();
     initLazyCardsObserver();
-    
-    requestAnimationFrame(() => {
-        DOM.grid.classList.add('loaded');
-    });
 }
 
 let lazyCardObserver = null;
@@ -1425,7 +1427,6 @@ function createCardHTML(agent, isNew = false, index = 0) {
 // la taille est limitée aux derniers splashs demandés.
 const SPLASH_CACHE_MAX = 16;
 const SPLASH_FADE_OUT_MS = 70;        // fondu de sortie rapide de l'ancien splash
-const SPLASH_LOAD_TIMEOUT_MS = 600;   // attente max du téléchargement avant de changer l'image
 const SPLASH_DECODE_TIMEOUT_MS = 2500; // attente max du décodage avant de révéler quand même
 const splashCache = new Map();
 const guideAssetCache = new Map();
@@ -1735,7 +1736,6 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
                 guideContainer.style.transition = 'opacity 150ms ease-out';
                 guideContainer.style.opacity = '1';
             }
-            initGuideDragScroll();
             bindTeammateHoverPreload();
             hydrateMindscapesSlot(guideContainer, agentName, token);
         } catch (err) {
@@ -1817,32 +1817,6 @@ function bindTeammateHoverPreload() {
     });
 }
 
-// Active le glisser-déposer à la souris sur les conteneurs horizontaux du guide (PC uniquement)
-function initGuideDragScroll() {
-    if (window.matchMedia('(hover: none)').matches) return;
-    const guideContainer = document.getElementById('agentGuideContainer');
-    if (!guideContainer) return;
-
-    guideContainer.querySelectorAll('.overflow-x-auto').forEach(slider => {
-        let isDown = false, startX = 0, scrollLeft = 0;
-        slider.addEventListener('mousedown', (e) => {
-            if (slider.scrollWidth <= slider.clientWidth) return;
-            isDown = true;
-            slider.classList.add('cursor-grabbing');
-            startX = e.pageX - slider.offsetLeft;
-            scrollLeft = slider.scrollLeft;
-        });
-        slider.addEventListener('mouseleave', () => { isDown = false; slider.classList.remove('cursor-grabbing'); });
-        slider.addEventListener('mouseup', () => { isDown = false; slider.classList.remove('cursor-grabbing'); });
-        slider.addEventListener('mousemove', (e) => {
-            if (!isDown) return;
-            e.preventDefault();
-            const x = e.pageX - slider.offsetLeft;
-            slider.scrollLeft = scrollLeft - (x - startX) * 1.5;
-        });
-    });
-}
-
 function updateModalNavigation() {
     const prevBtn = document.getElementById('prevAgentBtn'); const nextBtn = document.getElementById('nextAgentBtn');
     if (!prevBtn || !nextBtn) return;
@@ -1872,12 +1846,6 @@ function updateModalNavigation() {
     } else {
         nextBtn.onmouseenter = null;
     }
-}
-
-
-function initModals() {
-    const openModalBtn = document.getElementById('openModalBtn');
-    if (openModalBtn) { openModalBtn.addEventListener('click', () => window.openModal('factionModal')); }
 }
 
 function initKeyboardNavigation() {
@@ -1930,8 +1898,11 @@ function initKeyboardNavigation() {
 
         // Navigation entre agents avec les flèches du clavier
         if (modalAgent && !modalAgent.classList.contains('hidden')) {
-            // Empêche la navigation au clavier si la vidéo est active
+            // Empêche la navigation au clavier si la vidéo, le Gacha ou un champ texte est actif
             if (modalVideo && !modalVideo.classList.contains('hidden')) return;
+            if (document.getElementById('zzz-gacha-modal')?.classList.contains('visible')) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 if (typeof window.hideTooltip === 'function') window.hideTooltip();
@@ -2094,8 +2065,13 @@ async function checkUrlForAgent() {
 }
 
 let currentPlayer = null;
+let videoSessionToken = 0;
 
-function initYTPlayer(videoId, startTime) {
+function initYTPlayer(videoId, startTime, expectedToken) {
+    const modal = document.getElementById('videoModal');
+    if (expectedToken !== videoSessionToken || !modal || modal.classList.contains('hidden')) return;
+    if (!document.getElementById('yt-player')) return;
+
     const hideBangboo = () => {
         const bgLoader = document.getElementById('bangbooLoader');
         if (bgLoader) bgLoader.style.opacity = '0';
@@ -2160,16 +2136,18 @@ modal.classList.remove('hidden');
     content.classList.remove('scale-95');
     content.classList.add('scale-100');
 
+    const token = ++videoSessionToken;
     if (typeof YT !== 'undefined' && YT.Player) {
-        initYTPlayer(videoId, startTime);
+        initYTPlayer(videoId, startTime, token);
     } else {
-        window.onYouTubeIframeAPIReady = () => initYTPlayer(videoId, startTime);
+        window.onYouTubeIframeAPIReady = () => initYTPlayer(videoId, startTime, token);
 
         if (!document.getElementById('yt-api')) {
             const tag = document.createElement('script');
             tag.id = 'yt-api';
             tag.src = "https://www.youtube.com/iframe_api";
             tag.onerror = () => {
+                if (token !== videoSessionToken || modal.classList.contains('hidden')) return;
                 container.innerHTML = `<iframe class="w-full h-full bg-black" src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&start=${startTime || 0}&playsinline=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
             };
             document.head.appendChild(tag);
@@ -2179,6 +2157,7 @@ modal.classList.remove('hidden');
 
 // Fonction pour fermer la vidéo
 window.closeVideoModal = function(fromPopstate = false) {
+    videoSessionToken++;
     const modal = document.getElementById('videoModal');
     const container = document.getElementById('youtubeContainer');
     const content = document.getElementById('videoModalContent');
@@ -2254,22 +2233,24 @@ function initLanguageSwitcher() {
             const agentModal = document.getElementById('agentDetailModal');
             const isAgentOpen = State.currentAgent && agentModal && !agentModal.classList.contains('hidden');
             if (isAgentOpen) {
+                const targetAgent = State.currentAgent;
+                const langToken = openAgentToken;
                 const guideContainer = document.getElementById('agentGuideContainer');
                 const modalScroll = document.getElementById('agentModalScroll');
                 const savedGuideScroll = guideContainer ? guideContainer.scrollTop : 0;
                 const savedModalScroll = modalScroll ? modalScroll.scrollTop : 0;
 
                 const { getGuideHTML } = await import('./guides/index.js');
-                const agentMeta = agentsData.find(a => a.name === State.currentAgent);
-                const guideHTML = await getGuideHTML(State.currentAgent, agentMeta);
+                const agentMeta = agentsData.find(a => a.name === targetAgent);
+                const guideHTML = await getGuideHTML(targetAgent, agentMeta);
+                if (langToken !== openAgentToken || State.currentAgent !== targetAgent || agentModal.classList.contains('hidden')) return;
                 if (guideContainer) {
                     guideContainer.innerHTML = getUpcomingBannerHTML(guideHTML, agentMeta) + guideHTML;
                     guideContainer.scrollTop = savedGuideScroll;
                 }
                 if (modalScroll) modalScroll.scrollTop = savedModalScroll;
-                initGuideDragScroll();
                 bindTeammateHoverPreload();
-                hydrateMindscapesSlot(guideContainer, State.currentAgent, openAgentToken);
+                hydrateMindscapesSlot(guideContainer, targetAgent, openAgentToken);
             } else {
                 scrollToTop();
             }
@@ -2345,18 +2326,13 @@ if (installBtn) {
         installBtn.classList.add('flex');
     });
 
-    // 4. Action au clic (avec les nouveaux IDs furtifs)
+    // 4. Action au clic
     installBtn.addEventListener('click', async (e) => {
         e.preventDefault(); 
-        
-        // LA CORRECTION EST ICI : On cherche le nouveau nom !
         const iosModal = document.getElementById('apple-guide-box');
 
         if (isIos()) {
-            if (!iosModal) {
-                alert("Erreur critique : La modale 'apple-guide-box' est introuvable !");
-                return;
-            }
+            if (!iosModal) return;
 
             // SUR IPHONE : Force l'affichage
             iosModal.style.setProperty('display', 'flex', 'important');
