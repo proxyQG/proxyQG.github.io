@@ -1034,23 +1034,6 @@
     }
 }
 
-.zzz-driver-top-plaque {
-    position: absolute;
-    top: 11%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #432010;
-    border: 1.5px solid #9a3412;
-    color: #fb923c;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: clamp(7px, 1.8vw, 8.5px);
-    letter-spacing: 0.12em;
-    padding: 2px 7px;
-    border-radius: 4px;
-    z-index: 4;
-}
-
 .zzz-driver-bottom-vent {
     position: absolute;
     bottom: 7%;
@@ -2554,17 +2537,6 @@
 .zzz-wheel-disc.pos-5 { top: 50%;   left: 84.5%; }
 .zzz-wheel-disc.pos-6 { top: 20.1%; left: 67.25%; }
 
-.zzz-driver-top-plaque {
-    top: 25.5%;
-    padding: 1.5px 5px;
-    font-size: clamp(6px, 1.5vw, 7.5px);
-    letter-spacing: 0.08em;
-    background: #3a1a0e;
-    border: 1.5px solid #9a3412;
-    color: #fb923c;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
-}
-
 .zzz-driver-bottom-vent {
     bottom: 13.5%;
     width: 6.2%;
@@ -2798,23 +2770,6 @@
     border: 2px solid #2e303c;
     box-shadow: inset 0 0 16px #000;
     flex-shrink: 0;
-}
-
-.zb-mini-driver-lbl {
-    position: absolute;
-    top: 5.5%;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 6.5px;
-    letter-spacing: 0.1em;
-    color: #9ca3af;
-    background: #0a0a0e;
-    border: 1px solid #2c2e38;
-    padding: 1px 5px;
-    border-radius: 3px;
-    pointer-events: none;
 }
 
 .zb-mini-slot {
