@@ -196,8 +196,8 @@ function buildDiscs(data, c, txt) {
         const tagShadow = isFirst ? `0 0 15px ${c}60` : 'transparent';
         const noteHTML = disc.note ? `<p class="text-[11px] text-zinc-400 mt-2 leading-relaxed">${escapeHTML(tDisc(tData(disc.note)))}</p>` : '';
 
-        const isPlaceholder1 = String(disc.set1).toLowerCase() === 'nothing';
-        const isPlaceholder2 = String(disc.set2).toLowerCase() === 'nothing';
+        const isPlaceholder1 = !disc.set1 || String(disc.set1).toLowerCase() === 'nothing';
+        const isPlaceholder2 = !disc.set2 || String(disc.set2).toLowerCase() === 'nothing';
         const d1Attr = isPlaceholder1 ? '' : `data-disc="${escapeHTML(disc.set1)}"`;
         const d2Attr = isPlaceholder2 ? '' : `data-disc="${escapeHTML(disc.set2)}"`;
         const d1IconCls = isPlaceholder1 ? 'cursor-default' : 'disc-trigger-icon cursor-pointer hover:scale-110 hover:z-20 transition-transform';
@@ -413,10 +413,13 @@ function buildEngines(data, c, txt) {
         const tagColor = isFirst ? c : '#a1a1aa';
         const titleColor = isFirst ? '#ffffff' : '#d4d4d8';
         const imgSrc = `assets/W-Engine/${(eng.img || '').replace('.png', '.webp')}`;
+        const isPlaceholder = !eng.name || String(eng.name).toLowerCase() === 'nothing';
+        const engineAttr = isPlaceholder ? '' : `data-engine="${escapeHTML(eng.name)}"`;
+        const cursorClass = isPlaceholder ? 'cursor-default' : 'cursor-pointer';
 
         return `
-        <div data-engine="${escapeHTML(eng.name)}" class="${spanClass} cursor-pointer flex items-center gap-4 p-3.5 rounded-xl border bg-[#121212]" style="border-color: ${borderColor}; box-shadow: ${shadow};">
-            <div class="sheen"></div>
+        <div ${engineAttr} class="${spanClass} ${cursorClass} flex items-center gap-4 p-3.5 rounded-xl border bg-[#121212]" style="border-color: ${borderColor}; box-shadow: ${shadow};">
+            ${isPlaceholder ? '' : '<div class="sheen"></div>'}
             <div class="w-14 h-14 bg-black rounded-lg border border-zinc-800 overflow-hidden shrink-0 p-1"><img src="${imgSrc}" alt="" loading="eager" decoding="sync" class="w-full h-full object-contain"></div>
             <div class="flex flex-col justify-center min-w-0 pr-8">
                 <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
