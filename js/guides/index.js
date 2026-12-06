@@ -149,5 +149,3 @@ export async function getGameplayHTML(agentName, color) {
     if (!cachedGameplay || !cachedGameplay[agentName]) return '';
     return buildGameplay(cachedGameplay[agentName], color || '#d7f70c');
 }
-
-export { generateGenericGuide };
