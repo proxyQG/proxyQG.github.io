@@ -86,8 +86,8 @@
         "en": "Phoenix Rebirth"
       },
       "desc": {
-        "fr": "L'ignorance de 15% de résistance élémentaire ne s'applique qu'aux dégâts personnels de Phoenix et ne buffe ni les vortex de Velina ni le luminize de Remielle",
-        "en": "The 15% reduction in elementary resistance applies only to Phoenix’s self-inflicted damage and does not buff Velina’s vortexes or Remielle’s Luminize"
+        "fr": "L'ignorance de 15 % de résistance élémentaire ne s'applique qu'aux dégâts personnels de Phoenix et ne buffe ni les vortex de Velina ni la Luminisation de Remielle.",
+        "en": "The 15% elemental RES ignore applies only to Phoenix's personal damage and does not buff Velina's vortexes or Remielle's Luminize."
       }
     }
   ],
@@ -2467,7 +2467,7 @@
         "en": "Accomplice's Dance Step"
       },
       "desc": {
-        "fr": "La Maîtrise d'Anomalie augmente de 40. L'accumulation d'Anomalie de l'Attaque de base : Adorable Explosive Impact augmente de 35 % lorsqu'elle touche un ennemi.",
+        "fr": "L'Adresse d'Anomalie augmente de 40. L'accumulation d'Anomalie de l'Attaque de base : Adorable Explosive Impact augmente de 35 % lorsqu'elle touche un ennemi.",
         "en": "Anomaly Proficiency increases by 40. Anomaly Buildup of Basic Attack: Adorable Explosive Impact increases by 35% on hit."
       }
     },
@@ -2502,7 +2502,7 @@
         "en": "Faltering Conviction"
       },
       "desc": {
-        "fr": "La Maîtrise d'Anomalie de Promeia augmente de 40. Le multiplicateur d'Abloom déclenché en consommant Trial by Cold augmente de 120 %.",
+        "fr": "L'Adresse d'Anomalie de Promeia augmente de 40. Le multiplicateur d'Abloom déclenché en consommant Trial by Cold augmente de 120 %.",
         "en": "Anomaly Proficiency increases by 40. Abloom multiplier triggered by consuming Trial by Cold increases by 120%."
       }
     },
