@@ -901,8 +901,8 @@ main { transition: opacity 0.3s ease; }
 }
 
 .zfae-cta-logo {
+    width: 32px;
     height: 30px;
-    width: auto;
     object-fit: contain;
     flex-shrink: 0;
     opacity: 0.92;
