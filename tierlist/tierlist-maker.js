@@ -29,6 +29,10 @@
                 toastCleared: 'Tier List vidée',
                 toastPngOk: 'Image PNG téléchargée ✓',
                 toastPngErr: 'Export PNG bloqué en mode fichier local (fonctionne en ligne).',
+                confirmPreset: 'Remplacer ?',
+                colorTitle: 'Couleur du palier',
+                jsonTitle: 'Copier le JSON (format ProxyQG)',
+                pngFooter: 'Généré sur ProxyQG — proxyqg.github.io',
                 toastJsonOk: 'JSON copié dans le presse-papiers ✓',
                 toastEmptyExport: 'Placez au moins un agent avant d’exporter.'
             },
@@ -56,6 +60,10 @@
                 toastCleared: 'Tier List cleared',
                 toastPngOk: 'PNG image downloaded ✓',
                 toastPngErr: 'PNG export blocked on local file:// (works online).',
+                confirmPreset: 'Replace?',
+                colorTitle: 'Tier color',
+                jsonTitle: 'Copy JSON (ProxyQG format)',
+                pngFooter: 'Generated on ProxyQG — proxyqg.github.io',
                 toastJsonOk: 'JSON copied to clipboard ✓',
                 toastEmptyExport: 'Place at least one agent before exporting.'
             }
@@ -69,6 +77,8 @@
         let poolRole = 'all';
         let clearArmed = false;
         let clearTimer = null;
+        let presetArmed = false;
+        let presetTimer = null;
         let toastTimer = null;
         let shellLang = null;
 
@@ -233,10 +243,10 @@
                     <div class="ztlm-top-actions">
                         <button type="button" class="ztlm-btn" id="ztlm-btn-preset" title="${esc(t.loadOfficial)}">
                             <span class="ztlm-lbl-desk">${t.loadOfficial}</span>
-                            <span class="ztlm-lbl-mob" style="display:none;">${t.loadOfficialShort}</span>
+                            <span class="ztlm-lbl-mob">${t.loadOfficialShort}</span>
                         </button>
                         <button type="button" class="ztlm-btn is-danger" id="ztlm-btn-clear">${t.clearAll}</button>
-                        <button type="button" class="ztlm-btn" id="ztlm-btn-json">${t.copyJson}</button>
+                        <button type="button" class="ztlm-btn" id="ztlm-btn-json" title="${esc(t.jsonTitle)}">${t.copyJson}</button>
                         <button type="button" class="ztlm-btn is-primary" id="ztlm-btn-png">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                             <span>${t.exportPngShort}</span>
@@ -250,40 +260,39 @@
                             <span>${t.hint}</span>
                         </div>
 
-                        <div class="ztlm-rows" id="ztlm-rows-slot"></div>
-
-                        <button type="button" class="ztlm-add-tier-btn" id="ztlm-add-tier">${t.addTier}</button>
-
-                        <section class="ztlm-pool-card" id="ztlm-pool-drop">
-                            <div class="ztlm-pool-head">
-                                <span class="ztlm-pool-title">
-                                    <span>${t.poolTitle}</span>
-                                    <span class="ztlm-pool-badge" id="ztlm-pool-count">0</span>
-                                </span>
+                        <div class="ztlm-workspace">
+                            <div class="ztlm-board-col">
+                                <div class="ztlm-rows" id="ztlm-rows-slot"></div>
+                                <button type="button" class="ztlm-add-tier-btn" id="ztlm-add-tier">${t.addTier}</button>
                             </div>
-                            <div class="ztlm-pool-filters">
-                                <input type="text" id="ztlm-pool-search" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
-                                <div class="ztlm-pool-roles" id="ztlm-pool-roles">
-                                    <button type="button" class="ztlm-prole-btn ${poolRole === 'all' ? 'active' : ''}" data-mrole="all">${t.allRoles}</button>
-                                    ${roles.map(r => `
-                                        <button type="button" class="ztlm-prole-btn ${poolRole === r.id ? 'active' : ''}" data-mrole="${r.id}">
-                                            <img src="${r.icon}" alt="">
-                                            <span>${lang === 'en' ? r.en : r.fr}</span>
-                                        </button>`).join('')}
+
+                            <section class="ztlm-pool-card" id="ztlm-pool-drop">
+                                <div class="ztlm-pool-head">
+                                    <span class="ztlm-pool-title">
+                                        <span>${t.poolTitle}</span>
+                                        <span class="ztlm-pool-badge" id="ztlm-pool-count">0</span>
+                                    </span>
                                 </div>
-                            </div>
-                            <div class="ztlm-pool-grid" id="ztlm-pool-grid"></div>
-                        </section>
+                                <div class="ztlm-pool-filters">
+                                    <input type="text" id="ztlm-pool-search" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
+                                    <div class="ztlm-pool-roles" id="ztlm-pool-roles">
+                                        <button type="button" class="ztlm-prole-btn ${poolRole === 'all' ? 'active' : ''}" data-mrole="all">${t.allRoles}</button>
+                                        ${roles.map(r => `
+                                            <button type="button" class="ztlm-prole-btn ${poolRole === r.id ? 'active' : ''}" data-mrole="${r.id}">
+                                                <img src="${r.icon}" alt="">
+                                                <span>${lang === 'en' ? r.en : r.fr}</span>
+                                            </button>`).join('')}
+                                    </div>
+                                </div>
+                                <div class="ztlm-pool-grid custom-scrollbar" id="ztlm-pool-grid"></div>
+                            </section>
+                        </div>
                     </div>
                 </div>
 
                 <div class="ztlm-quickbar" id="ztlm-quickbar"></div>
                 <div class="ztlm-toast" id="ztlm-toast"></div>
             `;
-
-            // Affichage court sur mobile pour le bouton Modèle
-            const mobSpan = rootEl.querySelector('.ztlm-lbl-mob');
-            if (mobSpan && window.innerWidth < 640) mobSpan.style.display = 'inline';
 
             bindShellEvents();
         }
@@ -296,7 +305,27 @@
                 persistState();
             });
 
-            document.getElementById('ztlm-btn-preset')?.addEventListener('click', loadOfficialPreset);
+            document.getElementById('ztlm-btn-preset')?.addEventListener('click', (e) => {
+                const btn = e.currentTarget;
+                const hasPlaced = state.tiers.some(tr => tr.items.length > 0);
+                if (hasPlaced && !presetArmed) {
+                    presetArmed = true;
+                    btn.classList.add('is-armed');
+                    btn.innerHTML = `<span>${T().confirmPreset}</span>`;
+                    clearTimeout(presetTimer);
+                    presetTimer = setTimeout(() => {
+                        presetArmed = false;
+                        btn.classList.remove('is-armed');
+                        btn.innerHTML = `<span class="ztlm-lbl-desk">${T().loadOfficial}</span><span class="ztlm-lbl-mob">${T().loadOfficialShort}</span>`;
+                    }, 2600);
+                    return;
+                }
+                presetArmed = false;
+                clearTimeout(presetTimer);
+                btn.classList.remove('is-armed');
+                btn.innerHTML = `<span class="ztlm-lbl-desk">${T().loadOfficial}</span><span class="ztlm-lbl-mob">${T().loadOfficialShort}</span>`;
+                loadOfficialPreset();
+            });
 
             document.getElementById('ztlm-btn-clear')?.addEventListener('click', (e) => {
                 const btn = e.currentTarget;
@@ -402,7 +431,7 @@
                     <div class="ztlm-row-head">
                         <input type="text" class="ztlm-tier-label-input" data-mtier-lbl="${esc(tr.id)}" maxlength="14" value="${esc(tr.label)}" aria-label="Tier name">
                         <div class="ztlm-row-tools">
-                            <input type="color" class="ztlm-color-pick" data-mtier-col="${esc(tr.id)}" value="${tr.color}" title="Couleur">
+                            <input type="color" class="ztlm-color-pick" data-mtier-col="${esc(tr.id)}" value="${tr.color}" title="${esc(t.colorTitle)}">
                             <button type="button" class="ztlm-mini-btn" data-mtier-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="↑">↑</button>
                             <button type="button" class="ztlm-mini-btn" data-mtier-down="${idx}" ${idx === state.tiers.length - 1 ? 'disabled' : ''} title="↓">↓</button>
                             <button type="button" class="ztlm-mini-btn is-del" data-mtier-del="${esc(tr.id)}" ${state.tiers.length <= 2 ? 'disabled' : ''} title="✕">✕</button>
@@ -535,8 +564,12 @@
             const visible = unranked.filter(e => {
                 if (poolRole !== 'all' && e.role !== poolRole) return false;
                 if (q) {
-                    const nm = B()?.norm(B()?.displayName(e.name, lang) || e.name) || '';
-                    if (!nm.includes(q) && !e.name.toLowerCase().includes(q)) return false;
+                    const nFn = B()?.norm || (s => String(s || '').toLowerCase());
+                    const nm = nFn(B()?.displayName(e.name, lang) || e.name);
+                    const elObj = B()?.getElemMeta?.()?.[e.element];
+                    const elTxt = nFn(elObj ? elObj[lang] : e.element);
+                    const facTxt = nFn(typeof window.translateFactionName === 'function' ? window.translateFactionName(e.faction) : e.faction);
+                    if (!nm.includes(q) && !nFn(e.name).includes(q) && !elTxt.includes(q) && !facTxt.includes(q)) return false;
                 }
                 return true;
             });
@@ -560,21 +593,7 @@
 
                 card.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    if (selectedAgent === name) {
-                        selectedAgent = null;
-                    } else if (selectedAgent && insideTier) {
-                        // Si un agent est déjà sélectionné et qu'on clique une carte dans un palier, on insère devant elle
-                        const dz = card.closest('[data-mdrop]');
-                        const targetTierId = dz?.getAttribute('data-mdrop');
-                        const ag = selectedAgent;
-                        selectedAgent = null;
-                        if (targetTierId) {
-                            moveAgent(ag, targetTierId, name);
-                            return;
-                        }
-                    } else {
-                        selectedAgent = name;
-                    }
+                    selectedAgent = selectedAgent === name ? null : name;
                     renderDynamic();
                 });
 
@@ -778,7 +797,7 @@
                 const titleTxt = (state.title || T().defaultTitle).toUpperCase();
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'italic 900 28px Montserrat, sans-serif';
-                ctx.fillText(titleTxt, PAD + 98, 50);
+                ctx.fillText(titleTxt, PAD + 98, 50, W - PAD * 2 - 430);
 
                 const patchLabel = `PATCH ${B()?.getMeta?.()?.patch || '3.4 • P1'}  •  PROXYQG.GITHUB.IO`;
                 ctx.fillStyle = '#a1a1aa';
@@ -888,7 +907,7 @@
                 ctx.fillStyle = '#52525b';
                 ctx.font = '700 12px monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText('Généré sur ProxyQG — proxyqg.github.io', W / 2, totalH - 18);
+                ctx.fillText(T().pngFooter, W / 2, totalH - 18);
 
                 canvas.toBlob((blob) => {
                     if (!blob) {
