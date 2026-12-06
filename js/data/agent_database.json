@@ -494,7 +494,7 @@
             },
             {
                 "label": "DEF",
-                "value": "2300- 2600+"
+                "value": "2300 - 2600+"
             }
         ],
         "discs": [
@@ -903,7 +903,7 @@
             {
                 "name": "TEAM 02",
                 "tag": {
-                    "fr": " Team accessible",
+                    "fr": "Team accessible",
                     "en": "Accessible Team"
                 },
                 "members": [
@@ -1293,7 +1293,10 @@
                 "img": "W-Engine_Hellfire_Gears.webp"
             },
             {
-                "tag": "Alternative Anomalie S (95.86%)",
+                "tag": {
+                    "fr": "Alternative Stun S (95,86 %)",
+                    "en": "S-Rank Stun Alt (95.86%)"
+                },
                 "name": "Roaring Fur-nace",
                 "img": "W-Engine_Roaring_Fur-nace.webp"
             },
@@ -1803,27 +1806,6 @@
             },
             {
                 "name": "TEAM 03",
-                "tag": "Free To Play",
-                "members": [
-                    {
-                        "img": "Yidhari.webp",
-                        "color": "#3bbedb",
-                        "initial": "Y"
-                    },
-                    {
-                        "img": "Pulchra.webp",
-                        "color": "#e8a838",
-                        "initial": "P"
-                    },
-                    {
-                        "img": "Pan Yinhu.webp",
-                        "color": "#e8a838",
-                        "initial": "P"
-                    }
-                ]
-            },
-            {
-                "name": "TEAM 04",
                 "tag": {
                     "fr": "F2P",
                     "en": "F2P"
@@ -1835,12 +1817,12 @@
                         "initial": "Y"
                     },
                     {
-                        "img": "Pan Yinhu.webp",
+                        "img": "Pulchra.webp",
                         "color": "#e8a838",
                         "initial": "P"
                     },
                     {
-                        "img": "Pulchra.webp",
+                        "img": "Pan Yinhu.webp",
                         "color": "#e8a838",
                         "initial": "P"
                     }
@@ -2672,7 +2654,10 @@
             "main": [
                 {
                     "slot": "6",
-                    "label": "Attaque"
+                    "label": {
+                        "fr": "ATQ %",
+                        "en": "ATK %"
+                    }
                 },
                 {
                     "slot": "5",
@@ -5400,7 +5385,7 @@
                 "set1Name": "4pc Shadow Harmony",
                 "set2Name": "+ 2pc Woodpecker Electro",
                 "note": {
-                    "fr": "Shadow of Harmony est le meilleur set de Soldier 0 Anby puisqu'il augmente les DGT de son Aftershock et son Taux CRIT. Utilisez un 2-pc Woodpecker Electro pour obtenir encore plus de Taux CRIT.",
+                    "fr": "Shadow Harmony est le meilleur set de Soldier 0 Anby puisqu'il augmente les DGT de son Aftershock et son Taux CRIT. Utilisez un 2-pc Woodpecker Electro pour obtenir encore plus de Taux CRIT.",
                     "en": "Shadow Harmony is Soldier 0 Anby's best set, boosting Aftershock DMG and CRIT Rate. Run 2pc Woodpecker Electro to push her CRIT Rate further."
                 }
             },
@@ -5981,7 +5966,10 @@
                 "img": "W-Engine_Kaboom_the_Cannon.webp"
             },
             {
-                "tag": "Alternative A",
+                "tag": {
+                    "fr": "Alternative S",
+                    "en": "S-Rank Alt"
+                },
                 "name": "Elegant Vanity",
                 "img": "W-Engine_Elegant_Vanity.webp"
             },
@@ -6390,7 +6378,10 @@
             ],
             "sub": [
                 {
-                    "label": "Taux Crit = Dégat Crit",
+                    "label": {
+                        "fr": "Taux CRIT = DGT CRIT",
+                        "en": "CRIT Rate = CRIT DMG"
+                    },
                     "highlight": true
                 },
                 {
@@ -9626,12 +9617,18 @@
         },
         "engines": [
             {
-                "tag": "Signature (100 %)",
+                "tag": {
+                    "fr": "Meilleur Moteur S (100 %)",
+                    "en": "Best-in-Slot S (100%)"
+                },
                 "name": "Cordis Germina",
                 "img": "W-Engine_Cordis_Germina.webp"
             },
             {
-                "tag": "Option S",
+                "tag": {
+                    "fr": "Signature",
+                    "en": "Signature"
+                },
                 "name": "Zanshin Herb Case",
                 "img": "W-Engine_Zanshin_Herb_Case.webp"
             },
@@ -10159,7 +10156,10 @@
                 "img": "W-Engine_Elegant_Vanity.webp"
             },
             {
-                "tag": "Excellente Alternative S",
+                "tag": {
+                    "fr": "Excellente Alternative A",
+                    "en": "Great A-Rank Alt"
+                },
                 "name": "Bashful Demon",
                 "img": "W-Engine_Bashful_Demon.webp"
             },
@@ -11493,7 +11493,10 @@
                 "value": "120 %+"
             },
             {
-                "label": "Réc. Énergie",
+                "label": {
+                    "fr": "Réc. d'énergie",
+                    "en": "Energy Regen"
+                },
                 "value": "3.56 - 3.74"
             }
         ],
