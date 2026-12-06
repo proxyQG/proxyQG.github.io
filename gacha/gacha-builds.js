@@ -2122,7 +2122,6 @@
                                         <rect x="184" y="61" width="32" height="6" rx="3" fill="#09090d" stroke="#2f313d" stroke-width="1.5"/>
                                         <polygon points="195,293 205,293 200,299" fill="#ea580c"/>
                                     </svg>
-                                    <span class="zzz-driver-top-plaque">DRIVER</span>
                                     ${wheelDiscsHTML}
                                     <div class="zzz-wheel-wengine ${isEngineMode ? 'active-ring' : ''}" id="zzz-wheel-center-engine">
                                         ${eqEngineForWheel
@@ -4021,7 +4020,6 @@
 
                                     <div class="zb-bardic-wheel-zone">
                                         <div class="zb-mini-wheel" aria-label="Partition">
-                                            <span class="zb-mini-driver-lbl">DRIVER</span>
                                             ${[1, 2, 3, 4, 5, 6].map(n => `
                                                 <button type="button" class="zb-mini-slot pos-${n} ${bardicSlot === n ? 'active' : ''}" data-bslot="${n}" title="[${n}]">${n}</button>
                                             `).join('')}
