@@ -9,7 +9,6 @@
                 noAgentsDesc: "Effectuez des Recherches de Signal dans l'onglet Invocations pour recruter votre premier Agent !",
                 filterBtn: "Filtrer",
                 dismantleBtn: "Démanteler",
-                recycleBtn: "Recycler",
                 customDiscBtn: "Magasin de musique",
                 compareBtn: "Comparer",
                 collapseBtn: "Réduire",
@@ -121,7 +120,6 @@
                 noAgentsDesc: "Perform Signal Searches in the Summons tab to recruit your first Agent!",
                 filterBtn: "Filter",
                 dismantleBtn: "Dismantle",
-                recycleBtn: "Recycle",
                 customDiscBtn: "Music Store",
                 compareBtn: "Compare",
                 collapseBtn: "Collapse",
@@ -238,7 +236,6 @@
             discTune: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
             compare: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>`,
             recommend: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polygon points="12 7 13.8 10.6 17.8 11.2 14.9 14 15.6 18 12 16.1 8.4 18 9.1 14 6.2 11.2 10.2 10.6 12 7" fill="currentColor"/></svg>`,
-            users: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`,
             chevLeft: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
             chevRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
             chevDown: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
@@ -721,8 +718,7 @@
             if (!st.buildSystem.agentBuilds[agentKey]) {
                 st.buildSystem.agentBuilds[agentKey] = {
                     engineKey: null,
-                    discs: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null },
-                    skills: [1, 1, 1, 1, 1]
+                    discs: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null }
                 };
             }
             return st.buildSystem.agentBuilds[agentKey];
@@ -839,9 +835,9 @@
             let chosenEngine = null;
             for (const recEng of prof.engines) {
                 const match = ownedEngines.find(e =>
-                    e.rawKey.toLowerCase() === recEng.rawImg.toLowerCase()
+                    (recEng.rawImg && e.rawKey.toLowerCase() === recEng.rawImg.toLowerCase())
                     || (recEng.name && e.rawKey.toLowerCase() === recEng.name.toLowerCase())
-                    || e.img.toLowerCase().includes(recEng.rawImg.toLowerCase())
+                    || (recEng.rawImg && e.img.toLowerCase().includes(recEng.rawImg.toLowerCase()))
                 );
                 if (match) {
                     chosenEngine = match;
@@ -998,9 +994,9 @@
                     engineAdvStatKey = parsedEng.advStatKey;
                     engineAdvNum = parsedEng.advNum;
                     isGuideEngine = prof.engines.some(re =>
-                        engObj.rawKey.toLowerCase() === re.rawImg.toLowerCase()
+                        (re.rawImg && engObj.rawKey.toLowerCase() === re.rawImg.toLowerCase())
                         || (re.name && engObj.rawKey.toLowerCase() === re.name.toLowerCase())
-                        || engObj.img.toLowerCase().includes(re.rawImg.toLowerCase())
+                        || (re.rawImg && engObj.img.toLowerCase().includes(re.rawImg.toLowerCase()))
                     );
                 }
             }
@@ -1567,7 +1563,7 @@
                 `;
                 mount.scrollTop = prevStatsScroll;
                 bindRosterAndSubViewEvents(mount, ownedAgents);
-                bindStatsOverviewEvents(mount, st, agent);
+                bindStatsOverviewEvents(mount);
                 return;
             }
 
@@ -1784,9 +1780,9 @@
                     (prof.engines || []).forEach(re => {
                         const found = pool.allCatalog.find(i =>
                             i.type === 'engine' && (
-                                i.rawKey.toLowerCase() === re.rawImg.toLowerCase() ||
+                                (re.rawImg && i.rawKey.toLowerCase() === re.rawImg.toLowerCase()) ||
                                 (re.name && i.rawKey.toLowerCase() === re.name.toLowerCase()) ||
-                                i.img.toLowerCase().includes(re.rawImg.toLowerCase())
+                                (re.rawImg && i.img.toLowerCase().includes(re.rawImg.toLowerCase()))
                             )
                         );
                         if (found && !recEngList.some(x => x.rawKey === found.rawKey)) recEngList.push(found);
@@ -2087,13 +2083,6 @@
                                 ${isLangEn ? `Specialty: ${tRole(agent.role)}` : `Spécialité : ${tRole(agent.role)}`}
                             </button>
                         </div>` : '')}
-
-                        <div class="zzz-mobile-slots">
-                            <button type="button" class="gacha-col-filter-btn ${isEngineMode ? 'active' : ''}" data-wheel-pick="engine">W-Engine</button>
-                            ${[1, 2, 3, 4, 5, 6].map(s => `
-                                <button type="button" class="gacha-col-filter-btn ${!isEngineMode && slotNum === s ? 'active' : ''}" data-wheel-pick="${s}">[${s}]</button>
-                            `).join('')}
-                        </div>
 
                         <div class="zzz-eq-body ${isCompareMode ? 'compare-active' : ''}">
                             <div class="zzz-left-grid-wrap">
@@ -2414,6 +2403,7 @@
         function switchBuildAgent(mount, newAgentKey) {
             if (!newAgentKey || newAgentKey === selectedAgentKey) return;
             resetConfirmStates();
+            resetMultiDismantle();
             mobileMoreMenuOpen = false;
             mobileEffectExpanded = false;
             highlightSubKey = '';
@@ -3121,6 +3111,7 @@
             };
 
             const closeMobSlotDrawerUI = () => {
+                resetMultiDismantle();
                 mobileSlotDrawerOpen = false;
                 mobileEffectExpanded = false;
                 bridge.popSubState?.();
@@ -3689,6 +3680,7 @@
 
                 document.getElementById('zb-close-ov-modal')?.addEventListener('click', () => {
                     overlay.classList.remove('active');
+                    renderBuildsTab(mount);
                 });
 
                 document.getElementById('zb-ovm-toggle-other')?.addEventListener('click', () => {
@@ -4555,6 +4547,7 @@
                 if (!gModal || !gModal.classList.contains('visible')) return;
                 if (document.getElementById('gacha-anim-overlay')?.classList.contains('active')) return;
                 if (document.getElementById('gacha-agent-minicard-overlay')?.classList.contains('active')) return;
+                if (document.getElementById('zzz-builds-portal')?.classList.contains('active')) return;
 
                 const activeBtn = gModal.querySelector('.gacha-nav-btn.active');
                 if (activeBtn?.getAttribute('data-gtab') !== 'builds') return;
@@ -4600,6 +4593,8 @@
             initTabs: injectBuildTabsIntoTopbar,
             hasClaimableBadges,
             closeAllDrawers: () => {
+                resetConfirmStates();
+                resetMultiDismantle();
                 window.__zzzRecOpen = false;
                 mobileSlotDrawerOpen = false;
                 mobileMoreMenuOpen = false;
@@ -4616,6 +4611,7 @@
                     return true;
                 }
                 if (mobileSlotDrawerOpen) {
+                    resetMultiDismantle();
                     mobileSlotDrawerOpen = false;
                     mobileEffectExpanded = false;
                     clearBuildsPortal();
@@ -4625,7 +4621,6 @@
                 }
                 return false;
             },
-            closeRecDrawer: () => window.ZZZBuilds.closeTopDrawer(false),
             refreshActiveView: (tabName) => {
                 const mount = document.getElementById('gacha-view-mount');
                 if (!mount) return;
@@ -4636,6 +4631,8 @@
                 injectBuildTabsIntoTopbar();
                 window.ZZZBuilds.closeAllDrawers();
                 selectedAgentKey = agentKey;
+                selectedItemId = null;
+                highlightSubKey = '';
                 currentSubMenu = 'equip';
                 window.ZZZGachaBridge?.switchCustomTab('builds', renderBuildsTab);
             }
