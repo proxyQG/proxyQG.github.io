@@ -1888,7 +1888,8 @@
     #zzz-gacha-modal .gacha-nav-btn .gnav-lbl-mob {
         display: block;
         font-size: 8.5px;
-        line-height: 1;
+        line-height: 1.25;
+        padding-top: 1px;
         letter-spacing: 0;
         max-width: 100%;
         overflow: hidden;
