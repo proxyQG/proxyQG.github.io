@@ -1,4 +1,4 @@
-// tierlist/tierlist.js — Module isolé Tier List ProxyQG (v3)
+// tierlist/tierlist.js — Module isolé Tier List ProxyQG (v4)
 (function () {
     try {
         const TIER_DEFS = [
@@ -7,67 +7,53 @@
                 slug: 'apex',
                 code: 'APEX',
                 color: '#ff3b5c',
-                fr: { name: 'Incontournables', desc: 'Au sommet du jeu — dominent Shiyu Defense et Deadly Assault sans compromis.' },
-                en: { name: 'Unrivaled', desc: 'At the very top — dominate Shiyu Defense and Deadly Assault effortlessly.' }
+                fr: { name: 'Incontournables', desc: 'Au sommet du jeu : domine Shiyu Defense et Deadly Assault sans compromis.' },
+                en: { name: 'Unrivaled', desc: 'At the very top: dominates Shiyu Defense and Deadly Assault effortlessly.' }
             },
             {
                 id: 'S+',
                 slug: 's-plus',
                 code: 'S+',
                 color: '#ff7b1c',
-                fr: { name: 'Avant-Garde', desc: 'Élite du endgame — clears très rapides avec d’excellentes synergies.' },
-                en: { name: 'Vanguard', desc: 'Endgame elite — fast, consistent clears backed by premier synergies.' }
+                fr: { name: 'Avant-Garde', desc: 'Élite du endgame : clears très rapides portés par des synergies de premier plan.' },
+                en: { name: 'Vanguard', desc: 'Endgame elite: fast, consistent clears backed by premier team synergies.' }
             },
             {
                 id: 'S',
                 slug: 's',
                 code: 'S',
                 color: '#d7f70c',
-                fr: { name: 'Valeurs Sûres', desc: 'Piliers fiables — rentabilisent largement votre investissement sur tous les modes.' },
-                en: { name: 'Core Pillars', desc: 'Dependable performers that easily clear all endgame content.' }
+                fr: { name: 'Valeurs Sûres', desc: 'Pilier fiable : rentabilise largement votre investissement sur tous les modes.' },
+                en: { name: 'Core Pillars', desc: 'Dependable performer that comfortably clears all endgame content.' }
             },
             {
                 id: 'A',
                 slug: 'a',
                 code: 'A',
                 color: '#38bdf8',
-                fr: { name: 'Opérationnels', desc: 'Agents solides qui brillent avec de bons disques ou un partenaire dédié.' },
-                en: { name: 'Battle-Ready', desc: 'Solid picks that shine with good Drive Discs or a dedicated partner.' }
+                fr: { name: 'Opérationnels', desc: 'Choix solide qui brille avec de bons disques ou un partenaire dédié.' },
+                en: { name: 'Battle-Ready', desc: 'Solid pick that shines with good Drive Discs or a dedicated partner.' }
             },
             {
                 id: 'B',
                 slug: 'b',
                 code: 'B',
                 color: '#a855f7',
-                fr: { name: 'Situationnels', desc: 'Efficaces dans des compositions ciblées ou sur des rotations favorables.' },
-                en: { name: 'Situational', desc: 'Effective in specific matchups, niches, or accessible setups.' }
+                fr: { name: 'Situationnels', desc: 'Efficace dans des compositions ciblées ou sur des rotations favorables.' },
+                en: { name: 'Situational', desc: 'Effective in specific matchups, niches, or accessible team setups.' }
             },
             {
                 id: 'C',
                 slug: 'c',
                 code: 'C',
                 color: '#71717a',
-                fr: { name: 'En Retrait', desc: 'Dépassés par les sorties récentes — jouables par passion avec fort investissement.' },
-                en: { name: 'Outpaced', desc: 'Outpaced by newer releases — viable with heavy investment and dedication.' }
+                fr: { name: 'En Retrait', desc: 'Dépassé par les sorties récentes : jouable par passion avec un fort investissement.' },
+                en: { name: 'Outpaced', desc: 'Outpaced by newer releases: viable with heavy investment and dedication.' }
             }
         ];
 
-        const TIER_ALIASES = {
-            APEX: 'APEX',
-            'S+': 'S+',
-            EX: 'S+',
-            OVERDRIVE: 'S+',
-            S: 'S',
-            PRIME: 'S',
-            A: 'A',
-            STABLE: 'A',
-            B: 'B',
-            NICHE: 'B',
-            C: 'C',
-            STATIC: 'C'
-        };
+        const TIER_ALIASES = { APEX: 'APEX', 'S+': 'S+', EX: 'S+', S: 'S', A: 'A', B: 'B', C: 'C' };
 
-        // Les 7 vraies spécialités de combat de Zenless Zone Zero
         const ROLE_DEFS = [
             { id: 'Attack',  color: '#f05432', fr: 'Attaque',  en: 'Attack',  icon: 'assets/Rôles/Attack.webp',  col: 'dps' },
             { id: 'Anomaly', color: '#c084fc', fr: 'Anomalie', en: 'Anomaly', icon: 'assets/Rôles/Anomaly.webp', col: 'anomaly' },
@@ -78,12 +64,11 @@
             { id: 'Defense', color: '#2dd4bf', fr: 'Défense',  en: 'Defense', icon: 'assets/Rôles/Defense.webp', col: 'support' }
         ];
 
-        // 4 colonnes macro pour la vue Matrice (regroupant clairement les 7 spécialités)
         const MATRIX_COLS = [
-            { id: 'dps',     color: '#f05432', fr: 'Attaque · Rupture · Forge', en: 'Attack · Rupture · Armorer', shortFr: 'DPS',     shortEn: 'DPS',   roles: ['Attack', 'Rupture', 'Armorer'], icons: ['assets/Rôles/Attack.webp', 'assets/Rôles/Rupture.webp', 'assets/Rôles/Armorer.webp'] },
-            { id: 'anomaly', color: '#c084fc', fr: 'Anomalie',                  en: 'Anomaly',                    shortFr: 'Anom.',   shortEn: 'Anom.', roles: ['Anomaly'],                      icons: ['assets/Rôles/Anomaly.webp'] },
-            { id: 'stun',    color: '#facc15', fr: 'Stun',                      en: 'Stun',                       shortFr: 'Stun',    shortEn: 'Stun',  roles: ['Stun'],                         icons: ['assets/Rôles/Stun.webp'] },
-            { id: 'support', color: '#4ade80', fr: 'Soutien · Défense',         en: 'Support · Defense',          shortFr: 'Soutien', shortEn: 'Supp.', roles: ['Support', 'Defense'],           icons: ['assets/Rôles/Support.webp', 'assets/Rôles/Defense.webp'] }
+            { id: 'dps',     color: '#f05432', fr: 'Attaque · Rupture · Forge', en: 'Attack · Rupture · Armorer', roles: ['Attack', 'Rupture', 'Armorer'], icons: ['assets/Rôles/Attack.webp', 'assets/Rôles/Rupture.webp', 'assets/Rôles/Armorer.webp'] },
+            { id: 'anomaly', color: '#c084fc', fr: 'Anomalie',                  en: 'Anomaly',                    roles: ['Anomaly'],                      icons: ['assets/Rôles/Anomaly.webp'] },
+            { id: 'stun',    color: '#facc15', fr: 'Stun',                      en: 'Stun',                       roles: ['Stun'],                         icons: ['assets/Rôles/Stun.webp'] },
+            { id: 'support', color: '#4ade80', fr: 'Soutien · Défense',         en: 'Support · Defense',          roles: ['Support', 'Defense'],           icons: ['assets/Rôles/Support.webp', 'assets/Rôles/Defense.webp'] }
         ];
 
         const TAG_EXPLAIN = {
@@ -114,6 +99,31 @@
             'Genesis Flare': { color: '#38bdf8', icon: 'Genesis_Flare.webp', fr: 'Flambeau de la genèse', en: 'Genesis Flare' }
         };
 
+        const STAT_EN_FALLBACK = [
+            [/Force\s*transperçante/gi, 'Sheer Force'],
+            [/(?:R[ée]cup(?:[ée]ration)?|R[ée]c)\.?\s*(?:d'?\s*)?[ée]nergie/gi, 'Energy Regen'],
+            [/Taux\s*Crit(?:ique)?/gi, 'CRIT Rate'],
+            [/(?:D[ée]g[âa]t(?:s)?\s*Crit(?:ique)?|DGT\s*CRIT)/gi, 'CRIT DMG'],
+            [/(?:Ma[îi]trise|Ma[îi]\.)\s*(?:d')?Anomalie/gi, 'Anomaly Mastery'],
+            [/(?:Adresse|Adre\.)\s*(?:d')?Anomalie/gi, 'Anomaly Prof.'],
+            [/Taux\s*de\s*P[EÉ]N/gi, 'PEN Ratio'],
+            [/\bAttaque\b/gi, 'ATK'],
+            [/\bATQ\b/g, 'ATK'],
+            [/\bD[EÉ]F\b/g, 'DEF'],
+            [/\bPV\b/g, 'HP']
+        ];
+
+        const STAT_FR_FALLBACK = {
+            HP: 'PV',
+            'HP %': 'PV %',
+            'ATK %': 'ATQ %',
+            Defense: 'Défense',
+            'Energie Regen': "Réc. d'énergie",
+            'Pen Ratio': 'Taux de PÉN',
+            'PEN Ratio': 'Taux de PÉN',
+            'Sheer Force': 'Force Transperçante'
+        };
+
         const UI_TEXT = {
             fr: {
                 back: 'Retour QG',
@@ -123,10 +133,10 @@
                 updatedTitle: 'Mise à jour le',
                 viewBands: 'Pistes',
                 viewMatrix: 'Matrice',
-                spectrumUnit: 'Agents',
+                agentSing: 'Agent',
+                agentPlur: 'Agents',
                 searchPlaceholder: 'Rechercher un agent, élément, faction...',
                 allRoles: 'Toutes',
-                allMob: 'Tous',
                 legendBtn: 'Légende',
                 reset: 'Réinit.',
                 empty: 'Aucun agent ne correspond à ces filtres.',
@@ -138,11 +148,12 @@
                 quickBuildTitle: 'Aperçu Build BiS',
                 bisEngine: 'Moteur #1',
                 bisDiscs: 'Sets Disques #1',
+                bisStats: 'Objectifs Stats',
                 bisTeam: 'Équipe Top #1',
+                inspectTip: 'Inspecter la fiche',
                 openGuide: 'Ouvrir le Guide Complet',
                 prevAgent: 'Agent précédent',
-                nextAgent: 'Agent suivant',
-                noNoteFallback: 'Classé en {tier} — {desc}'
+                nextAgent: 'Agent suivant'
             },
             en: {
                 back: 'Back to HQ',
@@ -152,10 +163,10 @@
                 updatedTitle: 'Updated on',
                 viewBands: 'Tracks',
                 viewMatrix: 'Matrix',
-                spectrumUnit: 'Agents',
+                agentSing: 'Agent',
+                agentPlur: 'Agents',
                 searchPlaceholder: 'Search agent, element, faction...',
                 allRoles: 'All',
-                allMob: 'All',
                 legendBtn: 'Legend',
                 reset: 'Reset',
                 empty: 'No agents match these filters.',
@@ -167,11 +178,12 @@
                 quickBuildTitle: 'Quick BiS Snapshot',
                 bisEngine: 'Top W-Engine',
                 bisDiscs: 'Top Drive Discs',
+                bisStats: 'Target Stats',
                 bisTeam: 'Top Squad #1',
+                inspectTip: 'Inspect details',
                 openGuide: 'Open Full Build Guide',
                 prevAgent: 'Previous agent',
-                nextAgent: 'Next agent',
-                noNoteFallback: 'Ranked {tier} — {desc}'
+                nextAgent: 'Next agent'
             }
         };
 
@@ -187,7 +199,6 @@
 
         let viewMode = 'bands'; // 'bands' | 'matrix'
         let activeRole = 'all';
-        let activeMobMatrixCol = 'all';
         let activeElem = 'all';
         let searchQuery = '';
         let legendOpen = false;
@@ -204,6 +215,11 @@
 
         function T() {
             return UI_TEXT[getLang()] || UI_TEXT.fr;
+        }
+
+        function unitFor(count) {
+            const t = T();
+            return count <= 1 ? t.agentSing : t.agentPlur;
         }
 
         function norm(s) {
@@ -231,6 +247,27 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
+        }
+
+        function translateStatLabel(raw, lang) {
+            if (!raw) return '';
+            if (typeof raw === 'object') return raw[lang] || raw.fr || raw.en || '';
+            const str = String(raw);
+            if (lang === 'fr') return STAT_FR_FALLBACK[str] || str;
+            let out = str;
+            for (let i = 0; i < STAT_EN_FALLBACK.length; i++) {
+                out = out.replace(STAT_EN_FALLBACK[i][0], STAT_EN_FALLBACK[i][1]);
+            }
+            return out;
+        }
+
+        function isTooltipVisible() {
+            const eng = document.getElementById('proxy-tooltip');
+            const disc = document.getElementById('disc-tooltip-modal');
+            return !!(
+                (eng && eng.classList.contains('visible')) ||
+                (disc && disc.classList.contains('visible'))
+            );
         }
 
         async function fetchCachedJson(url, storageKey) {
@@ -277,7 +314,7 @@
             if (dataLoaded && ENTRIES.length > 0) return;
             const [agents, tlData] = await Promise.all([
                 fetch('js/data/agents.json').then(r => r.json()).catch(() => []),
-                fetch('tierlist/tierlist-data.json?v=3').then(r => r.json()).catch(() => null)
+                fetch('tierlist/tierlist-data.json?v=4').then(r => r.json()).catch(() => null)
             ]);
 
             if (tlData && tlData.meta) {
@@ -378,7 +415,7 @@
                     if (next === viewMode) return;
                     viewMode = next;
                     syncViewSwitchUI();
-                    renderDynamicContent();
+                    renderDynamicContent(true);
                 });
             });
 
@@ -401,21 +438,26 @@
             }, { passive: true });
         }
 
+        function getPatchParts() {
+            const parts = String(META.patch || '3.4 • P1').split(/[•\-–|]/).map(s => s.trim()).filter(Boolean);
+            return { ver: parts[0] || '3.4', phase: parts[1] || '' };
+        }
+
         function syncHeaderLabels() {
             if (!modalEl) return;
             const t = T();
+            const { ver, phase } = getPatchParts();
             document.getElementById('ztl-lbl-back').textContent = t.back;
             document.getElementById('ztl-lbl-title').textContent = t.title;
             document.getElementById('ztl-lbl-sub').textContent = t.sub;
             document.getElementById('ztl-lbl-bands').textContent = t.viewBands;
             document.getElementById('ztl-lbl-matrix').textContent = t.viewMatrix;
             document.getElementById('ztl-patch-k').textContent = t.patchLbl;
+            document.getElementById('ztl-patch-ver').textContent = ver;
 
-            const parts = String(META.patch || '3.4 • P1').split(/[•\-–|]/).map(s => s.trim()).filter(Boolean);
-            document.getElementById('ztl-patch-ver').textContent = parts[0] || '3.4';
             const phaseEl = document.getElementById('ztl-patch-phase');
-            if (parts[1]) {
-                phaseEl.textContent = parts[1];
+            if (phase) {
+                phaseEl.textContent = phase;
                 phaseEl.style.display = '';
             } else {
                 phaseEl.style.display = 'none';
@@ -457,7 +499,7 @@
                     </button>`;
             };
 
-            const legendItemsHTML = Object.entries(TAG_EXPLAIN).map(([code, info]) => `
+            const legendItemsHTML = Object.entries(TAG_EXPLAIN).map(([, info]) => `
                 <div class="ztl-leg-item">
                     <span class="ztl-tag ${info.cls}">${info.label}</span>
                     <span>${info[lang] || info.fr}</span>
@@ -475,13 +517,15 @@
                                 <button type="button" id="ztl-search-clear" class="ztl-search-clear ${searchQuery ? 'visible' : ''}" aria-label="Clear">✕</button>
                             </div>
 
-                            <div class="ztl-seg-box ztl-roles-rail" id="ztl-roles-rail">
-                                <button type="button" class="ztl-pill ${activeRole === 'all' ? 'active' : ''}" data-ztl-role="all">${t.allRoles}</button>
-                                ${ROLE_DEFS.map(r => `
-                                    <button type="button" class="ztl-pill is-role ${activeRole === r.id ? 'active' : ''}" data-ztl-role="${r.id}" style="--role-col:${r.color};">
-                                        <img class="ztl-cat-ico" src="${r.icon}" alt="">
-                                        <span>${lang === 'en' ? r.en : r.fr}</span>
-                                    </button>`).join('')}
+                            <div class="ztl-roles-wrap">
+                                <div class="ztl-seg-box ztl-roles-rail" id="ztl-roles-rail">
+                                    <button type="button" class="ztl-pill ${activeRole === 'all' ? 'active' : ''}" data-ztl-role="all">${t.allRoles}</button>
+                                    ${ROLE_DEFS.map(r => `
+                                        <button type="button" class="ztl-pill is-role ${activeRole === r.id ? 'active' : ''}" data-ztl-role="${r.id}" style="--role-col:${r.color};">
+                                            <img class="ztl-cat-ico" src="${r.icon}" alt="">
+                                            <span>${lang === 'en' ? r.en : r.fr}</span>
+                                        </button>`).join('')}
+                                </div>
                             </div>
                         </div>
 
@@ -517,7 +561,7 @@
         function syncFilterControlsUI() {
             const mount = document.getElementById('ztl-scroll-mount');
             if (!mount) return;
-            const hasFilter = !!(searchQuery.trim() || activeRole !== 'all' || activeElem !== 'all' || (viewMode === 'matrix' && activeMobMatrixCol !== 'all'));
+            const hasFilter = !!(searchQuery.trim() || activeRole !== 'all' || activeElem !== 'all');
 
             document.getElementById('ztl-search-clear')?.classList.toggle('visible', searchQuery.length > 0);
             document.getElementById('ztl-reset-btn')?.classList.toggle('visible', hasFilter);
@@ -542,14 +586,14 @@
             inp?.addEventListener('input', (e) => {
                 searchQuery = e.target.value;
                 syncFilterControlsUI();
-                renderDynamicContent();
+                renderDynamicContent(false);
             });
 
             document.getElementById('ztl-search-clear')?.addEventListener('click', () => {
                 searchQuery = '';
                 if (inp) { inp.value = ''; inp.focus(); }
                 syncFilterControlsUI();
-                renderDynamicContent();
+                renderDynamicContent(false);
             });
 
             document.getElementById('ztl-reset-btn')?.addEventListener('click', resetFilters);
@@ -563,9 +607,8 @@
                 btn.addEventListener('click', () => {
                     const next = btn.getAttribute('data-ztl-role');
                     activeRole = (activeRole === next && next !== 'all') ? 'all' : next;
-                    if (activeRole !== 'all') activeMobMatrixCol = 'all';
                     syncFilterControlsUI();
-                    renderDynamicContent();
+                    renderDynamicContent(true);
                 });
             });
 
@@ -574,20 +617,19 @@
                     const ek = btn.getAttribute('data-ztl-elem');
                     activeElem = activeElem === ek ? 'all' : ek;
                     syncFilterControlsUI();
-                    renderDynamicContent();
+                    renderDynamicContent(true);
                 });
             });
         }
 
         function resetFilters() {
             activeRole = 'all';
-            activeMobMatrixCol = 'all';
             activeElem = 'all';
             searchQuery = '';
             const inp = document.getElementById('ztl-search-input');
             if (inp) inp.value = '';
             syncFilterControlsUI();
-            renderDynamicContent();
+            renderDynamicContent(true);
         }
 
         function getFilteredEntries() {
@@ -631,7 +673,6 @@
                             ${topTagsHTML ? `<div class="ztl-card-toptags">${topTagsHTML}</div>` : ''}
                             <div class="ztl-card-bottom">
                                 <span class="ztl-card-name">${escapeHtml(name)}</span>
-                                ${ag.note ? `<span class="ztl-card-note-dot" title="Note"></span>` : ''}
                             </div>
                         </div>
                     </div>
@@ -640,7 +681,6 @@
 
         function renderMonolithHTML(tier, count, lang) {
             const loc = tier[lang] || tier.fr;
-            const unit = T().spectrumUnit;
             return `
                 <div class="ztl-tier-monolith">
                     <span class="ztl-tier-watermark" aria-hidden="true">${tier.code}</span>
@@ -650,18 +690,21 @@
                     </div>
                     <div class="ztl-tier-counter">
                         <strong>${count}</strong>
-                        <span>${unit}</span>
+                        <span>${unitFor(count)}</span>
                     </div>
                 </div>`;
         }
 
-        function renderDynamicContent() {
+        function renderDynamicContent(animate = true) {
             const specSlot = document.getElementById('ztl-spectrum-slot');
             const contentSlot = document.getElementById('ztl-content-slot');
             if (!specSlot || !contentSlot) return;
 
+            contentSlot.classList.toggle('ztl-no-anim', !animate);
+
             const lang = getLang();
             const t = T();
+            const { ver, phase } = getPatchParts();
             const filtered = getFilteredEntries();
             const totalFiltered = filtered.length;
             const totalAll = ENTRIES.length;
@@ -673,14 +716,14 @@
 
             const spectrumSegsHTML = TIER_DEFS.filter(td => countsByTier[td.id] > 0).map(td => {
                 const pct = Math.max(4, (countsByTier[td.id] / (totalFiltered || 1)) * 100);
-                return `<button type="button" class="ztl-spec-seg" data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="flex:${pct} 0 0;--tier-color:${td.color};" title="${td.code} — ${countsByTier[td.id]} ${t.spectrumUnit}"></button>`;
+                return `<button type="button" class="ztl-spec-seg" data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="flex:${pct} 0 0;--tier-color:${td.color};" title="${td.code} — ${countsByTier[td.id]} ${unitFor(countsByTier[td.id])}"></button>`;
             }).join('');
 
             const spectrumTilesHTML = TIER_DEFS.map(td => {
                 const cnt = countsByTier[td.id];
                 const pct = totalFiltered > 0 ? Math.round((cnt / totalFiltered) * 100) : 0;
                 return `
-                    <button type="button" class="ztl-spec-tile ${cnt === 0 ? 'is-empty' : ''}" data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="--tier-color:${td.color};" title="${td[lang]?.name || td.code} (${pct}%)">
+                    <button type="button" class="ztl-spec-tile ${cnt === 0 ? 'is-empty' : ''}" ${cnt === 0 ? 'disabled' : ''} data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="--tier-color:${td.color};" title="${td[lang]?.name || td.code} (${pct}%)">
                         <span class="ztl-st-code">${td.code}</span>
                         <span class="ztl-st-num">${cnt}</span>
                     </button>`;
@@ -689,10 +732,19 @@
             specSlot.innerHTML = `
                 <div class="ztl-telemetry-console">
                     <div class="ztl-tc-top">
-                        <div class="ztl-tc-total">
-                            <span class="ztl-tc-num">${totalFiltered}</span>
-                            ${isFiltered ? `<span class="ztl-tc-denom">/ ${totalAll}</span>` : ''}
-                            <span class="ztl-tc-lbl">${t.spectrumUnit}</span>
+                        <div class="ztl-tc-lead">
+                            <div class="ztl-tc-total">
+                                <span class="ztl-tc-num">${totalFiltered}</span>
+                                ${isFiltered ? `<span class="ztl-tc-denom">/ ${totalAll}</span>` : ''}
+                                <span class="ztl-tc-lbl">${unitFor(totalFiltered)}</span>
+                            </div>
+                            <div class="ztl-patch-plate is-mob-inline">
+                                <span class="ztl-patch-bar" aria-hidden="true"></span>
+                                <span class="ztl-patch-pulse" aria-hidden="true"></span>
+                                <span class="ztl-patch-k">${t.patchLbl}</span>
+                                <span class="ztl-patch-skew"><span>${escapeHtml(ver)}</span></span>
+                                ${phase ? `<span class="ztl-patch-phase">${escapeHtml(phase)}</span>` : ''}
+                            </div>
                         </div>
                         <div class="ztl-tc-tiles">${spectrumTilesHTML}</div>
                     </div>
@@ -721,36 +773,25 @@
                         </section>`;
                 }).join('') + `</div>`;
             } else {
-                // Si une spécialité précise est sélectionnée, la Matrice isole uniquement sa colonne en pleine largeur
                 const activeCols = activeRole !== 'all'
                     ? MATRIX_COLS.filter(c => c.roles.includes(activeRole))
                     : MATRIX_COLS;
                 const isSingleCol = activeCols.length === 1;
 
-                const mobCatTabs = !isSingleCol ? `
-                    <div class="ztl-matrix-mob-tabs">
-                        <button type="button" class="ztl-mm-tab is-all ${activeMobMatrixCol === 'all' ? 'active' : ''}" data-mm-col="all">
-                            <span>${t.allMob}</span>
-                        </button>
-                        ${MATRIX_COLS.map(c => `
-                            <button type="button" class="ztl-mm-tab ${activeMobMatrixCol === c.id ? 'active' : ''}" data-mm-col="${c.id}" style="--cat-color:${c.color};">
-                                <img class="ztl-cat-ico" src="${c.icons[0]}" alt="">
-                                <span>${lang === 'en' ? c.shortEn : c.shortFr}</span>
-                            </button>`).join('')}
-                    </div>` : '';
-
                 const deskHead = `
                     <div class="ztl-matrix-head ${isSingleCol ? 'is-single-col' : ''}">
-                        <div></div>
+                        <div class="ztl-mh-spacer"></div>
                         ${activeCols.map(c => {
                             const roleObj = activeRole !== 'all' ? getRoleDef(activeRole) : null;
                             const headIcons = roleObj ? [roleObj.icon] : c.icons;
                             const headTitle = roleObj ? (lang === 'en' ? roleObj.en : roleObj.fr) : (lang === 'en' ? c.en : c.fr);
                             const headColor = roleObj ? roleObj.color : c.color;
                             return `
-                            <div class="ztl-mh-col" style="--cat-color:${headColor};">
-                                <span class="ztl-mh-icons">${headIcons.map(ic => `<img class="ztl-cat-ico" src="${ic}" alt="">`).join('')}</span>
-                                <span>${headTitle}</span>
+                            <div class="ztl-mh-slot">
+                                <div class="ztl-mh-col" style="--cat-color:${headColor};">
+                                    <span class="ztl-mh-icons">${headIcons.map(ic => `<img class="ztl-cat-ico" src="${ic}" alt="">`).join('')}</span>
+                                    <span>${headTitle}</span>
+                                </div>
                             </div>`;
                         }).join('')}
                     </div>`;
@@ -760,10 +801,7 @@
                     if (rowItems.length === 0) return '';
                     const cells = activeCols.map(c => {
                         const cellList = rowItems.filter(e => e.matrixCol === c.id);
-                        const isHiddenOnMob = !isSingleCol && (
-                            (activeMobMatrixCol !== 'all' && activeMobMatrixCol !== c.id)
-                            || (activeMobMatrixCol === 'all' && cellList.length === 0)
-                        );
+                        const isHiddenOnMob = !isSingleCol && cellList.length === 0;
                         return `
                             <div class="ztl-matrix-cell ${isHiddenOnMob ? 'is-mob-hidden' : ''}" style="--cat-color:${c.color};">
                                 ${cellList.length > 0 && !isSingleCol ? `
@@ -784,7 +822,7 @@
                         </section>`;
                 }).join('');
 
-                contentSlot.innerHTML = `<div class="ztl-bands-list">${mobCatTabs}${deskHead}${rows}</div>`;
+                contentSlot.innerHTML = `<div class="ztl-bands-list">${deskHead}${rows}</div>`;
             }
 
             bindDynamicEvents(specSlot, contentSlot);
@@ -793,7 +831,6 @@
         function bindDynamicEvents(specSlot, contentSlot) {
             document.getElementById('ztl-empty-reset')?.addEventListener('click', resetFilters);
 
-            // Synchronisation au survol entre les tuiles de rang et les segments du spectre
             specSlot.querySelectorAll('[data-hl-tier]').forEach(el => {
                 const slug = el.getAttribute('data-hl-tier');
                 el.addEventListener('mouseenter', () => {
@@ -815,14 +852,6 @@
                 });
             });
 
-            contentSlot.querySelectorAll('[data-mm-col]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    activeMobMatrixCol = btn.getAttribute('data-mm-col');
-                    syncFilterControlsUI();
-                    renderDynamicContent();
-                });
-            });
-
             contentSlot.querySelectorAll('[data-ztl-agent]').forEach(card => {
                 card.addEventListener('click', () => {
                     openDossier(card.getAttribute('data-ztl-agent'));
@@ -834,48 +863,78 @@
             const guide = dbs.agents?.[ag.name];
             if (!guide) return '';
 
-            // 1. Moteur BiS #1
+            // 1. Moteur BiS #1 (cliquable → ouvre l'infobulle Moteur ZZZ)
             const topEng = Array.isArray(guide.engines) ? guide.engines.find(e => e && e.name && e.name.toLowerCase() !== 'nothing') : null;
             let engHTML = '';
             if (topEng) {
                 const engMeta = dbs.engines?.[topEng.name];
                 const engName = (engMeta?.name && (engMeta.name[lang] || engMeta.name.en)) || topEng.name;
                 const engImg = `assets/W-Engine/${String(topEng.img || engMeta?.img || '').replace(/\.png$/i, '.webp')}`;
+                const canInspect = !!(engMeta && typeof window.showEngineTooltip === 'function');
                 engHTML = `
                     <div class="ztl-qb-row">
                         <span class="ztl-qb-k">${t.bisEngine}</span>
-                        <div class="ztl-qb-v">
+                        <button type="button" class="ztl-qb-item-btn" ${canInspect ? `data-dos-engine="${escapeHtml(topEng.name)}"` : 'disabled'} title="${escapeHtml(t.inspectTip)}">
                             <img class="ztl-qb-eng-img" src="${engImg}" alt="" loading="lazy" onerror="this.style.display='none'">
-                            <span>${escapeHtml(engName)}</span>
-                        </div>
+                            <span class="ztl-qb-item-txt">${escapeHtml(engName)}</span>
+                            ${canInspect ? `<span class="ztl-qb-chev" aria-hidden="true">›</span>` : ''}
+                        </button>
                     </div>`;
             }
 
-            // 2. Set de Disques BiS #1
+            // 2. Sets de Disques BiS #1 (chaque set cliquable → ouvre la platine vinyle Disque ZZZ)
             const topDisc = Array.isArray(guide.discs) ? guide.discs[0] : null;
             let discHTML = '';
             if (topDisc && topDisc.set1 && topDisc.set1.toLowerCase() !== 'nothing') {
-                const d1 = dbs.discs?.[topDisc.set1];
-                const d2 = topDisc.set2 ? dbs.discs?.[topDisc.set2] : null;
-                const n1 = (d1?.name && (d1.name[lang] || d1.name.en)) || topDisc.set1;
-                const n2 = d2 ? ((d2.name && (d2.name[lang] || d2.name.en)) || topDisc.set2) : '';
-                const p4 = lang === 'en' ? '4pc' : '4P';
-                const p2 = lang === 'en' ? '2pc' : '2P';
-                const label = n2 ? `${p4} ${n1} + ${p2} ${n2}` : `${p4} ${n1}`;
+                const discEntries = [
+                    { key: topDisc.set1, badge: lang === 'en' ? '4pc' : '4P' },
+                    ...(topDisc.set2 && topDisc.set2.toLowerCase() !== 'nothing'
+                        ? [{ key: topDisc.set2, badge: lang === 'en' ? '2pc' : '2P' }]
+                        : [])
+                ];
                 discHTML = `
                     <div class="ztl-qb-row">
                         <span class="ztl-qb-k">${t.bisDiscs}</span>
-                        <div class="ztl-qb-v">
-                            <span class="ztl-qb-discs-ico">
-                                <img src="assets/Disque/${topDisc.set1}.webp" alt="" loading="lazy" onerror="this.style.display='none'">
-                                ${topDisc.set2 ? `<img src="assets/Disque/${topDisc.set2}.webp" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
-                            </span>
-                            <span>${escapeHtml(label)}</span>
+                        <div class="ztl-qb-discs-grid">
+                            ${discEntries.map(de => {
+                                const dm = dbs.discs?.[de.key];
+                                const dName = (dm?.name && (dm.name[lang] || dm.name.en)) || de.key;
+                                const canInspect = !!(dm && typeof window.showDiscTooltip === 'function');
+                                return `
+                                <button type="button" class="ztl-qb-disc-btn" ${canInspect ? `data-dos-disc="${escapeHtml(de.key)}"` : 'disabled'} title="${escapeHtml(t.inspectTip)}">
+                                    <img src="assets/Disque/${de.key}.webp" alt="" loading="lazy" onerror="this.style.display='none'">
+                                    <span class="ztl-qb-disc-tag">${de.badge}</span>
+                                    <span class="ztl-qb-disc-name">${escapeHtml(dName)}</span>
+                                </button>`;
+                            }).join('')}
                         </div>
                     </div>`;
             }
 
-            // 3. Équipe Top #1 (équipiers cliquables pour naviguer dans la Tier List)
+            // 3. Stats cibles du guide (2 à 3 repères chiffrés)
+            let statsHTML = '';
+            if (Array.isArray(guide.stats) && guide.stats.length > 0) {
+                const cleanStats = guide.stats.slice(0, 3).map(st => {
+                    const lbl = translateStatLabel(st.label, lang);
+                    const val = typeof st.value === 'object' ? (st.value[lang] || st.value.fr || st.value.en || '') : String(st.value || '');
+                    return { lbl, val };
+                }).filter(x => x.lbl && x.val);
+                if (cleanStats.length > 0) {
+                    statsHTML = `
+                        <div class="ztl-qb-row">
+                            <span class="ztl-qb-k">${t.bisStats}</span>
+                            <div class="ztl-qb-stats-grid">
+                                ${cleanStats.map(s => `
+                                    <div class="ztl-qb-stat">
+                                        <span class="ztl-qb-stat-lbl">${escapeHtml(s.lbl)}</span>
+                                        <strong class="ztl-qb-stat-val">${escapeHtml(s.val)}</strong>
+                                    </div>`).join('')}
+                            </div>
+                        </div>`;
+                }
+            }
+
+            // 4. Équipe Top #1 (équipiers cliquables pour naviguer dans la Tier List)
             const topTeam = Array.isArray(guide.teams) ? guide.teams[0] : null;
             let teamHTML = '';
             if (topTeam && Array.isArray(topTeam.members)) {
@@ -884,7 +943,7 @@
                     .map(m => m.img.replace(/\.webp$/i, ''));
                 if (validMembers.length > 0) {
                     teamHTML = `
-                        <div class="ztl-qb-row is-team">
+                        <div class="ztl-qb-row">
                             <span class="ztl-qb-k">${t.bisTeam}</span>
                             <div class="ztl-qb-team-list">
                                 ${validMembers.map(mName => {
@@ -902,12 +961,13 @@
                 }
             }
 
-            if (!engHTML && !discHTML && !teamHTML) return '';
+            if (!engHTML && !discHTML && !statsHTML && !teamHTML) return '';
             return `
                 <div class="ztl-qb-card">
                     <div class="ztl-qb-head">${t.quickBuildTitle}</div>
                     ${engHTML}
                     ${discHTML}
+                    ${statsHTML}
                     ${teamHTML}
                 </div>`;
         }
@@ -936,11 +996,16 @@
             const facLbl = (typeof window.translateFactionName === 'function' ? window.translateFactionName(ag.faction) : ag.faction) || ag.faction;
             const name = displayName(ag.name, lang);
 
-            let noteTxt = '';
+            let noteBlockHTML = '';
             if (ag.note) {
-                noteTxt = typeof ag.note === 'object' ? (ag.note[lang] || ag.note.fr || ag.note.en || '') : String(ag.note);
+                const customTxt = typeof ag.note === 'object' ? (ag.note[lang] || ag.note.fr || ag.note.en || '') : String(ag.note);
+                noteBlockHTML = `<div class="ztl-dos-note">${escapeHtml(customTxt)}</div>`;
             } else {
-                noteTxt = t.noNoteFallback.replace('{tier}', `${tier.code} · ${tierLoc.name}`).replace('{desc}', tierLoc.desc);
+                noteBlockHTML = `
+                    <div class="ztl-dos-note is-tier-summary">
+                        <span class="ztl-dos-note-k">${tier.code} · ${escapeHtml(tierLoc.name)}</span>
+                        <span>${escapeHtml(tierLoc.desc)}</span>
+                    </div>`;
             }
 
             const scaleHTML = TIER_DEFS.map(td => `
@@ -998,7 +1063,7 @@
                     <div class="ztl-dos-body custom-scrollbar">
                         <div class="ztl-dos-scale" aria-label="${t.tierLabel}">${scaleHTML}</div>
 
-                        <div class="ztl-dos-note">${escapeHtml(noteTxt)}</div>
+                        ${noteBlockHTML}
 
                         <div class="ztl-dos-spec-strip">
                             <div class="ztl-dos-spec-item">
@@ -1045,15 +1110,31 @@
             document.getElementById('ztl-dos-next')?.addEventListener('click', () => nextAg && openDossier(nextAg.name));
             document.getElementById('ztl-open-full-guide')?.addEventListener('click', () => openGuideFromTierList(ag.name));
 
-            const bindTeammates = () => {
+            const bindQuickBuildInteractions = () => {
                 dossierEl.querySelectorAll('[data-dos-jump]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const target = btn.getAttribute('data-dos-jump');
                         if (target) openDossier(target);
                     });
                 });
+                dossierEl.querySelectorAll('[data-dos-engine]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.getAttribute('data-dos-engine');
+                        if (key && typeof window.showEngineTooltip === 'function') {
+                            window.showEngineTooltip(key);
+                        }
+                    });
+                });
+                dossierEl.querySelectorAll('[data-dos-disc]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.getAttribute('data-dos-disc');
+                        if (key && typeof window.showDiscTooltip === 'function') {
+                            window.showDiscTooltip(key);
+                        }
+                    });
+                });
             };
-            bindTeammates();
+            bindQuickBuildInteractions();
 
             if (!metaDBs.loaded) {
                 loadMetaDBs().then(dbs => {
@@ -1061,7 +1142,7 @@
                     const qbMount = document.getElementById('ztl-dos-quickbuild');
                     if (qbMount) {
                         qbMount.innerHTML = buildQuickBuildHTML(ag, dbs, getLang(), T());
-                        bindTeammates();
+                        bindQuickBuildInteractions();
                     }
                 });
             }
@@ -1108,7 +1189,7 @@
             await loadData();
             syncHeaderLabels();
             renderShell(false);
-            renderDynamicContent();
+            renderDynamicContent(true);
 
             const mount = document.getElementById('ztl-scroll-mount');
             if (mount) mount.scrollTop = 0;
@@ -1133,6 +1214,7 @@
                 return;
             }
             if (Date.now() - openedAt < 500) return;
+            if (isTooltipVisible()) return;
             if (dossierEl && dossierEl.classList.contains('active')) {
                 closeDossier();
                 if (!window.history.state?.tierListOpen) {
@@ -1147,6 +1229,7 @@
 
         document.addEventListener('keydown', (e) => {
             if (!modalEl || !modalEl.classList.contains('visible')) return;
+            if (isTooltipVisible()) return;
             const tag = document.activeElement?.tagName;
             if (e.key === 'Escape') {
                 e.stopImmediatePropagation();
@@ -1175,7 +1258,7 @@
                     if (modalEl && modalEl.classList.contains('visible')) {
                         syncHeaderLabels();
                         renderShell(true);
-                        renderDynamicContent();
+                        renderDynamicContent(false);
                         if (currentDossierAgent && dossierEl?.classList.contains('active')) {
                             openDossier(currentDossierAgent);
                         }
