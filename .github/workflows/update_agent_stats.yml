@@ -13,12 +13,16 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-agent-stats
+  cancel-in-progress: true
+
 jobs:
   update-stats:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -32,10 +36,16 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ -n "$(git status --porcelain js/data/agent_stats.json)" ]]; then
-            git add js/data/agent_stats.json
-            git commit -m "chore(gacha): mise à jour auto des stats Lv.60 + Core A-F"
-            git push
-          else
+          git add js/data/agent_stats.json
+          if git diff --staged --quiet; then
             echo "Aucun changement sur js/data/agent_stats.json"
+          else
+            git commit -m "chore(gacha): mise à jour auto des stats Lv.60 + Core A-F"
+            for i in 1 2 3 4 5; do
+              git pull --rebase -X theirs origin main && git push origin main && exit 0
+              git rebase --abort 2>/dev/null || true
+              sleep $((i * 3))
+            done
+            echo "Échec du push après 5 tentatives" >&2
+            exit 1
           fi
