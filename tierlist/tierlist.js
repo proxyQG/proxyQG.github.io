@@ -133,7 +133,7 @@
                 updatedTitle: 'Mise à jour le',
                 viewBands: 'Pistes',
                 viewMatrix: 'Matrice',
-                createBtn: 'Créer la mienne',
+                createBtn: 'Ma Tier List',
                 agentSing: 'Agent',
                 agentPlur: 'Agents',
                 searchPlaceholder: 'Rechercher un agent, élément, faction...',
@@ -164,7 +164,7 @@
                 updatedTitle: 'Updated on',
                 viewBands: 'Tracks',
                 viewMatrix: 'Matrix',
-                createBtn: 'Create Yours',
+                createBtn: 'My Tier List',
                 agentSing: 'Agent',
                 agentPlur: 'Agents',
                 searchPlaceholder: 'Search agent, element, faction...',
@@ -1199,14 +1199,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=1';
+                            l.href = 'tierlist/tierlist-maker.css?v=2';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=1';
+                        s.src = 'tierlist/tierlist-maker.js?v=2';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
@@ -1266,7 +1266,7 @@
             }, 320);
         };
 
-        window.addEventListener('popstate', () => {
+        window.addEventListener('popstate', (ev) => {
             if (ignoreNextPop) {
                 ignoreNextPop = false;
                 return;
@@ -1275,11 +1275,9 @@
             if (isTooltipVisible()) return;
             if (window.ZZZTierListMaker?.isOpen?.()) {
                 window.ZZZTierListMaker.close(true);
-                if (!window.history.state?.tierListOpen) {
-                    try { window.history.pushState({ tierListOpen: true }, '', window.location.href); } catch (e) {}
-                }
                 return;
             }
+            if (ev.state?.tierListOpen) return;
             if (dossierEl && dossierEl.classList.contains('active')) {
                 closeDossier();
                 if (!window.history.state?.tierListOpen) {
