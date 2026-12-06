@@ -2204,8 +2204,9 @@
         align-items: stretch;
     }
     .zzz-mob-dock-btn {
+        min-width: 0;
         height: 42px;
-        padding: 0 8px;
+        padding: 0 6px;
         border-radius: 12px;
         border: 1.5px solid #353644;
         background: #15161f;
@@ -2213,15 +2214,20 @@
         font-family: 'Montserrat', sans-serif;
         font-weight: 900;
         font-style: italic;
-        font-size: 10.5px;
+        font-size: clamp(8.8px, 2.4vw, 10px);
+        letter-spacing: -0.02em;
         text-transform: uppercase;
         cursor: pointer;
-        white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+    }
+    .zzz-mob-dock-btn > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     .zzz-mob-dock-btn.is-primary {
         background: #d7f70c;
@@ -2549,7 +2555,10 @@
 .zzz-wheel-disc.pos-6 { top: 20.1%; left: 67.25%; }
 
 .zzz-driver-top-plaque {
-    top: 19%;
+    top: 25.5%;
+    padding: 1.5px 5px;
+    font-size: clamp(6px, 1.5vw, 7.5px);
+    letter-spacing: 0.08em;
     background: #3a1a0e;
     border: 1.5px solid #9a3412;
     color: #fb923c;
