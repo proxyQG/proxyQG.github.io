@@ -371,13 +371,13 @@
                 </div>
             </div>
             
-            <!-- Barre de Recherche, Gacha & Bouton Entonnoir Filtre Mobile -->
-            <div class="md:hidden w-full mb-6 relative z-[100] group flex gap-2.5">
+            <!-- Barre de Recherche, Gacha & Bouton Menu/Filtres Mobile -->
+            <div class="md:hidden w-full mb-6 relative z-[100] group flex gap-2">
                 <div class="relative flex-1 flex items-center min-w-0">
-                    <input type="text" id="searchInputMobile" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#151515] border-2 border-zinc-800 rounded-xl py-3.5 pl-4 pr-10 text-white text-sm focus:outline-none focus:border-yellow-400 focus:bg-[#1a1a1a] transition-all shadow-inner placeholder-zinc-600">
-                    <button id="clearSearchBtnMobile" aria-label="Effacer la recherche" class="absolute right-3 text-zinc-500 hover:text-yellow-400 transition-colors hidden p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                    <input type="text" id="searchInputMobile" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#151515] border-2 border-zinc-800 rounded-xl py-3.5 pl-3.5 pr-9 text-white text-sm focus:outline-none focus:border-yellow-400 focus:bg-[#1a1a1a] transition-all shadow-inner placeholder-zinc-600">
+                    <button id="clearSearchBtnMobile" aria-label="Effacer la recherche" class="absolute right-2.5 text-zinc-500 hover:text-yellow-400 transition-colors hidden p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
                 </div>
-                <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="relative shrink-0 bg-[#151515] border-2 border-[#d7f70c]/50 hover:border-[#d7f70c] rounded-xl px-3.5 flex items-center justify-center text-[#d7f70c] transition-all active:scale-95 shadow-inner">
+                <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="relative shrink-0 bg-[#151515] border-2 border-[#d7f70c]/50 hover:border-[#d7f70c] rounded-xl px-3 flex items-center justify-center text-[#d7f70c] transition-all active:scale-95 shadow-inner">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
                         <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
@@ -386,9 +386,15 @@
                     </svg>
                     <span class="gacha-quest-dot-global absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444] ring-2 ring-[#050505]" style="display:none;"></span>
                 </button>
-                <button id="mobileFilterBtn" aria-label="Ouvrir les filtres" class="relative shrink-0 bg-[#151515] border-2 border-zinc-800 rounded-xl px-4 flex items-center justify-center text-zinc-400 hover:text-yellow-400 hover:border-yellow-400 transition-colors shadow-inner">
+                <button id="mobileFilterBtn" aria-label="Menu, filtres et outils" title="Menu, filtres et outils" class="relative shrink-0 bg-[#151515] border-2 border-zinc-800 rounded-xl px-3 flex items-center justify-center text-zinc-400 hover:text-yellow-400 hover:border-yellow-400 transition-colors shadow-inner">
                     <span id="mobileFilterActiveDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#d7f70c] shadow-[0_0_8px_#d7f70c] ring-2 ring-[#050505]"></span>
-                    <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                    <svg class="w-5 h-5 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="5.5" x2="7.5" y2="5.5"/><line x1="12.5" y1="5.5" x2="21" y2="5.5"/><circle cx="10" cy="5.5" r="2"/>
+                        <line x1="3" y1="11.5" x2="13.5" y2="11.5"/><line x1="18.5" y1="11.5" x2="21" y2="11.5"/><circle cx="16" cy="11.5" r="2"/>
+                        <rect x="3" y="16.5" width="4.6" height="4.6" rx="1.2" fill="currentColor" stroke="none"/>
+                        <rect x="9.7" y="16.5" width="4.6" height="4.6" rx="1.2" fill="currentColor" stroke="none"/>
+                        <rect x="16.4" y="16.5" width="4.6" height="4.6" rx="1.2" fill="currentColor" stroke="none"/>
+                    </svg>
                 </button>
                 <!-- Flou retiré sur le menu déroulant mobile -->
                 <div id="searchDropdownMobile" class="absolute left-0 right-0 top-full mt-2 bg-black/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.9)] max-h-72 overflow-y-auto flex flex-col hidden divide-y divide-zinc-800 transform origin-top transition-all duration-300 z-[150]"></div>
@@ -461,7 +467,7 @@
         <div>
             <!-- Header Filtres Mobile -->
             <div class="flex items-center justify-between pb-4 mb-6 border-b border-zinc-800">
-                <span class="text-white font-display font-black text-xl uppercase tracking-wider" data-i18n="filtersTitle">FILTRES</span>
+                <span class="text-white font-display font-black text-xl uppercase tracking-wider" data-i18n="filtersTitle">MENU &amp; FILTRES</span>
                 <button id="closeMobileFilterBtn" aria-label="Fermer les filtres" class="text-zinc-400 hover:text-white p-2">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
@@ -542,7 +548,7 @@
                 <h2 class="text-zinc-400 text-[10px] font-black uppercase tracking-widest mb-3" data-i18n="custom">Personnalisé</h2>
                 <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openGachaModal();" class="relative w-full mb-3 py-3 px-4 rounded-xl bg-gradient-to-r from-[#18181c] to-[#121215] border border-[#d7f70c]/50 text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all">
                 <div class="flex items-center gap-2.5">
-                    <span class="text-[#d7f70c] text-sm">📺</span>
+                    <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="14" rx="2.5"/><polyline points="17 2.5 12 6.5 7 2.5"/><circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/></svg>
                     <span data-i18n-extra="signalSearch">Recherche Signal</span>
                 </div>
                 <span class="gacha-quest-dot-global w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" style="display:none;"></span>
@@ -553,7 +559,7 @@
                     <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
                     <span>Tier List</span>
                 </div>
-                <span class="text-[10px] font-mono font-black text-[#38bdf8]">H.D.D.</span>
+                <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
             </button>
 
             <a href="https://zfae.net/" target="_blank" rel="noopener noreferrer" onclick="window.closeModal('mobileFilterModal')" class="zfae-cta-btn zfae-cta-mobile">
@@ -580,13 +586,7 @@
             </div>
         </div>
 
-        <div class="mt-4 pt-4">
-            <button onclick="window.closeModal('mobileFilterModal', false); window.openModal('factionModal');" class="w-full bg-[#d7f70c] hover:bg-[#c4e30b] text-black font-black uppercase text-sm py-4 rounded-xl shadow-[0_0_20px_rgba(215,247,12,0.2)] transition-all duration-300 flex items-center justify-center gap-3">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                <span data-i18n="allFactions">Toutes les factions</span>
-            </button>
         </div>
-    </div>
 
 <!-- Agent Detail Modal -->
     <div id="agentDetailModal" class="fixed inset-0 z-[200] hidden bg-[#050505] carbon-bg overflow-hidden opacity-0 transition-opacity duration-300">
