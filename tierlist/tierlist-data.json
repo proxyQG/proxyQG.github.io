@@ -1,5 +1,5 @@
 {
-  "_guide": "Codes valides : APEX, S+, S, A, B, C | Format simple : \"Anby\": \"C\" | Format avancé : { \"tier\": \"EX\", \"tags\": [\"NEW\",\"BETA\",\"UP\",\"DOWN\",\"EXPERT\",\"P6\",\"M6\",\"M2\"], \"note\": { \"fr\": \"...\", \"en\": \"...\" } }",
+  "_guide": "Codes valides : APEX, S+, S, A, B, C | Format simple : \"Anby\": \"C\" | Format avancé : { \"tier\": \"S+\", \"tags\": [\"NEW\",\"BETA\",\"UP\",\"DOWN\",\"EXPERT\",\"P6\",\"M6\",\"M2\"], \"note\": { \"fr\": \"...\", \"en\": \"...\" } }",
   "meta": {
     "patch": "3.4 • P1",
     "updated": "2026-12-06"
