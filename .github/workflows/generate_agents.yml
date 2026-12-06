@@ -7,6 +7,7 @@ on:
     paths:
       - 'js/data/agents.json'
       - 'js/data/agent_database.json'
+      - 'js/data/gameplay.json'
       - 'js/data/mindscapes.json'
       - 'js/data/discs.json'
       - 'js/data/engines.json'
@@ -15,7 +16,6 @@ on:
   workflow_run:
     workflows:
       - "Build Tailwind CSS"
-      - "Auto-Sync ZZZ Banner Timer (Prydwen)"
     types:
       - completed
 
@@ -32,9 +32,6 @@ jobs:
     steps:
       - name: Récupération du dépôt
         uses: actions/checkout@v5
-
-      - name: Synchronisation avec la branche main
-        run: git pull --rebase origin main
 
       - name: Génération des pages agents (Zéro Redirection, Pré-rendu SEO & Sitemap)
         run: |
@@ -99,9 +96,17 @@ jobs:
 
           agents = load_json_safe("js/data/agents.json", [])
           agent_db = load_json_safe("js/data/agent_database.json", {})
+          gameplay_db = load_json_safe("js/data/gameplay.json", {})
           mindscapes_db = load_json_safe("js/data/mindscapes.json", {})
           discs_db = load_json_safe("js/data/discs.json", {})
           engines_db = load_json_safe("js/data/engines.json", {})
+
+          prev_lastmod = {}
+          sitemap_path = Path("sitemap.xml")
+          if sitemap_path.exists():
+              old_sm = sitemap_path.read_text(encoding="utf-8")
+              for m in re.finditer(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", old_sm):
+                  prev_lastmod[m.group(1).strip()] = m.group(2).strip()
 
           with open("index.html", "r", encoding="utf-8") as f:
               base_html = f.read()
@@ -110,10 +115,12 @@ jobs:
           output_base.mkdir(exist_ok=True)
 
           valid_names = {agent["name"] for agent in agents if "name" in agent}
+          any_page_changed = False
 
           for existing_dir in output_base.iterdir():
               if existing_dir.is_dir() and existing_dir.name not in valid_names:
                   shutil.rmtree(existing_dir)
+                  any_page_changed = True
 
           def build_static_guide_html(agent_meta, display_name):
               name = agent_meta["name"]
@@ -126,7 +133,7 @@ jobs:
 
               parts = [
                   '<article data-seo-prerender="true">',
-                  f"<h2>{esc(display_name)} — Guide &amp; Build Zenless Zone Zero (ZZZ)</h2>",
+                  f"<h1>{esc(display_name)} — Guide &amp; Build Zenless Zone Zero (ZZZ)</h1>",
                   f"<p>Faction : {esc(faction)} | Rang {esc(rank)} | Rôle : {esc(role_fr)} | Attribut : {esc(elem_fr)}.</p>",
               ]
 
@@ -220,6 +227,46 @@ jobs:
                       if t_items:
                           parts.append("<h3>Meilleures Équipes &amp; Synergies</h3><ul>" + "".join(t_items) + "</ul>")
 
+              gp = gameplay_db.get(name)
+              if isinstance(gp, dict):
+                  mechs = gp.get("mechanics") or []
+                  if mechs:
+                      m_items = [
+                          f"<li><strong>{esc(t_fr(m.get('title')))}</strong> : {esc(t_fr(m.get('desc')))}</li>"
+                          for m in mechs if t_fr(m.get("title")) or t_fr(m.get("desc"))
+                      ]
+                      if m_items:
+                          parts.append("<h3>Comment jouer (Mécaniques clés)</h3><ul>" + "".join(m_items) + "</ul>")
+
+                  combo = gp.get("combo") or {}
+                  steps = combo.get("steps") or []
+                  if steps:
+                      c_title = t_fr(combo.get("title")) or "Rotation & Combo"
+                      c_items = [
+                          f"<li><strong>{esc(t_fr(st.get('short')))}</strong> : {esc(t_fr(st.get('detail')))}</li>"
+                          for st in steps if t_fr(st.get("short")) or t_fr(st.get("detail"))
+                      ]
+                      if c_items:
+                          parts.append(f"<h3>{esc(c_title)}</h3><ol>" + "".join(c_items) + "</ol>")
+
+                  tips = gp.get("tips") or []
+                  if tips:
+                      tip_items = [
+                          f"<li><strong>{esc(t_fr(tp.get('title')))}</strong> : {esc(t_fr(tp.get('desc')))}</li>"
+                          for tp in tips if t_fr(tp.get("title")) or t_fr(tp.get("desc"))
+                      ]
+                      if tip_items:
+                          parts.append("<h3>Conseils &amp; Astuces</h3><ul>" + "".join(tip_items) + "</ul>")
+
+                  bangboo = gp.get("bangboo") or {}
+                  if t_fr(bangboo.get("name")):
+                      b_desc = t_fr(bangboo.get("desc"))
+                      parts.append(
+                          f"<h3>Bangbou recommandé</h3><p><strong>{esc(t_fr(bangboo.get('name')))}</strong>"
+                          + (f" — {esc(b_desc)}" if b_desc else "")
+                          + "</p>"
+                      )
+
               if ms_list:
                   ms_items = []
                   for ms in ms_list:
@@ -233,14 +280,7 @@ jobs:
               return "".join(parts)
 
           today = date.today().isoformat()
-          sitemap_urls = [
-              "  <url>\n"
-              "    <loc>https://proxyqg.github.io/</loc>\n"
-              f"    <lastmod>{today}</lastmod>\n"
-              "    <changefreq>weekly</changefreq>\n"
-              "    <priority>1.0</priority>\n"
-              "  </url>"
-          ]
+          sitemap_urls = []
 
           for agent in agents:
               name = agent["name"]
@@ -335,8 +375,14 @@ jobs:
               page_html = re.sub(r'<meta name="twitter:image" content="[^"]*">', lambda _: f'<meta name="twitter:image" content="{img_url}">', page_html, count=1)
               page_html = re.sub(r'<meta name="theme-color" content="[^"]*">', lambda _: f'<meta name="theme-color" content="{color}">', page_html, count=1)
 
-              # 4. Injection du JSON-LD structuré et du contenu statique pré-rendu du guide
+              # 4. Injection du JSON-LD structuré, passage du logo header en <span> et pré-rendu du guide
               page_html = page_html.replace('</head>', ld_tag, 1)
+              page_html = re.sub(
+                  r'<h1(\s+class="[^"]*">PROXYQG)</h1>',
+                  r'<span\1</span>',
+                  page_html,
+                  count=1
+              )
               page_html = re.sub(
                   r'(<div id="agentGuideContainer"[^>]*>)</div>',
                   lambda m: f"{m.group(1)}{static_guide_html}</div>",
@@ -346,18 +392,36 @@ jobs:
 
               agent_dir = output_base / name
               agent_dir.mkdir(parents=True, exist_ok=True)
+              out_file = agent_dir / "index.html"
 
-              with open(agent_dir / "index.html", "w", encoding="utf-8") as out:
-                  out.write(page_html)
+              old_html = out_file.read_text(encoding="utf-8") if out_file.exists() else None
+              if old_html != page_html:
+                  out_file.write_text(page_html, encoding="utf-8")
+                  page_lastmod = today
+                  any_page_changed = True
+              else:
+                  page_lastmod = prev_lastmod.get(canonical_url, today)
 
               sitemap_urls.append(
                   "  <url>\n"
                   f"    <loc>{canonical_url}</loc>\n"
-                  f"    <lastmod>{today}</lastmod>\n"
+                  f"    <lastmod>{page_lastmod}</lastmod>\n"
                   "    <changefreq>weekly</changefreq>\n"
                   "    <priority>0.8</priority>\n"
                   "  </url>"
               )
+
+          home_url = "https://proxyqg.github.io/"
+          home_lastmod = today if any_page_changed else prev_lastmod.get(home_url, today)
+          sitemap_urls.insert(
+              0,
+              "  <url>\n"
+              f"    <loc>{home_url}</loc>\n"
+              f"    <lastmod>{home_lastmod}</lastmod>\n"
+              "    <changefreq>weekly</changefreq>\n"
+              "    <priority>1.0</priority>\n"
+              "  </url>"
+          )
 
           sitemap_xml = (
               '<?xml version="1.0" encoding="UTF-8"?>\n'
