@@ -287,6 +287,47 @@
     }
 }
 
+.ztl-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, #10121b 100%);
+    color: #e0f2fe;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.ztl-create-btn:hover {
+    border-color: #38bdf8;
+    background: #38bdf8;
+    color: #050507;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    transform: translateY(-1px);
+}
+
+.ztl-create-btn:active {
+    transform: scale(0.95);
+}
+
+.ztl-create-btn.is-loading {
+    opacity: 0.65;
+    pointer-events: none;
+}
+
 .ztl-view-switch {
     position: relative;
     display: grid;
@@ -347,8 +388,13 @@
     .ztl-back-btn span,
     .ztl-brand-badge,
     .ztl-brand-sub,
+    .ztl-create-btn span,
     .ztl-view-btn span {
         display: none;
+    }
+    .ztl-create-btn {
+        width: 36px;
+        padding: 0;
     }
     .ztl-back-btn {
         width: 36px;
