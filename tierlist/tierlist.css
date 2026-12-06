@@ -240,6 +240,10 @@
     animation: ztlPulse 2.2s ease-in-out infinite;
 }
 
+#zzz-tierlist-modal:not(.visible) .ztl-patch-pulse {
+    animation-play-state: paused;
+}
+
 .ztl-patch-k {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
