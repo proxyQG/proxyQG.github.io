@@ -1,4 +1,4 @@
-/* tierlist/tierlist.css — H.D.D. SIGNAL MATRIX (100% isolé sous #zzz-tierlist-modal / .ztl-*) */
+/* tierlist/tierlist.css — Tier List ProxyQG v2 (100% isolé sous #zzz-tierlist-modal / .ztl-*) */
 
 #zzz-tierlist-modal,
 #zzz-tierlist-modal * {
@@ -46,8 +46,16 @@
     z-index: 0;
 }
 
+.ztl-cat-ico {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+}
+
 /* ========================================================
-   1. TOPBAR H.D.D.
+   1. TOPBAR
 ======================================================== */
 .ztl-topbar {
     position: relative;
@@ -211,7 +219,6 @@
     }
 }
 
-/* Switch de vue GPU (Pistes Signal <-> Matrice Rôles) */
 .ztl-view-switch {
     position: relative;
     display: grid;
@@ -314,7 +321,6 @@
     gap: 16px;
 }
 
-/* Barre de spectre interactive (navigation rapide par rang) */
 .ztl-spectrum-card {
     background: linear-gradient(145deg, rgba(18, 19, 28, 0.92) 0%, rgba(10, 10, 15, 0.95) 100%);
     border: 1px solid #252735;
@@ -522,22 +528,27 @@
     color: #050507;
 }
 
-.ztl-pill-group {
-    display: flex;
+/* Groupes segmentés (sépare nettement Classes et Rangs) */
+.ztl-seg-box {
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
     flex-wrap: wrap;
+    background: #08080c;
+    border: 1px solid #252735;
+    border-radius: 11px;
+    padding: 3px;
 }
 
 .ztl-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
+    height: 30px;
     padding: 0 11px;
-    border-radius: 9px;
-    border: 1px solid #2b2d3b;
-    background: #14151e;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
     color: #a1a1aa;
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
@@ -550,7 +561,7 @@
 }
 
 .ztl-pill:hover {
-    border-color: #52525b;
+    background: rgba(255, 255, 255, 0.06);
     color: #fff;
 }
 
@@ -558,7 +569,7 @@
     background: #d7f70c;
     border-color: #d7f70c;
     color: #050507;
-    box-shadow: 0 0 14px rgba(215, 247, 12, 0.3);
+    box-shadow: 0 0 12px rgba(215, 247, 12, 0.28);
 }
 
 .ztl-pill.is-cat.active {
@@ -566,12 +577,6 @@
     border-color: var(--cat-color, #d7f70c);
     color: #fff;
     box-shadow: 0 0 14px color-mix(in srgb, var(--cat-color, #d7f70c) 30%, transparent);
-}
-
-.ztl-pill img {
-    width: 15px;
-    height: 15px;
-    object-fit: contain;
 }
 
 .ztl-elem-strip {
@@ -646,7 +651,7 @@
 }
 
 /* ========================================================
-   3. VUE 1 : PISTES SIGNAL (BANDES H.D.D. UNIQUES)
+   3. VUE 1 : PISTES (BANDES DE PALIERS)
 ======================================================== */
 .ztl-bands-list {
     display: flex;
@@ -671,7 +676,7 @@
 
 @media (min-width: 820px) {
     .ztl-tier-band {
-        grid-template-columns: 190px 1fr;
+        grid-template-columns: 170px 1fr;
     }
 }
 
@@ -705,33 +710,28 @@
         flex-direction: column;
         align-items: flex-start;
         justify-content: center;
+        gap: 8px;
         padding: 18px 16px 18px 20px;
         border-bottom: none;
         border-right: 1px solid color-mix(in srgb, var(--tier-color) 30%, #232532);
     }
 }
 
-.ztl-tier-code-row {
+.ztl-tier-meta {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    flex-direction: column;
+    gap: 3px;
 }
 
 .ztl-tier-code {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: clamp(24px, 3.2vw, 34px);
+    font-size: clamp(24px, 3.2vw, 36px);
     line-height: 1;
     letter-spacing: -0.02em;
     color: var(--tier-color);
     text-shadow: 0 0 22px color-mix(in srgb, var(--tier-color) 50%, transparent);
-}
-
-.ztl-tier-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
 }
 
 .ztl-tier-name {
@@ -740,46 +740,24 @@
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #fff;
-}
-
-.ztl-tier-freq {
-    font-family: monospace;
-    font-size: 9.5px;
-    font-weight: 800;
-    color: color-mix(in srgb, var(--tier-color) 80%, #d4d4d8);
-    letter-spacing: 0.06em;
-}
-
-.ztl-tier-wave-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 2px;
-}
-
-.ztl-tier-wave {
-    width: 68px;
-    height: 18px;
-    color: var(--tier-color);
-    opacity: 0.85;
+    color: #e4e4e7;
 }
 
 .ztl-tier-count {
     font-family: monospace;
     font-weight: 900;
-    font-size: 10.5px;
-    color: #e4e4e7;
+    font-size: 11px;
+    color: #fff;
     background: rgba(0, 0, 0, 0.55);
-    border: 1px solid color-mix(in srgb, var(--tier-color) 40%, #2b2d3b);
-    padding: 2px 8px;
+    border: 1px solid color-mix(in srgb, var(--tier-color) 45%, #2b2d3b);
+    padding: 3px 9px;
     border-radius: 999px;
 }
 
 .ztl-band-grid {
     padding: 12px 14px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 10px;
     align-content: start;
 }
@@ -787,22 +765,27 @@
 @media (min-width: 640px) {
     .ztl-band-grid {
         padding: 14px 16px;
-        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
         gap: 12px;
     }
 }
 
 /* ========================================================
-   4. VUE 2 : MATRICE RÔLES (4 PISTES PARALLÈLES)
+   4. VUE 2 : MATRICE RÔLES (4 PISTES PC • STACKED + STICKY MOBILE)
 ======================================================== */
 .ztl-matrix-mob-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 18;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-    background: #0d0e14;
-    border: 1px solid #262836;
-    border-radius: 13px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    background: rgba(11, 12, 18, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid #2a2c3a;
+    border-radius: 14px;
     padding: 4px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
 }
 
 @media (min-width: 1080px) {
@@ -816,22 +799,28 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 7px 4px;
+    gap: 3px;
+    padding: 7px 3px;
     border-radius: 9px;
     border: 1px solid transparent;
     background: transparent;
     color: #a1a1aa;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: 9.5px;
+    font-size: 9px;
     text-transform: uppercase;
     cursor: pointer;
     transition: all 0.16s ease;
 }
 
-.ztl-mm-tab.active {
-    background: color-mix(in srgb, var(--cat-color, #d7f70c) 18%, #14151e);
+.ztl-mm-tab.is-all.active {
+    background: #d7f70c;
+    border-color: #d7f70c;
+    color: #050507;
+}
+
+.ztl-mm-tab.active:not(.is-all) {
+    background: color-mix(in srgb, var(--cat-color, #d7f70c) 20%, #14151e);
     border-color: var(--cat-color, #d7f70c);
     color: #fff;
 }
@@ -843,7 +832,7 @@
 @media (min-width: 1080px) {
     .ztl-matrix-head {
         display: grid;
-        grid-template-columns: 150px repeat(4, minmax(0, 1fr));
+        grid-template-columns: 148px repeat(4, minmax(0, 1fr));
         gap: 10px;
         padding: 0 2px;
     }
@@ -867,15 +856,9 @@
     color: #fff;
 }
 
-.ztl-mh-col svg {
-    color: var(--cat-color);
-    flex-shrink: 0;
-}
-
 .ztl-matrix-row {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 10px;
     border-radius: 20px;
     border: 1.5px solid color-mix(in srgb, var(--tier-color) 32%, #232532);
     background: linear-gradient(135deg, #12131c 0%, #0a0a0f 100%);
@@ -886,30 +869,60 @@
 
 @media (min-width: 1080px) {
     .ztl-matrix-row {
-        grid-template-columns: 150px repeat(4, minmax(0, 1fr));
-        gap: 0;
+        grid-template-columns: 148px repeat(4, minmax(0, 1fr));
     }
 }
 
 .ztl-matrix-cell {
-    padding: 10px;
+    padding: 10px 12px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
     gap: 8px;
     align-content: start;
 }
 
+@media (max-width: 1079px) {
+    .ztl-matrix-cell + .ztl-matrix-cell:not(.is-mob-hidden) {
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .ztl-matrix-cell.is-mob-hidden {
+        display: none;
+    }
+}
+
+.ztl-mob-cell-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    margin-bottom: 2px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--cat-color, #52525b) 14%, #0c0d13);
+    border-left: 3px solid var(--cat-color, #52525b);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #f4f4f5;
+}
+
+.ztl-mob-cell-head em {
+    margin-left: auto;
+    font-style: normal;
+    font-family: monospace;
+    color: #a1a1aa;
+}
+
 @media (min-width: 1080px) {
+    .ztl-mob-cell-head {
+        display: none;
+    }
     .ztl-matrix-cell {
         border-left: 1px solid rgba(255, 255, 255, 0.06);
         grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
         padding: 12px 10px;
-    }
-}
-
-@media (max-width: 1079px) {
-    .ztl-matrix-cell.is-mob-hidden {
-        display: none;
     }
 }
 
@@ -922,11 +935,10 @@
     font-family: monospace;
     font-size: 11px;
     color: #3f4150;
-    letter-spacing: 0.1em;
 }
 
 /* ========================================================
-   5. CARTE AGENT BISEAUTÉE ZZZ + SPOTLIGHT CURSEUR
+   5. CARTE AGENT ÉPURÉE (NOM + BADGES HAUT-GAUCHE SANS COLLISION)
 ======================================================== */
 .ztl-card {
     position: relative;
@@ -939,18 +951,18 @@
     text-align: left;
     min-width: 0;
     animation: ztlCardPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(var(--card-i, 0) * 16ms);
+    animation-delay: calc(var(--card-i, 0) * 14ms);
 }
 
 .ztl-card-frame {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1.08;
+    aspect-ratio: 1 / 1.06;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
     border-radius: 12px 12px 2px 10px;
     padding: 2px;
     background: linear-gradient(155deg, color-mix(in srgb, var(--el-col, #d7f70c) 55%, #2c2e3c) 0%, #1c1d27 75%);
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, box-shadow 0.22s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
     overflow: hidden;
 }
 
@@ -974,7 +986,6 @@
     overflow: hidden;
 }
 
-/* Halo spotlight qui suit le curseur sur PC */
 .ztl-card-inner::before {
     content: "";
     position: absolute;
@@ -1006,49 +1017,21 @@
 .ztl-card-vignette {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(6, 7, 11, 0.94) 0%, rgba(6, 7, 11, 0.2) 42%, transparent 72%);
+    background: linear-gradient(to top, rgba(6, 7, 11, 0.94) 0%, rgba(6, 7, 11, 0.18) 38%, transparent 68%);
     z-index: 2;
     pointer-events: none;
 }
 
-/* Micro-dock Élément + Rôle en haut à gauche */
-.ztl-card-icons {
-    position: absolute;
-    top: 5px;
-    left: 5px;
-    z-index: 5;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.ztl-mini-ico {
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
-    background: rgba(8, 9, 13, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2px;
-}
-
-.ztl-mini-ico img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-/* Badges tactiques (NEW, BETA, UP, DOWN, EXPERT, P6, M6, M2) */
+/* Badges placés en haut à gauche (zéro collision avec le S/A + élément à droite de l'image) */
 .ztl-card-toptags {
     position: absolute;
     top: 5px;
-    right: 5px;
+    left: 5px;
+    max-width: calc(100% - 34px);
     z-index: 5;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 3px;
 }
 
@@ -1068,7 +1051,7 @@
 .ztl-tag.t-beta   { background: #38bdf8; color: #050507; }
 .ztl-tag.t-up     { background: #22c55e; color: #050507; }
 .ztl-tag.t-down   { background: #ef4444; color: #fff; }
-.ztl-tag.t-expert { background: rgba(249, 115, 22, 0.92); color: #050507; }
+.ztl-tag.t-expert { background: rgba(249, 115, 22, 0.94); color: #050507; }
 .ztl-tag.t-inv    { background: rgba(10, 11, 16, 0.9); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.55); }
 .ztl-tag.t-inv-a  { background: rgba(10, 11, 16, 0.9); color: #e879f9; border: 1px solid rgba(232, 121, 249, 0.55); }
 
@@ -1078,42 +1061,26 @@
     right: 0;
     bottom: 0;
     z-index: 5;
-    padding: 5px 7px 6px;
+    padding: 6px 12px 6px 7px;
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
 }
 
 .ztl-card-name {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 10px;
+    font-size: clamp(8.8px, 2.2vw, 10px);
+    letter-spacing: -0.01em;
     text-transform: uppercase;
     color: #fff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     text-shadow: 0 2px 6px #000;
-}
-
-.ztl-card-subrow {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-}
-
-.ztl-card-rank {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 9px;
-    color: #facc15;
-}
-
-.ztl-card-rank.r-A {
-    color: #e879f9;
+    min-width: 0;
 }
 
 .ztl-card-note-dot {
@@ -1122,9 +1089,9 @@
     border-radius: 999px;
     background: #d7f70c;
     box-shadow: 0 0 6px #d7f70c;
+    flex-shrink: 0;
 }
 
-/* État vide */
 .ztl-empty {
     padding: 48px 16px;
     text-align: center;
@@ -1141,7 +1108,7 @@
 }
 
 /* ========================================================
-   6. DOSSIER TACTIQUE (TIROIR D'INSPECTION AU CLIC)
+   6. DOSSIER TACTIQUE (SPLASH AGRANDI + ÉCHELLE 6 PALIERS)
 ======================================================== */
 .ztl-dossier-backdrop {
     position: fixed;
@@ -1181,32 +1148,30 @@
     transform: translateX(0);
 }
 
-@media (max-width: 639px) {
-    .ztl-dossier-backdrop {
-        align-items: flex-end;
-    }
-    .ztl-dossier-panel {
-        max-width: none;
-        height: auto;
-        max-height: 88dvh;
-        border-left: none;
-        border-top: 2px solid color-mix(in srgb, var(--el-col, #d7f70c) 65%, #2b2d3b);
-        border-radius: 22px 22px 0 0;
-        transform: translateY(100%);
-    }
-    .ztl-dossier-backdrop.active .ztl-dossier-panel {
-        transform: translateY(0);
-    }
-}
-
 .ztl-dos-hero {
     position: relative;
-    height: 230px;
+    height: clamp(280px, 40vh, 400px);
     background:
-        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--el-col, #d7f70c) 32%, transparent) 0%, transparent 65%),
+        radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--el-col, #d7f70c) 32%, transparent) 0%, transparent 66%),
         #0b0c12;
     overflow: hidden;
     flex-shrink: 0;
+}
+
+.ztl-dos-watermark {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%) skewX(-10deg);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 64px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.045);
+    pointer-events: none;
+    z-index: 0;
 }
 
 .ztl-dos-splash {
@@ -1214,12 +1179,15 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    padding-top: 16px;
     object-fit: contain;
     object-position: center bottom;
-    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.85));
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.85));
+    z-index: 1;
 }
 
 .ztl-dos-splash.is-portrait {
+    padding-top: 0;
     object-fit: cover;
     object-position: top center;
 }
@@ -1228,8 +1196,30 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, #0c0d13 0%, rgba(12, 13, 19, 0.25) 45%, transparent 100%);
+    z-index: 2;
+    background: linear-gradient(to top, #0c0d13 0%, rgba(12, 13, 19, 0.22) 42%, transparent 100%);
     pointer-events: none;
+}
+
+@media (max-width: 639px) {
+    .ztl-dossier-backdrop {
+        align-items: flex-end;
+    }
+    .ztl-dossier-panel {
+        max-width: none;
+        height: auto;
+        max-height: 90dvh;
+        border-left: none;
+        border-top: 2px solid color-mix(in srgb, var(--el-col, #d7f70c) 65%, #2b2d3b);
+        border-radius: 22px 22px 0 0;
+        transform: translateY(100%);
+    }
+    .ztl-dossier-backdrop.active .ztl-dossier-panel {
+        transform: translateY(0);
+    }
+    .ztl-dos-hero {
+        height: 235px;
+    }
 }
 
 .ztl-dos-close {
@@ -1303,6 +1293,35 @@
     gap: 12px;
 }
 
+/* Échelle visuelle des 6 paliers */
+.ztl-dos-scale {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    background: #0a0b10;
+    border: 1px solid #232532;
+    border-radius: 11px;
+    padding: 4px;
+}
+
+.ztl-dos-scale-step {
+    text-align: center;
+    padding: 5px 2px;
+    border-radius: 7px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 10.5px;
+    color: #52525b;
+    background: transparent;
+}
+
+.ztl-dos-scale-step.active {
+    background: var(--step-col);
+    color: #050507;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--step-col) 50%, transparent);
+}
+
 .ztl-dos-chips {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1313,7 +1332,7 @@
     background: #0d0e15;
     border: 1px solid #252735;
     border-radius: 12px;
-    padding: 8px 10px;
+    padding: 9px 11px;
     display: flex;
     flex-direction: column;
     gap: 4px;
