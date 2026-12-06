@@ -1,4 +1,4 @@
-// tierlist/tierlist.js — Module isolé Tier List ProxyQG (v4)
+// tierlist/tierlist.js — Module isolé Tier List ProxyQG (v5)
 (function () {
     try {
         const TIER_DEFS = [
@@ -145,11 +145,11 @@
                 role: 'Spécialité',
                 element: 'Élément',
                 tierLabel: 'Palier',
-                quickBuildTitle: 'Aperçu Build BiS',
-                bisEngine: 'Moteur #1',
-                bisDiscs: 'Sets Disques #1',
-                bisStats: 'Objectifs Stats',
-                bisTeam: 'Équipe Top #1',
+                quickBuildTitle: 'Build Recommandé',
+                topEngine: 'Moteur',
+                topDiscs: 'Disques',
+                targetStats: 'Stats cibles',
+                topSquad: 'Équipe phare',
                 inspectTip: 'Inspecter la fiche',
                 openGuide: 'Ouvrir le Guide Complet',
                 prevAgent: 'Agent précédent',
@@ -175,11 +175,11 @@
                 role: 'Specialty',
                 element: 'Element',
                 tierLabel: 'Tier',
-                quickBuildTitle: 'Quick BiS Snapshot',
-                bisEngine: 'Top W-Engine',
-                bisDiscs: 'Top Drive Discs',
-                bisStats: 'Target Stats',
-                bisTeam: 'Top Squad #1',
+                quickBuildTitle: 'Recommended Build',
+                topEngine: 'W-Engine',
+                topDiscs: 'Drive Discs',
+                targetStats: 'Target Stats',
+                topSquad: 'Top Squad',
                 inspectTip: 'Inspect details',
                 openGuide: 'Open Full Build Guide',
                 prevAgent: 'Previous agent',
@@ -314,7 +314,7 @@
             if (dataLoaded && ENTRIES.length > 0) return;
             const [agents, tlData] = await Promise.all([
                 fetch('js/data/agents.json').then(r => r.json()).catch(() => []),
-                fetch('tierlist/tierlist-data.json?v=4').then(r => r.json()).catch(() => null)
+                fetch('tierlist/tierlist-data.json?v=5').then(r => r.json()).catch(() => null)
             ]);
 
             if (tlData && tlData.meta) {
@@ -517,15 +517,16 @@
                                 <button type="button" id="ztl-search-clear" class="ztl-search-clear ${searchQuery ? 'visible' : ''}" aria-label="Clear">✕</button>
                             </div>
 
-                            <div class="ztl-roles-wrap">
-                                <div class="ztl-seg-box ztl-roles-rail" id="ztl-roles-rail">
-                                    <button type="button" class="ztl-pill ${activeRole === 'all' ? 'active' : ''}" data-ztl-role="all">${t.allRoles}</button>
-                                    ${ROLE_DEFS.map(r => `
-                                        <button type="button" class="ztl-pill is-role ${activeRole === r.id ? 'active' : ''}" data-ztl-role="${r.id}" style="--role-col:${r.color};">
-                                            <img class="ztl-cat-ico" src="${r.icon}" alt="">
-                                            <span>${lang === 'en' ? r.en : r.fr}</span>
-                                        </button>`).join('')}
-                                </div>
+                            <div class="ztl-seg-box ztl-roles-rail" id="ztl-roles-rail">
+                                <button type="button" class="ztl-pill is-all-role ${activeRole === 'all' ? 'active' : ''}" data-ztl-role="all">
+                                    <svg class="ztl-all-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                                    <span>${t.allRoles}</span>
+                                </button>
+                                ${ROLE_DEFS.map(r => `
+                                    <button type="button" class="ztl-pill is-role ${activeRole === r.id ? 'active' : ''}" data-ztl-role="${r.id}" style="--role-col:${r.color};">
+                                        <img class="ztl-cat-ico" src="${r.icon}" alt="">
+                                        <span>${lang === 'en' ? r.en : r.fr}</span>
+                                    </button>`).join('')}
                             </div>
                         </div>
 
@@ -534,15 +535,12 @@
                                 ${stdKeys.map(renderElemBtn).join('')}
                                 ${specKeys.length > 0 ? `<span class="ztl-elem-sep" aria-hidden="true"></span>` : ''}
                                 ${specKeys.map(renderElemBtn).join('')}
-                            </div>
-
-                            <div class="ztl-sub-actions">
-                                <button type="button" id="ztl-reset-btn" class="ztl-reset-btn">↺ ${t.reset}</button>
-                                <button type="button" id="ztl-legend-toggle" class="ztl-legend-btn ${legendOpen ? 'active' : ''}" aria-expanded="${legendOpen ? 'true' : 'false'}">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .8c0 1.5-2.5 1.8-2.5 3.4"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
-                                    <span>${t.legendBtn}</span>
+                                <button type="button" id="ztl-legend-toggle" class="ztl-legend-btn ${legendOpen ? 'active' : ''}" aria-expanded="${legendOpen ? 'true' : 'false'}" title="${escapeHtml(t.legendBtn)}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .8c0 1.5-2.5 1.8-2.5 3.4"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+                                    <span class="ztl-leg-lbl">${t.legendBtn}</span>
                                 </button>
                             </div>
+                            <button type="button" id="ztl-reset-btn" class="ztl-reset-btn">↺ ${t.reset}</button>
                         </div>
 
                         <div class="ztl-legend-drawer ${legendOpen ? 'open' : ''}" id="ztl-legend-drawer">
@@ -863,7 +861,6 @@
             const guide = dbs.agents?.[ag.name];
             if (!guide) return '';
 
-            // 1. Moteur BiS #1 (cliquable → ouvre l'infobulle Moteur ZZZ)
             const topEng = Array.isArray(guide.engines) ? guide.engines.find(e => e && e.name && e.name.toLowerCase() !== 'nothing') : null;
             let engHTML = '';
             if (topEng) {
@@ -873,7 +870,7 @@
                 const canInspect = !!(engMeta && typeof window.showEngineTooltip === 'function');
                 engHTML = `
                     <div class="ztl-qb-row">
-                        <span class="ztl-qb-k">${t.bisEngine}</span>
+                        <span class="ztl-qb-k">${t.topEngine}</span>
                         <button type="button" class="ztl-qb-item-btn" ${canInspect ? `data-dos-engine="${escapeHtml(topEng.name)}"` : 'disabled'} title="${escapeHtml(t.inspectTip)}">
                             <img class="ztl-qb-eng-img" src="${engImg}" alt="" loading="lazy" onerror="this.style.display='none'">
                             <span class="ztl-qb-item-txt">${escapeHtml(engName)}</span>
@@ -882,7 +879,6 @@
                     </div>`;
             }
 
-            // 2. Sets de Disques BiS #1 (chaque set cliquable → ouvre la platine vinyle Disque ZZZ)
             const topDisc = Array.isArray(guide.discs) ? guide.discs[0] : null;
             let discHTML = '';
             if (topDisc && topDisc.set1 && topDisc.set1.toLowerCase() !== 'nothing') {
@@ -894,7 +890,7 @@
                 ];
                 discHTML = `
                     <div class="ztl-qb-row">
-                        <span class="ztl-qb-k">${t.bisDiscs}</span>
+                        <span class="ztl-qb-k">${t.topDiscs}</span>
                         <div class="ztl-qb-discs-grid">
                             ${discEntries.map(de => {
                                 const dm = dbs.discs?.[de.key];
@@ -905,13 +901,13 @@
                                     <img src="assets/Disque/${de.key}.webp" alt="" loading="lazy" onerror="this.style.display='none'">
                                     <span class="ztl-qb-disc-tag">${de.badge}</span>
                                     <span class="ztl-qb-disc-name">${escapeHtml(dName)}</span>
+                                    ${canInspect ? `<span class="ztl-qb-chev is-sm" aria-hidden="true">›</span>` : ''}
                                 </button>`;
                             }).join('')}
                         </div>
                     </div>`;
             }
 
-            // 3. Stats cibles du guide (2 à 3 repères chiffrés)
             let statsHTML = '';
             if (Array.isArray(guide.stats) && guide.stats.length > 0) {
                 const cleanStats = guide.stats.slice(0, 3).map(st => {
@@ -922,7 +918,7 @@
                 if (cleanStats.length > 0) {
                     statsHTML = `
                         <div class="ztl-qb-row">
-                            <span class="ztl-qb-k">${t.bisStats}</span>
+                            <span class="ztl-qb-k">${t.targetStats}</span>
                             <div class="ztl-qb-stats-grid">
                                 ${cleanStats.map(s => `
                                     <div class="ztl-qb-stat">
@@ -934,7 +930,6 @@
                 }
             }
 
-            // 4. Équipe Top #1 (équipiers cliquables pour naviguer dans la Tier List)
             const topTeam = Array.isArray(guide.teams) ? guide.teams[0] : null;
             let teamHTML = '';
             if (topTeam && Array.isArray(topTeam.members)) {
@@ -944,7 +939,7 @@
                 if (validMembers.length > 0) {
                     teamHTML = `
                         <div class="ztl-qb-row">
-                            <span class="ztl-qb-k">${t.bisTeam}</span>
+                            <span class="ztl-qb-k">${t.topSquad}</span>
                             <div class="ztl-qb-team-list">
                                 ${validMembers.map(mName => {
                                     const isSelf = mName.toLowerCase() === ag.name.toLowerCase();
@@ -975,8 +970,8 @@
         function openDossier(agentName) {
             if (!dossierEl) return;
             const visibleList = getFilteredEntries();
-            const navPool = visibleList.some(e => e.name === agentName) ? visibleList : ENTRIES;
-            const curIdx = navPool.findIndex(e => e.name === agentName);
+            const navPool = visibleList.some(e => e.name.toLowerCase() === String(agentName || '').toLowerCase()) ? visibleList : ENTRIES;
+            const curIdx = navPool.findIndex(e => e.name.toLowerCase() === String(agentName || '').toLowerCase());
             const ag = navPool[curIdx];
             if (!ag) return;
 
@@ -996,17 +991,17 @@
             const facLbl = (typeof window.translateFactionName === 'function' ? window.translateFactionName(ag.faction) : ag.faction) || ag.faction;
             const name = displayName(ag.name, lang);
 
-            let noteBlockHTML = '';
-            if (ag.note) {
-                const customTxt = typeof ag.note === 'object' ? (ag.note[lang] || ag.note.fr || ag.note.en || '') : String(ag.note);
-                noteBlockHTML = `<div class="ztl-dos-note">${escapeHtml(customTxt)}</div>`;
-            } else {
-                noteBlockHTML = `
+            const customNote = ag.note
+                ? String(typeof ag.note === 'object' ? (ag.note[lang] || ag.note.fr || ag.note.en || '') : ag.note).trim()
+                : '';
+
+            const noteBlockHTML = customNote
+                ? `<div class="ztl-dos-note">${escapeHtml(customNote)}</div>`
+                : `
                     <div class="ztl-dos-note is-tier-summary">
-                        <span class="ztl-dos-note-k">${tier.code} · ${escapeHtml(tierLoc.name)}</span>
+                        <span class="ztl-dos-note-k">${escapeHtml(tierLoc.name)}</span>
                         <span>${escapeHtml(tierLoc.desc)}</span>
                     </div>`;
-            }
 
             const scaleHTML = TIER_DEFS.map(td => `
                 <span class="ztl-dos-scale-step ${td.id === tier.id ? 'active' : ''}" style="--step-col:${td.color};">
@@ -1227,10 +1222,12 @@
             }
         });
 
+        // Isolation clavier totale (capture avant app.js pour bloquer /, F, flèches en arrière-plan)
         document.addEventListener('keydown', (e) => {
             if (!modalEl || !modalEl.classList.contains('visible')) return;
             if (isTooltipVisible()) return;
             const tag = document.activeElement?.tagName;
+
             if (e.key === 'Escape') {
                 e.stopImmediatePropagation();
                 if (dossierEl && dossierEl.classList.contains('active')) {
@@ -1241,18 +1238,46 @@
                 return;
             }
             if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-            if (dossierEl && dossierEl.classList.contains('active')) {
-                if (e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    document.getElementById('ztl-dos-prev')?.click();
-                } else if (e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    document.getElementById('ztl-dos-next')?.click();
+
+            if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                if (dossierEl?.classList.contains('active')) closeDossier();
+                document.getElementById('ztl-search-input')?.focus();
+                return;
+            }
+
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                if (dossierEl && dossierEl.classList.contains('active')) {
+                    document.getElementById(e.key === 'ArrowLeft' ? 'ztl-dos-prev' : 'ztl-dos-next')?.click();
+                }
+                return;
+            }
+
+            if (e.key === 'f' || e.key === 'F') {
+                e.stopImmediatePropagation();
+            }
+        }, true);
+
+        // Interception propre des agents recommandés cliqués dans une infobulle Moteur/Disque ouverte depuis la Tier List
+        document.addEventListener('click', (e) => {
+            if (modalEl && modalEl.classList.contains('visible')) {
+                const ttAgent = e.target.closest('#proxy-tooltip [data-tt-agent], #disc-tooltip-modal [data-disc-agent]');
+                if (ttAgent) {
+                    const targetName = ttAgent.getAttribute('data-tt-agent') || ttAgent.getAttribute('data-disc-agent');
+                    if (targetName) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        window.hideTooltip?.(false, true);
+                        window.hideDiscTooltip?.(false, true);
+                        openDossier(targetName);
+                        return;
+                    }
                 }
             }
-        });
 
-        document.addEventListener('click', (e) => {
             if (e.target.closest('#langSwitcher')) {
                 setTimeout(() => {
                     if (modalEl && modalEl.classList.contains('visible')) {
