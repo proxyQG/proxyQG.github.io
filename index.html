@@ -636,8 +636,8 @@
         <button id="nextAgentBtn" aria-label="Agent suivant" class="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-[150] bg-black/80 border border-zinc-700 hover:border-yellow-400 hover:bg-yellow-400 text-zinc-400 hover:text-black w-12 h-12 rounded-full items-center justify-center transition-all duration-300 backdrop-blur-xl shadow-[0_0_30px_rgba(0,0,0,0.8)] hover:shadow-[0_0_40px_rgba(215,247,12,0.4)] hover:scale-110 opacity-0 pointer-events-none transform translate-x-10">
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"></path></svg>
         </button>
-        <div class="absolute inset-0 hidden md:flex items-center justify-center z-0 overflow-hidden pointer-events-none opacity-[0.03]">
-            <h1 id="modalGiantNameText" class="text-[18vw] font-display font-black italic text-white whitespace-nowrap leading-none tracking-tighter"></h1>
+        <div class="absolute inset-0 hidden md:flex items-center justify-center z-0 overflow-hidden pointer-events-none opacity-[0.03]" aria-hidden="true">
+            <div id="modalGiantNameText" class="text-[18vw] font-display font-black italic text-white whitespace-nowrap leading-none tracking-tighter"></div>
         </div>
         <div id="agentModalScroll" class="relative z-10 w-full h-full flex flex-col md:flex-row overflow-y-auto md:overflow-hidden pointer-events-auto md:pointer-events-none custom-scrollbar">
             <div class="hidden md:flex md:w-[35%] xl:w-[40%] md:h-full flex-shrink-0 items-center md:items-end justify-center relative md:p-8 pointer-events-none">
@@ -688,9 +688,9 @@
                 <div id="youtubeContainer" class="absolute inset-0 z-10 w-full h-full bg-transparent"></div>
             </div>
         </div>
-    </div> <!-- LA FERMETURE MANQUANTE EST ICI ! -->
+    </div>
 
-    <!-- Modale d'aide PWA pour iOS (DÉSORMAIS LIBRE) -->
+    <!-- Modale d'aide PWA pour iOS -->
     <div id="apple-guide-box" class="fixed inset-0 items-center justify-center backdrop-blur-md" style="display: none; opacity: 0; transition: opacity 0.3s ease; z-index: 999999; background: rgba(5, 5, 5, 0.9);">
         <div class="bg-[#1a1a1a] text-white p-6 rounded-2xl max-w-sm mx-4 border border-zinc-700 relative shadow-[0_0_50px_rgba(0,0,0,0.8)]">
             <button id="close-guide-box" aria-label="Fermer le guide iOS" class="absolute top-4 right-4 text-zinc-400 hover:text-yellow-400 transition-colors">
