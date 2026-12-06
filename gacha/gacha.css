@@ -302,78 +302,8 @@
 }
 
 /* ========================================================
-   3. ONGLET 1 : CANAL UNIFIÉ + JAUGES DE PITY
+   3. COMPOSANTS PARTAGÉS (MODALES, PITY & TÉLÉMÉTRIE)
 ======================================================== */
-.gacha-stage-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 18px;
-    align-items: stretch;
-}
-
-@media (min-width: 980px) {
-    .gacha-stage-grid {
-        grid-template-columns: 1.12fr 0.88fr;
-        gap: 24px;
-    }
-}
-
-.gacha-tv-showcase,
-.gacha-info-panel,
-.gacha-telemetry-panel {
-    background: linear-gradient(145deg, #14151c 0%, #0c0c10 100%);
-    border: 1px solid #282832;
-    border-radius: 22px;
-    padding: 16px;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
-}
-
-@media (min-width: 640px) {
-    .gacha-tv-showcase,
-    .gacha-info-panel,
-    .gacha-telemetry-panel {
-        padding: 22px;
-    }
-}
-
-.gacha-tv-showcase {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 14px;
-}
-
-.gacha-showcase-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.gacha-rateup-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(215, 247, 12, 0.12);
-    border: 1px solid rgba(215, 247, 12, 0.45);
-    color: #d7f70c;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 10px;
-    font-weight: 900;
-    padding: 5px 10px;
-    border-radius: 8px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.gacha-header-btns {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
 .gacha-details-btn {
     display: inline-flex;
     align-items: center;
@@ -391,154 +321,10 @@
     transition: all 0.15s ease;
 }
 
-.gacha-details-btn.accent {
-    border-color: rgba(215, 247, 12, 0.5);
-    color: #d7f70c;
-}
-
 .gacha-details-btn:hover {
     border-color: #d7f70c;
     background: #23232e;
     color: #d7f70c;
-}
-
-.gacha-featured-tvs {
-    display: grid;
-    grid-template-columns: 1.2fr 0.95fr;
-    gap: 12px;
-}
-
-.gacha-crt-screen {
-    position: relative;
-    background: radial-gradient(circle at 50% 35%, #272836 0%, #0d0d12 85%);
-    border: 3px solid #34343e;
-    border-bottom-width: 8px;
-    border-radius: 16px;
-    overflow: hidden;
-    aspect-ratio: 1 / 0.92;
-    cursor: pointer;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.85), inset 0 0 18px rgba(0, 0, 0, 0.85);
-    transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.gacha-crt-screen.primary {
-    border-color: #d7f70c;
-    box-shadow: 0 10px 30px rgba(215, 247, 12, 0.16), inset 0 0 20px rgba(0, 0, 0, 0.85);
-}
-
-.gacha-crt-screen:hover {
-    transform: translateY(-2px);
-    border-color: #d7f70c;
-}
-
-.gacha-crt-screen img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-    display: block;
-}
-
-.gacha-crt-screen.equip-tv-bg {
-    background: #000000;
-}
-
-.gacha-crt-screen img.is-equip-tv {
-    object-fit: contain;
-    padding: 14px 14px 28px;
-}
-
-.gacha-crt-screen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.12) 40%, transparent 100%);
-    pointer-events: none;
-    z-index: 2;
-}
-
-.gacha-crt-caption {
-    position: absolute;
-    bottom: 8px;
-    left: 10px;
-    right: 10px;
-    z-index: 4;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-}
-
-.gacha-crt-name {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: clamp(12px, 2vw, 16px);
-    text-transform: uppercase;
-    color: #fff;
-    text-shadow: 0 2px 6px #000;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.gacha-crt-up-pill {
-    background: #d7f70c;
-    color: #000;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 9px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    flex-shrink: 0;
-}
-
-.gacha-pool-minis {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-}
-
-.gacha-mini-tv {
-    background: #0b0b0f;
-    border: 1.5px solid #25252e;
-    border-radius: 12px;
-    padding: 10px 6px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-width: 0;
-}
-
-.gacha-mini-tv-val {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: clamp(11px, 2.2vw, 15px);
-    line-height: 1.1;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.gacha-mini-tv-lbl {
-    font-size: 9px;
-    font-weight: 700;
-    color: #71717a;
-    text-transform: uppercase;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-}
-
-.gacha-info-panel {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 14px;
 }
 
 .gacha-patch-tag {
@@ -572,115 +358,6 @@
     margin: 6px 0 0;
 }
 
-.gacha-rates-box {
-    background: #0b0b0f;
-    border: 1px solid #24242c;
-    border-radius: 14px;
-    padding: 10px 12px;
-}
-
-.gacha-rates-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #71717a;
-    margin-bottom: 8px;
-}
-
-.gacha-rates-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-}
-
-.gacha-rate-pill {
-    background: #14141a;
-    border: 1px solid #272730;
-    border-radius: 10px;
-    padding: 6px 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.gacha-rate-pill.r-s { border-left: 3px solid #facc15; }
-.gacha-rate-pill.r-a { border-left: 3px solid #c084fc; }
-.gacha-rate-pill.r-b { border-left: 3px solid #38bdf8; }
-
-.gacha-rate-rank {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 10px;
-    font-weight: 900;
-    text-transform: uppercase;
-}
-
-.gacha-rate-pill.r-s .gacha-rate-rank { color: #facc15; }
-.gacha-rate-pill.r-a .gacha-rate-rank { color: #c084fc; }
-.gacha-rate-pill.r-b .gacha-rate-rank { color: #38bdf8; }
-
-.gacha-rate-val {
-    font-family: monospace;
-    font-size: 11px;
-    font-weight: 800;
-    color: #fff;
-}
-
-.gacha-pity-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.gacha-pity-pill {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    background: #0a0a0d;
-    border: 1px solid #25252d;
-    padding: 9px 12px;
-    border-radius: 12px;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #d4d4d8;
-}
-
-.gacha-pity-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.gacha-pity-pill .hl-a { color: #c084fc; }
-.gacha-pity-pill .hl-s { color: #facc15; }
-.gacha-pity-pill small { color: #71717a; font-size: 10px; }
-
-.gacha-pity-count {
-    font-family: monospace;
-    font-weight: 900;
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.gacha-pity-count.c-a {
-    background: rgba(192, 132, 252, 0.15);
-    border: 1px solid rgba(192, 132, 252, 0.4);
-    color: #e9d5ff;
-}
-
-.gacha-pity-count.c-s {
-    background: rgba(250, 204, 21, 0.15);
-    border: 1px solid rgba(250, 204, 21, 0.45);
-    color: #fef08a;
-}
-
 .gacha-pity-bar-track {
     width: 100%;
     height: 4px;
@@ -693,84 +370,6 @@
     height: 100%;
     border-radius: 999px;
     transition: width 0.3s ease;
-}
-
-.gacha-meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    color: #a1a1aa;
-    padding: 0 2px;
-}
-
-.gacha-meta-row strong { color: #fff; }
-
-.gacha-pull-actions {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 10px;
-}
-
-.gacha-pull-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 12px 10px;
-    border-radius: 14px;
-    border: 2px solid #383842;
-    background: #18181f;
-    color: #fff;
-    cursor: pointer;
-    transition: all 0.18s ease;
-}
-
-.gacha-pull-btn:hover {
-    border-color: #fff;
-    transform: translateY(-2px);
-}
-
-.gacha-pull-btn.multi {
-    background: linear-gradient(135deg, #d7f70c 0%, #facc15 100%);
-    border-color: #d7f70c;
-    color: #000;
-    box-shadow: 0 8px 24px rgba(215, 247, 12, 0.28);
-}
-
-.gacha-pull-btn-title {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 13px;
-    text-transform: uppercase;
-}
-
-.gacha-pull-btn.multi .gacha-pull-btn-title {
-    font-size: 14.5px;
-}
-
-.gacha-pull-btn-cost {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 10.5px;
-    font-weight: 800;
-    opacity: 0.9;
-    white-space: nowrap;
-}
-
-.gacha-pull-btn-cost img {
-    width: 15px;
-    height: 15px;
-    object-fit: contain;
-}
-
-.gacha-telemetry-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
 }
 
 .gacha-telemetry-stats {
@@ -806,40 +405,6 @@
     font-weight: 900;
     font-size: 16px;
     color: #fff;
-}
-
-#zzz-gacha-modal .gacha-history-strip {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    scrollbar-width: thin;
-    scrollbar-color: #2e2e38 transparent;
-}
-
-#zzz-gacha-modal .gacha-history-strip::-webkit-scrollbar {
-    height: 4px;
-}
-
-#zzz-gacha-modal .gacha-history-strip::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-}
-
-#zzz-gacha-modal .gacha-history-strip::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.03);
-    border-radius: 999px;
-}
-
-#zzz-gacha-modal .gacha-history-strip::-webkit-scrollbar-thumb {
-    background: #3f3f46;
-    border-radius: 999px;
-}
-
-#zzz-gacha-modal .gacha-history-strip::-webkit-scrollbar-thumb:hover {
-    background: #d7f70c;
 }
 
 .gacha-hist-chip {
@@ -1372,18 +937,6 @@
     transition: width 0.3s ease;
 }
 
-.gacha-col-controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    background: #101015;
-    border: 1px solid #24242c;
-    padding: 10px 14px;
-    border-radius: 14px;
-}
-
 .gacha-col-filter-group {
     display: flex;
     align-items: center;
@@ -1424,16 +977,6 @@
 
 .gacha-col-search:focus {
     border-color: #d7f70c;
-}
-
-.gacha-col-toggle-locked {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #d4d4d8;
-    cursor: pointer;
 }
 
 .gacha-col-grid {
@@ -2051,7 +1594,6 @@
    9. CORRECTIFS RESPONSIVE MULTI-RÉSOLUTIONS (320px → 4K)
 ======================================================== */
 .gacha-page-wrap > *,
-.gacha-stage-grid > *,
 .gacha-quests-split > *,
 .gacha-shop-grid > *,
 .gacha-col-stats-bar > * {
@@ -2088,9 +1630,6 @@
     .gacha-main-area {
         padding: 10px 8px 28px;
     }
-    .gacha-tv-showcase,
-    .gacha-info-panel,
-    .gacha-telemetry-panel,
     .gacha-quest-column {
         padding: 12px;
         border-radius: 16px;
@@ -2198,21 +1737,12 @@
 .gnav-icon,
 .gnav-lbl-mob,
 .gacha-save-trigger .save-ico,
-.gacha-crt-edit-mob,
-.gacha-mob-pity-strip,
-.gacha-mob-telemetry-toggle,
 .gacha-quest-mob-bar {
     display: none;
 }
 
 .gnav-lbl-full {
     display: inline;
-}
-
-.gacha-telemetry-body {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
 }
 
 /* Sélecteur Quotidiennes / Hauts Faits pour Mobile & Tablette (< 1024px) */
@@ -2385,143 +1915,6 @@
         bottom: calc(74px + env(safe-area-inset-bottom));
     }
 
-    /* Canal Unifié Mobile : TV + Pity compacte + Tirages visibles sans scroller */
-    .gacha-stage-grid {
-        gap: 10px;
-    }
-    .gacha-tv-showcase {
-        padding: 10px;
-        gap: 8px;
-        border-radius: 16px;
-    }
-    .gacha-showcase-header,
-    .gacha-pool-minis {
-        display: none;
-    }
-    .gacha-featured-tvs {
-        gap: 8px;
-    }
-    .gacha-crt-screen {
-        aspect-ratio: 1 / 0.86;
-        border-width: 2.5px;
-        border-bottom-width: 5px;
-        border-radius: 14px;
-    }
-    .gacha-crt-edit-mob {
-        display: inline-flex;
-        align-items: center;
-        position: absolute;
-        top: 7px;
-        right: 7px;
-        z-index: 5;
-        background: rgba(9, 9, 13, 0.86);
-        border: 1px solid rgba(215, 247, 12, 0.55);
-        color: #d7f70c;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 900;
-        font-size: 8.5px;
-        padding: 2px 6px;
-        border-radius: 6px;
-        text-transform: uppercase;
-    }
-    .gacha-info-panel {
-        padding: 12px;
-        gap: 10px;
-        border-radius: 16px;
-    }
-    .gacha-info-head,
-    .gacha-rates-box,
-    .gacha-pity-stack {
-        display: none;
-    }
-    .gacha-mob-pity-strip {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        background: #0a0a0e;
-        border: 1px solid #262733;
-        border-radius: 12px;
-        padding: 8px 10px;
-    }
-    .gacha-mob-pity-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        font-family: monospace;
-        font-size: 11.5px;
-        font-weight: 800;
-    }
-    .gacha-mob-pity-s {
-        color: #fef08a;
-    }
-    .gacha-mob-pity-s strong {
-        color: #facc15;
-    }
-    .gacha-mob-pity-s small {
-        color: #a1a1aa;
-        font-size: 10px;
-    }
-    .gacha-mob-pity-a {
-        color: #e9d5ff;
-        margin-left: auto;
-    }
-    .gacha-mob-pity-a strong {
-        color: #c084fc;
-    }
-    .gacha-mob-rates-ico {
-        width: 24px;
-        height: 24px;
-        border-radius: 999px;
-        background: #1a1b24;
-        border: 1px solid #3a3b48;
-        color: #d7f70c;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 900;
-        font-style: italic;
-        font-size: 11px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        flex-shrink: 0;
-    }
-    .gacha-pull-btn {
-        padding: 11px 8px;
-    }
-    .gacha-telemetry-panel {
-        padding: 11px 12px;
-        gap: 0;
-        border-radius: 16px;
-    }
-    .gacha-mob-telemetry-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        background: transparent;
-        border: none;
-        color: #d4d4d8;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 900;
-        font-size: 11px;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        cursor: pointer;
-        padding: 2px 0;
-    }
-    .gacha-telemetry-body {
-        display: none;
-        margin-top: 10px;
-        gap: 10px;
-    }
-    .gacha-telemetry-panel.mob-expanded .gacha-telemetry-body {
-        display: flex;
-    }
-    .gacha-telemetry-title {
-        display: none;
-    }
-
     /* Collection Mobile : 1 barre globale + filtres sur 1 rangée scrollable */
     .gacha-sec-header {
         padding-bottom: 8px;
@@ -2537,10 +1930,6 @@
     }
     .gacha-col-stat-box.is-primary-stat {
         padding: 9px 12px;
-    }
-    .gacha-col-controls {
-        padding: 8px 10px;
-        gap: 8px;
     }
     .gacha-col-filter-group {
         width: 100%;
@@ -2654,41 +2043,6 @@
     .gacha-curr-pill {
         padding: 4px 8px 4px 14px;
     }
-}
-
-/* Pilules de Pity style Recherche de Signal ZZZ */
-.gacha-pity-pill {
-    background: linear-gradient(180deg, #121319 0%, #07070a 100%);
-    border: 1.5px solid #2b2c38;
-    border-radius: 14px;
-}
-
-.gacha-pity-count.c-s,
-.gacha-pity-count.c-a {
-    background: #050507;
-    border: 1.5px solid #2d2e3a;
-    border-radius: 999px;
-    padding: 3px 10px;
-    color: #facc15;
-}
-
-/* Boutons 1 / 10 Recherches en pilules ZZZ */
-.gacha-pull-btn {
-    border-radius: 999px;
-    border: 2px solid #3c3e4c;
-    background: linear-gradient(180deg, #1f2029 0%, #0d0e13 100%);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.65);
-    padding: 11px 12px;
-}
-
-.gacha-pull-btn:hover {
-    border-color: #d7f70c;
-}
-
-.gacha-pull-btn.multi {
-    background: linear-gradient(180deg, #e2ff26 0%, #d7f70c 55%, #b9d800 100%);
-    border-color: #f4ff8a;
-    color: #050507;
 }
 
 /* Magasin de signaux : cartes façon étiquettes suspendues ZZZ */
@@ -2868,56 +2222,7 @@
 }
 
 @media (min-width: 960px) {
-    .gacha-zzz-main {
-        grid-template-columns: 215px 1fr;
-        gap: 14px;
-        min-height: 490px;
-    }
-}
-
-/* --- RAIL DE CANAUX FAÇON ZZZ --- */
-.gacha-ch-rail {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    z-index: 5;
-}
-
-@media (min-width: 960px) {
-    .gacha-ch-rail {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        padding: 10px 4px 10px 2px;
-        overflow: hidden;
-    }
-}
-
-.gacha-ch-watermark {
-    display: none;
-}
-
-@media (min-width: 960px) {
-    .gacha-ch-watermark {
-        display: block;
-        position: absolute;
-        left: -12px;
-        top: 50%;
-        transform: translateY(-50%) rotate(180deg);
-        writing-mode: vertical-rl;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 900;
-        font-size: 86px;
-        letter-spacing: 0.08em;
-        color: rgba(255, 255, 255, 0.04);
-        pointer-events: none;
-        user-select: none;
-        line-height: 1;
-    }
-}
-
-.gacha-ch-btn {
+    .gacha-ch-btn {
     position: relative;
     z-index: 2;
     display: flex;
@@ -3023,48 +2328,6 @@
 .gacha-ch-btn.active .gacha-ch-sub {
     color: #18181b;
     font-weight: 800;
-}
-
-.gacha-ch-pity-card {
-    display: none;
-}
-
-@media (min-width: 960px) {
-    .gacha-ch-pity-card {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        margin-top: auto;
-        position: relative;
-        z-index: 2;
-        background: rgba(11, 11, 16, 0.92);
-        border: 1.5px solid #272834;
-        border-radius: 16px;
-        padding: 12px;
-        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
-    }
-    .gacha-ch-pity-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-family: 'Montserrat', sans-serif;
-        font-size: 9.5px;
-        font-weight: 900;
-        text-transform: uppercase;
-        color: #a1a1aa;
-    }
-    .gacha-ch-pity-nums {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-family: monospace;
-        font-size: 12px;
-        color: #d4d4d8;
-    }
-    .gacha-ch-pity-nums strong {
-        color: #fff;
-        font-size: 14px;
-    }
 }
 
 /* --- SCÈNE PRINCIPALE PLEIN CADRE --- */
@@ -3249,45 +2512,6 @@
     color: #ffe600;
     text-shadow: 0 3px 0 #000, 0 8px 24px rgba(0, 0, 0, 0.9);
     line-height: 1.05;
-}
-
-.gacha-hero-badges {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.gacha-hero-rate-pill {
-    background: rgba(9, 9, 13, 0.9);
-    border: 1.5px solid #facc15;
-    color: #facc15;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 10.5px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    text-transform: uppercase;
-}
-
-.gacha-hero-rate-pill.is-guaranteed {
-    background: #d7f70c;
-    border-color: #ffffff;
-    color: #000;
-    box-shadow: 0 0 16px rgba(215, 247, 12, 0.55);
-}
-
-.gacha-hero-patch-pill {
-    background: rgba(9, 9, 13, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #e4e4e7;
-    font-family: monospace;
-    font-weight: 800;
-    font-size: 10px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    text-transform: uppercase;
 }
 
 .gacha-hero-sub {
@@ -3817,11 +3041,7 @@
 /* ========================================================
    15. FINITIONS INVOCATIONS (PC & MOBILE)
 ======================================================== */
-/* Empêche MOTEURS-AMPLIS d'être tronqué dans le rail PC */
 @media (min-width: 960px) {
-    .gacha-zzz-main {
-        grid-template-columns: 252px 1fr;
-    }
     .gacha-ch-title {
         font-size: 13px;
     }
@@ -3899,13 +3119,6 @@
 
 /* --- VERSION PC (>= 960px) : CANAUX & BOUTON CHANGER PLUS PRÉSENTS --- */
 @media (min-width: 960px) {
-    .gacha-zzz-main {
-        grid-template-columns: 282px 1fr;
-        gap: 16px;
-    }
-    .gacha-ch-rail {
-        gap: 14px;
-    }
     .gacha-ch-btn {
         padding: 10px 14px 10px 10px;
         gap: 12px;
@@ -4116,21 +3329,6 @@ button.gacha-hero-nameplate:active {
     text-wrap: balance;
 }
 
-/* Format Pity long sur PC / court sur Mobile */
-.gacha-hpl-short {
-    display: none;
-}
-
-/* Statut 50/50, 75/25 ou Garantie 100 % dans la barre mobile */
-.gacha-ct-rate {
-    color: #facc15;
-    font-weight: 900;
-}
-
-.gacha-ct-rate.is-guaranteed {
-    color: #d7f70c;
-}
-
 /* Retour visuel quand le joueur n'a pas assez de Bandes / Polychromes */
 .gacha-zpb-cost.is-insufficient {
     border-color: rgba(248, 113, 113, 0.45);
@@ -4150,12 +3348,6 @@ button.gacha-hero-nameplate:active {
 
 /* Mobile (< 960px) : zéro collision Plaque / Pity, étoile S dégagée & moteur mieux centré */
 @media (max-width: 959px) {
-    .gacha-hpl-full {
-        display: none;
-    }
-    .gacha-hpl-short {
-        display: inline;
-    }
     .gacha-hpl-cnt {
         min-width: 68px;
         padding: 2px 8px;
