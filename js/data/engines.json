@@ -1373,15 +1373,15 @@
         "en": "Reduces DMG taken by [7.5%]. When attacked, the equipper's {Energy Generation Rate} increases by [10%] for 12s. When the equipper switches off-field, this buff will be transferred to the new on-field character with its duration refreshed. Passive effects of the same name do not stack."
       },
       {
-        "fr": "Réduit les DGT subis de [8.5 %]. En subissant une attaque, la {Réc. d'énergie} de l'équipementier augmente de [11,5 %] pendant 12s. Lorsque l'équipementier quitte le terrain, ce buff est transféré au nouveau personnage déployé et sa durée est réinitialisée. Les effets passifs du même nom ne se cumulent pas.",
+        "fr": "Réduit les DGT subis de [8,5 %]. En subissant une attaque, la {Réc. d'énergie} de l'équipementier augmente de [11,5 %] pendant 12s. Lorsque l'équipementier quitte le terrain, ce buff est transféré au nouveau personnage déployé et sa durée est réinitialisée. Les effets passifs du même nom ne se cumulent pas.",
         "en": "Reduces DMG taken by [8.5%]. When attacked, the equipper's {Energy Generation Rate} increases by [11.5%] for 12s. When the equipper switches off-field, this buff will be transferred to the new on-field character with its duration refreshed. Passive effects of the same name do not stack."
       },
       {
-        "fr": "Réduit les DGT subis de [9.5 %]. En subissant une attaque, la {Réc. d'énergie} de l'équipementier augmente de [13 %] pendant 12s. Lorsque l'équipementier quitte le terrain, ce buff est transféré au nouveau personnage déployé et sa durée est réinitialisée. Les effets passifs du même nom ne se cumulent pas.",
+        "fr": "Réduit les DGT subis de [9,5 %]. En subissant une attaque, la {Réc. d'énergie} de l'équipementier augmente de [13 %] pendant 12s. Lorsque l'équipementier quitte le terrain, ce buff est transféré au nouveau personnage déployé et sa durée est réinitialisée. Les effets passifs du même nom ne se cumulent pas.",
         "en": "Reduces DMG taken by [9.5%]. When attacked, the equipper's {Energy Generation Rate} increases by [13%] for 12s. When the equipper switches off-field, this buff will be transferred to the new on-field character with its duration refreshed. Passive effects of the same name do not stack."
       },
       {
-        "fr": "Réduit les DGT subis de [10.5 %]. En subissant une attaque, la {Réc. d'énergie} de l'équipementier augmente de [14,5 %] pendant 12s. Lorsque l'équipementier quitte le terrain, ce buff est transféré au nouveau personnage déployé et sa durée est réinitialisée. Les effets passifs du même nom ne se cumulent pas.",
+        "fr": "Réduit les DGT subis de [10,5 %]. En subissant une attaque, la {Réc. d'énergie} de l'équipementier augmente de [14,5 %] pendant 12s. Lorsque l'équipementier quitte le terrain, ce buff est transféré au nouveau personnage déployé et sa durée est réinitialisée. Les effets passifs du même nom ne se cumulent pas.",
         "en": "Reduces DMG taken by [10.5%]. When attacked, the equipper's {Energy Generation Rate} increases by [14.5%] for 12s. When the equipper switches off-field, this buff will be transferred to the new on-field character with its duration refreshed. Passive effects of the same name do not stack."
       },
       {
@@ -1683,7 +1683,7 @@
         "en": "Increases ATK by [9.7%]. Landing a critical hit on an enemy will inflict an additional [260%] of ATK as DMG. This effect can trigger once every 7s."
       },
       {
-        "fr": "Augmente l'ATQ de [10,9 %]. Infliger un coup critique à un ennemi inflige des DGT supplémentaires équivalents à [290 %] de l'ATQ. Cet effet peut se déclencher une fois toutes les 6.5s.",
+        "fr": "Augmente l'ATQ de [10,9 %]. Infliger un coup critique à un ennemi inflige des DGT supplémentaires équivalents à [290 %] de l'ATQ. Cet effet peut se déclencher une fois toutes les 6,5s.",
         "en": "Increases ATK by [10.9%]. Landing a critical hit on an enemy will inflict an additional [290%] of ATK as DMG. This effect can trigger once every 6.5s."
       },
       {
