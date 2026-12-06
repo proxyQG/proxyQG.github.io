@@ -5,6 +5,7 @@
     let overlayEl = null;
     let modalEl = null;
     let pendingDiscCardsHTML = '';
+    let discOpenToken = 0;
 
     // Lecture depuis le cache local de session pour une ouverture en 0 ms
     try {
@@ -108,17 +109,24 @@
                         return;
                     }
 
-                    const hadHistory = !!window.history.state?.discTooltipOpen;
-                    hideDiscTooltip(true);
+                    const prevState = window.history.state || {};
+                    const hadHistory = !!prevState.discTooltipOpen;
+                    const nextDepth = isGuideOpen ? (prevState.prevTeammateDepth || 0) + 1 : 0;
+                    const nextAgentModal = isGuideOpen ? (prevState.prevAgentModal ?? true) : true;
+                    hideDiscTooltip(true, true);
                     window.openAgentDetail(targetAgent, false, isGuideOpen);
-                    if (isGuideOpen && hadHistory) {
-                        window.__ignoreNextPopstate = true;
-                        window.addEventListener('popstate', () => {
-                            window.history.replaceState({ agentModal: true }, '', `/agents/${encodeURIComponent(targetAgent)}/`);
-                        }, { once: true });
-                        window.history.back();
+                    if (hadHistory) {
+                        window.history.replaceState(
+                            { agentModal: nextAgentModal, teammateDepth: nextDepth },
+                            '',
+                            `/agents/${encodeURIComponent(targetAgent)}/`
+                        );
                     } else {
-                        window.history.replaceState({ agentModal: true }, '', `/agents/${encodeURIComponent(targetAgent)}/`);
+                        window.history.pushState(
+                            { agentModal: nextAgentModal, teammateDepth: nextDepth },
+                            '',
+                            `/agents/${encodeURIComponent(targetAgent)}/`
+                        );
                     }
                 }
             }
@@ -321,9 +329,10 @@
     async function showDiscTooltip(discKey) {
         if (typeof window.hideTooltip === 'function') window.hideTooltip(true);
         createDOM();
+        const token = ++discOpenToken;
         const wasVisible = !!(modalEl && modalEl.classList.contains('visible'));
         const [db, agentsDB] = await Promise.all([loadDatabase(), getAgentsDB()]);
-        if (!db || !db[discKey]) return;
+        if (token !== discOpenToken || !db || !db[discKey]) return;
 
         const disc = db[discKey];
         const lang = getLang();
@@ -339,7 +348,7 @@
         modalEl.innerHTML = `
             <div class="p-5 sm:p-6 relative">
                 <!-- Bouton fermer -->
-                <button type="button" onclick="window.hideDiscTooltip()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-colors">
+                <button type="button" onclick="window.hideDiscTooltip()" aria-label="${lang === 'en' ? 'Close' : 'Fermer'}" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
 
@@ -403,7 +412,11 @@
 
         modalEl.scrollTop = 0;
         if (!wasVisible && !window.history.state?.discTooltipOpen) {
-            window.history.pushState({ discTooltipOpen: true }, '', window.location.href);
+            window.history.pushState({
+                discTooltipOpen: true,
+                prevAgentModal: !!window.history.state?.agentModal,
+                prevTeammateDepth: window.history.state?.teammateDepth || 0
+            }, '', window.location.href);
         }
 
         requestAnimationFrame(() => {
