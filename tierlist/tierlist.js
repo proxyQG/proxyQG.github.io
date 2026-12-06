@@ -133,6 +133,7 @@
                 updatedTitle: 'Mise à jour le',
                 viewBands: 'Pistes',
                 viewMatrix: 'Matrice',
+                createBtn: 'Créer la mienne',
                 agentSing: 'Agent',
                 agentPlur: 'Agents',
                 searchPlaceholder: 'Rechercher un agent, élément, faction...',
@@ -163,6 +164,7 @@
                 updatedTitle: 'Updated on',
                 viewBands: 'Tracks',
                 viewMatrix: 'Matrix',
+                createBtn: 'Create Yours',
                 agentSing: 'Agent',
                 agentPlur: 'Agents',
                 searchPlaceholder: 'Search agent, element, faction...',
@@ -385,6 +387,10 @@
                             <span class="ztl-patch-skew"><span id="ztl-patch-ver">3.4</span></span>
                             <span class="ztl-patch-phase" id="ztl-patch-phase">P1</span>
                         </div>
+                        <button type="button" class="ztl-create-btn" id="ztl-open-maker-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            <span id="ztl-lbl-create"></span>
+                        </button>
                         <div class="ztl-view-switch" id="ztl-view-switch" data-view="bands">
                             <div class="ztl-view-slider"></div>
                             <button type="button" class="ztl-view-btn active" data-ztl-view="bands">
@@ -408,6 +414,7 @@
             modalEl.appendChild(dossierEl);
 
             document.getElementById('ztl-close-btn').addEventListener('click', () => closeTierListModal(false));
+            document.getElementById('ztl-open-maker-btn').addEventListener('click', openTierListMakerLazy);
 
             modalEl.querySelectorAll('[data-ztl-view]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -452,6 +459,10 @@
             document.getElementById('ztl-lbl-sub').textContent = t.sub;
             document.getElementById('ztl-lbl-bands').textContent = t.viewBands;
             document.getElementById('ztl-lbl-matrix').textContent = t.viewMatrix;
+            const createLbl = document.getElementById('ztl-lbl-create');
+            if (createLbl) createLbl.textContent = t.createBtn;
+            document.getElementById('ztl-open-maker-btn')?.setAttribute('title', t.createBtn);
+            document.getElementById('ztl-open-maker-btn')?.setAttribute('aria-label', t.createBtn);
             document.getElementById('ztl-patch-k').textContent = t.patchLbl;
             document.getElementById('ztl-patch-ver').textContent = ver;
 
@@ -1161,8 +1172,60 @@
             }
         }
 
+        let makerPromise = null;
+
+        window.ZZZTierListBridge = {
+            getEntries: () => ENTRIES,
+            getTierDefs: () => TIER_DEFS,
+            getRoleDefs: () => ROLE_DEFS,
+            getElemMeta: () => ELEM_META,
+            getStdElems: () => STD_ELEMS,
+            getSpecElems: () => SPEC_ELEMS,
+            getMeta: () => META,
+            getLang,
+            displayName,
+            escapeHtml,
+            norm
+        };
+
+        async function openTierListMakerLazy() {
+            const btn = document.getElementById('ztl-open-maker-btn');
+            if (btn) btn.classList.add('is-loading');
+            try {
+                if (!makerPromise) {
+                    const cssReady = document.getElementById('zzz-tierlist-maker-css')
+                        ? Promise.resolve()
+                        : new Promise((res) => {
+                            const l = document.createElement('link');
+                            l.id = 'zzz-tierlist-maker-css';
+                            l.rel = 'stylesheet';
+                            l.href = 'tierlist/tierlist-maker.css?v=1';
+                            l.onload = res;
+                            l.onerror = res;
+                            document.head.appendChild(l);
+                        });
+                    const jsReady = new Promise((resolve, reject) => {
+                        const s = document.createElement('script');
+                        s.src = 'tierlist/tierlist-maker.js?v=1';
+                        s.onload = resolve;
+                        s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
+                        document.body.appendChild(s);
+                    });
+                    makerPromise = Promise.all([cssReady, jsReady]);
+                }
+                await makerPromise;
+                closeDossier();
+                window.ZZZTierListMaker?.open?.();
+            } catch (e) {
+                makerPromise = null;
+            } finally {
+                if (btn) btn.classList.remove('is-loading');
+            }
+        }
+
         function closeTierListModal(fromPopState = false) {
             if (!modalEl || !modalEl.classList.contains('visible')) return;
+            window.ZZZTierListMaker?.close?.(true);
             closeDossier();
             modalEl.classList.remove('visible');
             document.body.classList.remove('modal-open');
@@ -1210,6 +1273,13 @@
             }
             if (Date.now() - openedAt < 500) return;
             if (isTooltipVisible()) return;
+            if (window.ZZZTierListMaker?.isOpen?.()) {
+                window.ZZZTierListMaker.close(true);
+                if (!window.history.state?.tierListOpen) {
+                    try { window.history.pushState({ tierListOpen: true }, '', window.location.href); } catch (e) {}
+                }
+                return;
+            }
             if (dossierEl && dossierEl.classList.contains('active')) {
                 closeDossier();
                 if (!window.history.state?.tierListOpen) {
@@ -1230,13 +1300,16 @@
 
             if (e.key === 'Escape') {
                 e.stopImmediatePropagation();
-                if (dossierEl && dossierEl.classList.contains('active')) {
+                if (window.ZZZTierListMaker?.isOpen?.()) {
+                    window.ZZZTierListMaker.handleEscape();
+                } else if (dossierEl && dossierEl.classList.contains('active')) {
                     closeDossier();
                 } else {
                     closeTierListModal(false);
                 }
                 return;
             }
+            if (window.ZZZTierListMaker?.isOpen?.()) return;
             if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
             if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -1287,6 +1360,7 @@
                         if (currentDossierAgent && dossierEl?.classList.contains('active')) {
                             openDossier(currentDossierAgent);
                         }
+                        window.ZZZTierListMaker?.onLangChange?.();
                     }
                 }, 50);
             }
