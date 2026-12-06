@@ -620,8 +620,8 @@
       },
       {
         "step": "W1",
-        "label": { "fr": "Fu-fourneau rugissant / Bras droit en chef", "en": "Roaring Fur-nace / Chief Sidekick" },
-        "note": { "fr": "Facilite les 3 400 ATQ ; Bras droit en chef le dépasse légèrement avec 4p Jazz swing", "en": "Makes hitting 3,400 ATK easy; Chief Sidekick slightly beats it on 4pc Swing Jazz" },
+        "label": { "fr": "Signature / Bras droit", "en": "Signature / Sidekick" },
+        "note": { "fr": "Fu-fourneau rugissant facilite les 3 400 ATQ ; Bras droit en chef le dépasse légèrement avec 4p Jazz swing.", "en": "Roaring Fur-nace makes 3,400 ATK easy; Chief Sidekick slightly beats it on 4pc Swing Jazz." },
         "highlight": false
       }
     ]
