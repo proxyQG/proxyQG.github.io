@@ -229,8 +229,6 @@ body.modal-open .zzz-new-glyph {
 }
 
 /* 2. Règle le cas spécifique des ailes de Remielle */
-#agentSplashContainer,
-.agent-splash-container,
 #agentDetailModal .relative.overflow-hidden {
     overflow: hidden !important;
     max-width: 100% !important;
@@ -278,7 +276,6 @@ body.modal-open .zzz-new-glyph {
 }
 
 .zzz-new-glyph {
-    fill: url(#zzz-new-grad);
     stroke: #050505;
     stroke-width: 6.5px;
     stroke-linejoin: round;
@@ -496,11 +493,6 @@ main { transition: opacity 0.3s ease; }
 .lang-switch-wrap[data-active="en"] .lang-option.fr { color: #a1a1aa; }
 .lang-switch-wrap:hover .lang-option { color: #e4e4e7; }
 .lang-switch-wrap[data-active="fr"]:hover .lang-option.fr, .lang-switch-wrap[data-active="en"]:hover .lang-option.en { color: #000; }
-
-.mindscape-node { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
-.mindscape-node:hover { transform: scale(1.2); }
-.mindscape-node.active { transform: scale(1.25); box-shadow: 0 0 15px currentColor; }
-.mindscape-line { transition: width 0.5s ease-out; }
 
 @keyframes rainUp {
     0% { transform: translateY(100%); }
