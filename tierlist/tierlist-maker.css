@@ -272,32 +272,6 @@
     min-width: 0;
 }
 
-@media (min-width: 1200px) {
-    .ztlm-workspace {
-        grid-template-columns: minmax(0, 1fr) 416px;
-        gap: 16px;
-    }
-    .ztlm-pool-card {
-        position: sticky;
-        top: 0;
-        height: calc(100dvh - 104px);
-        overflow: hidden;
-    }
-    .ztlm-pool-grid {
-        overflow-y: auto;
-        flex: 1;
-        min-height: 0;
-        align-content: start;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        grid-auto-rows: 124px;
-        padding-right: 6px;
-    }
-    .ztlm-pool-grid .ztlm-card {
-        height: 124px;
-        aspect-ratio: auto;
-    }
-}
-
 /* Paliers éditables */
 .ztlm-rows {
     display: flex;
@@ -674,19 +648,31 @@
 }
 
 .ztlm-prole-btn {
+    display: inline-flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
     height: auto;
     padding: 6px 2px 5px;
     gap: 3px;
+    border-radius: 8px;
+    border: 1px solid #282a38;
+    background: #101119;
+    color: #a1a1aa;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
     font-size: 8.5px;
     letter-spacing: 0.01em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.14s ease;
 }
 
 .ztlm-prole-btn img,
 .ztlm-prole-btn svg {
     width: 15px;
     height: 15px;
+    object-fit: contain;
     flex-shrink: 0;
 }
 
@@ -694,30 +680,6 @@
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.ztlm-prole-btn {
-    height: 32px;
-    padding: 0 9px;
-    border-radius: 8px;
-    border: 1px solid #282a38;
-    background: #101119;
-    color: #a1a1aa;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 9.5px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.14s ease;
-}
-
-.ztlm-prole-btn img {
-    width: 14px;
-    height: 14px;
-    object-fit: contain;
 }
 
 .ztlm-prole-btn.active {
@@ -736,6 +698,32 @@
 @media (min-width: 640px) {
     .ztlm-pool-grid {
         grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    }
+}
+
+@media (min-width: 1200px) {
+    .ztlm-workspace {
+        grid-template-columns: minmax(0, 1fr) 416px;
+        gap: 16px;
+    }
+    .ztlm-pool-card {
+        position: sticky;
+        top: 0;
+        height: calc(100dvh - 104px);
+        overflow: hidden;
+    }
+    .ztlm-pool-grid {
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        align-content: start;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 124px;
+        padding-right: 6px;
+    }
+    .ztlm-pool-grid .ztlm-card {
+        height: 124px;
+        aspect-ratio: auto;
     }
 }
 
