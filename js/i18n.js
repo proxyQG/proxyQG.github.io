@@ -128,6 +128,7 @@ export const discsDict = {
     "Shadow Harmony": "Harmonie dans l'ombre",
     "Branch and Blade Song": "Balade de l'épée de bois",
     "Branch & Blade Song": "Balade de l'épée de bois",
+    "Branch & Blade": "Balade de l'épée de bois",
     "Astral Voice": "Voix astrale",
     "Chaos Jazz": "Jazz chaotique",
     "Proto Punk": "Protopunk",
@@ -327,11 +328,11 @@ const STAT_RULES = [
     [/\b(?:D[EÉ]F|D[eé]fense)\b/gi, "DEF"],
     [/\b(?:PV|Points\s*de\s*vie)\b/gi, "HP"],
     [/Taux\s*Crit(?:ique)?/gi, "CRIT Rate"],
-    [/(?:Dégât(?:s)?\s*Crit(?:ique)?|DGT\s*CRIT)/gi, "CRIT DMG"],
+    [/(?:D[ée]g[âa]t(?:s)?\s*Crit(?:ique)?|DGT\s*CRIT)/gi, "CRIT DMG"],
     [/Taux\s*de\s*P[EÉ]N/gi, "PEN Ratio"],
     [/(?:Ma[îi]trise|Ma[îi]\.)\s*(?:d')?Anomalie/gi, "Anomaly Mastery"],
     [/(?:Adresse|Adre\.)\s*(?:d')?Anomalie/gi, "Anomaly Prof."],
-    [/(?:R[ée]cup(?:[ée]ration)?|R[ée]c)\.?\s*d'?[ée]nergie/gi, "Energy Regen"],
+    [/(?:R[ée]cup(?:[ée]ration)?|R[ée]c)\.?\s*(?:d'?\s*)?[ée]nergie/gi, "Energy Regen"],
     [/(?:DGT|Dégât(?:s)?)\s*(?:de\s*)?Glace/gi, "Ice DMG"],
     [/(?:DGT|Dégât(?:s)?)\s*(?:de\s*)?Physique(?:s)?/gi, "Physical DMG"],
     [/(?:DGT|Dégât(?:s)?)\s*(?:d')?[Ée]lectrique/gi, "Electric DMG"],
@@ -408,18 +409,26 @@ export function tStats(statStr) {
     if (!statStr) return '';
     if (typeof statStr === 'object') return tData(statStr);
     if (currentLang === 'fr') {
-    const exactFr = {
-        'HP': 'PV',
-        'HP %': 'PV %',
-        'ATK %': 'ATQ %',
-        'Defense': 'Défense',
-        'Energie Regen': 'Réc. d\'énergie',
-        'Pen Ratio': 'Taux de PÉN',
-        'PEN Ratio': 'Taux de PÉN',
-        'Sheer Force': 'Force Transperçante'
-    };
-    return exactFr[statStr] || statStr;
-}
+        const exactFr = {
+            'HP': 'PV',
+            'HP %': 'PV %',
+            'ATK %': 'ATQ %',
+            'Defense': 'Défense',
+            'Energie Regen': "Réc. d'énergie",
+            'Pen Ratio': 'Taux de PÉN',
+            'PEN Ratio': 'Taux de PÉN',
+            'Sheer Force': 'Force Transperçante'
+        };
+        if (exactFr[statStr]) return exactFr[statStr];
+        return statStr
+            .replace(/\bPEN\s*Ratio\b/gi, 'Taux de PÉN')
+            .replace(/\bFlat\s+HP\b/gi, 'PV Flat')
+            .replace(/\bFlat\s+ATK\b/gi, 'ATQ Flat')
+            .replace(/\bFlat\s+PEN\b/gi, 'PÉN Flat')
+            .replace(/\bHP\s*%/gi, 'PV %')
+            .replace(/\bATK\s*%/gi, 'ATQ %')
+            .replace(/\bSheer\s+Force\b/gi, 'Force Transperçante');
+    }
 
     // Raccourci direct instantané si le mot correspond exactement
     if (exactStatsEn[statStr]) return exactStatsEn[statStr];
