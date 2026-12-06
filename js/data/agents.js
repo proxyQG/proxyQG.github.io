@@ -32,6 +32,5 @@ export const filterGroups = {
     'Genesis Flare': ['Genesis Flare'],
     'Electric': ['Electric'],
     'Honed Edge': ['Honed Edge'],
-    'Auric Ink': ['Auric Ink'],
-    'All': ['Ice', 'Frost', 'Wind', 'Ether', 'Auric Ink', 'Lumiflux', 'Physical', 'Honed Edge', 'Fire', 'Genesis Flare', 'Electric']
+    'Auric Ink': ['Auric Ink']
 };
