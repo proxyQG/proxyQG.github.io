@@ -43,7 +43,7 @@
     let animOverlayEl = null;
     let poolReady = false;
     let POOL = { S_featured: [], S_all: [], A_all: [], B_all: [], allCatalog: [] };
-    let bannerInfo = { patch: '3.3', phase: '1', featuredNames: ['Phoenix', 'Velina'] };
+    let bannerInfo = { featuredNames: ['Phoenix', 'Velina'] };
     let activeTab = 'search';
     let colFilterType = 'all';
     let colFilterRank = 'all';
@@ -147,7 +147,7 @@
                 pityA: 0,
                 guaranteedFeatured: false,
                 selectedRateUp: '',
-                selectedRateUp2: '',
+                selectedEngineUp: '',
                 totalPulls: 0,
                 totalSPulls: 0,
                 totalAPulls: 0,
@@ -187,6 +187,7 @@
         if (!state.selectedEngineUp && typeof state.selectedRateUp2 === 'string' && state.selectedRateUp2.startsWith('engine_')) {
             state.selectedEngineUp = state.selectedRateUp2.replace(/^engine_/, '');
         }
+        delete state.selectedRateUp2;
         if (typeof state.selectedEngineUp !== 'string') state.selectedEngineUp = '';
         state.quickPull = !!state.quickPull;
 
@@ -363,6 +364,8 @@
         updateQuestNotificationDot(state);
     }
 
+    let GState = null;
+
     function loadState(persist = true) {
         let s1 = null, s2 = null;
         try {
@@ -374,7 +377,10 @@
             if (r2) s2 = JSON.parse(r2);
         } catch (e) {}
 
-        const best = scoreState(s2) > scoreState(s1) ? s2 : s1;
+        let best = scoreState(s2) > scoreState(s1) ? s2 : s1;
+        if (GState && (localStorageQuotaWarned || (Number(GState.updatedAt) || 0) > (Number(best?.updatedAt) || 0))) {
+            best = GState;
+        }
         const normalized = normalizeState(best);
         if (persist || !s1) {
             saveState(normalized);
@@ -382,7 +388,7 @@
         return normalized;
     }
 
-    let GState = loadState();
+    GState = loadState();
 
     // ==========================================
     // 2. OUVERTURE / FERMETURE & HISTORIQUE
@@ -556,7 +562,7 @@
 
     function trackEquipmentInspect(itemKey) {
         const clean = String(itemKey || '').trim();
-        if (!clean) return;
+        if (!clean || clean.toLowerCase() === 'nothing') return;
         GState = loadState(false);
         if (!GState.daily.itemsInspected.includes(clean)) {
             GState.daily.itemsInspected.push(clean);
@@ -610,7 +616,6 @@
 
         if (e.target.closest('#langSwitcher')) {
             setTimeout(() => {
-                syncSidebarButtonText();
                 if (modalEl && modalEl.classList.contains('visible')) {
                     refreshModalStaticLabels();
                     renderCurrentTab(false);
@@ -618,16 +623,6 @@
             }, 50);
         }
     }, true);
-
-    function syncSidebarButtonText() {
-        const txt = L().sidebarBtn;
-        if (!txt) return;
-        document.querySelectorAll('[onclick*="openGachaModal"] span').forEach(sp => {
-            if (!sp.classList.contains('gacha-quest-dot-global') && sp.textContent.trim().length > 2) {
-                sp.textContent = txt;
-            }
-        });
-    }
 
     // ==========================================
     // 4. CHARGEMENT DU CATALOGUE COMPLET
@@ -670,12 +665,8 @@
                 fetchCachedJson('js/data/agent_database.json', 'zzz_agent_db', {})
             ]);
 
-            if (timer) {
-                bannerInfo.patch = timer.patch || '3.3';
-                bannerInfo.phase = timer.phase || '1';
-                if (Array.isArray(timer.featured) && timer.featured.length) {
-                    bannerInfo.featuredNames = timer.featured;
-                }
+            if (timer && Array.isArray(timer.featured) && timer.featured.length) {
+                bannerInfo.featuredNames = timer.featured;
             }
 
             POOL = { S_featured: [], S_all: [], A_all: [], B_all: [], allCatalog: [] };
@@ -797,7 +788,7 @@
                 POOL.S_featured = POOL.S_all.filter(i => i.type === 'agent').slice(-2);
             }
 
-            poolReady = true;
+            poolReady = POOL.S_all.length > 0 && POOL.A_all.length > 0 && POOL.B_all.length > 0;
         } catch (e) {
             console.error('Erreur chargement Gacha Pool:', e);
         }
@@ -845,11 +836,7 @@
             const custom = sEngines.find(e => e.rawKey === GState.selectedEngineUp || e.id === GState.selectedEngineUp);
             if (custom) return custom;
         }
-        return sEngines[sEngines.length - 1] || sEngines[0] || { id: 'engine_Dragonfire_Mirage', nameFr: 'Dragonfire Mirage', rawKey: 'Dragonfire_Mirage', type: 'engine', rank: 'S', role: 'Armorer', img: ASSETS.tape };
-    }
-
-    function getPrimaryFeatured() {
-        return getFeaturedAgent();
+        return sEngines[sEngines.length - 1] || sEngines[0] || { id: 'engine_Dragonfire Mirage', nameFr: 'Dragonfire Mirage', rawKey: 'Dragonfire Mirage', type: 'engine', rank: 'S', role: 'Armorer', img: ASSETS.tape };
     }
 
     // ==========================================
@@ -1140,6 +1127,10 @@
             setTxt('gtab-mob-shop', t.tabsMobile.shop);
             setTxt('gtab-mob-collection', t.tabsMobile.collection);
         }
+        const isEn = getLang() === 'en';
+        document.getElementById('gacha-ui-residual')?.parentElement?.setAttribute('title', isEn ? 'Residual Signals' : 'Signal résiduel');
+        document.getElementById('gacha-ui-poly')?.parentElement?.setAttribute('title', 'Polychromes');
+        document.getElementById('gacha-ui-tapes')?.parentElement?.setAttribute('title', isEn ? 'Encrypted Master Tapes' : 'Bandes maîtresses chiffrées');
     }
 
     function updateTopCurrencies() {
@@ -2252,7 +2243,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         const freeClaimed = !!GState.daily.freePackClaimed;
         const { totalExcess, totalGain } = computeOvercapSurplus();
 
-        const feat1 = getPrimaryFeatured();
+        const feat1 = getFeaturedAgent();
         const sAgents = POOL.S_all.filter(i => i.type === 'agent');
         const sEngines = POOL.S_all.filter(i => i.type === 'engine');
         const aAgents = POOL.A_all.filter(i => i.type === 'agent');
@@ -3447,7 +3438,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             a.href = url;
             a.download = `ProxyQG_Gacha_Save_${getTodayStr()}.json`;
             a.click();
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         });
 
         function applyBackupPayload(raw) {
@@ -3457,7 +3448,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             if (!parsed) {
                 try { parsed = JSON.parse(clean); } catch (e) {}
             }
-            if (parsed && typeof parsed === 'object' && parsed.inventory) {
+            if (parsed && typeof parsed === 'object' && parsed.inventory && typeof parsed.inventory === 'object' && !Array.isArray(parsed.inventory)) {
                 if (scoreState(parsed) < scoreState(GState)) {
                     const warnMsg = b.confirmOverwrite || 'Attention : cette sauvegarde contient moins de progression que votre compte actuel. Continuer ?';
                     if (!window.confirm(warnMsg)) return;
@@ -3647,6 +3638,15 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         isPulling = true;
         try {
             await ensurePoolLoaded();
+            if (!poolReady || POOL.S_all.length === 0 || POOL.A_all.length === 0 || POOL.B_all.length === 0) {
+                showGachaToast(
+                    getLang() === 'en'
+                        ? 'Catalog unavailable — check your connection and retry.'
+                        : 'Catalogue indisponible — vérifiez votre connexion et réessayez.',
+                    'danger'
+                );
+                return;
+            }
             GState = loadState();
 
             if (GState.tapes < count) {
@@ -3915,6 +3915,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             updateTopCurrencies();
             const mount = document.getElementById('gacha-view-mount');
             if (mount && typeof renderFn === 'function') {
+                mount.classList.remove('is-search-stage');
                 mount.scrollTop = 0;
                 renderFn(mount);
             }
@@ -3935,5 +3936,4 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
 
     await ensureDictLoaded();
     updateQuestNotificationDot(GState);
-    syncSidebarButtonText();
 })();
