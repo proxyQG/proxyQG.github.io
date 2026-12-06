@@ -16,7 +16,8 @@
                 exportPng: 'Image PNG',
                 exportPngShort: 'PNG',
                 exporting: 'Export...',
-                hint: '<strong>PC :</strong> Glissez-déposez ou cliquez • <strong>Mobile :</strong> Touchez un agent puis son palier (sauvegarde auto).',
+                hintDesk: '<strong>Astuce :</strong> Glissez-déposez les agents ou cliquez pour utiliser les touches <strong>1–9</strong>, <strong>← →</strong> et <strong>Suppr</strong> (sauvegarde auto).',
+                hintMob: '<strong>Astuce :</strong> Touchez un agent puis son palier cible (sauvegarde auto).',
                 emptyRow: 'Déposez un agent ici ou touchez ce palier',
                 addTier: '+ Ajouter un palier',
                 poolTitle: 'Réserve d’Agents',
@@ -51,7 +52,8 @@
                 exportPng: 'Save PNG',
                 exportPngShort: 'PNG',
                 exporting: 'Exporting...',
-                hint: '<strong>PC:</strong> Drag & drop or click • <strong>Mobile:</strong> Tap an agent then tap a tier (auto-saved).',
+                hintDesk: '<strong>Tip:</strong> Drag & drop agents or click to use keys <strong>1–9</strong>, <strong>← →</strong> & <strong>Del</strong> (auto-saved).',
+                hintMob: '<strong>Tip:</strong> Tap an agent, then tap its target tier (auto-saved).',
                 emptyRow: 'Drop an agent here or tap this tier',
                 addTier: '+ Add Tier',
                 poolTitle: 'Unranked Pool',
@@ -257,19 +259,20 @@
                         <button type="button" class="ztlm-btn" id="ztlm-btn-json" title="${esc(t.jsonTitle)}">${t.copyJson}</button>
                         <button type="button" class="ztlm-btn is-primary" id="ztlm-btn-png">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                            <span>${t.exportPngShort}</span>
+                            <span class="ztlm-lbl-desk">${t.exportPng}</span>
+                            <span class="ztlm-lbl-mob">${t.exportPngShort}</span>
                         </button>
                     </div>
                 </header>
 
                 <div class="ztlm-body custom-scrollbar" id="ztlm-body-scroll">
                     <div class="ztlm-container">
-                        <div class="ztlm-hint-bar">
-                            <span>${t.hint}</span>
-                        </div>
-
                         <div class="ztlm-workspace">
                             <div class="ztlm-board-col">
+                                <div class="ztlm-hint-bar">
+                                    <span class="ztlm-hint-desk">${t.hintDesk}</span>
+                                    <span class="ztlm-hint-mob">${t.hintMob}</span>
+                                </div>
                                 <div class="ztlm-rows" id="ztlm-rows-slot"></div>
                                 <button type="button" class="ztlm-add-tier-btn" id="ztlm-add-tier">${t.addTier}</button>
                             </div>
@@ -282,7 +285,10 @@
                                     </span>
                                 </div>
                                 <div class="ztlm-pool-filters">
-                                    <input type="text" id="ztlm-pool-search" name="pool_search" autocomplete="off" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
+                                    <div class="ztlm-pool-search-wrap">
+                                        <input type="text" id="ztlm-pool-search" name="pool_search" autocomplete="off" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
+                                        <button type="button" id="ztlm-pool-clear" class="ztlm-pool-clear ${poolSearch ? 'visible' : ''}" aria-label="Clear">✕</button>
+                                    </div>
                                     <div class="ztlm-pool-roles" id="ztlm-pool-roles">
                                         <button type="button" class="ztlm-prole-btn ${poolRole === 'all' ? 'active' : ''}" data-mrole="all">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -379,8 +385,17 @@
                 renderDynamic();
             });
 
-            document.getElementById('ztlm-pool-search')?.addEventListener('input', (e) => {
+            const poolInp = document.getElementById('ztlm-pool-search');
+            const poolClr = document.getElementById('ztlm-pool-clear');
+            poolInp?.addEventListener('input', (e) => {
                 poolSearch = e.target.value;
+                poolClr?.classList.toggle('visible', poolSearch.length > 0);
+                renderPoolOnly();
+            });
+            poolClr?.addEventListener('click', () => {
+                poolSearch = '';
+                if (poolInp) { poolInp.value = ''; poolInp.focus(); }
+                poolClr.classList.remove('visible');
                 renderPoolOnly();
             });
 
@@ -462,12 +477,21 @@
                 </div>`).join('');
 
             // Édition label / couleur / ordre / suppression palier
-            slot.querySelectorAll('[data-mtier-lbl]').forEach(inp => {
+            slot.querySelectorAll('[data-mtier-lbl]').forEach((inp, idx) => {
                 inp.addEventListener('click', (e) => e.stopPropagation());
                 inp.addEventListener('input', (e) => {
                     const tr = state.tiers.find(x => x.id === inp.getAttribute('data-mtier-lbl'));
                     if (tr) {
-                        tr.label = e.target.value.slice(0, 14) || 'T';
+                        tr.label = e.target.value.slice(0, 14);
+                        persistState();
+                        renderQuickBar();
+                    }
+                });
+                inp.addEventListener('blur', (e) => {
+                    const tr = state.tiers.find(x => x.id === inp.getAttribute('data-mtier-lbl'));
+                    if (tr && !tr.label.trim()) {
+                        tr.label = `T${idx + 1}`;
+                        e.target.value = tr.label;
                         persistState();
                         renderQuickBar();
                     }
@@ -565,13 +589,12 @@
             const cntEl = document.getElementById('ztlm-pool-count');
             if (!grid) return;
 
+            const prevScroll = grid.scrollTop;
             const lang = getLang();
             const t = T();
             const placed = new Set(state.tiers.flatMap(tr => tr.items));
             const allEntries = B()?.getEntries?.() || [];
             const unranked = allEntries.filter(e => !placed.has(e.name));
-
-            if (cntEl) cntEl.textContent = `${unranked.length} ${t.poolLeft}`;
 
             const q = B()?.norm ? B().norm(poolSearch.trim()) : poolSearch.trim().toLowerCase();
             const visible = unranked.filter(e => {
@@ -587,6 +610,13 @@
                 return true;
             });
 
+            const isFiltered = (poolRole !== 'all' || q.length > 0) && unranked.length > 0;
+            if (cntEl) {
+                cntEl.textContent = isFiltered
+                    ? `${visible.length} / ${unranked.length} ${t.poolLeft}`
+                    : `${unranked.length} ${t.poolLeft}`;
+            }
+
             if (unranked.length === 0) {
                 grid.innerHTML = `<div class="ztlm-pool-done">${t.poolAllPlaced}</div>`;
                 return;
@@ -597,6 +627,7 @@
             }
 
             grid.innerHTML = visible.map(e => cardHTML(e, lang)).join('');
+            grid.scrollTop = prevScroll;
             bindCards(grid, false);
         }
 
@@ -743,6 +774,18 @@
             ctx.closePath();
         }
 
+        function fitText(ctx, text, maxW) {
+            const str = String(text || '');
+            if (ctx.measureText(str).width <= maxW) return str;
+            let lo = 0, hi = str.length;
+            while (lo < hi) {
+                const mid = (lo + hi + 1) >> 1;
+                if (ctx.measureText(str.slice(0, mid) + '…').width <= maxW) lo = mid;
+                else hi = mid - 1;
+            }
+            return str.slice(0, Math.max(1, lo)) + '…';
+        }
+
         function loadImageSafe(src) {
             return new Promise((resolve) => {
                 const img = new Image();
@@ -810,7 +853,7 @@
                 const titleTxt = (state.title || T().defaultTitle).toUpperCase();
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'italic 900 28px Montserrat, sans-serif';
-                ctx.fillText(titleTxt, PAD + 98, 50, W - PAD * 2 - 430);
+                ctx.fillText(fitText(ctx, titleTxt, W - PAD * 2 - 430), PAD + 98, 50);
 
                 const patchLabel = `PATCH ${B()?.getMeta?.()?.patch || '3.4 • P1'}  •  PROXYQG.GITHUB.IO`;
                 ctx.fillStyle = '#a1a1aa';
@@ -903,7 +946,7 @@
                         const disp = (B()?.displayName?.(name, lang) || name).toUpperCase();
                         ctx.fillStyle = '#ffffff';
                         ctx.font = 'italic 900 10.5px Montserrat, sans-serif';
-                        ctx.fillText(disp, cx + 6, cy + CARD_H - 7, CARD_W - 12);
+                        ctx.fillText(fitText(ctx, disp, CARD_W - 12), cx + 6, cy + CARD_H - 7);
                         ctx.restore();
 
                         roundedRectPath(ctx, cx, cy, CARD_W, CARD_H, 11);
