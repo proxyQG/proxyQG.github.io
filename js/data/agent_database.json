@@ -9756,7 +9756,7 @@
                 },
                 "value": "140 - 170 %+",
                 "note": {
-                    "fr": "Elle reçoit déjà beaucoup de DGT CRIT en combat (signature + soutiens), d'où l'intérêt du disque 4 ATQ %.",
+                    "fr": "Elle reçoit déjà beaucoup de DGT CRIT en combat (signature + soutiens), d'où l'intérêt du disque 4 ATQ\u00a0%.",
                     "en": "She already gets plenty of in-combat CRIT DMG (signature + supports), making Slot 4 ATK% slightly stronger."
                 }
             }
