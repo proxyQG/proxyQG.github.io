@@ -276,7 +276,10 @@
                                 <div class="ztlm-pool-filters">
                                     <input type="text" id="ztlm-pool-search" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
                                     <div class="ztlm-pool-roles" id="ztlm-pool-roles">
-                                        <button type="button" class="ztlm-prole-btn ${poolRole === 'all' ? 'active' : ''}" data-mrole="all">${t.allRoles}</button>
+                                        <button type="button" class="ztlm-prole-btn ${poolRole === 'all' ? 'active' : ''}" data-mrole="all">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                                            <span>${t.allRoles}</span>
+                                        </button>
                                         ${roles.map(r => `
                                             <button type="button" class="ztlm-prole-btn ${poolRole === r.id ? 'active' : ''}" data-mrole="${r.id}">
                                                 <img src="${r.icon}" alt="">
@@ -429,7 +432,10 @@
             slot.innerHTML = state.tiers.map((tr, idx) => `
                 <div class="ztlm-row ${selectedAgent ? 'is-tap-target' : ''}" data-mtier="${esc(tr.id)}" style="--tier-col:${tr.color};">
                     <div class="ztlm-row-head">
-                        <input type="text" class="ztlm-tier-label-input" data-mtier-lbl="${esc(tr.id)}" maxlength="14" value="${esc(tr.label)}" aria-label="Tier name">
+                        <div class="ztlm-row-title-wrap">
+                            <input type="text" class="ztlm-tier-label-input" data-mtier-lbl="${esc(tr.id)}" maxlength="14" value="${esc(tr.label)}" aria-label="Tier name">
+                            <span class="ztlm-tier-cnt">${tr.items.length}</span>
+                        </div>
                         <div class="ztlm-row-tools">
                             <input type="color" class="ztlm-color-pick" data-mtier-col="${esc(tr.id)}" value="${tr.color}" title="${esc(t.colorTitle)}">
                             <button type="button" class="ztlm-mini-btn" data-mtier-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="↑">↑</button>
