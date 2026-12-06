@@ -33,6 +33,10 @@
                 colorTitle: 'Couleur du palier',
                 jsonTitle: 'Copier le JSON (format ProxyQG)',
                 pngFooter: 'Généré sur ProxyQG — proxyqg.github.io',
+                moveUp: 'Monter le palier',
+                moveDown: 'Descendre le palier',
+                delTier: 'Supprimer le palier',
+                tierNameLbl: 'Nom du palier',
                 toastJsonOk: 'JSON copié dans le presse-papiers ✓',
                 toastEmptyExport: 'Placez au moins un agent avant d’exporter.'
             },
@@ -64,6 +68,10 @@
                 colorTitle: 'Tier color',
                 jsonTitle: 'Copy JSON (ProxyQG format)',
                 pngFooter: 'Generated on ProxyQG — proxyqg.github.io',
+                moveUp: 'Move tier up',
+                moveDown: 'Move tier down',
+                delTier: 'Delete tier',
+                tierNameLbl: 'Tier name',
                 toastJsonOk: 'JSON copied to clipboard ✓',
                 toastEmptyExport: 'Place at least one agent before exporting.'
             }
@@ -238,7 +246,7 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
                             <span>${t.back}</span>
                         </button>
-                        <input type="text" id="ztlm-title-inp" class="ztlm-title-input" maxlength="42" value="${esc(state.title || t.defaultTitle)}" aria-label="Tier List Title">
+                        <input type="text" id="ztlm-title-inp" name="tierlist_title" autocomplete="off" class="ztlm-title-input" maxlength="42" value="${esc(state.title || t.defaultTitle)}" aria-label="Tier List Title">
                     </div>
                     <div class="ztlm-top-actions">
                         <button type="button" class="ztlm-btn" id="ztlm-btn-preset" title="${esc(t.loadOfficial)}">
@@ -274,7 +282,7 @@
                                     </span>
                                 </div>
                                 <div class="ztlm-pool-filters">
-                                    <input type="text" id="ztlm-pool-search" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
+                                    <input type="text" id="ztlm-pool-search" name="pool_search" autocomplete="off" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
                                     <div class="ztlm-pool-roles" id="ztlm-pool-roles">
                                         <button type="button" class="ztlm-prole-btn ${poolRole === 'all' ? 'active' : ''}" data-mrole="all">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -433,14 +441,14 @@
                 <div class="ztlm-row ${selectedAgent ? 'is-tap-target' : ''}" data-mtier="${esc(tr.id)}" style="--tier-col:${tr.color};">
                     <div class="ztlm-row-head">
                         <div class="ztlm-row-title-wrap">
-                            <input type="text" class="ztlm-tier-label-input" data-mtier-lbl="${esc(tr.id)}" maxlength="14" value="${esc(tr.label)}" aria-label="Tier name">
+                            <input type="text" id="ztlm-lbl-${esc(tr.id)}" name="tier_label_${esc(tr.id)}" autocomplete="off" class="ztlm-tier-label-input" data-mtier-lbl="${esc(tr.id)}" maxlength="14" value="${esc(tr.label)}" aria-label="${esc(t.tierNameLbl)}">
                             <span class="ztlm-tier-cnt">${tr.items.length}</span>
                         </div>
                         <div class="ztlm-row-tools">
-                            <input type="color" class="ztlm-color-pick" data-mtier-col="${esc(tr.id)}" value="${tr.color}" title="${esc(t.colorTitle)}">
-                            <button type="button" class="ztlm-mini-btn" data-mtier-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="↑">↑</button>
-                            <button type="button" class="ztlm-mini-btn" data-mtier-down="${idx}" ${idx === state.tiers.length - 1 ? 'disabled' : ''} title="↓">↓</button>
-                            <button type="button" class="ztlm-mini-btn is-del" data-mtier-del="${esc(tr.id)}" ${state.tiers.length <= 2 ? 'disabled' : ''} title="✕">✕</button>
+                            <input type="color" id="ztlm-col-${esc(tr.id)}" name="tier_color_${esc(tr.id)}" class="ztlm-color-pick" data-mtier-col="${esc(tr.id)}" value="${tr.color}" title="${esc(t.colorTitle)}" aria-label="${esc(t.colorTitle)}">
+                            <button type="button" class="ztlm-mini-btn" data-mtier-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="${esc(t.moveUp)}" aria-label="${esc(t.moveUp)}">↑</button>
+                            <button type="button" class="ztlm-mini-btn" data-mtier-down="${idx}" ${idx === state.tiers.length - 1 ? 'disabled' : ''} title="${esc(t.moveDown)}" aria-label="${esc(t.moveDown)}">↓</button>
+                            <button type="button" class="ztlm-mini-btn is-del" data-mtier-del="${esc(tr.id)}" ${state.tiers.length <= 2 ? 'disabled' : ''} title="${esc(t.delTier)}" aria-label="${esc(t.delTier)}">✕</button>
                         </div>
                     </div>
                     <div class="ztlm-row-dropzone" data-mdrop="${esc(tr.id)}">
@@ -515,13 +523,12 @@
                 });
             });
 
-            // Dropzone & tap-to-place sur chaque ligne de palier
-            slot.querySelectorAll('[data-mdrop]').forEach(dz => {
-                const tierId = dz.getAttribute('data-mdrop');
-                const rowEl = dz.closest('.ztlm-row');
+            // Dropzone & tap-to-place sur toute la ligne de palier (en-tête + grille)
+            slot.querySelectorAll('.ztlm-row').forEach(rowEl => {
+                const tierId = rowEl.getAttribute('data-mtier');
 
-                dz.addEventListener('click', (e) => {
-                    if (e.target.closest('.ztlm-card')) return;
+                rowEl.addEventListener('click', (e) => {
+                    if (e.target.closest('.ztlm-card, input, button')) return;
                     if (selectedAgent) {
                         const ag = selectedAgent;
                         selectedAgent = null;
@@ -529,19 +536,19 @@
                     }
                 });
 
-                dz.addEventListener('dragover', (e) => {
+                rowEl.addEventListener('dragover', (e) => {
                     if (!draggingAgent) return;
                     e.preventDefault();
-                    rowEl?.classList.add('is-drag-over');
+                    rowEl.classList.add('is-drag-over');
                 });
 
-                dz.addEventListener('dragleave', (e) => {
-                    if (!dz.contains(e.relatedTarget)) rowEl?.classList.remove('is-drag-over');
+                rowEl.addEventListener('dragleave', (e) => {
+                    if (!rowEl.contains(e.relatedTarget)) rowEl.classList.remove('is-drag-over');
                 });
 
-                dz.addEventListener('drop', (e) => {
+                rowEl.addEventListener('drop', (e) => {
                     e.preventDefault();
-                    rowEl?.classList.remove('is-drag-over');
+                    rowEl.classList.remove('is-drag-over');
                     const ag = draggingAgent || e.dataTransfer?.getData('text/plain');
                     draggingAgent = null;
                     const targetCard = e.target.closest('.ztlm-card');
@@ -946,8 +953,30 @@
             rootEl.classList.add('visible');
         }
 
+        function resetArmedButtons() {
+            if (clearArmed) {
+                clearArmed = false;
+                clearTimeout(clearTimer);
+                const cBtn = document.getElementById('ztlm-btn-clear');
+                if (cBtn) {
+                    cBtn.classList.remove('is-armed');
+                    cBtn.textContent = T().clearAll;
+                }
+            }
+            if (presetArmed) {
+                presetArmed = false;
+                clearTimeout(presetTimer);
+                const pBtn = document.getElementById('ztlm-btn-preset');
+                if (pBtn) {
+                    pBtn.classList.remove('is-armed');
+                    pBtn.innerHTML = `<span class="ztlm-lbl-desk">${T().loadOfficial}</span><span class="ztlm-lbl-mob">${T().loadOfficialShort}</span>`;
+                }
+            }
+        }
+
         function closeMaker(fromPop = false) {
             if (!rootEl || !rootEl.classList.contains('visible')) return;
+            resetArmedButtons();
             selectedAgent = null;
             renderQuickBar();
             rootEl.classList.remove('visible');
@@ -956,39 +985,49 @@
             }
         }
 
-        // Raccourcis clavier internes au Studio (1-9, flèches, Suppr)
-        document.addEventListener('keydown', (e) => {
-            if (!rootEl || !rootEl.classList.contains('visible')) return;
-            const tag = document.activeElement?.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        function handleStudioKey(e) {
+            if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                document.getElementById('ztlm-pool-search')?.focus();
+                return;
+            }
+            if (e.key === 'f' || e.key === 'F') {
+                e.stopImmediatePropagation();
+                return;
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.stopImmediatePropagation();
+                if (selectedAgent) {
+                    e.preventDefault();
+                    shiftSelectedInTier(e.key === 'ArrowLeft' ? -1 : 1);
+                }
+                return;
+            }
             if (!selectedAgent) return;
-
             if (/^[1-9]$/.test(e.key)) {
                 const idx = parseInt(e.key, 10) - 1;
                 if (state.tiers[idx]) {
                     e.preventDefault();
+                    e.stopImmediatePropagation();
                     const ag = selectedAgent;
                     selectedAgent = null;
                     moveAgent(ag, state.tiers[idx].id);
                 }
             } else if (e.key === 'Backspace' || e.key === 'Delete') {
                 e.preventDefault();
+                e.stopImmediatePropagation();
                 const ag = selectedAgent;
                 selectedAgent = null;
                 moveAgent(ag, '__pool__');
-            } else if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                shiftSelectedInTier(-1);
-            } else if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                shiftSelectedInTier(1);
             }
-        });
+        }
 
         window.ZZZTierListMaker = {
             open: openMaker,
             close: closeMaker,
             isOpen: () => !!(rootEl && rootEl.classList.contains('visible')),
+            handleKey: handleStudioKey,
             handleEscape: () => {
                 if (selectedAgent) {
                     selectedAgent = null;
@@ -999,6 +1038,7 @@
             },
             onLangChange: () => {
                 if (rootEl && rootEl.classList.contains('visible')) {
+                    resetArmedButtons();
                     renderShell(true);
                     renderDynamic();
                 }
