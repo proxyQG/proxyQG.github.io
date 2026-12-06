@@ -316,7 +316,7 @@
             if (dataLoaded && ENTRIES.length > 0) return;
             const [agents, tlData] = await Promise.all([
                 fetch('js/data/agents.json').then(r => r.json()).catch(() => []),
-                fetch('tierlist/tierlist-data.json?v=5').then(r => r.json()).catch(() => null)
+                fetch('tierlist/tierlist-data.json?v=6').then(r => r.json()).catch(() => null)
             ]);
 
             if (tlData && tlData.meta) {
@@ -524,7 +524,7 @@
                         <div class="ztl-ctrl-row is-top">
                             <div class="ztl-search-wrap">
                                 <svg class="ztl-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                                <input type="text" id="ztl-search-input" class="ztl-search-input" placeholder="${escapeHtml(t.searchPlaceholder)}" value="${escapeHtml(searchQuery)}">
+                                <input type="text" id="ztl-search-input" name="ztl_search" autocomplete="off" class="ztl-search-input" placeholder="${escapeHtml(t.searchPlaceholder)}" value="${escapeHtml(searchQuery)}">
                                 <button type="button" id="ztl-search-clear" class="ztl-search-clear ${searchQuery ? 'visible' : ''}" aria-label="Clear">✕</button>
                             </div>
 
@@ -1199,14 +1199,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=3';
+                            l.href = 'tierlist/tierlist-maker.css?v=4';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=3';
+                        s.src = 'tierlist/tierlist-maker.js?v=4';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
@@ -1307,7 +1307,12 @@
                 }
                 return;
             }
-            if (window.ZZZTierListMaker?.isOpen?.()) return;
+            if (window.ZZZTierListMaker?.isOpen?.()) {
+                if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                    window.ZZZTierListMaker.handleKey?.(e);
+                }
+                return;
+            }
             if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
             if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
