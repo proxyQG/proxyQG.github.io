@@ -688,6 +688,15 @@ main { transition: opacity 0.3s ease; }
     transform: scale(0.96);
 }
 
+.hdr-tierlist-btn {
+    border-color: rgba(56, 189, 248, 0.48);
+}
+
+.hdr-tierlist-btn:hover {
+    border-color: #38bdf8;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+}
+
 .hdr-signal-label {
     display: none;
 }
