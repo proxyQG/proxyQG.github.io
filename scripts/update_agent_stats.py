@@ -11,6 +11,7 @@ Sources :
 import html as html_lib
 import json
 import re
+import sys
 import time
 import unicodedata
 import urllib.error
@@ -29,7 +30,6 @@ HEADERS = {
 
 ALIAS_SLUGS = {
     "jane": ["jane-doe", "jane"],
-    "soldier 11": ["soldier-11"],
     "soldier 0 anby": ["soldier-0-anby", "anby-soldier-0", "anby-demara-soldier-0", "s0-anby", "silver-soldier-anby"],
     "anby": ["anby", "anby-demara"],
     "billy": ["billy", "billy-kid"],
@@ -557,8 +557,8 @@ def main():
 
         time.sleep(0.05)
 
-    # Auto-vérification mathématique Nanoka vs Prydwen (toujours verbeuse)
-    if nanoka_idx:
+    # Auto-vérification mathématique Nanoka vs Prydwen (uniquement avec --check)
+    if nanoka_idx and "--check" in sys.argv:
         print("\n--- SELF-CHECK FORMULE NANOKA VS PRYDWEN ---")
         for ref_name in ("Ellen", "Anby", "Rina", "Astra", "Jane", "Zhu Yuan"):
             if ref_name in result:
