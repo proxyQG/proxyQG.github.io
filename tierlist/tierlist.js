@@ -1,4 +1,4 @@
-// tierlist/tierlist.js — Module isolé Tier List ProxyQG (v2)
+// tierlist/tierlist.js — Module isolé Tier List ProxyQG (v3)
 (function () {
     try {
         const TIER_DEFS = [
@@ -7,48 +7,48 @@
                 slug: 'apex',
                 code: 'APEX',
                 color: '#ff3b5c',
-                fr: { name: 'Sommet Méta', desc: 'Définit la méta actuelle — performances dominantes en Shiyu & Deadly Assault.' },
-                en: { name: 'Meta Pinnacle', desc: 'Meta-defining powerhouse — dominates Shiyu Defense & Deadly Assault.' }
+                fr: { name: 'Incontournables', desc: 'Au sommet du jeu — dominent Shiyu Defense et Deadly Assault sans compromis.' },
+                en: { name: 'Unrivaled', desc: 'At the very top — dominate Shiyu Defense and Deadly Assault effortlessly.' }
             },
             {
                 id: 'S+',
                 slug: 's-plus',
                 code: 'S+',
                 color: '#ff7b1c',
-                fr: { name: 'Élite', desc: 'Élite de la méta — clears rapides et constants avec des synergies de premier plan.' },
-                en: { name: 'Meta Elite', desc: 'Top-tier elite — fast, reliable clears with premier team synergies.' }
+                fr: { name: 'Avant-Garde', desc: 'Élite du endgame — clears très rapides avec d’excellentes synergies.' },
+                en: { name: 'Vanguard', desc: 'Endgame elite — fast, consistent clears backed by premier synergies.' }
             },
             {
                 id: 'S',
                 slug: 's',
                 code: 'S',
                 color: '#d7f70c',
-                fr: { name: 'Cœur Méta', desc: 'Excellents agents très compétitifs dans tous les contenus endgame.' },
-                en: { name: 'Meta Core', desc: 'Strong, dependable endgame performers with solid damage or utility.' }
+                fr: { name: 'Valeurs Sûres', desc: 'Piliers fiables — rentabilisent largement votre investissement sur tous les modes.' },
+                en: { name: 'Core Pillars', desc: 'Dependable performers that easily clear all endgame content.' }
             },
             {
                 id: 'A',
                 slug: 'a',
                 code: 'A',
                 color: '#38bdf8',
-                fr: { name: 'Solide', desc: 'Agents fiables qui brillent avec de bons disques ou un partenaire dédié.' },
-                en: { name: 'Reliable', desc: 'Solid picks that clear comfortably with good builds or dedicated partners.' }
+                fr: { name: 'Opérationnels', desc: 'Agents solides qui brillent avec de bons disques ou un partenaire dédié.' },
+                en: { name: 'Battle-Ready', desc: 'Solid picks that shine with good Drive Discs or a dedicated partner.' }
             },
             {
                 id: 'B',
                 slug: 'b',
                 code: 'B',
                 color: '#a855f7',
-                fr: { name: 'Niche', desc: 'Utiles dans des compositions ciblées ou sur des rotations favorables.' },
-                en: { name: 'Situational', desc: 'Effective in specific matchups, niches, or budget setups.' }
+                fr: { name: 'Situationnels', desc: 'Efficaces dans des compositions ciblées ou sur des rotations favorables.' },
+                en: { name: 'Situational', desc: 'Effective in specific matchups, niches, or accessible setups.' }
             },
             {
                 id: 'C',
                 slug: 'c',
                 code: 'C',
                 color: '#71717a',
-                fr: { name: 'Hors-Méta', desc: 'Dépassés par les sorties récentes — jouables par passion avec fort investissement.' },
-                en: { name: 'Off-Meta', desc: 'Outpaced by newer releases — viable with heavy investment and dedication.' }
+                fr: { name: 'En Retrait', desc: 'Dépassés par les sorties récentes — jouables par passion avec fort investissement.' },
+                en: { name: 'Outpaced', desc: 'Outpaced by newer releases — viable with heavy investment and dedication.' }
             }
         ];
 
@@ -67,23 +67,38 @@
             STATIC: 'C'
         };
 
-        const CAT_DEFS = [
-            { id: 'crit',    color: '#f05432', fr: 'DPS Crit', en: 'CRIT DPS', shortFr: 'Crit',    shortEn: 'CRIT',  icon: 'assets/Rôles/Attack.webp' },
-            { id: 'anomaly', color: '#c084fc', fr: 'Anomalie', en: 'Anomaly',  shortFr: 'Anom.',   shortEn: 'Anom.', icon: 'assets/Rôles/Anomaly.webp' },
-            { id: 'stun',    color: '#facc15', fr: 'Stun',     en: 'Stun',     shortFr: 'Stun',    shortEn: 'Stun',  icon: 'assets/Rôles/Stun.webp' },
-            { id: 'support', color: '#4ade80', fr: 'Soutien',  en: 'Support',  shortFr: 'Soutien', shortEn: 'Supp.', icon: 'assets/Rôles/Support.webp' }
+        // Les 7 vraies spécialités de combat de Zenless Zone Zero
+        const ROLE_DEFS = [
+            { id: 'Attack',  color: '#f05432', fr: 'Attaque',  en: 'Attack',  icon: 'assets/Rôles/Attack.webp',  col: 'dps' },
+            { id: 'Anomaly', color: '#c084fc', fr: 'Anomalie', en: 'Anomaly', icon: 'assets/Rôles/Anomaly.webp', col: 'anomaly' },
+            { id: 'Rupture', color: '#f59e0b', fr: 'Rupture',  en: 'Rupture', icon: 'assets/Rôles/Rupture.webp', col: 'dps' },
+            { id: 'Armorer', color: '#38bdf8', fr: 'Forge',    en: 'Armorer', icon: 'assets/Rôles/Armorer.webp', col: 'dps' },
+            { id: 'Stun',    color: '#facc15', fr: 'Stun',     en: 'Stun',    icon: 'assets/Rôles/Stun.webp',    col: 'stun' },
+            { id: 'Support', color: '#4ade80', fr: 'Soutien',  en: 'Support', icon: 'assets/Rôles/Support.webp', col: 'support' },
+            { id: 'Defense', color: '#2dd4bf', fr: 'Défense',  en: 'Defense', icon: 'assets/Rôles/Defense.webp', col: 'support' }
+        ];
+
+        // 4 colonnes macro pour la vue Matrice (regroupant clairement les 7 spécialités)
+        const MATRIX_COLS = [
+            { id: 'dps',     color: '#f05432', fr: 'Attaque · Rupture · Forge', en: 'Attack · Rupture · Armorer', shortFr: 'DPS',     shortEn: 'DPS',   roles: ['Attack', 'Rupture', 'Armorer'], icons: ['assets/Rôles/Attack.webp', 'assets/Rôles/Rupture.webp', 'assets/Rôles/Armorer.webp'] },
+            { id: 'anomaly', color: '#c084fc', fr: 'Anomalie',                  en: 'Anomaly',                    shortFr: 'Anom.',   shortEn: 'Anom.', roles: ['Anomaly'],                      icons: ['assets/Rôles/Anomaly.webp'] },
+            { id: 'stun',    color: '#facc15', fr: 'Stun',                      en: 'Stun',                       shortFr: 'Stun',    shortEn: 'Stun',  roles: ['Stun'],                         icons: ['assets/Rôles/Stun.webp'] },
+            { id: 'support', color: '#4ade80', fr: 'Soutien · Défense',         en: 'Support · Defense',          shortFr: 'Soutien', shortEn: 'Supp.', roles: ['Support', 'Defense'],           icons: ['assets/Rôles/Support.webp', 'assets/Rôles/Defense.webp'] }
         ];
 
         const TAG_EXPLAIN = {
-            NEW:    { cls: 't-new',    fr: 'Nouvel agent de la mise à jour en cours.', en: 'New release from the current patch.' },
-            BETA:   { cls: 't-beta',   fr: 'Classement provisoire (avant la sortie officielle de la bannière).', en: 'Provisional placement prior to official banner release.' },
-            UP:     { cls: 't-up',     fr: 'En hausse suite aux buffs / synergies récentes.', en: 'Rising due to recent buffs or new synergies.' },
-            DOWN:   { cls: 't-down',   fr: 'En baisse face à l’évolution de la méta actuelle.', en: 'Trending down in the current endgame environment.' },
-            EXPERT: { cls: 't-expert', fr: 'Demande une exécution technique poussée pour atteindre ce rang.', en: 'Requires tight execution and routing to reach this tier.' },
-            P6:     { cls: 't-inv',    fr: 'Évalué avec son Éveil de Potentiel activé.', en: 'Evaluated with Potential Awakening upgrades active.' },
-            M6:     { cls: 't-inv-a',  fr: 'Agent de Rang A évalué à Mindscape 6.', en: 'A-Rank Agent evaluated at Mindscape 6.' },
-            M2:     { cls: 't-inv',    fr: 'Évalué avec son Mindscape 2 pris en compte.', en: 'Evaluated with Mindscape 2 considered.' }
+            NEW:    { cls: 't-new',    label: 'NEW',    fr: 'Nouvel agent de la mise à jour en cours.', en: 'New release from the current patch.' },
+            BETA:   { cls: 't-beta',   label: 'BETA',   fr: 'Classement provisoire avant la sortie officielle.', en: 'Provisional placement prior to official release.' },
+            UP:     { cls: 't-up',     label: '▲',      fr: 'En hausse suite aux buffs ou synergies récentes.', en: 'Rising due to recent buffs or new synergies.' },
+            DOWN:   { cls: 't-down',   label: '▼',      fr: 'En baisse face à l’évolution de la méta.', en: 'Trending down in the current endgame meta.' },
+            EXPERT: { cls: 't-expert', label: 'EXPERT', fr: 'Exécution technique exigeante pour atteindre ce rang.', en: 'Requires tight execution to reach this tier.' },
+            P6:     { cls: 't-inv',    label: 'P6',     fr: 'Évalué avec son Éveil de Potentiel activé.', en: 'Evaluated with Potential Awakening upgrades active.' },
+            M6:     { cls: 't-inv-a',  label: 'M6',     fr: 'Agent de Rang A évalué à Mindscape 6.', en: 'A-Rank Agent evaluated at Mindscape 6.' },
+            M2:     { cls: 't-inv',    label: 'M2',     fr: 'Évalué avec son Mindscape 2 pris en compte.', en: 'Evaluated with Mindscape 2 considered.' }
         };
+
+        const STD_ELEMS = ['Physical', 'Fire', 'Ice', 'Electric', 'Ether', 'Wind'];
+        const SPEC_ELEMS = ['Frost', 'Lumiflux', 'Honed Edge', 'Auric Ink', 'Genesis Flare'];
 
         const ELEM_META = {
             Physical:        { color: '#e8a838', icon: 'physique.webp',      fr: 'Physique',              en: 'Physical' },
@@ -99,69 +114,63 @@
             'Genesis Flare': { color: '#38bdf8', icon: 'Genesis_Flare.webp', fr: 'Flambeau de la genèse', en: 'Genesis Flare' }
         };
 
-        const ELEM_ORDER = Object.keys(ELEM_META);
-
-        const ROLE_LABELS = {
-            Attack:  { fr: 'Attaque',  en: 'Attack' },
-            Stun:    { fr: 'Stun',     en: 'Stun' },
-            Anomaly: { fr: 'Anomalie', en: 'Anomaly' },
-            Support: { fr: 'Soutien',  en: 'Support' },
-            Defense: { fr: 'Défense',  en: 'Defense' },
-            Armorer: { fr: 'Forge',    en: 'Armorer' },
-            Rupture: { fr: 'Rupture',  en: 'Rupture' }
-        };
-
         const UI_TEXT = {
             fr: {
                 back: 'Retour QG',
                 title: 'Tier List',
-                sub: 'CLASSEMENT ENDGAME ZZZ',
+                sub: 'CLASSEMENT ENDGAME',
+                patchLbl: 'MAJ',
+                updatedTitle: 'Mise à jour le',
                 viewBands: 'Pistes',
                 viewMatrix: 'Matrice',
-                spectrumLbl: 'Répartition des agents',
-                agentsUnit: 'agents',
+                spectrumUnit: 'Agents',
                 searchPlaceholder: 'Rechercher un agent, élément, faction...',
-                allCats: 'Toutes classes',
+                allRoles: 'Toutes',
                 allMob: 'Tous',
-                allRanks: 'S + A',
-                rankS: 'Rang S',
-                rankA: 'Rang A',
+                legendBtn: 'Légende',
                 reset: 'Réinit.',
                 empty: 'Aucun agent ne correspond à ces filtres.',
                 showAll: 'Tout afficher',
                 faction: 'Faction',
-                role: 'Rôle',
+                role: 'Spécialité',
                 element: 'Élément',
-                rarity: 'Rareté',
                 tierLabel: 'Palier',
-                rankPrefix: 'Rang',
+                quickBuildTitle: 'Aperçu Build BiS',
+                bisEngine: 'Moteur #1',
+                bisDiscs: 'Sets Disques #1',
+                bisTeam: 'Équipe Top #1',
                 openGuide: 'Ouvrir le Guide Complet',
+                prevAgent: 'Agent précédent',
+                nextAgent: 'Agent suivant',
                 noNoteFallback: 'Classé en {tier} — {desc}'
             },
             en: {
                 back: 'Back to HQ',
                 title: 'Tier List',
-                sub: 'ZZZ ENDGAME RANKINGS',
+                sub: 'ENDGAME RANKINGS',
+                patchLbl: 'VER',
+                updatedTitle: 'Updated on',
                 viewBands: 'Tracks',
                 viewMatrix: 'Matrix',
-                spectrumLbl: 'Agent Distribution',
-                agentsUnit: 'agents',
+                spectrumUnit: 'Agents',
                 searchPlaceholder: 'Search agent, element, faction...',
-                allCats: 'All Classes',
+                allRoles: 'All',
                 allMob: 'All',
-                allRanks: 'S + A',
-                rankS: 'S-Rank',
-                rankA: 'A-Rank',
+                legendBtn: 'Legend',
                 reset: 'Reset',
                 empty: 'No agents match these filters.',
                 showAll: 'Show all',
                 faction: 'Faction',
-                role: 'Role',
+                role: 'Specialty',
                 element: 'Element',
-                rarity: 'Rarity',
                 tierLabel: 'Tier',
-                rankPrefix: 'Rank',
+                quickBuildTitle: 'Quick BiS Snapshot',
+                bisEngine: 'Top W-Engine',
+                bisDiscs: 'Top Drive Discs',
+                bisTeam: 'Top Squad #1',
                 openGuide: 'Open Full Build Guide',
+                prevAgent: 'Previous agent',
+                nextAgent: 'Next agent',
                 noNoteFallback: 'Ranked {tier} — {desc}'
             }
         };
@@ -172,14 +181,19 @@
         let ENTRIES = [];
         let META = { patch: '3.4 • P1', updated: '' };
 
+        let metaDBs = { loaded: false, promise: null, agents: {}, engines: {}, discs: {} };
+        let dossierToken = 0;
+        let currentDossierAgent = null;
+
         let viewMode = 'bands'; // 'bands' | 'matrix'
-        let activeCat = 'all';
-        let activeMobMatrixCat = 'all'; // 'all' par défaut sur mobile pour voir tous les agents
+        let activeRole = 'all';
+        let activeMobMatrixCol = 'all';
         let activeElem = 'all';
-        let activeRank = 'all';
         let searchQuery = '';
+        let legendOpen = false;
         let ignoreNextPop = false;
         let openedAt = 0;
+        let shellRenderedLang = null;
 
         function getLang() {
             const sw = document.getElementById('langSwitcher');
@@ -202,16 +216,13 @@
             return rawName;
         }
 
-        function inferCategory(role) {
-            if (role === 'Anomaly') return 'anomaly';
-            if (role === 'Stun') return 'stun';
-            if (role === 'Support' || role === 'Defense') return 'support';
-            return 'crit';
-        }
-
         function normalizeTier(rawCode) {
             const up = String(rawCode || '').trim().toUpperCase();
             return TIER_ALIASES[up] || 'C';
+        }
+
+        function getRoleDef(roleId) {
+            return ROLE_DEFS.find(r => r.id === roleId) || ROLE_DEFS[0];
         }
 
         function escapeHtml(str) {
@@ -222,11 +233,51 @@
                 .replace(/"/g, '&quot;');
         }
 
+        async function fetchCachedJson(url, storageKey) {
+            try {
+                const cached = sessionStorage.getItem(storageKey);
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
+                }
+            } catch (e) {
+                try { sessionStorage.removeItem(storageKey); } catch (_) {}
+            }
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data && typeof data === 'object' && Object.keys(data).length > 0) {
+                    try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
+                }
+                return data || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function loadMetaDBs() {
+            if (metaDBs.loaded) return Promise.resolve(metaDBs);
+            if (metaDBs.promise) return metaDBs.promise;
+            metaDBs.promise = Promise.all([
+                fetchCachedJson('js/data/agent_database.json', 'zzz_agent_db'),
+                fetchCachedJson('js/data/engines.json', 'zzz_engines_db'),
+                fetchCachedJson('js/data/discs.json', 'zzz_discs_db')
+            ]).then(([agents, engines, discs]) => {
+                metaDBs.agents = agents || {};
+                metaDBs.engines = engines || {};
+                metaDBs.discs = discs || {};
+                metaDBs.loaded = Object.keys(metaDBs.agents).length > 0;
+                return metaDBs;
+            }).finally(() => { metaDBs.promise = null; });
+            return metaDBs.promise;
+        }
+
         async function loadData() {
             if (dataLoaded && ENTRIES.length > 0) return;
             const [agents, tlData] = await Promise.all([
                 fetch('js/data/agents.json').then(r => r.json()).catch(() => []),
-                fetch('tierlist/tierlist-data.json?v=2').then(r => r.json()).catch(() => null)
+                fetch('tierlist/tierlist-data.json?v=3').then(r => r.json()).catch(() => null)
             ]);
 
             if (tlData && tlData.meta) {
@@ -241,7 +292,6 @@
                 let tier = 'C';
                 let tags = [];
                 let note = null;
-                let cat = inferCategory(ag.role);
 
                 if (typeof rawCfg === 'string') {
                     tier = normalizeTier(rawCfg);
@@ -249,17 +299,17 @@
                     tier = normalizeTier(rawCfg.tier);
                     if (Array.isArray(rawCfg.tags)) tags = rawCfg.tags.map(x => String(x).toUpperCase());
                     if (rawCfg.note) note = rawCfg.note;
-                    if (rawCfg.cat && CAT_DEFS.some(c => c.id === rawCfg.cat)) cat = rawCfg.cat;
                 }
 
                 if (ag.status === 'beta' && !tags.includes('BETA')) tags.push('BETA');
 
+                const roleDef = getRoleDef(ag.role);
                 return {
                     ...ag,
                     tier,
                     tags,
                     note,
-                    cat,
+                    matrixCol: roleDef.col,
                     order: orderMap.has(ag.name.toLowerCase()) ? orderMap.get(ag.name.toLowerCase()) : 9999 + idx
                 };
             }).sort((a, b) => a.order - b.order);
@@ -291,9 +341,12 @@
                         </div>
                     </div>
                     <div class="ztl-top-right">
-                        <div class="ztl-patch-chip" id="ztl-patch-chip">
-                            <span class="ztl-patch-dot"></span>
-                            <span id="ztl-patch-val"></span>
+                        <div class="ztl-patch-plate" id="ztl-patch-plate">
+                            <span class="ztl-patch-bar" aria-hidden="true"></span>
+                            <span class="ztl-patch-pulse" aria-hidden="true"></span>
+                            <span class="ztl-patch-k" id="ztl-patch-k">MAJ</span>
+                            <span class="ztl-patch-skew"><span id="ztl-patch-ver">3.4</span></span>
+                            <span class="ztl-patch-phase" id="ztl-patch-phase">P1</span>
                         </div>
                         <div class="ztl-view-switch" id="ztl-view-switch" data-view="bands">
                             <div class="ztl-view-slider"></div>
@@ -325,7 +378,7 @@
                     if (next === viewMode) return;
                     viewMode = next;
                     syncViewSwitchUI();
-                    renderBody(false);
+                    renderDynamicContent();
                 });
             });
 
@@ -356,7 +409,21 @@
             document.getElementById('ztl-lbl-sub').textContent = t.sub;
             document.getElementById('ztl-lbl-bands').textContent = t.viewBands;
             document.getElementById('ztl-lbl-matrix').textContent = t.viewMatrix;
-            document.getElementById('ztl-patch-val').textContent = `PATCH ${META.patch}`;
+            document.getElementById('ztl-patch-k').textContent = t.patchLbl;
+
+            const parts = String(META.patch || '3.4 • P1').split(/[•\-–|]/).map(s => s.trim()).filter(Boolean);
+            document.getElementById('ztl-patch-ver').textContent = parts[0] || '3.4';
+            const phaseEl = document.getElementById('ztl-patch-phase');
+            if (parts[1]) {
+                phaseEl.textContent = parts[1];
+                phaseEl.style.display = '';
+            } else {
+                phaseEl.style.display = 'none';
+            }
+            const plateEl = document.getElementById('ztl-patch-plate');
+            if (plateEl && META.updated) {
+                plateEl.setAttribute('title', `${t.updatedTitle} ${META.updated}`);
+            }
             syncViewSwitchUI();
         }
 
@@ -368,23 +435,174 @@
             });
         }
 
+        function renderShell(force = false) {
+            const mount = document.getElementById('ztl-scroll-mount');
+            if (!mount) return;
+            const lang = getLang();
+            if (!force && shellRenderedLang === lang && document.getElementById('ztl-content-slot')) {
+                syncFilterControlsUI();
+                return;
+            }
+            shellRenderedLang = lang;
+            const t = T();
+            const presentElems = new Set(ENTRIES.map(e => e.element));
+            const stdKeys = STD_ELEMS.filter(k => presentElems.has(k));
+            const specKeys = SPEC_ELEMS.filter(k => presentElems.has(k));
+
+            const renderElemBtn = (ek) => {
+                const meta = ELEM_META[ek] || { color: '#d7f70c', icon: 'physique.webp', fr: ek, en: ek };
+                return `
+                    <button type="button" class="ztl-elem-btn ${activeElem === ek ? 'active' : ''}" data-ztl-elem="${escapeHtml(ek)}" style="--el-col:${meta.color};" title="${escapeHtml(meta[lang] || ek)}" aria-label="${escapeHtml(meta[lang] || ek)}">
+                        <img src="assets/Icone/${meta.icon}" alt="">
+                    </button>`;
+            };
+
+            const legendItemsHTML = Object.entries(TAG_EXPLAIN).map(([code, info]) => `
+                <div class="ztl-leg-item">
+                    <span class="ztl-tag ${info.cls}">${info.label}</span>
+                    <span>${info[lang] || info.fr}</span>
+                </div>`).join('');
+
+            mount.innerHTML = `
+                <div class="ztl-container">
+                    <div id="ztl-spectrum-slot"></div>
+
+                    <div class="ztl-controls">
+                        <div class="ztl-ctrl-row is-top">
+                            <div class="ztl-search-wrap">
+                                <svg class="ztl-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                                <input type="text" id="ztl-search-input" class="ztl-search-input" placeholder="${escapeHtml(t.searchPlaceholder)}" value="${escapeHtml(searchQuery)}">
+                                <button type="button" id="ztl-search-clear" class="ztl-search-clear ${searchQuery ? 'visible' : ''}" aria-label="Clear">✕</button>
+                            </div>
+
+                            <div class="ztl-seg-box ztl-roles-rail" id="ztl-roles-rail">
+                                <button type="button" class="ztl-pill ${activeRole === 'all' ? 'active' : ''}" data-ztl-role="all">${t.allRoles}</button>
+                                ${ROLE_DEFS.map(r => `
+                                    <button type="button" class="ztl-pill is-role ${activeRole === r.id ? 'active' : ''}" data-ztl-role="${r.id}" style="--role-col:${r.color};">
+                                        <img class="ztl-cat-ico" src="${r.icon}" alt="">
+                                        <span>${lang === 'en' ? r.en : r.fr}</span>
+                                    </button>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="ztl-ctrl-row is-sub">
+                            <div class="ztl-elem-strip">
+                                ${stdKeys.map(renderElemBtn).join('')}
+                                ${specKeys.length > 0 ? `<span class="ztl-elem-sep" aria-hidden="true"></span>` : ''}
+                                ${specKeys.map(renderElemBtn).join('')}
+                            </div>
+
+                            <div class="ztl-sub-actions">
+                                <button type="button" id="ztl-reset-btn" class="ztl-reset-btn">↺ ${t.reset}</button>
+                                <button type="button" id="ztl-legend-toggle" class="ztl-legend-btn ${legendOpen ? 'active' : ''}" aria-expanded="${legendOpen ? 'true' : 'false'}">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .8c0 1.5-2.5 1.8-2.5 3.4"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+                                    <span>${t.legendBtn}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ztl-legend-drawer ${legendOpen ? 'open' : ''}" id="ztl-legend-drawer">
+                            <div class="ztl-legend-grid">${legendItemsHTML}</div>
+                        </div>
+                    </div>
+
+                    <div id="ztl-content-slot"></div>
+                </div>
+            `;
+
+            bindShellEvents(mount);
+            syncFilterControlsUI();
+        }
+
+        function syncFilterControlsUI() {
+            const mount = document.getElementById('ztl-scroll-mount');
+            if (!mount) return;
+            const hasFilter = !!(searchQuery.trim() || activeRole !== 'all' || activeElem !== 'all' || (viewMode === 'matrix' && activeMobMatrixCol !== 'all'));
+
+            document.getElementById('ztl-search-clear')?.classList.toggle('visible', searchQuery.length > 0);
+            document.getElementById('ztl-reset-btn')?.classList.toggle('visible', hasFilter);
+
+            mount.querySelectorAll('[data-ztl-role]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-ztl-role') === activeRole);
+            });
+            mount.querySelectorAll('[data-ztl-elem]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-ztl-elem') === activeElem);
+            });
+            const legBtn = document.getElementById('ztl-legend-toggle');
+            const legBox = document.getElementById('ztl-legend-drawer');
+            if (legBtn) {
+                legBtn.classList.toggle('active', legendOpen);
+                legBtn.setAttribute('aria-expanded', legendOpen ? 'true' : 'false');
+            }
+            if (legBox) legBox.classList.toggle('open', legendOpen);
+        }
+
+        function bindShellEvents(mount) {
+            const inp = document.getElementById('ztl-search-input');
+            inp?.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                syncFilterControlsUI();
+                renderDynamicContent();
+            });
+
+            document.getElementById('ztl-search-clear')?.addEventListener('click', () => {
+                searchQuery = '';
+                if (inp) { inp.value = ''; inp.focus(); }
+                syncFilterControlsUI();
+                renderDynamicContent();
+            });
+
+            document.getElementById('ztl-reset-btn')?.addEventListener('click', resetFilters);
+
+            document.getElementById('ztl-legend-toggle')?.addEventListener('click', () => {
+                legendOpen = !legendOpen;
+                syncFilterControlsUI();
+            });
+
+            mount.querySelectorAll('[data-ztl-role]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const next = btn.getAttribute('data-ztl-role');
+                    activeRole = (activeRole === next && next !== 'all') ? 'all' : next;
+                    if (activeRole !== 'all') activeMobMatrixCol = 'all';
+                    syncFilterControlsUI();
+                    renderDynamicContent();
+                });
+            });
+
+            mount.querySelectorAll('[data-ztl-elem]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ek = btn.getAttribute('data-ztl-elem');
+                    activeElem = activeElem === ek ? 'all' : ek;
+                    syncFilterControlsUI();
+                    renderDynamicContent();
+                });
+            });
+        }
+
+        function resetFilters() {
+            activeRole = 'all';
+            activeMobMatrixCol = 'all';
+            activeElem = 'all';
+            searchQuery = '';
+            const inp = document.getElementById('ztl-search-input');
+            if (inp) inp.value = '';
+            syncFilterControlsUI();
+            renderDynamicContent();
+        }
+
         function getFilteredEntries() {
             const lang = getLang();
             const q = norm(searchQuery.trim());
-            const isMobileMatrix = viewMode === 'matrix' && window.innerWidth < 1080;
-
             return ENTRIES.filter(e => {
-                if (viewMode === 'bands' && activeCat !== 'all' && e.cat !== activeCat) return false;
-                if (isMobileMatrix && activeMobMatrixCat !== 'all' && e.cat !== activeMobMatrixCat) return false;
+                if (activeRole !== 'all' && e.role !== activeRole) return false;
                 if (activeElem !== 'all' && e.element !== activeElem) return false;
-                if (activeRank !== 'all' && e.rank !== activeRank) return false;
                 if (q) {
                     const nm = norm(displayName(e.name, lang));
                     const raw = norm(e.name);
                     const fac = norm(typeof window.translateFactionName === 'function' ? window.translateFactionName(e.faction) : e.faction);
                     const elObj = ELEM_META[e.element];
                     const elTxt = norm(elObj ? elObj[lang] : e.element);
-                    const roObj = ROLE_LABELS[e.role];
+                    const roObj = getRoleDef(e.role);
                     const roTxt = norm(roObj ? roObj[lang] : e.role);
                     if (!nm.includes(q) && !raw.includes(q) && !fac.includes(q) && !elTxt.includes(q) && !roTxt.includes(q)) {
                         return false;
@@ -398,15 +616,14 @@
             const el = ELEM_META[ag.element] || { color: '#d7f70c', icon: 'physique.webp' };
             const name = displayName(ag.name, lang);
 
-            const statusTags = ag.tags.filter(tg => ['NEW', 'BETA', 'UP', 'DOWN', 'EXPERT', 'P6', 'M6', 'M2'].includes(tg));
+            const statusTags = ag.tags.filter(tg => Object.prototype.hasOwnProperty.call(TAG_EXPLAIN, tg));
             const topTagsHTML = statusTags.slice(0, 2).map(tg => {
                 const info = TAG_EXPLAIN[tg];
-                const label = tg === 'UP' ? '▲' : (tg === 'DOWN' ? '▼' : tg);
-                return `<span class="ztl-tag ${info ? info.cls : ''}">${label}</span>`;
+                return `<span class="ztl-tag ${info.cls}">${info.label}</span>`;
             }).join('');
 
             return `
-                <button type="button" class="ztl-card" data-ztl-agent="${escapeHtml(ag.name)}" style="--el-col:${el.color};--card-i:${Math.min(idx, 16)};" aria-label="${escapeHtml(name)}">
+                <button type="button" class="ztl-card" data-ztl-agent="${escapeHtml(ag.name)}" style="--el-col:${el.color};--card-i:${Math.min(idx, 14)};" aria-label="${escapeHtml(name)}">
                     <div class="ztl-card-frame">
                         <div class="ztl-card-inner">
                             <img class="ztl-card-img" src="assets/Agents/${encodeURIComponent(ag.name)}.webp" loading="lazy" decoding="async" alt="${escapeHtml(name)}">
@@ -423,31 +640,32 @@
 
         function renderMonolithHTML(tier, count, lang) {
             const loc = tier[lang] || tier.fr;
+            const unit = T().spectrumUnit;
             return `
                 <div class="ztl-tier-monolith">
+                    <span class="ztl-tier-watermark" aria-hidden="true">${tier.code}</span>
                     <div class="ztl-tier-meta">
                         <span class="ztl-tier-code">${tier.code}</span>
                         <span class="ztl-tier-name">${loc.name}</span>
                     </div>
-                    <span class="ztl-tier-count">${count}</span>
+                    <div class="ztl-tier-counter">
+                        <strong>${count}</strong>
+                        <span>${unit}</span>
+                    </div>
                 </div>`;
         }
 
-        function renderBody(resetScroll = false) {
-            const mount = document.getElementById('ztl-scroll-mount');
-            if (!mount) return;
-            const prevScroll = mount.scrollTop;
+        function renderDynamicContent() {
+            const specSlot = document.getElementById('ztl-spectrum-slot');
+            const contentSlot = document.getElementById('ztl-content-slot');
+            if (!specSlot || !contentSlot) return;
+
             const lang = getLang();
             const t = T();
             const filtered = getFilteredEntries();
             const totalFiltered = filtered.length;
-            const hasFilter = !!(
-                searchQuery.trim()
-                || (viewMode === 'bands' && activeCat !== 'all')
-                || (viewMode === 'matrix' && activeMobMatrixCat !== 'all')
-                || activeElem !== 'all'
-                || activeRank !== 'all'
-            );
+            const totalAll = ENTRIES.length;
+            const isFiltered = totalFiltered !== totalAll;
 
             const countsByTier = {};
             TIER_DEFS.forEach(td => { countsByTier[td.id] = 0; });
@@ -455,28 +673,43 @@
 
             const spectrumSegsHTML = TIER_DEFS.filter(td => countsByTier[td.id] > 0).map(td => {
                 const pct = Math.max(4, (countsByTier[td.id] / (totalFiltered || 1)) * 100);
-                return `<button type="button" class="ztl-spec-seg" data-jump-tier="${td.slug}" style="flex:${pct} 0 0;--tier-color:${td.color};" title="${td.code} — ${countsByTier[td.id]} ${t.agentsUnit}"></button>`;
+                return `<button type="button" class="ztl-spec-seg" data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="flex:${pct} 0 0;--tier-color:${td.color};" title="${td.code} — ${countsByTier[td.id]} ${t.spectrumUnit}"></button>`;
             }).join('');
 
-            const spectrumPillsHTML = TIER_DEFS.map(td => `
-                <button type="button" class="ztl-spec-jump" data-jump-tier="${td.slug}" style="--tier-color:${td.color};${countsByTier[td.id] === 0 ? 'opacity:0.35;' : ''}">
-                    <span class="ztl-spec-dot"></span>
-                    <span>${td.code}</span>
-                    <em>${countsByTier[td.id]}</em>
-                </button>`).join('');
+            const spectrumTilesHTML = TIER_DEFS.map(td => {
+                const cnt = countsByTier[td.id];
+                const pct = totalFiltered > 0 ? Math.round((cnt / totalFiltered) * 100) : 0;
+                return `
+                    <button type="button" class="ztl-spec-tile ${cnt === 0 ? 'is-empty' : ''}" data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="--tier-color:${td.color};" title="${td[lang]?.name || td.code} (${pct}%)">
+                        <span class="ztl-st-code">${td.code}</span>
+                        <span class="ztl-st-num">${cnt}</span>
+                    </button>`;
+            }).join('');
 
-            const presentElems = new Set(ENTRIES.map(e => e.element));
-            const elemKeys = ELEM_ORDER.filter(ek => presentElems.has(ek));
+            specSlot.innerHTML = `
+                <div class="ztl-telemetry-console">
+                    <div class="ztl-tc-top">
+                        <div class="ztl-tc-total">
+                            <span class="ztl-tc-num">${totalFiltered}</span>
+                            ${isFiltered ? `<span class="ztl-tc-denom">/ ${totalAll}</span>` : ''}
+                            <span class="ztl-tc-lbl">${t.spectrumUnit}</span>
+                        </div>
+                        <div class="ztl-tc-tiles">${spectrumTilesHTML}</div>
+                    </div>
+                    <div class="ztl-tc-bar-wrap">
+                        <div class="ztl-tc-bar">${spectrumSegsHTML}</div>
+                    </div>
+                </div>
+            `;
 
-            let contentHTML = '';
             if (totalFiltered === 0) {
-                contentHTML = `
+                contentSlot.innerHTML = `
                     <div class="ztl-empty">
                         <span>${t.empty}</span>
                         <button type="button" class="ztl-pill active" id="ztl-empty-reset">${t.showAll}</button>
                     </div>`;
             } else if (viewMode === 'bands') {
-                contentHTML = `<div class="ztl-bands-list">` + TIER_DEFS.map((td, bIdx) => {
+                contentSlot.innerHTML = `<div class="ztl-bands-list">` + TIER_DEFS.map((td, bIdx) => {
                     const list = filtered.filter(e => e.tier === td.id);
                     if (list.length === 0) return '';
                     return `
@@ -488,40 +721,54 @@
                         </section>`;
                 }).join('') + `</div>`;
             } else {
-                const mobCatTabs = `
+                // Si une spécialité précise est sélectionnée, la Matrice isole uniquement sa colonne en pleine largeur
+                const activeCols = activeRole !== 'all'
+                    ? MATRIX_COLS.filter(c => c.roles.includes(activeRole))
+                    : MATRIX_COLS;
+                const isSingleCol = activeCols.length === 1;
+
+                const mobCatTabs = !isSingleCol ? `
                     <div class="ztl-matrix-mob-tabs">
-                        <button type="button" class="ztl-mm-tab is-all ${activeMobMatrixCat === 'all' ? 'active' : ''}" data-mm-cat="all">
+                        <button type="button" class="ztl-mm-tab is-all ${activeMobMatrixCol === 'all' ? 'active' : ''}" data-mm-col="all">
                             <span>${t.allMob}</span>
                         </button>
-                        ${CAT_DEFS.map(c => `
-                            <button type="button" class="ztl-mm-tab ${activeMobMatrixCat === c.id ? 'active' : ''}" data-mm-cat="${c.id}" style="--cat-color:${c.color};">
-                                <img class="ztl-cat-ico" src="${c.icon}" alt="">
+                        ${MATRIX_COLS.map(c => `
+                            <button type="button" class="ztl-mm-tab ${activeMobMatrixCol === c.id ? 'active' : ''}" data-mm-col="${c.id}" style="--cat-color:${c.color};">
+                                <img class="ztl-cat-ico" src="${c.icons[0]}" alt="">
                                 <span>${lang === 'en' ? c.shortEn : c.shortFr}</span>
                             </button>`).join('')}
-                    </div>`;
+                    </div>` : '';
 
                 const deskHead = `
-                    <div class="ztl-matrix-head">
+                    <div class="ztl-matrix-head ${isSingleCol ? 'is-single-col' : ''}">
                         <div></div>
-                        ${CAT_DEFS.map(c => `
-                            <div class="ztl-mh-col" style="--cat-color:${c.color};">
-                                <img class="ztl-cat-ico" src="${c.icon}" alt="">
-                                <span>${lang === 'en' ? c.en : c.fr}</span>
-                            </div>`).join('')}
+                        ${activeCols.map(c => {
+                            const roleObj = activeRole !== 'all' ? getRoleDef(activeRole) : null;
+                            const headIcons = roleObj ? [roleObj.icon] : c.icons;
+                            const headTitle = roleObj ? (lang === 'en' ? roleObj.en : roleObj.fr) : (lang === 'en' ? c.en : c.fr);
+                            const headColor = roleObj ? roleObj.color : c.color;
+                            return `
+                            <div class="ztl-mh-col" style="--cat-color:${headColor};">
+                                <span class="ztl-mh-icons">${headIcons.map(ic => `<img class="ztl-cat-ico" src="${ic}" alt="">`).join('')}</span>
+                                <span>${headTitle}</span>
+                            </div>`;
+                        }).join('')}
                     </div>`;
 
                 const rows = TIER_DEFS.map((td, bIdx) => {
                     const rowItems = filtered.filter(e => e.tier === td.id);
                     if (rowItems.length === 0) return '';
-                    const cells = CAT_DEFS.map(c => {
-                        const cellList = rowItems.filter(e => e.cat === c.id);
-                        const isHiddenOnMob = (activeMobMatrixCat !== 'all' && activeMobMatrixCat !== c.id)
-                            || (activeMobMatrixCat === 'all' && cellList.length === 0);
+                    const cells = activeCols.map(c => {
+                        const cellList = rowItems.filter(e => e.matrixCol === c.id);
+                        const isHiddenOnMob = !isSingleCol && (
+                            (activeMobMatrixCol !== 'all' && activeMobMatrixCol !== c.id)
+                            || (activeMobMatrixCol === 'all' && cellList.length === 0)
+                        );
                         return `
                             <div class="ztl-matrix-cell ${isHiddenOnMob ? 'is-mob-hidden' : ''}" style="--cat-color:${c.color};">
-                                ${cellList.length > 0 ? `
+                                ${cellList.length > 0 && !isSingleCol ? `
                                 <div class="ztl-mob-cell-head">
-                                    <img class="ztl-cat-ico" src="${c.icon}" alt="">
+                                    <span class="ztl-mh-icons">${c.icons.map(ic => `<img class="ztl-cat-ico" src="${ic}" alt="">`).join('')}</span>
                                     <span>${lang === 'en' ? c.en : c.fr}</span>
                                     <em>${cellList.length}</em>
                                 </div>` : ''}
@@ -531,169 +778,169 @@
                             </div>`;
                     }).join('');
                     return `
-                        <section class="ztl-matrix-row" id="ztl-tier-${td.slug}" style="--tier-color:${td.color};--band-i:${bIdx};">
+                        <section class="ztl-matrix-row ${isSingleCol ? 'is-single-col' : ''}" id="ztl-tier-${td.slug}" style="--tier-color:${td.color};--band-i:${bIdx};">
                             ${renderMonolithHTML(td, rowItems.length, lang)}
                             ${cells}
                         </section>`;
                 }).join('');
 
-                contentHTML = `<div class="ztl-bands-list">${mobCatTabs}${deskHead}${rows}</div>`;
+                contentSlot.innerHTML = `<div class="ztl-bands-list">${mobCatTabs}${deskHead}${rows}</div>`;
             }
 
-            mount.innerHTML = `
-                <div class="ztl-container">
-                    <div class="ztl-spectrum-card">
-                        <div class="ztl-spectrum-head">
-                            <span class="ztl-spectrum-label">
-                                <span>${t.spectrumLbl}</span>
-                                <span class="ztl-spectrum-count">${totalFiltered} / ${ENTRIES.length}</span>
-                            </span>
-                            <div class="ztl-spectrum-pills">${spectrumPillsHTML}</div>
-                        </div>
-                        <div class="ztl-spectrum-bar">${spectrumSegsHTML}</div>
-                    </div>
-
-                    <div class="ztl-controls">
-                        <div class="ztl-ctrl-row">
-                            <div class="ztl-search-wrap">
-                                <svg class="ztl-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                                <input type="text" id="ztl-search-input" class="ztl-search-input" placeholder="${escapeHtml(t.searchPlaceholder)}" value="${escapeHtml(searchQuery)}">
-                                <button type="button" id="ztl-search-clear" class="ztl-search-clear ${searchQuery ? 'visible' : ''}" aria-label="Clear">✕</button>
-                            </div>
-
-                            ${viewMode === 'bands' ? `
-                            <div class="ztl-seg-box">
-                                <button type="button" class="ztl-pill ${activeCat === 'all' ? 'active' : ''}" data-ztl-cat="all">${t.allCats}</button>
-                                ${CAT_DEFS.map(c => `
-                                    <button type="button" class="ztl-pill is-cat ${activeCat === c.id ? 'active' : ''}" data-ztl-cat="${c.id}" style="--cat-color:${c.color};">
-                                        <img class="ztl-cat-ico" src="${c.icon}" alt="">
-                                        <span>${lang === 'en' ? c.en : c.fr}</span>
-                                    </button>`).join('')}
-                            </div>` : ''}
-
-                            <div class="ztl-seg-box">
-                                <button type="button" class="ztl-pill ${activeRank === 'all' ? 'active' : ''}" data-ztl-rank="all">${t.allRanks}</button>
-                                <button type="button" class="ztl-pill ${activeRank === 'S' ? 'active' : ''}" data-ztl-rank="S">${t.rankS}</button>
-                                <button type="button" class="ztl-pill ${activeRank === 'A' ? 'active' : ''}" data-ztl-rank="A">${t.rankA}</button>
-                            </div>
-                        </div>
-
-                        <div class="ztl-ctrl-row is-sub">
-                            <div class="ztl-elem-strip">
-                                ${elemKeys.map(ek => {
-                                    const meta = ELEM_META[ek] || { color: '#d7f70c', icon: 'physique.webp', fr: ek, en: ek };
-                                    return `
-                                    <button type="button" class="ztl-elem-btn ${activeElem === ek ? 'active' : ''}" data-ztl-elem="${escapeHtml(ek)}" style="--el-col:${meta.color};" title="${escapeHtml(meta[lang] || ek)}">
-                                        <img src="assets/Icone/${meta.icon}" alt="${escapeHtml(meta[lang] || ek)}">
-                                    </button>`;
-                                }).join('')}
-                            </div>
-                            <button type="button" id="ztl-reset-btn" class="ztl-reset-btn ${hasFilter ? 'visible' : ''}">↺ ${t.reset}</button>
-                        </div>
-                    </div>
-
-                    <div id="ztl-content-slot">${contentHTML}</div>
-                </div>
-            `;
-
-            mount.scrollTop = resetScroll ? 0 : prevScroll;
-            bindBodyEvents(mount);
+            bindDynamicEvents(specSlot, contentSlot);
         }
 
-        function resetFilters() {
-            activeCat = 'all';
-            activeMobMatrixCat = 'all';
-            activeElem = 'all';
-            activeRank = 'all';
-            searchQuery = '';
-            renderBody(false);
-        }
-
-        function bindBodyEvents(mount) {
-            const inp = document.getElementById('ztl-search-input');
-            inp?.addEventListener('input', (e) => {
-                searchQuery = e.target.value;
-                const pos = inp.selectionStart;
-                renderBody(false);
-                const newInp = document.getElementById('ztl-search-input');
-                if (newInp) {
-                    newInp.focus();
-                    try { newInp.setSelectionRange(pos, pos); } catch (_) {}
-                }
-            });
-
-            document.getElementById('ztl-search-clear')?.addEventListener('click', () => {
-                searchQuery = '';
-                renderBody(false);
-                document.getElementById('ztl-search-input')?.focus();
-            });
-
-            document.getElementById('ztl-reset-btn')?.addEventListener('click', resetFilters);
+        function bindDynamicEvents(specSlot, contentSlot) {
             document.getElementById('ztl-empty-reset')?.addEventListener('click', resetFilters);
 
-            mount.querySelectorAll('[data-ztl-cat]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    activeCat = btn.getAttribute('data-ztl-cat');
-                    renderBody(false);
+            // Synchronisation au survol entre les tuiles de rang et les segments du spectre
+            specSlot.querySelectorAll('[data-hl-tier]').forEach(el => {
+                const slug = el.getAttribute('data-hl-tier');
+                el.addEventListener('mouseenter', () => {
+                    specSlot.querySelectorAll(`[data-hl-tier="${slug}"]`).forEach(x => x.classList.add('is-linked-hover'));
+                });
+                el.addEventListener('mouseleave', () => {
+                    specSlot.querySelectorAll(`[data-hl-tier="${slug}"]`).forEach(x => x.classList.remove('is-linked-hover'));
                 });
             });
 
-            mount.querySelectorAll('[data-ztl-rank]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    activeRank = btn.getAttribute('data-ztl-rank');
-                    renderBody(false);
-                });
-            });
-
-            mount.querySelectorAll('[data-ztl-elem]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const ek = btn.getAttribute('data-ztl-elem');
-                    activeElem = activeElem === ek ? 'all' : ek;
-                    renderBody(false);
-                });
-            });
-
-            mount.querySelectorAll('[data-mm-cat]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    activeMobMatrixCat = btn.getAttribute('data-mm-cat');
-                    renderBody(false);
-                });
-            });
-
-            mount.querySelectorAll('[data-jump-tier]').forEach(btn => {
+            specSlot.querySelectorAll('[data-jump-tier]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const target = document.getElementById(`ztl-tier-${btn.getAttribute('data-jump-tier')}`);
-                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if (!target) return;
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    target.classList.remove('is-flash-target');
+                    void target.offsetWidth;
+                    target.classList.add('is-flash-target');
                 });
             });
 
-            mount.querySelectorAll('[data-ztl-agent]').forEach(card => {
+            contentSlot.querySelectorAll('[data-mm-col]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeMobMatrixCol = btn.getAttribute('data-mm-col');
+                    syncFilterControlsUI();
+                    renderDynamicContent();
+                });
+            });
+
+            contentSlot.querySelectorAll('[data-ztl-agent]').forEach(card => {
                 card.addEventListener('click', () => {
                     openDossier(card.getAttribute('data-ztl-agent'));
                 });
             });
         }
 
+        function buildQuickBuildHTML(ag, dbs, lang, t) {
+            const guide = dbs.agents?.[ag.name];
+            if (!guide) return '';
+
+            // 1. Moteur BiS #1
+            const topEng = Array.isArray(guide.engines) ? guide.engines.find(e => e && e.name && e.name.toLowerCase() !== 'nothing') : null;
+            let engHTML = '';
+            if (topEng) {
+                const engMeta = dbs.engines?.[topEng.name];
+                const engName = (engMeta?.name && (engMeta.name[lang] || engMeta.name.en)) || topEng.name;
+                const engImg = `assets/W-Engine/${String(topEng.img || engMeta?.img || '').replace(/\.png$/i, '.webp')}`;
+                engHTML = `
+                    <div class="ztl-qb-row">
+                        <span class="ztl-qb-k">${t.bisEngine}</span>
+                        <div class="ztl-qb-v">
+                            <img class="ztl-qb-eng-img" src="${engImg}" alt="" loading="lazy" onerror="this.style.display='none'">
+                            <span>${escapeHtml(engName)}</span>
+                        </div>
+                    </div>`;
+            }
+
+            // 2. Set de Disques BiS #1
+            const topDisc = Array.isArray(guide.discs) ? guide.discs[0] : null;
+            let discHTML = '';
+            if (topDisc && topDisc.set1 && topDisc.set1.toLowerCase() !== 'nothing') {
+                const d1 = dbs.discs?.[topDisc.set1];
+                const d2 = topDisc.set2 ? dbs.discs?.[topDisc.set2] : null;
+                const n1 = (d1?.name && (d1.name[lang] || d1.name.en)) || topDisc.set1;
+                const n2 = d2 ? ((d2.name && (d2.name[lang] || d2.name.en)) || topDisc.set2) : '';
+                const p4 = lang === 'en' ? '4pc' : '4P';
+                const p2 = lang === 'en' ? '2pc' : '2P';
+                const label = n2 ? `${p4} ${n1} + ${p2} ${n2}` : `${p4} ${n1}`;
+                discHTML = `
+                    <div class="ztl-qb-row">
+                        <span class="ztl-qb-k">${t.bisDiscs}</span>
+                        <div class="ztl-qb-v">
+                            <span class="ztl-qb-discs-ico">
+                                <img src="assets/Disque/${topDisc.set1}.webp" alt="" loading="lazy" onerror="this.style.display='none'">
+                                ${topDisc.set2 ? `<img src="assets/Disque/${topDisc.set2}.webp" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
+                            </span>
+                            <span>${escapeHtml(label)}</span>
+                        </div>
+                    </div>`;
+            }
+
+            // 3. Équipe Top #1 (équipiers cliquables pour naviguer dans la Tier List)
+            const topTeam = Array.isArray(guide.teams) ? guide.teams[0] : null;
+            let teamHTML = '';
+            if (topTeam && Array.isArray(topTeam.members)) {
+                const validMembers = topTeam.members
+                    .filter(m => m && m.img)
+                    .map(m => m.img.replace(/\.webp$/i, ''));
+                if (validMembers.length > 0) {
+                    teamHTML = `
+                        <div class="ztl-qb-row is-team">
+                            <span class="ztl-qb-k">${t.bisTeam}</span>
+                            <div class="ztl-qb-team-list">
+                                ${validMembers.map(mName => {
+                                    const isSelf = mName.toLowerCase() === ag.name.toLowerCase();
+                                    const mDisp = displayName(mName, lang);
+                                    const mEntry = ENTRIES.find(x => x.name.toLowerCase() === mName.toLowerCase());
+                                    return `
+                                    <button type="button" class="ztl-qb-member ${isSelf ? 'is-self' : ''}" ${mEntry && !isSelf ? `data-dos-jump="${escapeHtml(mEntry.name)}"` : 'disabled'} title="${escapeHtml(mDisp)}">
+                                        <img src="assets/Agents/${encodeURIComponent(mName)}.webp" alt="${escapeHtml(mDisp)}" loading="lazy">
+                                        <span>${escapeHtml(mDisp)}</span>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                        </div>`;
+                }
+            }
+
+            if (!engHTML && !discHTML && !teamHTML) return '';
+            return `
+                <div class="ztl-qb-card">
+                    <div class="ztl-qb-head">${t.quickBuildTitle}</div>
+                    ${engHTML}
+                    ${discHTML}
+                    ${teamHTML}
+                </div>`;
+        }
+
         function openDossier(agentName) {
             if (!dossierEl) return;
-            const ag = ENTRIES.find(e => e.name === agentName);
+            const visibleList = getFilteredEntries();
+            const navPool = visibleList.some(e => e.name === agentName) ? visibleList : ENTRIES;
+            const curIdx = navPool.findIndex(e => e.name === agentName);
+            const ag = navPool[curIdx];
             if (!ag) return;
+
+            currentDossierAgent = ag.name;
+            const myToken = ++dossierToken;
+
+            const prevAg = navPool.length > 1 ? navPool[(curIdx - 1 + navPool.length) % navPool.length] : null;
+            const nextAg = navPool.length > 1 ? navPool[(curIdx + 1) % navPool.length] : null;
 
             const lang = getLang();
             const t = T();
             const tier = TIER_DEFS.find(td => td.id === ag.tier) || TIER_DEFS[TIER_DEFS.length - 1];
             const tierLoc = tier[lang] || tier.fr;
             const el = ELEM_META[ag.element] || { color: '#d7f70c', icon: 'physique.webp', fr: ag.element, en: ag.element };
-            const roleLbl = (ROLE_LABELS[ag.role] && ROLE_LABELS[ag.role][lang]) || ag.role;
+            const roleDef = getRoleDef(ag.role);
+            const roleLbl = lang === 'en' ? roleDef.en : roleDef.fr;
             const facLbl = (typeof window.translateFactionName === 'function' ? window.translateFactionName(ag.faction) : ag.faction) || ag.faction;
             const name = displayName(ag.name, lang);
-            const rankColor = ag.rank === 'S' ? '#facc15' : '#e879f9';
 
             let noteTxt = '';
             if (ag.note) {
                 noteTxt = typeof ag.note === 'object' ? (ag.note[lang] || ag.note.fr || ag.note.en || '') : String(ag.note);
             } else {
-                noteTxt = t.noNoteFallback.replace('{tier}', `${tier.code} (${tierLoc.name})`).replace('{desc}', tierLoc.desc);
+                noteTxt = t.noNoteFallback.replace('{tier}', `${tier.code} · ${tierLoc.name}`).replace('{desc}', tierLoc.desc);
             }
 
             const scaleHTML = TIER_DEFS.map(td => `
@@ -708,11 +955,15 @@
                         if (!info) return '';
                         return `
                             <div class="ztl-dos-tag-item">
-                                <span class="ztl-tag ${info.cls}">${tg}</span>
+                                <span class="ztl-tag ${info.cls}">${info.label}</span>
                                 <span>${info[lang] || info.fr}</span>
                             </div>`;
                     }).join('')}
                 </div>` : '';
+
+            const quickBuildInitial = metaDBs.loaded
+                ? buildQuickBuildHTML(ag, metaDBs, lang, t)
+                : `<div class="ztl-qb-skeleton" aria-hidden="true"></div>`;
 
             dossierEl.innerHTML = `
                 <div class="ztl-dossier-panel" style="--el-col:${el.color};--tier-color:${tier.color};">
@@ -721,11 +972,25 @@
                         <img class="ztl-dos-splash" src="assets/splash/${encodeURIComponent(ag.name)}.webp"
                              alt="${escapeHtml(name)}"
                              onerror="this.onerror=null;this.src='assets/Agents/${encodeURIComponent(ag.name)}.webp';this.classList.add('is-portrait');">
-                        <button type="button" class="ztl-dos-close" id="ztl-dos-close-btn" aria-label="Close">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                        </button>
+                        <div class="ztl-dos-top-controls">
+                            ${prevAg && nextAg ? `
+                            <div class="ztl-dos-nav-group">
+                                <button type="button" class="ztl-dos-nav-btn" id="ztl-dos-prev" title="${t.prevAgent} (${escapeHtml(displayName(prevAg.name, lang))})" aria-label="${t.prevAgent}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+                                </button>
+                                <button type="button" class="ztl-dos-nav-btn" id="ztl-dos-next" title="${t.nextAgent} (${escapeHtml(displayName(nextAg.name, lang))})" aria-label="${t.nextAgent}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                                </button>
+                            </div>` : '<div></div>'}
+                            <button type="button" class="ztl-dos-close" id="ztl-dos-close-btn" aria-label="Close">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                            </button>
+                        </div>
                         <div class="ztl-dos-hero-title">
-                            <h3 class="ztl-dos-name">${escapeHtml(name)}</h3>
+                            <div class="ztl-dos-name-wrap">
+                                <span class="ztl-dos-rank-badge r-${ag.rank}">${ag.rank}</span>
+                                <h3 class="ztl-dos-name">${escapeHtml(name)}</h3>
+                            </div>
                             <span class="ztl-dos-tier-pill">${tier.code}</span>
                         </div>
                     </div>
@@ -735,34 +1000,22 @@
 
                         <div class="ztl-dos-note">${escapeHtml(noteTxt)}</div>
 
-                        <div class="ztl-dos-chips">
-                            <div class="ztl-dos-chip">
+                        <div class="ztl-dos-spec-strip">
+                            <div class="ztl-dos-spec-item">
                                 <span class="ztl-dos-chip-lbl">${t.element}</span>
                                 <div class="ztl-dos-chip-val">
                                     <img src="assets/Icone/${el.icon}" alt="">
                                     <span>${escapeHtml(el[lang] || ag.element)}</span>
                                 </div>
                             </div>
-                            <div class="ztl-dos-chip">
+                            <div class="ztl-dos-spec-item">
                                 <span class="ztl-dos-chip-lbl">${t.role}</span>
                                 <div class="ztl-dos-chip-val">
-                                    <img src="assets/Rôles/${ag.role}.webp" alt="">
+                                    <img src="${roleDef.icon}" alt="">
                                     <span>${escapeHtml(roleLbl)}</span>
                                 </div>
                             </div>
-                            <div class="ztl-dos-chip">
-                                <span class="ztl-dos-chip-lbl">${t.rarity}</span>
-                                <div class="ztl-dos-chip-val" style="color:${rankColor};">
-                                    <span>${t.rankPrefix} ${ag.rank}</span>
-                                </div>
-                            </div>
-                            <div class="ztl-dos-chip">
-                                <span class="ztl-dos-chip-lbl">${t.tierLabel}</span>
-                                <div class="ztl-dos-chip-val" style="color:${tier.color};">
-                                    <span>${tier.code} · ${tierLoc.name}</span>
-                                </div>
-                            </div>
-                            <div class="ztl-dos-chip full">
+                            <div class="ztl-dos-spec-item is-full">
                                 <span class="ztl-dos-chip-lbl">${t.faction}</span>
                                 <div class="ztl-dos-chip-val">
                                     <img src="assets/Faction/${encodeURIComponent(ag.faction)}.webp" alt="" onerror="this.style.display='none'">
@@ -771,11 +1024,13 @@
                             </div>
                         </div>
 
+                        <div id="ztl-dos-quickbuild">${quickBuildInitial}</div>
+
                         ${tagsHTML}
                     </div>
 
                     <div class="ztl-dos-footer">
-                        <button type="button" class="ztl-dos-guide-btn" id="ztl-open-full-guide" data-guide-agent="${escapeHtml(ag.name)}">
+                        <button type="button" class="ztl-dos-guide-btn" id="ztl-open-full-guide">
                             <span>${t.openGuide}</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
                         </button>
@@ -786,12 +1041,35 @@
             dossierEl.classList.add('active');
 
             document.getElementById('ztl-dos-close-btn')?.addEventListener('click', closeDossier);
-            document.getElementById('ztl-open-full-guide')?.addEventListener('click', () => {
-                openGuideFromTierList(ag.name);
-            });
+            document.getElementById('ztl-dos-prev')?.addEventListener('click', () => prevAg && openDossier(prevAg.name));
+            document.getElementById('ztl-dos-next')?.addEventListener('click', () => nextAg && openDossier(nextAg.name));
+            document.getElementById('ztl-open-full-guide')?.addEventListener('click', () => openGuideFromTierList(ag.name));
+
+            const bindTeammates = () => {
+                dossierEl.querySelectorAll('[data-dos-jump]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = btn.getAttribute('data-dos-jump');
+                        if (target) openDossier(target);
+                    });
+                });
+            };
+            bindTeammates();
+
+            if (!metaDBs.loaded) {
+                loadMetaDBs().then(dbs => {
+                    if (myToken !== dossierToken || !dossierEl.classList.contains('active')) return;
+                    const qbMount = document.getElementById('ztl-dos-quickbuild');
+                    if (qbMount) {
+                        qbMount.innerHTML = buildQuickBuildHTML(ag, dbs, getLang(), T());
+                        bindTeammates();
+                    }
+                });
+            }
         }
 
         function closeDossier() {
+            dossierToken++;
+            currentDossierAgent = null;
             if (dossierEl) dossierEl.classList.remove('active');
         }
 
@@ -829,7 +1107,11 @@
             createDOM();
             await loadData();
             syncHeaderLabels();
-            renderBody(true);
+            renderShell(false);
+            renderDynamicContent();
+
+            const mount = document.getElementById('ztl-scroll-mount');
+            if (mount) mount.scrollTop = 0;
 
             openedAt = Date.now();
             document.body.classList.add('modal-open');
@@ -864,12 +1146,25 @@
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modalEl && modalEl.classList.contains('visible')) {
+            if (!modalEl || !modalEl.classList.contains('visible')) return;
+            const tag = document.activeElement?.tagName;
+            if (e.key === 'Escape') {
                 e.stopImmediatePropagation();
                 if (dossierEl && dossierEl.classList.contains('active')) {
                     closeDossier();
                 } else {
                     closeTierListModal(false);
+                }
+                return;
+            }
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+            if (dossierEl && dossierEl.classList.contains('active')) {
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    document.getElementById('ztl-dos-prev')?.click();
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    document.getElementById('ztl-dos-next')?.click();
                 }
             }
         });
@@ -879,7 +1174,11 @@
                 setTimeout(() => {
                     if (modalEl && modalEl.classList.contains('visible')) {
                         syncHeaderLabels();
-                        renderBody(false);
+                        renderShell(true);
+                        renderDynamicContent();
+                        if (currentDossierAgent && dossierEl?.classList.contains('active')) {
+                            openDossier(currentDossierAgent);
+                        }
                     }
                 }, 50);
             }
