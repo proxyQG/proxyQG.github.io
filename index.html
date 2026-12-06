@@ -234,9 +234,6 @@
     </header>
 
     <div class="flex flex-1 overflow-hidden relative">
-        <!-- Overlay Mobile (Flou retiré pour perf mobile) -->
-        <div id="mobileOverlay" class="fixed inset-0 bg-black/95 z-[150] hidden opacity-0 transition-opacity duration-300 md:hidden"></div>
-
         <!-- SIDEBAR BUREAU -->
         <aside class="md:w-[340px] bg-[#09090b] border-r border-zinc-800/90 flex flex-col shrink-0 z-40 relative hidden md:flex">
             <div class="p-4 pb-3 flex flex-col shrink-0 z-10 bg-[#09090b] border-b border-zinc-800/80 shadow-[0_10px_25px_rgba(0,0,0,0.6)] relative">
@@ -744,6 +741,18 @@
             };
         }
 
+        function createFreshGachaState(t) {
+            return {
+                polychromes: 3200, tapes: 10, residual: 0, pityS: 0, pityA: 0,
+                guaranteedFeatured: false, selectedRateUp: '', selectedEngineUp: '',
+                totalPulls: 0, totalSPulls: 0, totalAPulls: 0, totalDupesRes: 0,
+                totalGuidesRead: 0, recentDrops: [],
+                achievements: { a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, a6: 0 },
+                inventory: {},
+                daily: { date: t, visitDone: true, pullsToday: 0, freePackClaimed: false, guidesOpened: [], itemsInspected: [], claimed: {} }
+            };
+        }
+
         function updateSilentTracker(cb) {
             try {
                 const raw = localStorage.getItem(KEY) || localStorage.getItem(BACKUP_KEY);
@@ -753,15 +762,23 @@
                     return;
                 }
                 const st = raw ? JSON.parse(raw) : createFreshGachaState(t);
+                let dirty = !raw;
                 if (!st.daily || st.daily.date !== t) {
                     st.daily = { date: t, visitDone: true, pullsToday: 0, freePackClaimed: false, guidesOpened: [], itemsInspected: [], claimed: {} };
+                    dirty = true;
                 }
                 if (!Array.isArray(st.daily.guidesOpened)) st.daily.guidesOpened = [];
                 if (!Array.isArray(st.daily.itemsInspected)) st.daily.itemsInspected = [];
-                if (cb) cb(st);
-                const serialized = JSON.stringify(st);
-                localStorage.setItem(KEY, serialized);
-                localStorage.setItem(BACKUP_KEY, serialized);
+                if (cb) {
+                    cb(st);
+                    dirty = true;
+                }
+                if (dirty) {
+                    st.updatedAt = Date.now();
+                    const serialized = JSON.stringify(st);
+                    localStorage.setItem(KEY, serialized);
+                    if (serialized.length < 1500000) localStorage.setItem(BACKUP_KEY, serialized);
+                }
                 const d = st.daily;
                 const ready = !d.freePackClaimed
                     || !d.claimed?.q1
@@ -870,14 +887,14 @@
                         const link = document.createElement('link');
                         link.id = 'zzz-gacha-core-css';
                         link.rel = 'stylesheet';
-                        link.href = 'gacha/gacha.css?v=31';
+                        link.href = 'gacha/gacha.css?v=32';
                         link.onload = resCss;
                         link.onerror = resCss;
                         document.head.appendChild(link);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'gacha/gacha.js?v=36';
+                    s.src = 'gacha/gacha.js?v=37';
                     s.onload = () => {
                         window.__zzzGachaLoaded = true;
                         if (passiveObs) { passiveObs.disconnect(); passiveObs = null; }
