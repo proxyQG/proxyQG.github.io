@@ -86,9 +86,11 @@
     transition: all 0.15s ease;
 }
 
-.ztlm-back-btn:hover {
-    background: #38bdf8;
-    color: #050507;
+@media (hover: hover) {
+    .ztlm-back-btn:hover {
+        background: #38bdf8;
+        color: #050507;
+    }
 }
 
 .ztlm-title-input {
@@ -108,6 +110,11 @@
     text-transform: uppercase;
     outline: none;
     transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ztlm-title-input::placeholder {
+    color: #71717a;
+    opacity: 1;
 }
 
 .ztlm-title-input:focus {
@@ -143,13 +150,13 @@
     transition: all 0.15s ease;
 }
 
-.ztlm-btn:hover:not(:disabled) {
-    border-color: #d7f70c;
-    color: #d7f70c;
+.ztlm-btn.is-icon {
+    width: 34px;
+    padding: 0;
 }
 
 .ztlm-btn:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
@@ -160,10 +167,16 @@
     box-shadow: 0 0 18px rgba(215, 247, 12, 0.3);
 }
 
-.ztlm-btn.is-primary:hover:not(:disabled) {
-    filter: brightness(1.06);
-    color: #050507;
-    transform: translateY(-1px);
+@media (hover: hover) {
+    .ztlm-btn:hover:not(:disabled) {
+        border-color: #d7f70c;
+        color: #d7f70c;
+    }
+    .ztlm-btn.is-primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+        color: #050507;
+        transform: translateY(-1px);
+    }
 }
 
 .ztlm-btn.is-danger {
@@ -202,13 +215,17 @@
     .ztlm-top-actions {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: 36px repeat(4, minmax(0, 1fr));
         gap: 5px;
     }
     .ztlm-btn {
         padding: 0 6px;
         font-size: 9.5px;
         height: 32px;
+    }
+    .ztlm-btn.is-icon {
+        width: 100%;
+        padding: 0;
     }
     .ztlm-btn .ztlm-lbl-desk {
         display: none;
@@ -356,7 +373,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    width: 100%;
+    flex: 1;
     min-width: 0;
 }
 
@@ -373,8 +390,9 @@
 }
 
 .ztlm-tier-label-input {
+    flex: 1;
+    min-width: 0;
     width: 100%;
-    max-width: 105px;
     background: transparent;
     border: 1px solid transparent;
     border-radius: 7px;
@@ -388,6 +406,16 @@
     color: var(--tier-col);
     outline: none;
     transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+@media (min-width: 768px) {
+    .ztlm-row-title-wrap {
+        flex: none;
+        width: 100%;
+    }
+    .ztlm-tier-label-input {
+        max-width: 105px;
+    }
 }
 
 .ztlm-tier-label-input:hover {
@@ -436,14 +464,15 @@
     transition: all 0.14s ease;
 }
 
-.ztlm-mini-btn:hover:not(:disabled) {
-    border-color: #d7f70c;
-    color: #d7f70c;
-}
-
-.ztlm-mini-btn.is-del:hover:not(:disabled) {
-    border-color: #ef4444;
-    color: #ef4444;
+@media (hover: hover) {
+    .ztlm-mini-btn:hover:not(:disabled) {
+        border-color: #d7f70c;
+        color: #d7f70c;
+    }
+    .ztlm-mini-btn.is-del:hover:not(:disabled) {
+        border-color: #ef4444;
+        color: #ef4444;
+    }
 }
 
 .ztlm-mini-btn:disabled {
@@ -504,10 +533,12 @@
     transition: all 0.16s ease;
 }
 
-.ztlm-add-tier-btn:hover {
-    border-color: #d7f70c;
-    color: #d7f70c;
-    background: rgba(215, 247, 12, 0.07);
+@media (hover: hover) {
+    .ztlm-add-tier-btn:hover {
+        border-color: #d7f70c;
+        color: #d7f70c;
+        background: rgba(215, 247, 12, 0.07);
+    }
 }
 
 /* Carte Agent du Studio */
@@ -528,9 +559,11 @@
     cursor: grabbing;
 }
 
-.ztlm-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--el-col, #d7f70c);
+@media (hover: hover) {
+    .ztlm-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--el-col, #d7f70c);
+    }
 }
 
 .ztlm-card.is-selected {
@@ -914,10 +947,12 @@
     transition: transform 0.12s ease, background 0.14s ease;
 }
 
-.ztlm-qb-tbtn:hover {
-    background: var(--tier-col, #d7f70c);
-    color: #050507;
-    transform: translateY(-1px);
+@media (hover: hover) {
+    .ztlm-qb-tbtn:hover {
+        background: var(--tier-col, #d7f70c);
+        color: #050507;
+        transform: translateY(-1px);
+    }
 }
 
 .ztlm-qb-tbtn.is-pool {
@@ -962,4 +997,16 @@
 .ztlm-toast.visible {
     opacity: 1;
     transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #ztlm-root,
+    .ztlm-row,
+    .ztlm-card,
+    .ztlm-quickbar,
+    .ztlm-toast,
+    .ztlm-btn,
+    .ztlm-qb-tbtn {
+        transition: none !important;
+    }
 }
