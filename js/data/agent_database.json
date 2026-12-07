@@ -4093,12 +4093,18 @@
                 "note": ""
             },
             {
-                "tag": "Crit Build",
-                "set1": "King_of_the_Summit",
-                "set2": "Woodpecker_Electro",
-                "set1Name": "4pc King of the Summit",
-                "set2Name": "+ 2pc Woodpecker Electro",
-                "note": ""
+                "tag": {
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
+                },
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Shockstar_Disco",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Shockstar Disco",
+                "note": {
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
+                }
             }
         ],
         "skills": [
