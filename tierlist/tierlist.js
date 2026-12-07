@@ -205,6 +205,9 @@
         let searchQuery = '';
         let legendOpen = false;
         let ignoreNextPop = false;
+        let tooltipGuard = false;
+        let tooltipGuardTimer = null;
+        let tooltipObs = null;
         let openedAt = 0;
         let shellRenderedLang = null;
 
@@ -270,6 +273,23 @@
                 (eng && eng.classList.contains('visible')) ||
                 (disc && disc.classList.contains('visible'))
             );
+        }
+
+        function armTooltipGuard() {
+            tooltipGuard = true;
+            clearTimeout(tooltipGuardTimer);
+            if (!tooltipObs) {
+                tooltipObs = new MutationObserver(() => {
+                    if (tooltipGuard && !isTooltipVisible()) {
+                        clearTimeout(tooltipGuardTimer);
+                        tooltipGuardTimer = setTimeout(() => { tooltipGuard = false; }, 120);
+                    }
+                });
+            }
+            const eng = document.getElementById('proxy-tooltip');
+            const disc = document.getElementById('disc-tooltip-modal');
+            if (eng) tooltipObs.observe(eng, { attributes: true, attributeFilter: ['class'] });
+            if (disc) tooltipObs.observe(disc, { attributes: true, attributeFilter: ['class'] });
         }
 
         async function fetchCachedJson(url, storageKey) {
@@ -543,9 +563,11 @@
 
                         <div class="ztl-ctrl-row is-sub">
                             <div class="ztl-elem-strip">
-                                ${stdKeys.map(renderElemBtn).join('')}
-                                ${specKeys.length > 0 ? `<span class="ztl-elem-sep" aria-hidden="true"></span>` : ''}
-                                ${specKeys.map(renderElemBtn).join('')}
+                                <div class="ztl-elem-box">
+                                    ${stdKeys.map(renderElemBtn).join('')}
+                                    ${specKeys.length > 0 ? `<span class="ztl-elem-sep" aria-hidden="true"></span>` : ''}
+                                    ${specKeys.map(renderElemBtn).join('')}
+                                </div>
                                 <button type="button" id="ztl-legend-toggle" class="ztl-legend-btn ${legendOpen ? 'active' : ''}" aria-expanded="${legendOpen ? 'true' : 'false'}" title="${escapeHtml(t.legendBtn)}">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .8c0 1.5-2.5 1.8-2.5 3.4"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
                                     <span class="ztl-leg-lbl">${t.legendBtn}</span>
@@ -646,7 +668,13 @@
             const q = norm(searchQuery.trim());
             return ENTRIES.filter(e => {
                 if (activeRole !== 'all' && e.role !== activeRole) return false;
-                if (activeElem !== 'all' && e.element !== activeElem) return false;
+                if (activeElem !== 'all') {
+                    if (activeElem === 'Ice') {
+                        if (e.element !== 'Ice' && e.element !== 'Frost') return false;
+                    } else if (e.element !== activeElem) {
+                        return false;
+                    }
+                }
                 if (q) {
                     const nm = norm(displayName(e.name, lang));
                     const raw = norm(e.name);
@@ -734,7 +762,10 @@
                 return `
                     <button type="button" class="ztl-spec-tile ${cnt === 0 ? 'is-empty' : ''}" ${cnt === 0 ? 'disabled' : ''} data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="--tier-color:${td.color};" title="${td[lang]?.name || td.code} (${pct}%)">
                         <span class="ztl-st-code">${td.code}</span>
-                        <span class="ztl-st-num">${cnt}</span>
+                        <span class="ztl-st-vals">
+                            <span class="ztl-st-pct">${pct}%</span>
+                            <span class="ztl-st-num">${cnt}</span>
+                        </span>
                     </button>`;
             }).join('');
 
@@ -858,6 +889,7 @@
                     target.classList.remove('is-flash-target');
                     void target.offsetWidth;
                     target.classList.add('is-flash-target');
+                    target.addEventListener('animationend', () => target.classList.remove('is-flash-target'), { once: true });
                 });
             });
 
@@ -1127,6 +1159,7 @@
                     btn.addEventListener('click', () => {
                         const key = btn.getAttribute('data-dos-engine');
                         if (key && typeof window.showEngineTooltip === 'function') {
+                            armTooltipGuard();
                             window.showEngineTooltip(key);
                         }
                     });
@@ -1135,6 +1168,7 @@
                     btn.addEventListener('click', () => {
                         const key = btn.getAttribute('data-dos-disc');
                         if (key && typeof window.showDiscTooltip === 'function') {
+                            armTooltipGuard();
                             window.showDiscTooltip(key);
                         }
                     });
@@ -1157,6 +1191,8 @@
         function closeDossier() {
             dossierToken++;
             currentDossierAgent = null;
+            tooltipGuard = false;
+            clearTimeout(tooltipGuardTimer);
             if (dossierEl) dossierEl.classList.remove('active');
         }
 
@@ -1199,14 +1235,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=5';
+                            l.href = 'tierlist/tierlist-maker.css?v=6';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=5';
+                        s.src = 'tierlist/tierlist-maker.js?v=6';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
@@ -1272,7 +1308,10 @@
                 return;
             }
             if (Date.now() - openedAt < 500) return;
-            if (isTooltipVisible()) return;
+            if (isTooltipVisible() || tooltipGuard) {
+                tooltipGuard = false;
+                return;
+            }
             if (window.ZZZTierListMaker?.isOpen?.()) {
                 window.ZZZTierListMaker.close(true);
                 return;
@@ -1298,6 +1337,10 @@
 
             if (e.key === 'Escape') {
                 e.stopImmediatePropagation();
+                if (tag === 'INPUT' || tag === 'TEXTAREA') {
+                    document.activeElement.blur();
+                    return;
+                }
                 if (window.ZZZTierListMaker?.isOpen?.()) {
                     window.ZZZTierListMaker.handleEscape();
                 } else if (dossierEl && dossierEl.classList.contains('active')) {
