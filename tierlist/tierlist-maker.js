@@ -38,6 +38,9 @@
                 moveDown: 'Descendre le palier',
                 delTier: 'Supprimer le palier',
                 tierNameLbl: 'Nom du palier',
+                confirmShort: 'OK ?',
+                tierDelOne: 'Palier supprimé — 1 agent renvoyé en réserve',
+                tierDelMany: 'Palier supprimé — {n} agents renvoyés en réserve',
                 toastJsonOk: 'JSON copié dans le presse-papiers ✓',
                 toastEmptyExport: 'Placez au moins un agent avant d’exporter.'
             },
@@ -74,6 +77,9 @@
                 moveDown: 'Move tier down',
                 delTier: 'Delete tier',
                 tierNameLbl: 'Tier name',
+                confirmShort: 'OK?',
+                tierDelOne: 'Tier removed — 1 agent returned to pool',
+                tierDelMany: 'Tier removed — {n} agents returned to pool',
                 toastJsonOk: 'JSON copied to clipboard ✓',
                 toastEmptyExport: 'Place at least one agent before exporting.'
             }
@@ -169,9 +175,9 @@
             return { tierId: '__pool__', index: -1 };
         }
 
-        function moveAgent(agentName, targetTierId, beforeAgentName = null) {
+        function moveAgent(agentName, targetTierId, refAgentName = null, insertAfter = false) {
             if (!agentName) return;
-            if (beforeAgentName && beforeAgentName === agentName) return;
+            if (refAgentName && refAgentName === agentName) return;
 
             state.tiers.forEach(tr => {
                 const i = tr.items.indexOf(agentName);
@@ -181,9 +187,9 @@
             if (targetTierId !== '__pool__') {
                 const target = state.tiers.find(tr => tr.id === targetTierId);
                 if (target) {
-                    if (beforeAgentName) {
-                        const pos = target.items.indexOf(beforeAgentName);
-                        if (pos !== -1) target.items.splice(pos, 0, agentName);
+                    if (refAgentName) {
+                        const pos = target.items.indexOf(refAgentName);
+                        if (pos !== -1) target.items.splice(insertAfter ? pos + 1 : pos, 0, agentName);
                         else target.items.push(agentName);
                     } else {
                         target.items.push(agentName);
@@ -286,6 +292,7 @@
                                 </div>
                                 <div class="ztlm-pool-filters">
                                     <div class="ztlm-pool-search-wrap">
+                                        <svg class="ztlm-pool-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                                         <input type="text" id="ztlm-pool-search" name="pool_search" autocomplete="off" class="ztlm-pool-search" placeholder="${esc(t.searchPool)}" value="${esc(poolSearch)}">
                                         <button type="button" id="ztlm-pool-clear" class="ztlm-pool-clear ${poolSearch ? 'visible' : ''}" aria-label="Clear">✕</button>
                                     </div>
@@ -328,7 +335,7 @@
                 if (hasPlaced && !presetArmed) {
                     presetArmed = true;
                     btn.classList.add('is-armed');
-                    btn.innerHTML = `<span>${T().confirmPreset}</span>`;
+                    btn.innerHTML = `<span class="ztlm-lbl-desk">${T().confirmPreset}</span><span class="ztlm-lbl-mob">${T().confirmShort}</span>`;
                     clearTimeout(presetTimer);
                     presetTimer = setTimeout(() => {
                         presetArmed = false;
@@ -349,7 +356,7 @@
                 if (!clearArmed) {
                     clearArmed = true;
                     btn.classList.add('is-armed');
-                    btn.textContent = T().confirmClear;
+                    btn.innerHTML = `<span class="ztlm-lbl-desk">${T().confirmClear}</span><span class="ztlm-lbl-mob">${T().confirmShort}</span>`;
                     clearTimeout(clearTimer);
                     clearTimer = setTimeout(() => {
                         clearArmed = false;
@@ -536,14 +543,27 @@
                 });
             });
 
+            const addBtn = document.getElementById('ztlm-add-tier');
+            if (addBtn) {
+                const atMax = state.tiers.length >= 10;
+                addBtn.disabled = atMax;
+                addBtn.style.display = atMax ? 'none' : '';
+            }
+
             slot.querySelectorAll('[data-mtier-del]').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (state.tiers.length <= 2) return;
                     const id = btn.getAttribute('data-mtier-del');
+                    const removed = state.tiers.find(x => x.id === id);
+                    const movedBack = removed ? removed.items.length : 0;
                     state.tiers = state.tiers.filter(x => x.id !== id);
                     persistState();
                     renderDynamic();
+                    if (movedBack > 0) {
+                        const msg = movedBack === 1 ? T().tierDelOne : T().tierDelMany.replace('{n}', movedBack);
+                        showToast(msg);
+                    }
                 });
             });
 
@@ -576,8 +596,12 @@
                     const ag = draggingAgent || e.dataTransfer?.getData('text/plain');
                     draggingAgent = null;
                     const targetCard = e.target.closest('.ztlm-card');
-                    const beforeName = targetCard ? targetCard.getAttribute('data-m-agent') : null;
-                    if (ag) moveAgent(ag, tierId, beforeName);
+                    const refName = targetCard ? targetCard.getAttribute('data-m-agent') : null;
+                    const after = !!(targetCard && targetCard.classList.contains('is-drop-after'));
+                    rowEl.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
+                        x.classList.remove('is-drop-before', 'is-drop-after');
+                    });
+                    if (ag) moveAgent(ag, tierId, refName, after);
                 });
             });
 
@@ -651,8 +675,8 @@
                 card.addEventListener('dragend', () => {
                     draggingAgent = null;
                     card.classList.remove('is-dragging');
-                    rootEl?.querySelectorAll('.is-drag-over, .is-drop-before').forEach(x => {
-                        x.classList.remove('is-drag-over', 'is-drop-before');
+                    rootEl?.querySelectorAll('.is-drag-over, .is-drop-before, .is-drop-after').forEach(x => {
+                        x.classList.remove('is-drag-over', 'is-drop-before', 'is-drop-after');
                     });
                 });
 
@@ -660,10 +684,17 @@
                     card.addEventListener('dragover', (e) => {
                         if (!draggingAgent || draggingAgent === name) return;
                         e.preventDefault();
-                        card.classList.add('is-drop-before');
+                        const rect = card.getBoundingClientRect();
+                        const isAfter = (e.clientX - rect.left) > rect.width / 2;
+                        const row = card.closest('.ztlm-row');
+                        row?.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
+                            if (x !== card) x.classList.remove('is-drop-before', 'is-drop-after');
+                        });
+                        card.classList.toggle('is-drop-after', isAfter);
+                        card.classList.toggle('is-drop-before', !isAfter);
                     });
                     card.addEventListener('dragleave', () => {
-                        card.classList.remove('is-drop-before');
+                        card.classList.remove('is-drop-before', 'is-drop-after');
                     });
                 }
             });
@@ -672,6 +703,7 @@
         function renderQuickBar() {
             const bar = document.getElementById('ztlm-quickbar');
             if (!bar) return;
+            rootEl?.classList.toggle('has-quickbar', !!selectedAgent);
             if (!selectedAgent) {
                 bar.classList.remove('active');
                 return;
@@ -724,10 +756,21 @@
         }
 
         function copyAsProxyQGJson() {
+            const entriesMap = new Map((B()?.getEntries?.() || []).map(e => [e.name, e]));
             const rankings = {};
             state.tiers.forEach(tr => {
                 tr.items.forEach(name => {
-                    rankings[name] = tr.label;
+                    const orig = entriesMap.get(name);
+                    const hasTags = !!(orig && Array.isArray(orig.tags) && orig.tags.length > 0);
+                    const hasNote = !!(orig && orig.note);
+                    if (hasTags || hasNote) {
+                        const entryObj = { tier: tr.label };
+                        if (hasTags) entryObj.tags = orig.tags;
+                        if (hasNote) entryObj.note = orig.note;
+                        rankings[name] = entryObj;
+                    } else {
+                        rankings[name] = tr.label;
+                    }
                 });
             });
             if (Object.keys(rankings).length === 0) {
@@ -803,10 +846,16 @@
                 return;
             }
             const btn = document.getElementById('ztlm-btn-png');
-            if (btn) btn.disabled = true;
+            const prevBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = T().exporting;
+            }
 
             try {
                 const lang = getLang();
+                const entriesMap = new Map((B()?.getEntries?.() || []).map(e => [e.name, e]));
+                const elemMeta = B()?.getElemMeta?.() || {};
                 const W = 1520;
                 const PAD = 28;
                 const MONO_W = 190;
@@ -904,7 +953,7 @@
                     ctx.font = 'italic 900 32px Montserrat, sans-serif';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(tr.label.toUpperCase(), PAD + MONO_W / 2, y + rowH / 2 - 10, MONO_W - 24);
+                    ctx.fillText(fitText(ctx, tr.label.toUpperCase(), MONO_W - 24), PAD + MONO_W / 2, y + rowH / 2 - 10);
 
                     ctx.fillStyle = '#a1a1aa';
                     ctx.font = '800 12px monospace';
@@ -949,9 +998,11 @@
                         ctx.fillText(fitText(ctx, disp, CARD_W - 12), cx + 6, cy + CARD_H - 7);
                         ctx.restore();
 
+                        const agEntry = entriesMap.get(name);
+                        const elCol = (agEntry && elemMeta[agEntry.element]?.color) || '#343648';
                         roundedRectPath(ctx, cx, cy, CARD_W, CARD_H, 11);
-                        ctx.lineWidth = 1.5;
-                        ctx.strokeStyle = '#343648';
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeStyle = elCol + 'b3';
                         ctx.stroke();
                     });
 
@@ -981,7 +1032,10 @@
             } catch (e) {
                 showToast(T().toastPngErr);
             } finally {
-                if (btn) btn.disabled = false;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = prevBtnHtml;
+                }
             }
         }
 
