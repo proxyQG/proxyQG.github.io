@@ -1186,6 +1186,20 @@
             },
             {
                 "tag": {
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
+                },
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Woodpecker_Electro",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Woodpecker Electro",
+                "note": {
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
+                }
+            },
+            {
+                "tag": {
                     "fr": "Alternative Anomalie",
                     "en": "Anomaly Alternative"
                 },
@@ -4309,14 +4323,17 @@
                 }
             },
             {
-                "tag": "Set 3",
-                "set1": "Puffer_Electro",
-                "set2": "Shockstar_Disco",
-                "set1Name": "4pc Puffer Electro",
-                "set2Name": "+ 2pc Shockstar Disco",
+                "tag": {
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
+                },
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Woodpecker_Electro",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Woodpecker Electro",
                 "note": {
-                    "fr": "Alternative offensive pour maximiser ses dégâts personnels dans les équipes Attaque ou Rupture.",
-                    "en": "Offensive option to maximize her personal damage in Attack or Rupture teams."
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
@@ -4553,14 +4570,17 @@
                 }
             },
             {
-                "tag": "Set 3",
-                "set1": "Astral_Voice",
+                "tag": {
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
+                },
+                "set1": "Crimson_Wing_Nocturne",
                 "set2": "Woodpecker_Electro",
-                "set1Name": "4pc Astral Voice",
+                "set1Name": "4pc Crimson Wing Nocturne",
                 "set2Name": "+ 2pc Woodpecker Electro",
                 "note": {
-                    "fr": "Très performant si tu maîtrises la mécanique de double switch assist, ou si elle est jouée aux côtés d'Astra Yao.",
-                    "en": "Highly effective if mastering double switch assist mechanics, or when paired with Astra Yao."
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
@@ -4981,14 +5001,17 @@
                 }
             },
             {
-                "tag": "Impact Build II",
-                "set1": "Astral_Voice",
-                "set2": "King_of_the_Summit",
-                "set1Name": "4pc Astral Voice",
-                "set2Name": "+ 2pc King of the Summit",
+                "tag": {
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
+                },
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Shockstar_Disco",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Shockstar Disco",
                 "note": {
-                    "fr": "Le meilleur ensemble de soutien générale, offrant un bonus d'ATK de 10 %, mais surtout augmentant les dégâts infligés par les personnages entrant sur le terrain via les « Quick Assists » de plus de 24 %.",
-                    "en": "Best generalist Support set, providing a useful 10% ATK but most importantly buffing DMG dealt by characters entering the field via Quick Assists by upwards of 24%."
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
@@ -6771,16 +6794,16 @@
             },
             {
                 "tag": {
-                    "fr": "3ème Choix",
-                    "en": "3rd Best"
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
                 },
-                "set1": "King_of_the_Summit",
+                "set1": "Crimson_Wing_Nocturne",
                 "set2": "Moonlight_Lullaby",
-                "set1Name": "4pc King of the Summit",
+                "set1Name": "4pc Crimson Wing Nocturne",
                 "set2Name": "+ 2pc Moonlight Lullaby",
                 "note": {
-                    "fr": "Une excellente alternative qui améliore son Impact et applique un buff de DGT CRIT à l'équipe. Le 2-pièces Moonlight Lullaby est parfait pour pallier ses besoins en régénération d'énergie.",
-                    "en": "King of the Summit is a great alternative set for Roxy since it improves her Impact and applies a CRIT DMG buff to the team. Additionally, equipping a 2-piece Moonlight Lullaby set is excellent for improving her energy regeneration."
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
@@ -8813,16 +8836,16 @@
             },
             {
                 "tag": {
-                    "fr": "Niche (Assistances)",
-                    "en": "Niche (Assists)"
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
                 },
-                "set1": "Proto_Punk",
-                "set2": "King_of_the_Summit",
-                "set1Name": "4pc Proto Punk",
-                "set2Name": "+ 2pc King of the Summit",
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Shockstar_Disco",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Shockstar Disco",
                 "note": {
-                    "fr": "Utile pour les équipes qui déclenchent souvent des Assistances Parfaites.",
-                    "en": "Used for teams that are in the position of triggering Perfect Assists often."
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
@@ -9289,16 +9312,16 @@
             },
             {
                 "tag": {
-                    "fr": "Soutien Généraliste",
-                    "en": "Generalist Support"
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
                 },
-                "set1": "Astral_Voice",
-                "set2": "King_of_the_Summit",
-                "set1Name": "4pc Astral Voice",
-                "set2Name": "+ 2pc King of the Summit",
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Shockstar_Disco",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Shockstar Disco",
                 "note": {
-                    "fr": "Excellent set de soutien généraliste si votre équipe utilise les assistances rapides.",
-                    "en": "Best generalist Support set, buffing DMG via Quick Assists."
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
@@ -10288,16 +10311,16 @@
             },
             {
                 "tag": {
-                    "fr": "Support Général",
-                    "en": "General Support"
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
                 },
-                "set1": "Astral_Voice",
-                "set2": "King_of_the_Summit",
-                "set1Name": "4pc Astral Voice",
-                "set2Name": "+ 2pc King of the Summit",
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Shockstar_Disco",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Shockstar Disco",
                 "note": {
-                    "fr": "Excellent pour buffer les dégâts via les Assistances rapides si l'équipe le permet.",
-                    "en": "Great for buffing DMG via Quick Assists if team comp allows it."
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
@@ -13787,16 +13810,16 @@
             },
             {
                 "tag": {
-                    "fr": "Alternative Soutien",
-                    "en": "Support Alternative"
+                    "fr": "Équipe Forge",
+                    "en": "Armorer Team"
                 },
-                "set1": "Astral_Voice",
-                "set2": "Moonlight_Lullaby",
-                "set1Name": "4pc Astral Voice",
-                "set2Name": "+ 2pc Moonlight Lullaby",
+                "set1": "Crimson_Wing_Nocturne",
+                "set2": "Woodpecker_Electro",
+                "set1Name": "4pc Crimson Wing Nocturne",
+                "set2Name": "+ 2pc Woodpecker Electro",
                 "note": {
-                    "fr": "Une excellente option de soutien. Norma possède l'une des Assistances Rapides les plus accessibles du jeu (en maintenant l'Attaque de Base).",
-                    "en": "A great generalist Support set. Norma has some of the most accessible Quick Assists in the game (hold Basic)."
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Ju Fufu has at least 50% CRIT Rate."
                 }
             }
         ],
