@@ -278,18 +278,25 @@
         function armTooltipGuard() {
             tooltipGuard = true;
             clearTimeout(tooltipGuardTimer);
-            if (!tooltipObs) {
-                tooltipObs = new MutationObserver(() => {
-                    if (tooltipGuard && !isTooltipVisible()) {
-                        clearTimeout(tooltipGuardTimer);
-                        tooltipGuardTimer = setTimeout(() => { tooltipGuard = false; }, 120);
-                    }
-                });
-            }
-            const eng = document.getElementById('proxy-tooltip');
-            const disc = document.getElementById('disc-tooltip-modal');
-            if (eng) tooltipObs.observe(eng, { attributes: true, attributeFilter: ['class'] });
-            if (disc) tooltipObs.observe(disc, { attributes: true, attributeFilter: ['class'] });
+            const attach = () => {
+                if (!tooltipObs) {
+                    tooltipObs = new MutationObserver(() => {
+                        if (tooltipGuard && !isTooltipVisible()) {
+                            clearTimeout(tooltipGuardTimer);
+                            tooltipGuardTimer = setTimeout(() => { tooltipGuard = false; }, 120);
+                        }
+                    });
+                }
+                const eng = document.getElementById('proxy-tooltip');
+                const disc = document.getElementById('disc-tooltip-modal');
+                if (eng) tooltipObs.observe(eng, { attributes: true, attributeFilter: ['class'] });
+                if (disc) tooltipObs.observe(disc, { attributes: true, attributeFilter: ['class'] });
+            };
+            attach();
+            setTimeout(() => {
+                attach();
+                if (tooltipGuard && !isTooltipVisible()) tooltipGuard = false;
+            }, 300);
         }
 
         async function fetchCachedJson(url, storageKey) {
@@ -345,6 +352,7 @@
 
             const rankings = (tlData && tlData.rankings && typeof tlData.rankings === 'object') ? tlData.rankings : {};
             const orderMap = new Map(Object.keys(rankings).map((k, idx) => [k.toLowerCase(), idx]));
+            const tierRankMap = new Map(TIER_DEFS.map((td, idx) => [td.id, idx]));
 
             ENTRIES = agents.map((ag, idx) => {
                 const rawCfg = rankings[ag.name];
@@ -371,7 +379,11 @@
                     matrixCol: roleDef.col,
                     order: orderMap.has(ag.name.toLowerCase()) ? orderMap.get(ag.name.toLowerCase()) : 9999 + idx
                 };
-            }).sort((a, b) => a.order - b.order);
+            }).sort((a, b) => {
+                const ta = tierRankMap.has(a.tier) ? tierRankMap.get(a.tier) : 99;
+                const tb = tierRankMap.has(b.tier) ? tierRankMap.get(b.tier) : 99;
+                return ta !== tb ? ta - tb : a.order - b.order;
+            });
 
             dataLoaded = ENTRIES.length > 0;
         }
@@ -934,7 +946,7 @@
                 discHTML = `
                     <div class="ztl-qb-row">
                         <span class="ztl-qb-k">${t.topDiscs}</span>
-                        <div class="ztl-qb-discs-grid">
+                        <div class="ztl-qb-discs-grid ${discEntries.length === 1 ? 'is-single' : ''}">
                             ${discEntries.map(de => {
                                 const dm = dbs.discs?.[de.key];
                                 const dName = (dm?.name && (dm.name[lang] || dm.name.en)) || de.key;
@@ -978,7 +990,8 @@
             if (topTeam && Array.isArray(topTeam.members)) {
                 const validMembers = topTeam.members
                     .filter(m => m && m.img)
-                    .map(m => m.img.replace(/\.webp$/i, ''));
+                    .map(m => m.img.replace(/\.webp$/i, '').trim())
+                    .filter(n => n && n.toLowerCase() !== 'nothing');
                 if (validMembers.length > 0) {
                     teamHTML = `
                         <div class="ztl-qb-row">
@@ -1159,8 +1172,8 @@
                     btn.addEventListener('click', () => {
                         const key = btn.getAttribute('data-dos-engine');
                         if (key && typeof window.showEngineTooltip === 'function') {
-                            armTooltipGuard();
                             window.showEngineTooltip(key);
+                            armTooltipGuard();
                         }
                     });
                 });
@@ -1168,8 +1181,8 @@
                     btn.addEventListener('click', () => {
                         const key = btn.getAttribute('data-dos-disc');
                         if (key && typeof window.showDiscTooltip === 'function') {
-                            armTooltipGuard();
                             window.showDiscTooltip(key);
+                            armTooltipGuard();
                         }
                     });
                 });
@@ -1235,14 +1248,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=6';
+                            l.href = 'tierlist/tierlist-maker.css?v=7';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=6';
+                        s.src = 'tierlist/tierlist-maker.js?v=7';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
