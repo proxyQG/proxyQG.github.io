@@ -102,6 +102,7 @@
         let toastTimer = null;
         let shellLang = null;
         let undoStack = [];
+        let lastPlacedAgent = null;
 
         function B() {
             return window.ZZZTierListBridge;
@@ -187,16 +188,27 @@
             };
         }
 
-        function syncUndoBtn() {
-            const btn = document.getElementById('ztlm-btn-undo');
-            if (btn) btn.disabled = undoStack.length === 0;
+        function syncActionBtns() {
+            const undoBtn = document.getElementById('ztlm-btn-undo');
+            if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+            const clearBtn = document.getElementById('ztlm-btn-clear');
+            if (clearBtn) {
+                const hasPlaced = !!(state && state.tiers.some(tr => tr.items.length > 0));
+                clearBtn.disabled = !hasPlaced;
+                if (!hasPlaced && clearArmed) {
+                    clearArmed = false;
+                    clearTimeout(clearTimer);
+                    clearBtn.classList.remove('is-armed');
+                    clearBtn.textContent = T().clearAll;
+                }
+            }
         }
 
         function pushUndo() {
             if (!state) return;
             undoStack.push(cloneState(state));
             if (undoStack.length > 25) undoStack.shift();
-            syncUndoBtn();
+            syncActionBtns();
         }
 
         function undoLastAction() {
@@ -237,6 +249,7 @@
             if (JSON.stringify(state.tiers) === prevSig) return;
             undoStack.push(snap);
             if (undoStack.length > 25) undoStack.shift();
+            lastPlacedAgent = agentName;
             persistState();
             renderDynamic();
         }
@@ -252,6 +265,7 @@
             pushUndo();
             tr.items.splice(loc.index, 1);
             tr.items.splice(nextIdx, 0, selectedAgent);
+            lastPlacedAgent = selectedAgent;
             persistState();
             renderDynamic();
         }
@@ -287,14 +301,16 @@
                     ti.value = state.title || '';
                     ti.placeholder = T().defaultTitle;
                 }
-                syncUndoBtn();
+                syncActionBtns();
                 return;
             }
             shellLang = lang;
             const t = T();
             const roles = B()?.getRoleDefs?.() || [];
+            const hasAnyPlaced = state.tiers.some(tr => tr.items.length > 0);
 
             rootEl.innerHTML = `
+                <div class="ztlm-bg-grid"></div>
                 <header class="ztlm-topbar">
                     <div class="ztlm-top-left">
                         <button type="button" class="ztlm-back-btn" id="ztlm-close-btn">
@@ -311,7 +327,7 @@
                             <span class="ztlm-lbl-desk">${t.loadOfficial}</span>
                             <span class="ztlm-lbl-mob">${t.loadOfficialShort}</span>
                         </button>
-                        <button type="button" class="ztlm-btn is-danger" id="ztlm-btn-clear">${t.clearAll}</button>
+                        <button type="button" class="ztlm-btn is-danger" id="ztlm-btn-clear" ${!hasAnyPlaced ? 'disabled' : ''}>${t.clearAll}</button>
                         <button type="button" class="ztlm-btn" id="ztlm-btn-json" title="${esc(t.jsonTitle)}">${t.copyJson}</button>
                         <button type="button" class="ztlm-btn is-primary" id="ztlm-btn-png">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -340,6 +356,9 @@
                                         <span class="ztlm-pool-badge" id="ztlm-pool-count">0</span>
                                     </span>
                                 </div>
+                                <div class="ztlm-pool-progress" aria-hidden="true">
+                                    <div class="ztlm-pool-progress-fill" id="ztlm-pool-progress-fill"></div>
+                                </div>
                                 <div class="ztlm-pool-filters">
                                     <div class="ztlm-pool-search-wrap">
                                         <svg class="ztlm-pool-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -358,7 +377,9 @@
                                             </button>`).join('')}
                                     </div>
                                 </div>
-                                <div class="ztlm-pool-grid custom-scrollbar" id="ztlm-pool-grid"></div>
+                                <div class="ztlm-pool-grid-wrap" id="ztlm-pool-grid-wrap">
+                                    <div class="ztlm-pool-grid custom-scrollbar" id="ztlm-pool-grid"></div>
+                                </div>
                             </section>
                         </div>
                     </div>
@@ -484,18 +505,25 @@
                 draggingAgent = null;
                 if (ag) moveAgent(ag, '__pool__');
             });
+
+            document.getElementById('ztlm-pool-grid')?.addEventListener('scroll', updatePoolFade, { passive: true });
         }
 
         function cardHTML(entry, lang) {
             const elMeta = B()?.getElemMeta?.()?.[entry.element] || { color: '#71717a' };
             const name = B()?.displayName?.(entry.name, lang) || entry.name;
             const isSel = selectedAgent === entry.name;
+            const isJust = lastPlacedAgent === entry.name;
             return `
-                <button type="button" class="ztlm-card ${isSel ? 'is-selected' : ''}" draggable="true"
+                <button type="button" class="ztlm-card ${isSel ? 'is-selected' : ''} ${isJust ? 'is-just-placed' : ''}" draggable="true"
                         data-m-agent="${esc(entry.name)}" style="--el-col:${elMeta.color};" title="${esc(name)}">
-                    <img src="assets/Agents/${encodeURIComponent(entry.name)}.webp" loading="lazy" decoding="async" alt="${esc(name)}">
-                    <span class="ztlm-card-grad"></span>
-                    <span class="ztlm-card-name">${esc(name)}</span>
+                    <span class="ztlm-card-frame">
+                        <span class="ztlm-card-inner">
+                            <img src="assets/Agents/${encodeURIComponent(entry.name)}.webp" loading="lazy" decoding="async" alt="${esc(name)}">
+                            <span class="ztlm-card-grad"></span>
+                            <span class="ztlm-card-name">${esc(name)}</span>
+                        </span>
+                    </span>
                 </button>`;
         }
 
@@ -503,7 +531,8 @@
             renderRowsOnly();
             renderPoolOnly();
             renderQuickBar();
-            syncUndoBtn();
+            syncActionBtns();
+            lastPlacedAgent = null;
         }
 
         function renderRowsOnly() {
@@ -560,17 +589,24 @@
             });
 
             slot.querySelectorAll('[data-mtier-col]').forEach(inp => {
+                let pushedForColor = false;
                 inp.addEventListener('click', (e) => e.stopPropagation());
                 inp.addEventListener('input', (e) => {
                     const id = inp.getAttribute('data-mtier-col');
                     const tr = state.tiers.find(x => x.id === id);
-                    if (tr) {
+                    if (tr && tr.color !== e.target.value) {
+                        if (!pushedForColor) {
+                            pushUndo();
+                            pushedForColor = true;
+                        }
                         tr.color = e.target.value;
                         inp.closest('.ztlm-row')?.style.setProperty('--tier-col', tr.color);
                         persistState();
                         renderQuickBar();
                     }
                 });
+                inp.addEventListener('change', () => { pushedForColor = false; });
+                inp.addEventListener('blur', () => { pushedForColor = false; });
             });
 
             slot.querySelectorAll('[data-mtier-up]').forEach(btn => {
@@ -665,6 +701,14 @@
             bindCards(slot, true);
         }
 
+        function updatePoolFade() {
+            const grid = document.getElementById('ztlm-pool-grid');
+            const wrap = document.getElementById('ztlm-pool-grid-wrap');
+            if (!grid || !wrap) return;
+            const hasMore = (grid.scrollHeight - grid.scrollTop - grid.clientHeight) > 12;
+            wrap.classList.toggle('has-more-below', hasMore);
+        }
+
         function renderPoolOnly() {
             const grid = document.getElementById('ztlm-pool-grid');
             const cntEl = document.getElementById('ztlm-pool-count');
@@ -676,6 +720,14 @@
             const placed = new Set(state.tiers.flatMap(tr => tr.items));
             const allEntries = B()?.getEntries?.() || [];
             const unranked = allEntries.filter(e => !placed.has(e.name));
+
+            const progFill = document.getElementById('ztlm-pool-progress-fill');
+            if (progFill) {
+                const totalCnt = allEntries.length;
+                const pct = totalCnt > 0 ? Math.round(((totalCnt - unranked.length) / totalCnt) * 100) : 0;
+                progFill.style.width = `${pct}%`;
+                progFill.classList.toggle('is-complete', pct === 100 && totalCnt > 0);
+            }
 
             const q = B()?.norm ? B().norm(poolSearch.trim()) : poolSearch.trim().toLowerCase();
             const visible = unranked.filter(e => {
@@ -700,16 +752,19 @@
 
             if (unranked.length === 0) {
                 grid.innerHTML = `<div class="ztlm-pool-done">${t.poolAllPlaced}</div>`;
+                requestAnimationFrame(updatePoolFade);
                 return;
             }
             if (visible.length === 0) {
                 grid.innerHTML = `<div class="ztlm-drop-placeholder" style="min-height:54px;">—</div>`;
+                requestAnimationFrame(updatePoolFade);
                 return;
             }
 
             grid.innerHTML = visible.map(e => cardHTML(e, lang)).join('');
             grid.scrollTop = prevScroll;
             bindCards(grid, false);
+            requestAnimationFrame(updatePoolFade);
         }
 
         function bindCards(container, insideTier) {
@@ -947,12 +1002,30 @@
                 canvas.height = totalH;
                 const ctx = canvas.getContext('2d');
 
-                // Fond sombre ZZZ
+                // Fond sombre ZZZ + texture grille discrète
                 const bgGrad = ctx.createLinearGradient(0, 0, W, totalH);
                 bgGrad.addColorStop(0, '#0b0c12');
                 bgGrad.addColorStop(1, '#060609');
                 ctx.fillStyle = bgGrad;
                 ctx.fillRect(0, 0, W, totalH);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+                ctx.lineWidth = 1;
+                for (let gx = 0; gx < W; gx += 36) {
+                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, totalH); ctx.stroke();
+                }
+                for (let gy = 0; gy < totalH; gy += 36) {
+                    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+                }
+
+                // Liseré néon sous l'en-tête
+                const sepGrad = ctx.createLinearGradient(PAD, 0, W - PAD, 0);
+                sepGrad.addColorStop(0, 'rgba(215, 247, 12, 0)');
+                sepGrad.addColorStop(0.35, 'rgba(215, 247, 12, 0.5)');
+                sepGrad.addColorStop(0.68, 'rgba(56, 189, 248, 0.42)');
+                sepGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = sepGrad;
+                ctx.fillRect(PAD, HEAD_H - 14, W - PAD * 2, 1.5);
 
                 // En-tête
                 ctx.save();
@@ -1023,9 +1096,20 @@
                     const safeTierLbl = ((tr.label || '').trim() || `T${activeTiers.indexOf(tr) + 1}`).toUpperCase();
                     ctx.fillText(fitText(ctx, safeTierLbl, MONO_W - 24), PAD + MONO_W / 2, y + rowH / 2 - 10);
 
-                    ctx.fillStyle = '#a1a1aa';
-                    ctx.font = '800 12px monospace';
-                    ctx.fillText(`${tr.items.length}`, PAD + MONO_W / 2, y + rowH / 2 + 22);
+                    const badgeTxt = `${tr.items.length} ${tr.items.length <= 1 ? 'AGENT' : 'AGENTS'}`;
+                    ctx.font = '900 10.5px Montserrat, monospace';
+                    const bW = Math.min(MONO_W - 36, Math.max(76, ctx.measureText(badgeTxt).width + 22));
+                    const bH = 22;
+                    const bX = PAD + (MONO_W - bW) / 2;
+                    const bY = y + rowH / 2 + 12;
+                    roundedRectPath(ctx, bX, bY, bW, bH, 7);
+                    ctx.fillStyle = 'rgba(6, 7, 11, 0.78)';
+                    ctx.fill();
+                    ctx.lineWidth = 1.2;
+                    ctx.strokeStyle = tr.color + '77';
+                    ctx.stroke();
+                    ctx.fillStyle = '#f4f4f5';
+                    ctx.fillText(badgeTxt, PAD + MONO_W / 2, bY + bH / 2 + 0.5);
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'alphabetic';
 
@@ -1109,6 +1193,7 @@
         function openMaker() {
             state = loadSavedState();
             undoStack = [];
+            lastPlacedAgent = null;
             selectedAgent = null;
             renderShell(false);
             renderDynamic();
