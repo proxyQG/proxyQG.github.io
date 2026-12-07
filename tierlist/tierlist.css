@@ -388,7 +388,7 @@
     color: #050507;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 780px) {
     .ztl-back-btn span,
     .ztl-brand-badge,
     .ztl-brand-sub,
@@ -2017,6 +2017,10 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
+}
+
+.ztl-qb-discs-grid.is-single {
+    grid-template-columns: 1fr;
 }
 
 .ztl-qb-disc-btn {
