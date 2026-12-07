@@ -154,7 +154,10 @@
                 inspectTip: 'Inspecter la fiche',
                 openGuide: 'Ouvrir le Guide Complet',
                 prevAgent: 'Agent précédent',
-                nextAgent: 'Agent suivant'
+                nextAgent: 'Agent suivant',
+                scrollTop: 'Haut de page',
+                loadErr: 'Impossible de charger les données de la Tier List.',
+                retry: 'Réessayer'
             },
             en: {
                 back: 'Back to HQ',
@@ -185,13 +188,17 @@
                 inspectTip: 'Inspect details',
                 openGuide: 'Open Full Build Guide',
                 prevAgent: 'Previous agent',
-                nextAgent: 'Next agent'
+                nextAgent: 'Next agent',
+                scrollTop: 'Back to top',
+                loadErr: 'Unable to load Tier List data.',
+                retry: 'Retry'
             }
         };
 
         let modalEl = null;
         let dossierEl = null;
         let dataLoaded = false;
+        let loadError = false;
         let ENTRIES = [];
         let META = { patch: '3.4 • P1', updated: '' };
 
@@ -342,15 +349,24 @@
         async function loadData() {
             if (dataLoaded && ENTRIES.length > 0) return;
             const [agents, tlData] = await Promise.all([
-                fetch('js/data/agents.json').then(r => r.json()).catch(() => []),
-                fetch('tierlist/tierlist-data.json?v=6').then(r => r.json()).catch(() => null)
+                fetch('js/data/agents.json').then(r => r.ok ? r.json() : []).catch(() => []),
+                fetch('tierlist/tierlist-data.json?v=6').then(r => r.ok ? r.json() : null).catch(() => null)
             ]);
 
-            if (tlData && tlData.meta) {
+            const hasRankings = !!(tlData && tlData.rankings && typeof tlData.rankings === 'object' && Object.keys(tlData.rankings).length > 0);
+            if (!Array.isArray(agents) || agents.length === 0 || !hasRankings) {
+                loadError = true;
+                dataLoaded = false;
+                ENTRIES = [];
+                return;
+            }
+
+            loadError = false;
+            if (tlData.meta) {
                 META = { ...META, ...tlData.meta };
             }
 
-            const rankings = (tlData && tlData.rankings && typeof tlData.rankings === 'object') ? tlData.rankings : {};
+            const rankings = tlData.rankings;
             const orderMap = new Map(Object.keys(rankings).map((k, idx) => [k.toLowerCase(), idx]));
             const tierRankMap = new Map(TIER_DEFS.map((td, idx) => [td.id, idx]));
 
@@ -437,6 +453,9 @@
                     </div>
                 </header>
                 <div class="ztl-scroll-area custom-scrollbar" id="ztl-scroll-mount"></div>
+                <button type="button" class="ztl-scrolltop-btn" id="ztl-scrolltop-btn" aria-label="Haut de page">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
+                </button>
             `;
             document.body.appendChild(modalEl);
 
@@ -447,6 +466,15 @@
 
             document.getElementById('ztl-close-btn').addEventListener('click', () => closeTierListModal(false));
             document.getElementById('ztl-open-maker-btn').addEventListener('click', openTierListMakerLazy);
+
+            const scrollMount = document.getElementById('ztl-scroll-mount');
+            const topBtn = document.getElementById('ztl-scrolltop-btn');
+            scrollMount?.addEventListener('scroll', () => {
+                topBtn?.classList.toggle('visible', scrollMount.scrollTop > 360);
+            }, { passive: true });
+            topBtn?.addEventListener('click', () => {
+                scrollMount?.scrollTo({ top: 0, behavior: 'smooth' });
+            });
 
             modalEl.querySelectorAll('[data-ztl-view]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -495,6 +523,8 @@
             if (createLbl) createLbl.textContent = t.createBtn;
             document.getElementById('ztl-open-maker-btn')?.setAttribute('title', t.createBtn);
             document.getElementById('ztl-open-maker-btn')?.setAttribute('aria-label', t.createBtn);
+            document.getElementById('ztl-scrolltop-btn')?.setAttribute('title', t.scrollTop);
+            document.getElementById('ztl-scrolltop-btn')?.setAttribute('aria-label', t.scrollTop);
             document.getElementById('ztl-patch-k').textContent = t.patchLbl;
             document.getElementById('ztl-patch-ver').textContent = ver;
 
@@ -806,7 +836,21 @@
                 </div>
             `;
 
-            if (totalFiltered === 0) {
+            if (loadError) {
+                contentSlot.innerHTML = `
+                    <div class="ztl-empty">
+                        <span>${t.loadErr}</span>
+                        <button type="button" class="ztl-pill active" id="ztl-retry-btn">${t.retry}</button>
+                    </div>`;
+                document.getElementById('ztl-retry-btn')?.addEventListener('click', async () => {
+                    loadError = false;
+                    await loadData();
+                    syncHeaderLabels();
+                    renderShell(true);
+                    renderDynamicContent(true);
+                });
+                return;
+            } else if (totalFiltered === 0) {
                 contentSlot.innerHTML = `
                     <div class="ztl-empty">
                         <span>${t.empty}</span>
@@ -1248,14 +1292,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=7';
+                            l.href = 'tierlist/tierlist-maker.css?v=8';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=7';
+                        s.src = 'tierlist/tierlist-maker.js?v=8';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
@@ -1300,6 +1344,7 @@
 
             const mount = document.getElementById('ztl-scroll-mount');
             if (mount) mount.scrollTop = 0;
+            document.getElementById('ztl-scrolltop-btn')?.classList.remove('visible');
 
             openedAt = Date.now();
             document.body.classList.add('modal-open');
