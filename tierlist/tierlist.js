@@ -1399,14 +1399,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=11';
+                            l.href = 'tierlist/tierlist-maker.css?v=12';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=10';
+                        s.src = 'tierlist/tierlist-maker.js?v=11';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
@@ -1502,6 +1502,10 @@
 
             if (e.key === 'Escape') {
                 e.stopImmediatePropagation();
+                if (window.ZZZTierListMaker?.isImportOpen?.()) {
+                    window.ZZZTierListMaker.handleEscape();
+                    return;
+                }
                 if (tag === 'INPUT' || tag === 'TEXTAREA') {
                     document.activeElement.blur();
                     return;
