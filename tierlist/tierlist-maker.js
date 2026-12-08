@@ -29,7 +29,7 @@
                 exporting: 'Export...',
                 hintBadge: 'Astuce',
                 autoSave: 'Sauvegarde auto',
-                hintDesk: 'Glissez-déposez ou cliquez un agent : <kbd class="ztlm-kbd">1–9</kbd> <kbd class="ztlm-kbd">← → ↑ ↓</kbd> <kbd class="ztlm-kbd">Suppr</kbd> <kbd class="ztlm-kbd">Ctrl+Z</kbd> <kbd class="ztlm-kbd">Y</kbd>',
+                hintDesk: 'Glissez-déposez ou cliquez un agent : <kbd class="ztlm-kbd">1–9</kbd> <kbd class="ztlm-kbd">← → ↑ ↓</kbd> <kbd class="ztlm-kbd">Suppr</kbd> <kbd class="ztlm-kbd">Ctrl+Z</kbd> <kbd class="ztlm-kbd">Ctrl+Y</kbd>',
                 hintMob: 'Touchez un agent puis son palier cible.',
                 emptyRow: 'Déposez un agent ici ou touchez ce palier',
                 addTier: '+ Ajouter un palier',
