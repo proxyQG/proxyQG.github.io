@@ -119,6 +119,7 @@
         let state = null;
         let selectedAgent = null;
         let draggingAgent = null;
+        let dropTarget = null;
         let poolSearch = '';
         let poolRole = 'all';
         let clearArmed = false;
@@ -454,7 +455,12 @@
         }
 
         function closeImportModal() {
-            document.getElementById('ztlm-import-modal')?.classList.remove('active');
+            const m = document.getElementById('ztlm-import-modal');
+            if (!m || !m.classList.contains('active')) return;
+            m.classList.remove('active');
+            if (document.activeElement && m.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
         }
 
         function applyImportedJson() {
@@ -486,6 +492,7 @@
 
             const defs = B()?.getTierDefs?.() || [];
             const colorByLabel = new Map(defs.map(d => [d.code.toUpperCase(), d.color]));
+            const stamp = Date.now().toString(36);
             const seen = new Set();
             let nextTiers = [];
             let nextTitle = state.title;
@@ -493,7 +500,7 @@
             if (Array.isArray(parsed.tiers) && parsed.tiers.length > 0) {
                 if (typeof parsed.title === 'string') nextTitle = parsed.title.slice(0, 42);
                 nextTiers = parsed.tiers.slice(0, 10).map((tr, i) => ({
-                    id: `t_${Date.now().toString(36)}_${i}`,
+                    id: `t_${stamp}_${i}`,
                     label: String(tr.label || `T${i + 1}`).trim().slice(0, 14) || `T${i + 1}`,
                     color: /^#[0-9a-f]{6}$/i.test(tr.color) ? tr.color : (colorByLabel.get(String(tr.label || '').toUpperCase()) || COLOR_PALETTE[i % COLOR_PALETTE.length]),
                     items: Array.isArray(tr.items)
@@ -502,10 +509,9 @@
                 }));
             } else {
                 const srcRankings = (parsed.rankings && typeof parsed.rankings === 'object') ? parsed.rankings : parsed;
-                const byTier = new Map();
-                defs.forEach((d, i) => byTier.set(d.code.toUpperCase(), { id: `t_${i}`, label: d.code, color: d.color, items: [] }));
+                const stdSet = new Set(defs.map(d => d.code.toUpperCase()));
+                const foundByKey = new Map();
 
-                let extraIdx = defs.length;
                 Object.entries(srcRankings).forEach(([rawName, rawVal]) => {
                     const canon = nameLookup.get(String(rawName || '').trim().toLowerCase());
                     if (!canon || seen.has(canon)) return;
@@ -515,25 +521,42 @@
                     if (!code) return;
                     if (code.toUpperCase() === 'EX') code = 'S+';
                     const key = code.toUpperCase();
-                    if (!byTier.has(key)) {
-                        if (byTier.size >= 10) return;
-                        byTier.set(key, {
-                            id: `t_${Date.now().toString(36)}_${extraIdx}`,
-                            label: code.slice(0, 14),
-                            color: colorByLabel.get(key) || COLOR_PALETTE[extraIdx % COLOR_PALETTE.length],
-                            items: []
-                        });
-                        extraIdx++;
+                    if (!foundByKey.has(key)) {
+                        if (foundByKey.size >= 10) return;
+                        foundByKey.set(key, { label: code.slice(0, 14), items: [] });
                     }
                     seen.add(canon);
-                    byTier.get(key).items.push(canon);
+                    foundByKey.get(key).items.push(canon);
                 });
-                nextTiers = [...byTier.values()];
+
+                const allStandard = foundByKey.size > 0 && [...foundByKey.keys()].every(k => stdSet.has(k));
+                if (allStandard && defs.length > 0) {
+                    nextTiers = defs.map((d, i) => ({
+                        id: `t_${i}`,
+                        label: d.code,
+                        color: d.color,
+                        items: foundByKey.get(d.code.toUpperCase())?.items || []
+                    }));
+                } else {
+                    let idx = 0;
+                    foundByKey.forEach((data, key) => {
+                        nextTiers.push({
+                            id: `t_${stamp}_${idx}`,
+                            label: data.label,
+                            color: colorByLabel.get(key) || COLOR_PALETTE[idx % COLOR_PALETTE.length],
+                            items: data.items
+                        });
+                        idx++;
+                    });
+                }
             }
 
-            if (seen.size === 0 || nextTiers.length < 2) {
+            if (seen.size === 0 || nextTiers.length === 0) {
                 showToast(T().toastImportErr);
                 return;
+            }
+            if (nextTiers.length === 1) {
+                nextTiers.push({ id: `t_${stamp}_1`, label: 'T2', color: COLOR_PALETTE[1 % COLOR_PALETTE.length], items: [] });
             }
 
             pushUndo();
@@ -683,9 +706,34 @@
         }
 
         function clearDragIndicators() {
+            dropTarget = null;
             rootEl?.querySelectorAll('.is-drag-over, .is-drop-before, .is-drop-after').forEach(x => {
                 x.classList.remove('is-drag-over', 'is-drop-before', 'is-drop-after');
             });
+        }
+
+        function findDropTargetInRow(rowEl, clientX, clientY) {
+            const dz = rowEl?.querySelector('.ztlm-row-dropzone');
+            if (!dz) return { refName: null, after: false, cardEl: null };
+            const cards = [...dz.querySelectorAll('.ztlm-card')].filter(c => c.getAttribute('data-m-agent') !== draggingAgent);
+            if (cards.length === 0) return { refName: null, after: false, cardEl: null };
+
+            let bestCard = null;
+            let bestScore = Infinity;
+            for (const c of cards) {
+                const r = c.getBoundingClientRect();
+                const dx = clientX < r.left ? r.left - clientX : (clientX > r.right ? clientX - r.right : 0);
+                const dy = clientY < r.top ? r.top - clientY : (clientY > r.bottom ? clientY - r.bottom : 0);
+                const score = dy * 1000 + dx;
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestCard = c;
+                }
+            }
+            if (!bestCard) return { refName: null, after: false, cardEl: null };
+            const rect = bestCard.getBoundingClientRect();
+            const after = clientX > rect.left + rect.width / 2;
+            return { refName: bestCard.getAttribute('data-m-agent'), after, cardEl: bestCard };
         }
 
         function bindShellEvents() {
@@ -697,16 +745,29 @@
             document.getElementById('ztlm-btn-copy-png')?.addEventListener('click', copyAsPNG);
             document.getElementById('ztlm-btn-png')?.addEventListener('click', exportAsPNG);
 
-            // Modale Import JSON
+            // Modale Import JSON (Ctrl+Entrée valide l'import)
             const impModal = document.getElementById('ztlm-import-modal');
             impModal?.addEventListener('click', (e) => { if (e.target === impModal) closeImportModal(); });
             document.getElementById('ztlm-import-x')?.addEventListener('click', closeImportModal);
             document.getElementById('ztlm-import-cancel')?.addEventListener('click', closeImportModal);
             document.getElementById('ztlm-import-apply')?.addEventListener('click', applyImportedJson);
+            document.getElementById('ztlm-import-area')?.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    applyImportedJson();
+                }
+            });
 
-            document.getElementById('ztlm-title-inp')?.addEventListener('input', (e) => {
+            const titleInp = document.getElementById('ztlm-title-inp');
+            titleInp?.addEventListener('input', (e) => {
                 state.title = e.target.value.slice(0, 42);
                 persistState();
+            });
+            titleInp?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    titleInp.blur();
+                }
             });
 
             document.getElementById('ztlm-btn-preset')?.addEventListener('click', (e) => {
@@ -949,37 +1010,47 @@
                 }
             });
 
+            rowsSlot?.addEventListener('keydown', (e) => {
+                const lblInp = e.target.closest('[data-mtier-lbl]');
+                if (lblInp && e.key === 'Enter') {
+                    e.preventDefault();
+                    lblInp.blur();
+                }
+            });
+
             rowsSlot?.addEventListener('dragover', (e) => {
                 if (!draggingAgent) return;
                 const rowEl = e.target.closest('.ztlm-row');
                 if (!rowEl) return;
                 e.preventDefault();
+                const tierId = rowEl.getAttribute('data-mtier');
                 rowsSlot.querySelectorAll('.ztlm-row.is-drag-over').forEach(r => {
                     if (r !== rowEl) r.classList.remove('is-drag-over');
                 });
                 rowEl.classList.add('is-drag-over');
 
-                const card = e.target.closest('.ztlm-card');
-                if (card && card.getAttribute('data-m-agent') !== draggingAgent) {
-                    const rect = card.getBoundingClientRect();
-                    const isAfter = (e.clientX - rect.left) > rect.width / 2;
-                    rowsSlot.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
-                        if (x !== card) x.classList.remove('is-drop-before', 'is-drop-after');
-                    });
-                    card.classList.toggle('is-drop-after', isAfter);
-                    card.classList.toggle('is-drop-before', !isAfter);
-                } else {
+                if (e.target.closest('.ztlm-row-head')) {
+                    dropTarget = { tierId, refName: null, after: false };
                     rowsSlot.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
                         x.classList.remove('is-drop-before', 'is-drop-after');
                     });
+                    return;
+                }
+
+                const hit = findDropTargetInRow(rowEl, e.clientX, e.clientY);
+                dropTarget = { tierId, refName: hit.refName, after: hit.after };
+                rowsSlot.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
+                    if (x !== hit.cardEl) x.classList.remove('is-drop-before', 'is-drop-after');
+                });
+                if (hit.cardEl) {
+                    hit.cardEl.classList.toggle('is-drop-after', hit.after);
+                    hit.cardEl.classList.toggle('is-drop-before', !hit.after);
                 }
             });
 
             rowsSlot?.addEventListener('dragleave', (e) => {
                 if (!rowsSlot.contains(e.relatedTarget)) {
-                    rowsSlot.querySelectorAll('.is-drag-over, .is-drop-before, .is-drop-after').forEach(x => {
-                        x.classList.remove('is-drag-over', 'is-drop-before', 'is-drop-after');
-                    });
+                    clearDragIndicators();
                 }
             });
 
@@ -990,10 +1061,17 @@
                 e.preventDefault();
                 const tierId = rowEl.getAttribute('data-mtier');
                 const ag = draggingAgent || e.dataTransfer?.getData('text/plain');
+                let refName = null;
+                let after = false;
+                if (dropTarget && dropTarget.tierId === tierId) {
+                    refName = dropTarget.refName;
+                    after = dropTarget.after;
+                } else if (!e.target.closest('.ztlm-row-head')) {
+                    const hit = findDropTargetInRow(rowEl, e.clientX, e.clientY);
+                    refName = hit.refName;
+                    after = hit.after;
+                }
                 draggingAgent = null;
-                const targetCard = e.target.closest('.ztlm-card');
-                const refName = targetCard ? targetCard.getAttribute('data-m-agent') : null;
-                const after = !!(targetCard && targetCard.classList.contains('is-drop-after'));
                 clearDragIndicators();
                 if (ag) moveAgent(ag, tierId, refName, after);
             });
@@ -1708,6 +1786,7 @@
             open: openMaker,
             close: closeMaker,
             isOpen: () => !!(rootEl && rootEl.classList.contains('visible')),
+            isImportOpen,
             handleKey: handleStudioKey,
             handleEscape: () => {
                 if (isImportOpen()) {
