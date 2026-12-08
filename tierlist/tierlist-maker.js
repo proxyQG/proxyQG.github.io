@@ -27,8 +27,10 @@
                 toastPngCopied: 'Image copiée — Ctrl+V sur Discord ✓',
                 toastPngCopyErr: 'Copie d’image bloquée par ce navigateur.',
                 exporting: 'Export...',
-                hintDesk: '<strong>Astuce :</strong> Glissez-déposez les agents ou cliquez pour utiliser <strong>1–9</strong>, <strong>← → ↑ ↓</strong>, <strong>Suppr</strong> et <strong>Ctrl+Z / Y</strong> (sauvegarde auto).',
-                hintMob: '<strong>Astuce :</strong> Touchez un agent puis son palier cible (sauvegarde auto).',
+                hintBadge: 'Astuce',
+                autoSave: 'Sauvegarde auto',
+                hintDesk: 'Glissez-déposez ou cliquez un agent : <kbd class="ztlm-kbd">1–9</kbd> <kbd class="ztlm-kbd">← → ↑ ↓</kbd> <kbd class="ztlm-kbd">Suppr</kbd> <kbd class="ztlm-kbd">Ctrl+Z</kbd> <kbd class="ztlm-kbd">Y</kbd>',
+                hintMob: 'Touchez un agent puis son palier cible.',
                 emptyRow: 'Déposez un agent ici ou touchez ce palier',
                 addTier: '+ Ajouter un palier',
                 poolTitle: 'Réserve d’Agents',
@@ -83,8 +85,10 @@
                 toastPngCopied: 'Image copied — paste on Discord ✓',
                 toastPngCopyErr: 'Image copy blocked by this browser.',
                 exporting: 'Exporting...',
-                hintDesk: '<strong>Tip:</strong> Drag & drop agents or click to use <strong>1–9</strong>, <strong>← → ↑ ↓</strong>, <strong>Del</strong> & <strong>Ctrl+Z / Y</strong> (auto-saved).',
-                hintMob: '<strong>Tip:</strong> Tap an agent, then tap its target tier (auto-saved).',
+                hintBadge: 'Tip',
+                autoSave: 'Auto-saved',
+                hintDesk: 'Drag & drop or click an agent: <kbd class="ztlm-kbd">1–9</kbd> <kbd class="ztlm-kbd">← → ↑ ↓</kbd> <kbd class="ztlm-kbd">Del</kbd> <kbd class="ztlm-kbd">Ctrl+Z</kbd> <kbd class="ztlm-kbd">Y</kbd>',
+                hintMob: 'Tap an agent, then tap its target tier.',
                 emptyRow: 'Drop an agent here or tap this tier',
                 addTier: '+ Add Tier',
                 poolTitle: 'Unranked Pool',
@@ -676,8 +680,15 @@
                         <div class="ztlm-workspace">
                             <div class="ztlm-board-col">
                                 <div class="ztlm-hint-bar">
-                                    <span class="ztlm-hint-desk">${t.hintDesk}</span>
-                                    <span class="ztlm-hint-mob">${t.hintMob}</span>
+                                    <div class="ztlm-hint-main">
+                                        <span class="ztlm-hint-tag"><span>${t.hintBadge}</span></span>
+                                        <span class="ztlm-hint-desk">${t.hintDesk}</span>
+                                        <span class="ztlm-hint-mob">${t.hintMob}</span>
+                                    </div>
+                                    <span class="ztlm-autosave-pill">
+                                        <span class="ztlm-autosave-dot" aria-hidden="true"></span>
+                                        <span>${t.autoSave}</span>
+                                    </span>
                                 </div>
                                 <div class="ztlm-rows" id="ztlm-rows-slot"></div>
                                 <button type="button" class="ztlm-add-tier-btn" id="ztlm-add-tier">${t.addTier}</button>
@@ -685,10 +696,8 @@
 
                             <section class="ztlm-pool-card" id="ztlm-pool-drop">
                                 <div class="ztlm-pool-head">
-                                    <span class="ztlm-pool-title">
-                                        <span>${t.poolTitle}</span>
-                                        <span class="ztlm-pool-badge" id="ztlm-pool-count">0</span>
-                                    </span>
+                                    <span class="ztlm-pool-title">${t.poolTitle}</span>
+                                    <div class="ztlm-pool-badge" id="ztlm-pool-count"></div>
                                 </div>
                                 <div class="ztlm-pool-progress" aria-hidden="true">
                                     <div class="ztlm-pool-progress-fill" id="ztlm-pool-progress-fill"></div>
@@ -1311,9 +1320,10 @@
 
             const isFiltered = (poolRole !== 'all' || q.length > 0) && unranked.length > 0;
             if (cntEl) {
-                cntEl.textContent = isFiltered
-                    ? `${visible.length} / ${unranked.length} ${t.poolLeft}`
-                    : `${unranked.length} ${t.poolLeft}`;
+                cntEl.classList.toggle('is-done', unranked.length === 0);
+                cntEl.innerHTML = isFiltered
+                    ? `<strong class="ztlm-pb-num">${visible.length}</strong><span class="ztlm-pb-denom">/ ${unranked.length}</span><span class="ztlm-pb-lbl">${t.poolLeft}</span>`
+                    : `<strong class="ztlm-pb-num">${unranked.length}</strong><span class="ztlm-pb-lbl">${t.poolLeft}</span>`;
             }
 
             if (unranked.length === 0) {
