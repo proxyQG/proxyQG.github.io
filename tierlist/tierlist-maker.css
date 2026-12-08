@@ -309,25 +309,128 @@
 }
 
 .ztlm-hint-bar {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 9px 13px;
+    gap: 8px 12px;
+    padding: 8px 12px 8px 15px;
     border-radius: 13px;
-    background: rgba(15, 17, 25, 0.88);
-    border: 1px solid #242635;
+    background:
+        repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 3px, transparent 3px, transparent 11px),
+        linear-gradient(135deg, #131522 0%, #0a0b10 100%);
+    border: 1px solid #26293a;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     font-size: 11.5px;
-    color: #a1a1aa;
+    color: #b4b4be;
+    overflow: hidden;
 }
 
-.ztlm-hint-bar strong {
-    color: #d7f70c;
+.ztlm-hint-bar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #d7f70c;
+    box-shadow: 0 0 10px #d7f70c;
+}
+
+.ztlm-hint-main {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px 9px;
+    min-width: 0;
+    flex: 1;
+}
+
+.ztlm-hint-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    background: #d7f70c;
+    color: #050507;
+    transform: skewX(-14deg);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 0 12px rgba(215, 247, 12, 0.25);
+    flex-shrink: 0;
+}
+
+.ztlm-hint-tag > span {
+    display: block;
+    transform: skewX(14deg);
+}
+
+.ztlm-hint-desk,
+.ztlm-hint-mob {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 5px;
+    line-height: 1.4;
 }
 
 .ztlm-hint-mob {
     display: none;
+}
+
+.ztlm-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: #090a10;
+    border: 1px solid #303347;
+    border-bottom: 2px solid #3d415a;
+    color: #e6ff3b;
+    font-family: 'Montserrat', ui-monospace, monospace;
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.ztlm-autosave-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.08);
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    color: #86efac;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ztlm-autosave-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+    animation: ztlmSavePulse 2.4s ease-in-out infinite;
+}
+
+#ztlm-root:not(.visible) .ztlm-autosave-dot {
+    animation-play-state: paused;
 }
 
 @media (hover: none), (max-width: 767px) {
@@ -335,7 +438,7 @@
         display: none;
     }
     .ztlm-hint-mob {
-        display: inline;
+        display: inline-flex;
     }
 }
 
@@ -764,20 +867,65 @@
     font-weight: 900;
     font-style: italic;
     font-size: 13px;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     color: #fff;
 }
 
 .ztlm-pool-badge {
-    font-family: monospace;
-    font-style: normal;
-    font-size: 11px;
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 4px 11px 4px 12px;
+    background: #08080c;
+    border: 1px solid color-mix(in srgb, var(--pool-col, #38bdf8) 38%, #282a3a);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+    border-radius: 8px 8px 2px 8px;
+    transition: border-color 0.2s ease;
+}
+
+.ztlm-pool-badge::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 3px;
+    bottom: 3px;
+    width: 3px;
+    border-radius: 99px;
+    background: var(--pool-col, #38bdf8);
+    box-shadow: 0 0 9px var(--pool-col, #38bdf8);
+}
+
+.ztlm-pool-badge.is-done {
+    --pool-col: #4ade80;
+}
+
+.ztlm-pb-num {
+    font-family: 'Montserrat', monospace;
     font-weight: 900;
-    color: #38bdf8;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    padding: 2px 8px;
-    border-radius: 999px;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--pool-col, #38bdf8);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 12px color-mix(in srgb, var(--pool-col, #38bdf8) 40%, transparent);
+}
+
+.ztlm-pb-denom {
+    font-family: monospace;
+    font-weight: 800;
+    font-size: 10.5px;
+    color: #71717a;
+}
+
+.ztlm-pb-lbl {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 8.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #a1a1aa;
 }
 
 .ztlm-pool-progress {
@@ -1313,6 +1461,11 @@
     to   { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes ztlmSavePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
 @keyframes ztlmCardLand {
     0%   { opacity: 0.72; transform: scale(0.86); }
     65%  { opacity: 1; transform: scale(1.06); }
@@ -1326,6 +1479,7 @@
     .ztlm-card,
     .ztlm-card-frame,
     .ztlm-card.is-just-placed,
+    .ztlm-autosave-dot,
     .ztlm-pool-progress-fill,
     .ztlm-quickbar,
     .ztlm-toast,
