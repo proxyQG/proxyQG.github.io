@@ -564,6 +564,7 @@
             }
             shellRenderedLang = ENTRIES.length > 0 ? lang : null;
             const t = T();
+            const { ver, phase } = getPatchParts();
             const presentElems = new Set(ENTRIES.map(e => e.element));
             const stdKeys = STD_ELEMS.filter(k => presentElems.has(k));
             const specKeys = SPEC_ELEMS.filter(k => presentElems.has(k));
@@ -582,9 +583,44 @@
                     <span>${info[lang] || info.fr}</span>
                 </div>`).join('');
 
+            const tilesSkeletonHTML = TIER_DEFS.map(td => `
+                <button type="button" class="ztl-spec-tile" data-spec-tile="${td.id}" data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="--tier-color:${td.color};">
+                    <span class="ztl-st-code">${td.code}</span>
+                    <span class="ztl-st-vals">
+                        <span class="ztl-st-pct">0%</span>
+                        <span class="ztl-st-num">0</span>
+                    </span>
+                </button>`).join('');
+
+            const segsSkeletonHTML = TIER_DEFS.map(td => `
+                <button type="button" class="ztl-spec-seg is-zero" data-spec-seg="${td.id}" data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="--tier-color:${td.color};"></button>`).join('');
+
             mount.innerHTML = `
                 <div class="ztl-container">
-                    <div id="ztl-spectrum-slot"></div>
+                    <div id="ztl-spectrum-slot">
+                        <div class="ztl-telemetry-console">
+                            <div class="ztl-tc-top">
+                                <div class="ztl-tc-lead">
+                                    <div class="ztl-tc-total">
+                                        <span class="ztl-tc-num" id="ztl-tc-num">0</span>
+                                        <span class="ztl-tc-denom" id="ztl-tc-denom" style="display:none;"></span>
+                                        <span class="ztl-tc-lbl" id="ztl-tc-lbl">${t.agentPlur}</span>
+                                    </div>
+                                    <div class="ztl-patch-plate is-mob-inline">
+                                        <span class="ztl-patch-bar" aria-hidden="true"></span>
+                                        <span class="ztl-patch-pulse" aria-hidden="true"></span>
+                                        <span class="ztl-patch-k">${t.patchLbl}</span>
+                                        <span class="ztl-patch-skew"><span>${escapeHtml(ver)}</span></span>
+                                        ${phase ? `<span class="ztl-patch-phase">${escapeHtml(phase)}</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="ztl-tc-tiles">${tilesSkeletonHTML}</div>
+                            </div>
+                            <div class="ztl-tc-bar-wrap">
+                                <div class="ztl-tc-bar">${segsSkeletonHTML}</div>
+                            </div>
+                        </div>
+                    </div>
 
                     <div class="ztl-controls">
                         <div class="ztl-ctrl-row is-top">
@@ -659,43 +695,95 @@
         }
 
         function bindShellEvents(mount) {
+            const container = mount.querySelector('.ztl-container');
             const inp = document.getElementById('ztl-search-input');
+
             inp?.addEventListener('input', (e) => {
                 searchQuery = e.target.value;
                 syncFilterControlsUI();
                 renderDynamicContent(false);
             });
 
-            document.getElementById('ztl-search-clear')?.addEventListener('click', () => {
-                searchQuery = '';
-                if (inp) { inp.value = ''; inp.focus(); }
-                syncFilterControlsUI();
-                renderDynamicContent(false);
-            });
-
-            document.getElementById('ztl-reset-btn')?.addEventListener('click', resetFilters);
-
-            document.getElementById('ztl-legend-toggle')?.addEventListener('click', () => {
-                legendOpen = !legendOpen;
-                syncFilterControlsUI();
-            });
-
-            mount.querySelectorAll('[data-ztl-role]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const next = btn.getAttribute('data-ztl-role');
+            // Délégation globale sur le conteneur (filtres, saut de paliers, cartes agents, reset/retry)
+            container?.addEventListener('click', async (e) => {
+                const target = e.target;
+                if (target.closest('#ztl-search-clear')) {
+                    searchQuery = '';
+                    if (inp) { inp.value = ''; inp.focus(); }
+                    syncFilterControlsUI();
+                    renderDynamicContent(false);
+                    return;
+                }
+                if (target.closest('#ztl-reset-btn') || target.closest('#ztl-empty-reset')) {
+                    resetFilters();
+                    return;
+                }
+                if (target.closest('#ztl-legend-toggle')) {
+                    legendOpen = !legendOpen;
+                    syncFilterControlsUI();
+                    return;
+                }
+                if (target.closest('#ztl-retry-btn')) {
+                    loadError = false;
+                    await loadData();
+                    syncHeaderLabels();
+                    renderShell(true);
+                    renderDynamicContent(true);
+                    return;
+                }
+                const roleBtn = target.closest('[data-ztl-role]');
+                if (roleBtn) {
+                    const next = roleBtn.getAttribute('data-ztl-role');
                     activeRole = (activeRole === next && next !== 'all') ? 'all' : next;
                     syncFilterControlsUI();
                     renderDynamicContent(true);
-                });
-            });
-
-            mount.querySelectorAll('[data-ztl-elem]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const ek = btn.getAttribute('data-ztl-elem');
+                    return;
+                }
+                const elemBtn = target.closest('[data-ztl-elem]');
+                if (elemBtn) {
+                    const ek = elemBtn.getAttribute('data-ztl-elem');
                     activeElem = activeElem === ek ? 'all' : ek;
                     syncFilterControlsUI();
                     renderDynamicContent(true);
-                });
+                    return;
+                }
+                const jumpBtn = target.closest('[data-jump-tier]');
+                if (jumpBtn && !jumpBtn.disabled) {
+                    const band = document.getElementById(`ztl-tier-${jumpBtn.getAttribute('data-jump-tier')}`);
+                    if (!band) return;
+                    band.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    band.classList.remove('is-flash-target');
+                    void band.offsetWidth;
+                    band.classList.add('is-flash-target');
+                    band.addEventListener('animationend', () => band.classList.remove('is-flash-target'), { once: true });
+                    return;
+                }
+                const card = target.closest('[data-ztl-agent]');
+                if (card) {
+                    openDossier(card.getAttribute('data-ztl-agent'));
+                }
+            });
+
+            // Survol lié tuiles <-> segments sur le spectre (délégation unique, souris uniquement)
+            const specSlot = document.getElementById('ztl-spectrum-slot');
+            let hoveredSlug = null;
+            specSlot?.addEventListener('pointerover', (e) => {
+                if (e.pointerType === 'touch') return;
+                const el = e.target.closest('[data-hl-tier]');
+                const slug = el ? el.getAttribute('data-hl-tier') : null;
+                if (slug === hoveredSlug) return;
+                if (hoveredSlug) {
+                    specSlot.querySelectorAll(`[data-hl-tier="${hoveredSlug}"]`).forEach(x => x.classList.remove('is-linked-hover'));
+                }
+                hoveredSlug = slug;
+                if (slug) {
+                    specSlot.querySelectorAll(`[data-hl-tier="${slug}"]`).forEach(x => x.classList.add('is-linked-hover'));
+                }
+            });
+            specSlot?.addEventListener('pointerleave', () => {
+                if (!hoveredSlug) return;
+                specSlot.querySelectorAll(`[data-hl-tier="${hoveredSlug}"]`).forEach(x => x.classList.remove('is-linked-hover'));
+                hoveredSlug = null;
             });
         }
 
@@ -726,7 +814,7 @@
                     const raw = norm(e.name);
                     const fac = norm(typeof window.translateFactionName === 'function' ? window.translateFactionName(e.faction) : e.faction);
                     const elObj = ELEM_META[e.element];
-                    const elTxt = norm(elObj ? elObj[lang] : e.element);
+                    const elTxt = norm(elObj ? elObj[lang] : e.element) + (e.element === 'Frost' ? ' glace ice' : '');
                     const roObj = getRoleDef(e.role);
                     const roTxt = norm(roObj ? roObj[lang] : e.role);
                     if (!nm.includes(q) && !raw.includes(q) && !fac.includes(q) && !elTxt.includes(q) && !roTxt.includes(q)) {
@@ -778,67 +866,66 @@
                 </div>`;
         }
 
-        function renderDynamicContent(animate = true) {
+        function updateSpectrumUI(filtered, lang) {
             const specSlot = document.getElementById('ztl-spectrum-slot');
-            const contentSlot = document.getElementById('ztl-content-slot');
-            if (!specSlot || !contentSlot) return;
+            if (!specSlot) return;
 
-            contentSlot.classList.toggle('ztl-no-anim', !animate);
-
-            const lang = getLang();
-            const t = T();
-            const { ver, phase } = getPatchParts();
-            const filtered = getFilteredEntries();
             const totalFiltered = filtered.length;
             const totalAll = ENTRIES.length;
             const isFiltered = totalFiltered !== totalAll;
+
+            const numEl = document.getElementById('ztl-tc-num');
+            const denomEl = document.getElementById('ztl-tc-denom');
+            const lblEl = document.getElementById('ztl-tc-lbl');
+            if (numEl) numEl.textContent = String(totalFiltered);
+            if (denomEl) {
+                denomEl.textContent = `/ ${totalAll}`;
+                denomEl.style.display = isFiltered ? '' : 'none';
+            }
+            if (lblEl) lblEl.textContent = unitFor(totalFiltered);
 
             const countsByTier = {};
             TIER_DEFS.forEach(td => { countsByTier[td.id] = 0; });
             filtered.forEach(e => { countsByTier[e.tier] = (countsByTier[e.tier] || 0) + 1; });
 
-            const spectrumSegsHTML = TIER_DEFS.filter(td => countsByTier[td.id] > 0).map(td => {
-                const pct = Math.max(4, (countsByTier[td.id] / (totalFiltered || 1)) * 100);
-                return `<button type="button" class="ztl-spec-seg" data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="flex:${pct} 0 0;--tier-color:${td.color};" title="${td.code} — ${countsByTier[td.id]} ${unitFor(countsByTier[td.id])}"></button>`;
-            }).join('');
-
-            const spectrumTilesHTML = TIER_DEFS.map(td => {
+            TIER_DEFS.forEach(td => {
                 const cnt = countsByTier[td.id];
                 const pct = totalFiltered > 0 ? Math.round((cnt / totalFiltered) * 100) : 0;
-                return `
-                    <button type="button" class="ztl-spec-tile ${cnt === 0 ? 'is-empty' : ''}" ${cnt === 0 ? 'disabled' : ''} data-jump-tier="${td.slug}" data-hl-tier="${td.slug}" style="--tier-color:${td.color};" title="${td[lang]?.name || td.code} (${pct}%)">
-                        <span class="ztl-st-code">${td.code}</span>
-                        <span class="ztl-st-vals">
-                            <span class="ztl-st-pct">${pct}%</span>
-                            <span class="ztl-st-num">${cnt}</span>
-                        </span>
-                    </button>`;
-            }).join('');
+                const isZero = cnt === 0;
 
-            specSlot.innerHTML = `
-                <div class="ztl-telemetry-console">
-                    <div class="ztl-tc-top">
-                        <div class="ztl-tc-lead">
-                            <div class="ztl-tc-total">
-                                <span class="ztl-tc-num">${totalFiltered}</span>
-                                ${isFiltered ? `<span class="ztl-tc-denom">/ ${totalAll}</span>` : ''}
-                                <span class="ztl-tc-lbl">${unitFor(totalFiltered)}</span>
-                            </div>
-                            <div class="ztl-patch-plate is-mob-inline">
-                                <span class="ztl-patch-bar" aria-hidden="true"></span>
-                                <span class="ztl-patch-pulse" aria-hidden="true"></span>
-                                <span class="ztl-patch-k">${t.patchLbl}</span>
-                                <span class="ztl-patch-skew"><span>${escapeHtml(ver)}</span></span>
-                                ${phase ? `<span class="ztl-patch-phase">${escapeHtml(phase)}</span>` : ''}
-                            </div>
-                        </div>
-                        <div class="ztl-tc-tiles">${spectrumTilesHTML}</div>
-                    </div>
-                    <div class="ztl-tc-bar-wrap">
-                        <div class="ztl-tc-bar">${spectrumSegsHTML}</div>
-                    </div>
-                </div>
-            `;
+                const tile = specSlot.querySelector(`[data-spec-tile="${td.id}"]`);
+                if (tile) {
+                    tile.classList.toggle('is-empty', isZero);
+                    tile.disabled = isZero;
+                    tile.title = `${td[lang]?.name || td.code} (${pct}%)`;
+                    const pEl = tile.querySelector('.ztl-st-pct');
+                    const nEl = tile.querySelector('.ztl-st-num');
+                    if (pEl) pEl.textContent = `${pct}%`;
+                    if (nEl) nEl.textContent = String(cnt);
+                }
+
+                const seg = specSlot.querySelector(`[data-spec-seg="${td.id}"]`);
+                if (seg) {
+                    seg.classList.toggle('is-zero', isZero);
+                    seg.disabled = isZero;
+                    seg.style.flexGrow = isZero ? '0' : String(Math.max(4, (cnt / (totalFiltered || 1)) * 100));
+                    seg.title = `${td.code} — ${cnt} ${unitFor(cnt)}`;
+                }
+            });
+        }
+
+        function renderDynamicContent(animate = true) {
+            const contentSlot = document.getElementById('ztl-content-slot');
+            if (!contentSlot) return;
+
+            contentSlot.classList.toggle('ztl-no-anim', !animate);
+
+            const lang = getLang();
+            const t = T();
+            const filtered = getFilteredEntries();
+            const totalFiltered = filtered.length;
+
+            updateSpectrumUI(filtered, lang);
 
             if (loadError) {
                 contentSlot.innerHTML = `
@@ -846,21 +933,17 @@
                         <span>${t.loadErr}</span>
                         <button type="button" class="ztl-pill active" id="ztl-retry-btn">${t.retry}</button>
                     </div>`;
-                document.getElementById('ztl-retry-btn')?.addEventListener('click', async () => {
-                    loadError = false;
-                    await loadData();
-                    syncHeaderLabels();
-                    renderShell(true);
-                    renderDynamicContent(true);
-                });
                 return;
-            } else if (totalFiltered === 0) {
+            }
+            if (totalFiltered === 0) {
                 contentSlot.innerHTML = `
                     <div class="ztl-empty">
                         <span>${t.empty}</span>
                         <button type="button" class="ztl-pill active" id="ztl-empty-reset">${t.showAll}</button>
                     </div>`;
-            } else if (viewMode === 'bands') {
+                return;
+            }
+            if (viewMode === 'bands') {
                 contentSlot.innerHTML = `<div class="ztl-bands-list">` + TIER_DEFS.map((td, bIdx) => {
                     const list = filtered.filter(e => e.tier === td.id);
                     if (list.length === 0) return '';
@@ -872,92 +955,59 @@
                             </div>
                         </section>`;
                 }).join('') + `</div>`;
-            } else {
-                const activeCols = activeRole !== 'all'
-                    ? MATRIX_COLS.filter(c => c.roles.includes(activeRole))
-                    : MATRIX_COLS;
-                const isSingleCol = activeCols.length === 1;
-
-                const deskHead = `
-                    <div class="ztl-matrix-head ${isSingleCol ? 'is-single-col' : ''}">
-                        <div class="ztl-mh-spacer"></div>
-                        ${activeCols.map(c => {
-                            const roleObj = activeRole !== 'all' ? getRoleDef(activeRole) : null;
-                            const headIcons = roleObj ? [roleObj.icon] : c.icons;
-                            const headTitle = roleObj ? (lang === 'en' ? roleObj.en : roleObj.fr) : (lang === 'en' ? c.en : c.fr);
-                            const headColor = roleObj ? roleObj.color : c.color;
-                            return `
-                            <div class="ztl-mh-slot">
-                                <div class="ztl-mh-col" style="--cat-color:${headColor};">
-                                    <span class="ztl-mh-icons">${headIcons.map(ic => `<img class="ztl-cat-ico" src="${ic}" alt="">`).join('')}</span>
-                                    <span>${headTitle}</span>
-                                </div>
-                            </div>`;
-                        }).join('')}
-                    </div>`;
-
-                const rows = TIER_DEFS.map((td, bIdx) => {
-                    const rowItems = filtered.filter(e => e.tier === td.id);
-                    if (rowItems.length === 0) return '';
-                    const cells = activeCols.map(c => {
-                        const cellList = rowItems.filter(e => e.matrixCol === c.id);
-                        const isHiddenOnMob = !isSingleCol && cellList.length === 0;
-                        return `
-                            <div class="ztl-matrix-cell ${isHiddenOnMob ? 'is-mob-hidden' : ''}" style="--cat-color:${c.color};">
-                                ${cellList.length > 0 && !isSingleCol ? `
-                                <div class="ztl-mob-cell-head">
-                                    <span class="ztl-mh-icons">${c.icons.map(ic => `<img class="ztl-cat-ico" src="${ic}" alt="">`).join('')}</span>
-                                    <span>${lang === 'en' ? c.en : c.fr}</span>
-                                    <em>${cellList.length}</em>
-                                </div>` : ''}
-                                ${cellList.length > 0
-                                    ? cellList.map((ag, idx) => renderCardHTML(ag, idx, lang)).join('')
-                                    : `<div class="ztl-cell-empty">—</div>`}
-                            </div>`;
-                    }).join('');
-                    return `
-                        <section class="ztl-matrix-row ${isSingleCol ? 'is-single-col' : ''}" id="ztl-tier-${td.slug}" style="--tier-color:${td.color};--band-i:${bIdx};">
-                            ${renderMonolithHTML(td, rowItems.length, lang)}
-                            ${cells}
-                        </section>`;
-                }).join('');
-
-                contentSlot.innerHTML = `<div class="ztl-bands-list">${deskHead}${rows}</div>`;
+                return;
             }
 
-            bindDynamicEvents(specSlot, contentSlot);
-        }
+            const activeCols = activeRole !== 'all'
+                ? MATRIX_COLS.filter(c => c.roles.includes(activeRole))
+                : MATRIX_COLS;
+            const isSingleCol = activeCols.length === 1;
 
-        function bindDynamicEvents(specSlot, contentSlot) {
-            document.getElementById('ztl-empty-reset')?.addEventListener('click', resetFilters);
+            const deskHead = `
+                <div class="ztl-matrix-head ${isSingleCol ? 'is-single-col' : ''}">
+                    <div class="ztl-mh-spacer"></div>
+                    ${activeCols.map(c => {
+                        const roleObj = activeRole !== 'all' ? getRoleDef(activeRole) : null;
+                        const headIcons = roleObj ? [roleObj.icon] : c.icons;
+                        const headTitle = roleObj ? (lang === 'en' ? roleObj.en : roleObj.fr) : (lang === 'en' ? c.en : c.fr);
+                        const headColor = roleObj ? roleObj.color : c.color;
+                        return `
+                        <div class="ztl-mh-slot">
+                            <div class="ztl-mh-col" style="--cat-color:${headColor};">
+                                <span class="ztl-mh-icons">${headIcons.map(ic => `<img class="ztl-cat-ico" src="${ic}" alt="">`).join('')}</span>
+                                <span>${headTitle}</span>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>`;
 
-            specSlot.querySelectorAll('[data-hl-tier]').forEach(el => {
-                const slug = el.getAttribute('data-hl-tier');
-                el.addEventListener('mouseenter', () => {
-                    specSlot.querySelectorAll(`[data-hl-tier="${slug}"]`).forEach(x => x.classList.add('is-linked-hover'));
-                });
-                el.addEventListener('mouseleave', () => {
-                    specSlot.querySelectorAll(`[data-hl-tier="${slug}"]`).forEach(x => x.classList.remove('is-linked-hover'));
-                });
-            });
+            const rows = TIER_DEFS.map((td, bIdx) => {
+                const rowItems = filtered.filter(e => e.tier === td.id);
+                if (rowItems.length === 0) return '';
+                const cells = activeCols.map(c => {
+                    const cellList = rowItems.filter(e => e.matrixCol === c.id);
+                    const isHiddenOnMob = !isSingleCol && cellList.length === 0;
+                    return `
+                        <div class="ztl-matrix-cell ${isHiddenOnMob ? 'is-mob-hidden' : ''}" style="--cat-color:${c.color};">
+                            ${cellList.length > 0 && !isSingleCol ? `
+                            <div class="ztl-mob-cell-head">
+                                <span class="ztl-mh-icons">${c.icons.map(ic => `<img class="ztl-cat-ico" src="${ic}" alt="">`).join('')}</span>
+                                <span>${lang === 'en' ? c.en : c.fr}</span>
+                                <em>${cellList.length}</em>
+                            </div>` : ''}
+                            ${cellList.length > 0
+                                ? cellList.map((ag, idx) => renderCardHTML(ag, idx, lang)).join('')
+                                : `<div class="ztl-cell-empty">—</div>`}
+                        </div>`;
+                }).join('');
+                return `
+                    <section class="ztl-matrix-row ${isSingleCol ? 'is-single-col' : ''}" id="ztl-tier-${td.slug}" style="--tier-color:${td.color};--band-i:${bIdx};">
+                        ${renderMonolithHTML(td, rowItems.length, lang)}
+                        ${cells}
+                    </section>`;
+            }).join('');
 
-            specSlot.querySelectorAll('[data-jump-tier]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const target = document.getElementById(`ztl-tier-${btn.getAttribute('data-jump-tier')}`);
-                    if (!target) return;
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    target.classList.remove('is-flash-target');
-                    void target.offsetWidth;
-                    target.classList.add('is-flash-target');
-                    target.addEventListener('animationend', () => target.classList.remove('is-flash-target'), { once: true });
-                });
-            });
-
-            contentSlot.querySelectorAll('[data-ztl-agent]').forEach(card => {
-                card.addEventListener('click', () => {
-                    openDossier(card.getAttribute('data-ztl-agent'));
-                });
-            });
+            contentSlot.innerHTML = `<div class="ztl-bands-list">${deskHead}${rows}</div>`;
         }
 
         function buildQuickBuildHTML(ag, dbs, lang, t) {
@@ -1071,7 +1121,7 @@
                 </div>`;
         }
 
-        function openDossier(agentName) {
+        function openDossier(agentName, dir = null) {
             if (!dossierEl) return;
             const visibleList = getFilteredEntries();
             const navPool = visibleList.some(e => e.name.toLowerCase() === String(agentName || '').toLowerCase()) ? visibleList : ENTRIES;
@@ -1130,9 +1180,12 @@
                 : `<div class="ztl-qb-skeleton" aria-hidden="true"></div>`;
 
             const wasActive = dossierEl.classList.contains('active');
+            const dirCls = wasActive && dir === 'next' ? 'dir-next' : (wasActive && dir === 'prev' ? 'dir-prev' : '');
+
             dossierEl.innerHTML = `
-                <div class="ztl-dossier-panel" style="--el-col:${el.color};--tier-color:${tier.color};">
-                    <div class="ztl-dos-hero">
+                <div class="ztl-dossier-panel ${dirCls}" style="--el-col:${el.color};--tier-color:${tier.color};">
+                    <div class="ztl-dos-hero" id="ztl-dos-hero">
+                        <div class="ztl-dos-handle" aria-hidden="true"></div>
                         <div class="ztl-dos-watermark" aria-hidden="true">${escapeHtml(name)}</div>
                         <img class="ztl-dos-splash" src="assets/splash/${encodeURIComponent(ag.name)}.webp"
                              alt="${escapeHtml(name)}"
@@ -1209,9 +1262,54 @@
             }
 
             document.getElementById('ztl-dos-close-btn')?.addEventListener('click', closeDossier);
-            document.getElementById('ztl-dos-prev')?.addEventListener('click', () => prevAg && openDossier(prevAg.name));
-            document.getElementById('ztl-dos-next')?.addEventListener('click', () => nextAg && openDossier(nextAg.name));
+            document.getElementById('ztl-dos-prev')?.addEventListener('click', () => prevAg && openDossier(prevAg.name, 'prev'));
+            document.getElementById('ztl-dos-next')?.addEventListener('click', () => nextAg && openDossier(nextAg.name, 'next'));
             document.getElementById('ztl-open-full-guide')?.addEventListener('click', () => openGuideFromTierList(ag.name));
+
+            // Gestes tactiles sur le bandeau du Dossier (swipe gauche/droite = agent suivant/précédent, swipe bas = fermer sur mobile)
+            const heroEl = document.getElementById('ztl-dos-hero');
+            const panelEl = dossierEl.querySelector('.ztl-dossier-panel');
+            if (heroEl && panelEl) {
+                let sx = 0, sy = 0, lastDx = 0, lastDy = 0, lock = null;
+                heroEl.addEventListener('touchstart', (ev) => {
+                    if (ev.touches.length !== 1 || ev.target.closest('button')) return;
+                    sx = ev.touches[0].clientX;
+                    sy = ev.touches[0].clientY;
+                    lastDx = 0; lastDy = 0; lock = null;
+                }, { passive: true });
+
+                heroEl.addEventListener('touchmove', (ev) => {
+                    if (ev.touches.length !== 1 || (sx === 0 && sy === 0)) return;
+                    const dx = ev.touches[0].clientX - sx;
+                    const dy = ev.touches[0].clientY - sy;
+                    lastDx = dx; lastDy = dy;
+                    if (!lock && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+                        if (Math.abs(dx) > Math.abs(dy) * 1.15) lock = 'h';
+                        else if (window.innerWidth <= 639 && dy > 10) lock = 'v';
+                    }
+                    if (lock === 'v' && dy > 0) {
+                        ev.preventDefault();
+                        panelEl.classList.add('is-swiping');
+                        panelEl.style.transform = `translateY(${dy}px)`;
+                    } else if (lock === 'h') {
+                        ev.preventDefault();
+                    }
+                }, { passive: false });
+
+                const endSwipe = () => {
+                    if (lock === 'v') {
+                        panelEl.classList.remove('is-swiping');
+                        panelEl.style.transform = '';
+                        if (lastDy > 82) closeDossier();
+                    } else if (lock === 'h') {
+                        if (lastDx < -48 && nextAg) openDossier(nextAg.name, 'next');
+                        else if (lastDx > 48 && prevAg) openDossier(prevAg.name, 'prev');
+                    }
+                    sx = 0; sy = 0; lock = null;
+                };
+                heroEl.addEventListener('touchend', endSwipe, { passive: true });
+                heroEl.addEventListener('touchcancel', endSwipe, { passive: true });
+            }
 
             const bindQuickBuildInteractions = () => {
                 dossierEl.querySelectorAll('[data-dos-jump]').forEach(btn => {
@@ -1301,14 +1399,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=10';
+                            l.href = 'tierlist/tierlist-maker.css?v=11';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=9';
+                        s.src = 'tierlist/tierlist-maker.js?v=10';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
