@@ -35,6 +35,11 @@
     -webkit-user-select: text;
 }
 
+#zzz-tierlist-modal button:not(.ztl-card):focus-visible {
+    outline: 2px solid #d7f70c;
+    outline-offset: 2px;
+}
+
 #proxy-tooltip,
 #disc-tooltip-modal {
     z-index: 460 !important;
@@ -319,7 +324,7 @@
 }
 
 @media (hover: hover) {
-    .ztl-create-btn:hover {
+    .ztl-create-btn:hover:not(:disabled) {
         border-color: #38bdf8;
         background: #38bdf8;
         color: #050507;
@@ -328,8 +333,13 @@
     }
 }
 
-.ztl-create-btn:active {
+.ztl-create-btn:active:not(:disabled) {
     transform: scale(0.95);
+}
+
+.ztl-create-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 .ztl-create-btn.is-loading {
