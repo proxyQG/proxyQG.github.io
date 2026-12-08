@@ -27,13 +27,15 @@
                 toastPngCopied: 'Image copiée — Ctrl+V sur Discord ✓',
                 toastPngCopyErr: 'Copie d’image bloquée par ce navigateur.',
                 exporting: 'Export...',
-                hintDesk: '<strong>Astuce :</strong> Glissez-déposez les agents ou cliquez pour utiliser <strong>1–9</strong>, <strong>← →</strong>, <strong>Suppr</strong> et <strong>Ctrl+Z / Y</strong> (sauvegarde auto).',
+                hintDesk: '<strong>Astuce :</strong> Glissez-déposez les agents ou cliquez pour utiliser <strong>1–9</strong>, <strong>← → ↑ ↓</strong>, <strong>Suppr</strong> et <strong>Ctrl+Z / Y</strong> (sauvegarde auto).',
                 hintMob: '<strong>Astuce :</strong> Touchez un agent puis son palier cible (sauvegarde auto).',
                 emptyRow: 'Déposez un agent ici ou touchez ce palier',
                 addTier: '+ Ajouter un palier',
                 poolTitle: 'Réserve d’Agents',
                 poolLeft: 'non classés',
                 poolAllPlaced: 'Tous les agents sont classés !',
+                poolEmptyFilter: 'Aucun agent trouvé dans la réserve.',
+                resetPoolFilter: 'Réinitialiser le filtre',
                 searchPool: 'Filtrer la réserve...',
                 allRoles: 'Tous',
                 sendPool: 'Réserve',
@@ -81,13 +83,15 @@
                 toastPngCopied: 'Image copied — paste on Discord ✓',
                 toastPngCopyErr: 'Image copy blocked by this browser.',
                 exporting: 'Exporting...',
-                hintDesk: '<strong>Tip:</strong> Drag & drop agents or click to use <strong>1–9</strong>, <strong>← →</strong>, <strong>Del</strong> & <strong>Ctrl+Z / Y</strong> (auto-saved).',
+                hintDesk: '<strong>Tip:</strong> Drag & drop agents or click to use <strong>1–9</strong>, <strong>← → ↑ ↓</strong>, <strong>Del</strong> & <strong>Ctrl+Z / Y</strong> (auto-saved).',
                 hintMob: '<strong>Tip:</strong> Tap an agent, then tap its target tier (auto-saved).',
                 emptyRow: 'Drop an agent here or tap this tier',
                 addTier: '+ Add Tier',
                 poolTitle: 'Unranked Pool',
                 poolLeft: 'remaining',
                 poolAllPlaced: 'All agents have been ranked!',
+                poolEmptyFilter: 'No agents match in pool.',
+                resetPoolFilter: 'Reset filter',
                 searchPool: 'Filter pool...',
                 allRoles: 'All',
                 sendPool: 'Pool',
@@ -134,6 +138,7 @@
         let enterTimer = null;
         let resizeTicking = false;
         let colorUndoTierId = null;
+        let labelUndoTierId = null;
         let dragScrollSpeed = 0;
         let dragScrollRaf = null;
 
@@ -383,6 +388,37 @@
             lastPlacedAgent = selectedAgent;
             persistState();
             runWithFLIP(renderDynamic, false);
+        }
+
+        function moveSelectedVertical(delta) {
+            if (!selectedAgent) return;
+            const loc = getAgentLocation(selectedAgent);
+            if (loc.tierId === '__pool__') return;
+            const curRowIdx = state.tiers.findIndex(t => t.id === loc.tierId);
+            if (curRowIdx === -1) return;
+            const nextRowIdx = curRowIdx + delta;
+            if (nextRowIdx < 0 || nextRowIdx >= state.tiers.length) return;
+            const targetTier = state.tiers[nextRowIdx];
+            pushUndo();
+            state.tiers[curRowIdx].items.splice(loc.index, 1);
+            const insertPos = Math.min(loc.index, targetTier.items.length);
+            targetTier.items.splice(insertPos, 0, selectedAgent);
+            lastPlacedAgent = selectedAgent;
+            persistState();
+            runWithFLIP(renderDynamic, false);
+        }
+
+        function resetPoolFilters() {
+            poolSearch = '';
+            poolRole = 'all';
+            const poolInp = document.getElementById('ztlm-pool-search');
+            const poolClr = document.getElementById('ztlm-pool-clear');
+            if (poolInp) poolInp.value = '';
+            poolClr?.classList.remove('visible');
+            rootEl?.querySelectorAll('[data-mrole]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-mrole') === 'all');
+            });
+            renderPoolOnly();
         }
 
         function loadOfficialPreset() {
@@ -771,6 +807,7 @@
             });
 
             document.getElementById('ztlm-btn-preset')?.addEventListener('click', (e) => {
+                disarmClear();
                 const btn = e.currentTarget;
                 const hasPlaced = state.tiers.some(tr => tr.items.length > 0);
                 if (hasPlaced && !presetArmed) {
@@ -778,38 +815,25 @@
                     btn.classList.add('is-armed');
                     btn.innerHTML = `<span class="ztlm-lbl-desk">${T().confirmPreset}</span><span class="ztlm-lbl-mob">${T().confirmShort}</span>`;
                     clearTimeout(presetTimer);
-                    presetTimer = setTimeout(() => {
-                        presetArmed = false;
-                        btn.classList.remove('is-armed');
-                        btn.innerHTML = `<span class="ztlm-lbl-desk">${T().loadOfficial}</span><span class="ztlm-lbl-mob">${T().loadOfficialShort}</span>`;
-                    }, 2600);
+                    presetTimer = setTimeout(disarmPreset, 2600);
                     return;
                 }
-                presetArmed = false;
-                clearTimeout(presetTimer);
-                btn.classList.remove('is-armed');
-                btn.innerHTML = `<span class="ztlm-lbl-desk">${T().loadOfficial}</span><span class="ztlm-lbl-mob">${T().loadOfficialShort}</span>`;
+                disarmPreset();
                 loadOfficialPreset();
             });
 
             document.getElementById('ztlm-btn-clear')?.addEventListener('click', (e) => {
+                disarmPreset();
                 const btn = e.currentTarget;
                 if (!clearArmed) {
                     clearArmed = true;
                     btn.classList.add('is-armed');
                     btn.innerHTML = `<span class="ztlm-lbl-desk">${T().confirmClear}</span><span class="ztlm-lbl-mob">${T().confirmShort}</span>`;
                     clearTimeout(clearTimer);
-                    clearTimer = setTimeout(() => {
-                        clearArmed = false;
-                        btn.classList.remove('is-armed');
-                        btn.textContent = T().clearAll;
-                    }, 2600);
+                    clearTimer = setTimeout(disarmClear, 2600);
                     return;
                 }
-                clearArmed = false;
-                clearTimeout(clearTimer);
-                btn.classList.remove('is-armed');
-                btn.textContent = T().clearAll;
+                disarmClear();
                 if (state.tiers.some(tr => tr.items.length > 0)) pushUndo();
                 state.tiers.forEach(tr => { tr.items = []; });
                 selectedAgent = null;
@@ -963,9 +987,15 @@
             rowsSlot?.addEventListener('input', (e) => {
                 const lblInp = e.target.closest('[data-mtier-lbl]');
                 if (lblInp) {
-                    const tr = state.tiers.find(x => x.id === lblInp.getAttribute('data-mtier-lbl'));
-                    if (tr) {
-                        tr.label = lblInp.value.slice(0, 14);
+                    const id = lblInp.getAttribute('data-mtier-lbl');
+                    const tr = state.tiers.find(x => x.id === id);
+                    const nextVal = lblInp.value.slice(0, 14);
+                    if (tr && tr.label !== nextVal) {
+                        if (labelUndoTierId !== id) {
+                            pushUndo();
+                            labelUndoTierId = id;
+                        }
+                        tr.label = nextVal;
                         persistState();
                         renderQuickBar();
                     }
@@ -982,6 +1012,29 @@
                         }
                         tr.color = colInp.value;
                         colInp.closest('.ztlm-row')?.style.setProperty('--tier-col', tr.color);
+                        persistState();
+                        renderQuickBar();
+                    }
+                }
+            });
+
+            rowsSlot?.addEventListener('change', (e) => {
+                if (e.target.closest('[data-mtier-col]')) colorUndoTierId = null;
+            });
+
+            rowsSlot?.addEventListener('focusout', (e) => {
+                if (e.target.closest('[data-mtier-col]')) {
+                    colorUndoTierId = null;
+                    return;
+                }
+                const lblInp = e.target.closest('[data-mtier-lbl]');
+                if (lblInp) {
+                    const id = lblInp.getAttribute('data-mtier-lbl');
+                    if (labelUndoTierId === id) labelUndoTierId = null;
+                    const idx = state.tiers.findIndex(x => x.id === id);
+                    if (idx !== -1 && !state.tiers[idx].label.trim()) {
+                        state.tiers[idx].label = `T${idx + 1}`;
+                        lblInp.value = state.tiers[idx].label;
                         persistState();
                         renderQuickBar();
                     }
@@ -1082,6 +1135,10 @@
             poolGrid?.addEventListener('dragstart', onCardDragStart);
             poolGrid?.addEventListener('dragend', onCardDragEnd);
             poolGrid?.addEventListener('click', (e) => {
+                if (e.target.closest('#ztlm-pool-reset-btn')) {
+                    resetPoolFilters();
+                    return;
+                }
                 const card = e.target.closest('.ztlm-card');
                 if (!card) return;
                 const name = card.getAttribute('data-m-agent');
@@ -1090,6 +1147,15 @@
             });
 
             const poolBox = document.getElementById('ztlm-pool-drop');
+            poolBox?.addEventListener('click', (e) => {
+                if (!selectedAgent) return;
+                if (e.target.closest('.ztlm-card, input, button')) return;
+                if (getAgentLocation(selectedAgent).tierId !== '__pool__') {
+                    const ag = selectedAgent;
+                    selectedAgent = null;
+                    moveAgent(ag, '__pool__');
+                }
+            });
             poolBox?.addEventListener('dragover', (e) => {
                 if (!draggingAgent) return;
                 e.preventDefault();
@@ -1237,6 +1303,12 @@
                 return true;
             });
 
+            const poolCard = document.getElementById('ztlm-pool-drop');
+            if (poolCard) {
+                const canTapReturn = !!(selectedAgent && getAgentLocation(selectedAgent).tierId !== '__pool__');
+                poolCard.classList.toggle('is-tap-return', canTapReturn);
+            }
+
             const isFiltered = (poolRole !== 'all' || q.length > 0) && unranked.length > 0;
             if (cntEl) {
                 cntEl.textContent = isFiltered
@@ -1250,7 +1322,11 @@
                 return;
             }
             if (visible.length === 0) {
-                grid.innerHTML = `<div class="ztlm-drop-placeholder" style="min-height:54px;">—</div>`;
+                grid.innerHTML = `
+                    <div class="ztlm-pool-empty">
+                        <span>${t.poolEmptyFilter}</span>
+                        <button type="button" class="ztlm-btn ztlm-pool-reset-btn" id="ztlm-pool-reset-btn">↺ ${t.resetPoolFilter}</button>
+                    </div>`;
                 requestAnimationFrame(updatePoolFade);
                 return;
             }
@@ -1707,6 +1783,7 @@
             undoStack = [];
             redoStack = [];
             colorUndoTierId = null;
+            labelUndoTierId = null;
             lastPlacedAgent = null;
             selectedAgent = null;
             renderShell(false);
@@ -1720,25 +1797,31 @@
             rootEl.classList.add('visible');
         }
 
+        function disarmClear() {
+            if (!clearArmed) return;
+            clearArmed = false;
+            clearTimeout(clearTimer);
+            const cBtn = document.getElementById('ztlm-btn-clear');
+            if (cBtn) {
+                cBtn.classList.remove('is-armed');
+                cBtn.textContent = T().clearAll;
+            }
+        }
+
+        function disarmPreset() {
+            if (!presetArmed) return;
+            presetArmed = false;
+            clearTimeout(presetTimer);
+            const pBtn = document.getElementById('ztlm-btn-preset');
+            if (pBtn) {
+                pBtn.classList.remove('is-armed');
+                pBtn.innerHTML = `<span class="ztlm-lbl-desk">${T().loadOfficial}</span><span class="ztlm-lbl-mob">${T().loadOfficialShort}</span>`;
+            }
+        }
+
         function resetArmedButtons() {
-            if (clearArmed) {
-                clearArmed = false;
-                clearTimeout(clearTimer);
-                const cBtn = document.getElementById('ztlm-btn-clear');
-                if (cBtn) {
-                    cBtn.classList.remove('is-armed');
-                    cBtn.textContent = T().clearAll;
-                }
-            }
-            if (presetArmed) {
-                presetArmed = false;
-                clearTimeout(presetTimer);
-                const pBtn = document.getElementById('ztlm-btn-preset');
-                if (pBtn) {
-                    pBtn.classList.remove('is-armed');
-                    pBtn.innerHTML = `<span class="ztlm-lbl-desk">${T().loadOfficial}</span><span class="ztlm-lbl-mob">${T().loadOfficialShort}</span>`;
-                }
-            }
+            disarmClear();
+            disarmPreset();
         }
 
         function closeMaker(fromPop = false) {
@@ -1784,6 +1867,14 @@
                 if (selectedAgent) {
                     e.preventDefault();
                     shiftSelectedInTier(e.key === 'ArrowLeft' ? -1 : 1);
+                }
+                return;
+            }
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                if (selectedAgent && getAgentLocation(selectedAgent).tierId !== '__pool__') {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    moveSelectedVertical(e.key === 'ArrowUp' ? -1 : 1);
                 }
                 return;
             }
