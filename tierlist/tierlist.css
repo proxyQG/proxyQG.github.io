@@ -27,7 +27,7 @@
 
 #zzz-tierlist-modal.visible {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
     pointer-events: auto;
 }
 #zzz-tierlist-modal input {
