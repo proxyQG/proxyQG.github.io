@@ -13,10 +13,21 @@
                 clearAll: 'Vider',
                 confirmClear: 'Confirmer ?',
                 copyJson: 'JSON',
+                importJson: 'Importer',
+                importTitle: 'Importer un JSON',
+                importDesc: 'Collez un export JSON ProxyQG ou une Tier List partagée pour la charger directement dans le Studio.',
+                importPh: '{\n  "rankings": {\n    "Sunbringer": "APEX",\n    ...\n  }\n}',
+                importConfirm: 'Charger',
+                cancel: 'Annuler',
+                toastImportOk: 'Importé : {n} agents classés ✓',
+                toastImportErr: 'JSON invalide ou aucun agent reconnu.',
                 exportPng: 'Image PNG',
                 exportPngShort: 'PNG',
+                copyPngTitle: 'Copier l’image PNG (Discord)',
+                toastPngCopied: 'Image copiée — Ctrl+V sur Discord ✓',
+                toastPngCopyErr: 'Copie d’image bloquée par ce navigateur.',
                 exporting: 'Export...',
-                hintDesk: '<strong>Astuce :</strong> Glissez-déposez les agents ou cliquez pour utiliser les touches <strong>1–9</strong>, <strong>← →</strong> et <strong>Suppr</strong> (sauvegarde auto).',
+                hintDesk: '<strong>Astuce :</strong> Glissez-déposez les agents ou cliquez pour utiliser <strong>1–9</strong>, <strong>← →</strong>, <strong>Suppr</strong> et <strong>Ctrl+Z / Y</strong> (sauvegarde auto).',
                 hintMob: '<strong>Astuce :</strong> Touchez un agent puis son palier cible (sauvegarde auto).',
                 emptyRow: 'Déposez un agent ici ou touchez ce palier',
                 addTier: '+ Ajouter un palier',
@@ -40,7 +51,9 @@
                 tierNameLbl: 'Nom du palier',
                 confirmShort: 'OK ?',
                 undoTitle: 'Annuler (Ctrl+Z)',
+                redoTitle: 'Rétablir (Ctrl+Y)',
                 toastUndo: 'Action annulée ↶',
+                toastRedo: 'Action rétablie ↷',
                 tierDelOne: 'Palier supprimé — 1 agent renvoyé en réserve',
                 tierDelMany: 'Palier supprimé — {n} agents renvoyés en réserve',
                 toastJsonOk: 'JSON copié dans le presse-papiers ✓',
@@ -54,10 +67,21 @@
                 clearAll: 'Clear',
                 confirmClear: 'Confirm?',
                 copyJson: 'JSON',
+                importJson: 'Import',
+                importTitle: 'Import JSON',
+                importDesc: 'Paste a ProxyQG JSON export or a shared Tier List to load it straight into the Studio.',
+                importPh: '{\n  "rankings": {\n    "Sunbringer": "APEX",\n    ...\n  }\n}',
+                importConfirm: 'Load',
+                cancel: 'Cancel',
+                toastImportOk: 'Imported: {n} agents ranked ✓',
+                toastImportErr: 'Invalid JSON or no recognized agents.',
                 exportPng: 'Save PNG',
                 exportPngShort: 'PNG',
+                copyPngTitle: 'Copy PNG image (Discord)',
+                toastPngCopied: 'Image copied — paste on Discord ✓',
+                toastPngCopyErr: 'Image copy blocked by this browser.',
                 exporting: 'Exporting...',
-                hintDesk: '<strong>Tip:</strong> Drag & drop agents or click to use keys <strong>1–9</strong>, <strong>← →</strong> & <strong>Del</strong> (auto-saved).',
+                hintDesk: '<strong>Tip:</strong> Drag & drop agents or click to use <strong>1–9</strong>, <strong>← →</strong>, <strong>Del</strong> & <strong>Ctrl+Z / Y</strong> (auto-saved).',
                 hintMob: '<strong>Tip:</strong> Tap an agent, then tap its target tier (auto-saved).',
                 emptyRow: 'Drop an agent here or tap this tier',
                 addTier: '+ Add Tier',
@@ -81,7 +105,9 @@
                 tierNameLbl: 'Tier name',
                 confirmShort: 'OK?',
                 undoTitle: 'Undo (Ctrl+Z)',
+                redoTitle: 'Redo (Ctrl+Y)',
                 toastUndo: 'Action undone ↶',
+                toastRedo: 'Action redone ↷',
                 tierDelOne: 'Tier removed — 1 agent returned to pool',
                 tierDelMany: 'Tier removed — {n} agents returned to pool',
                 toastJsonOk: 'JSON copied to clipboard ✓',
@@ -102,9 +128,13 @@
         let toastTimer = null;
         let shellLang = null;
         let undoStack = [];
+        let redoStack = [];
         let lastPlacedAgent = null;
         let enterTimer = null;
         let resizeTicking = false;
+        let colorUndoTierId = null;
+        let dragScrollSpeed = 0;
+        let dragScrollRaf = null;
 
         function B() {
             return window.ZZZTierListBridge;
@@ -120,6 +150,10 @@
 
         function esc(s) {
             return B()?.escapeHtml ? B().escapeHtml(s) : String(s || '');
+        }
+
+        function canCopyPngToClipboard() {
+            return typeof ClipboardItem !== 'undefined' && !!(navigator.clipboard && navigator.clipboard.write);
         }
 
         function defaultTiers() {
@@ -193,6 +227,8 @@
         function syncActionBtns() {
             const undoBtn = document.getElementById('ztlm-btn-undo');
             if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+            const redoBtn = document.getElementById('ztlm-btn-redo');
+            if (redoBtn) redoBtn.disabled = redoStack.length === 0;
             const clearBtn = document.getElementById('ztlm-btn-clear');
             if (clearBtn) {
                 const hasPlaced = !!(state && state.tiers.some(tr => tr.items.length > 0));
@@ -210,18 +246,93 @@
             if (!state) return;
             undoStack.push(cloneState(state));
             if (undoStack.length > 25) undoStack.shift();
+            redoStack = [];
             syncActionBtns();
+        }
+
+        // Animation FLIP pure GPU pour glisser cartes voisines et paliers sans téléportation
+        function runWithFLIP(updateFn, animateRows = false) {
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const slot = document.getElementById('ztlm-rows-slot');
+            if (reduced || !slot) {
+                updateFn();
+                return;
+            }
+            const cardRects = new Map();
+            slot.querySelectorAll('.ztlm-card[data-m-agent]').forEach(el => {
+                cardRects.set(el.getAttribute('data-m-agent'), el.getBoundingClientRect());
+            });
+            const rowRects = new Map();
+            if (animateRows) {
+                slot.querySelectorAll('.ztlm-row[data-mtier]').forEach(el => {
+                    rowRects.set(el.getAttribute('data-mtier'), el.getBoundingClientRect());
+                });
+            }
+
+            updateFn();
+
+            const toAnimate = [];
+            if (animateRows) {
+                slot.querySelectorAll('.ztlm-row[data-mtier]').forEach(el => {
+                    const prev = rowRects.get(el.getAttribute('data-mtier'));
+                    if (!prev) return;
+                    const dy = prev.top - el.getBoundingClientRect().top;
+                    if (Math.abs(dy) > 1) {
+                        el.style.transition = 'none';
+                        el.style.transform = `translate3d(0, ${dy}px, 0)`;
+                        toAnimate.push(el);
+                    }
+                });
+            }
+            slot.querySelectorAll('.ztlm-card[data-m-agent]').forEach(el => {
+                const prev = cardRects.get(el.getAttribute('data-m-agent'));
+                if (!prev) return;
+                const next = el.getBoundingClientRect();
+                const dx = prev.left - next.left;
+                const dy = prev.top - next.top;
+                if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+                    el.classList.remove('is-just-placed');
+                    el.style.transition = 'none';
+                    el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+                    toAnimate.push(el);
+                }
+            });
+
+            if (toAnimate.length === 0) return;
+            void slot.offsetWidth;
+            requestAnimationFrame(() => {
+                toAnimate.forEach(el => {
+                    el.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+                    el.style.transform = '';
+                    const cleanup = () => { el.style.transition = ''; };
+                    el.addEventListener('transitionend', cleanup, { once: true });
+                    setTimeout(cleanup, 280);
+                });
+            });
         }
 
         function undoLastAction() {
             if (undoStack.length === 0) return;
+            redoStack.push(cloneState(state));
             state = undoStack.pop();
             selectedAgent = null;
             persistState();
             const ti = document.getElementById('ztlm-title-inp');
             if (ti) ti.value = state.title || '';
-            renderDynamic();
+            runWithFLIP(renderDynamic, true);
             showToast(T().toastUndo);
+        }
+
+        function redoLastAction() {
+            if (redoStack.length === 0) return;
+            undoStack.push(cloneState(state));
+            state = redoStack.pop();
+            selectedAgent = null;
+            persistState();
+            const ti = document.getElementById('ztlm-title-inp');
+            if (ti) ti.value = state.title || '';
+            runWithFLIP(renderDynamic, true);
+            showToast(T().toastRedo);
         }
 
         function moveAgent(agentName, targetTierId, refAgentName = null, insertAfter = false) {
@@ -251,9 +362,10 @@
             if (JSON.stringify(state.tiers) === prevSig) return;
             undoStack.push(snap);
             if (undoStack.length > 25) undoStack.shift();
+            redoStack = [];
             lastPlacedAgent = agentName;
             persistState();
-            renderDynamic();
+            runWithFLIP(renderDynamic, false);
         }
 
         function shiftSelectedInTier(delta) {
@@ -269,7 +381,7 @@
             tr.items.splice(nextIdx, 0, selectedAgent);
             lastPlacedAgent = selectedAgent;
             persistState();
-            renderDynamic();
+            runWithFLIP(renderDynamic, false);
         }
 
         function loadOfficialPreset() {
@@ -286,6 +398,154 @@
             persistState();
             renderDynamic();
             showToast(T().toastLoaded);
+        }
+
+        function stepDragScroll() {
+            const body = document.getElementById('ztlm-body-scroll');
+            if (!draggingAgent || !body || dragScrollSpeed === 0) {
+                dragScrollRaf = null;
+                return;
+            }
+            body.scrollTop += dragScrollSpeed;
+            dragScrollRaf = requestAnimationFrame(stepDragScroll);
+        }
+
+        function updateDragAutoScroll(clientY) {
+            const body = document.getElementById('ztlm-body-scroll');
+            if (!draggingAgent || !body) {
+                stopDragAutoScroll();
+                return;
+            }
+            const r = body.getBoundingClientRect();
+            const EDGE = 76;
+            if (clientY < r.top + EDGE) {
+                const ratio = Math.max(0, Math.min(1, (r.top + EDGE - clientY) / EDGE));
+                dragScrollSpeed = -Math.ceil(4 + ratio * 14);
+            } else if (clientY > r.bottom - EDGE) {
+                const ratio = Math.max(0, Math.min(1, (clientY - (r.bottom - EDGE)) / EDGE));
+                dragScrollSpeed = Math.ceil(4 + ratio * 14);
+            } else {
+                dragScrollSpeed = 0;
+            }
+            if (dragScrollSpeed !== 0 && !dragScrollRaf) {
+                dragScrollRaf = requestAnimationFrame(stepDragScroll);
+            }
+        }
+
+        function stopDragAutoScroll() {
+            dragScrollSpeed = 0;
+            if (dragScrollRaf) {
+                cancelAnimationFrame(dragScrollRaf);
+                dragScrollRaf = null;
+            }
+        }
+
+        function isImportOpen() {
+            return !!document.getElementById('ztlm-import-modal')?.classList.contains('active');
+        }
+
+        function openImportModal() {
+            const m = document.getElementById('ztlm-import-modal');
+            const ta = document.getElementById('ztlm-import-area');
+            if (!m) return;
+            if (ta) ta.value = '';
+            m.classList.add('active');
+            setTimeout(() => ta?.focus(), 60);
+        }
+
+        function closeImportModal() {
+            document.getElementById('ztlm-import-modal')?.classList.remove('active');
+        }
+
+        function applyImportedJson() {
+            const ta = document.getElementById('ztlm-import-area');
+            const raw = (ta?.value || '').trim();
+            if (!raw) {
+                showToast(T().toastImportErr);
+                return;
+            }
+            let parsed = null;
+            try { parsed = JSON.parse(raw); } catch (e) {
+                showToast(T().toastImportErr);
+                return;
+            }
+            if (!parsed || typeof parsed !== 'object') {
+                showToast(T().toastImportErr);
+                return;
+            }
+
+            const entries = B()?.getEntries?.() || [];
+            const nameLookup = new Map();
+            entries.forEach(e => {
+                nameLookup.set(e.name.toLowerCase(), e.name);
+                const frN = B()?.displayName?.(e.name, 'fr');
+                const enN = B()?.displayName?.(e.name, 'en');
+                if (frN) nameLookup.set(frN.toLowerCase(), e.name);
+                if (enN) nameLookup.set(enN.toLowerCase(), e.name);
+            });
+
+            const defs = B()?.getTierDefs?.() || [];
+            const colorByLabel = new Map(defs.map(d => [d.code.toUpperCase(), d.color]));
+            const seen = new Set();
+            let nextTiers = [];
+            let nextTitle = state.title;
+
+            if (Array.isArray(parsed.tiers) && parsed.tiers.length > 0) {
+                if (typeof parsed.title === 'string') nextTitle = parsed.title.slice(0, 42);
+                nextTiers = parsed.tiers.slice(0, 10).map((tr, i) => ({
+                    id: `t_${Date.now().toString(36)}_${i}`,
+                    label: String(tr.label || `T${i + 1}`).trim().slice(0, 14) || `T${i + 1}`,
+                    color: /^#[0-9a-f]{6}$/i.test(tr.color) ? tr.color : (colorByLabel.get(String(tr.label || '').toUpperCase()) || COLOR_PALETTE[i % COLOR_PALETTE.length]),
+                    items: Array.isArray(tr.items)
+                        ? tr.items.map(n => nameLookup.get(String(n || '').trim().toLowerCase())).filter(n => n && !seen.has(n) && (seen.add(n), true))
+                        : []
+                }));
+            } else {
+                const srcRankings = (parsed.rankings && typeof parsed.rankings === 'object') ? parsed.rankings : parsed;
+                const byTier = new Map();
+                defs.forEach((d, i) => byTier.set(d.code.toUpperCase(), { id: `t_${i}`, label: d.code, color: d.color, items: [] }));
+
+                let extraIdx = defs.length;
+                Object.entries(srcRankings).forEach(([rawName, rawVal]) => {
+                    const canon = nameLookup.get(String(rawName || '').trim().toLowerCase());
+                    if (!canon || seen.has(canon)) return;
+                    let code = '';
+                    if (typeof rawVal === 'string') code = rawVal.trim();
+                    else if (rawVal && typeof rawVal === 'object' && typeof rawVal.tier === 'string') code = rawVal.tier.trim();
+                    if (!code) return;
+                    if (code.toUpperCase() === 'EX') code = 'S+';
+                    const key = code.toUpperCase();
+                    if (!byTier.has(key)) {
+                        if (byTier.size >= 10) return;
+                        byTier.set(key, {
+                            id: `t_${Date.now().toString(36)}_${extraIdx}`,
+                            label: code.slice(0, 14),
+                            color: colorByLabel.get(key) || COLOR_PALETTE[extraIdx % COLOR_PALETTE.length],
+                            items: []
+                        });
+                        extraIdx++;
+                    }
+                    seen.add(canon);
+                    byTier.get(key).items.push(canon);
+                });
+                nextTiers = [...byTier.values()];
+            }
+
+            if (seen.size === 0 || nextTiers.length < 2) {
+                showToast(T().toastImportErr);
+                return;
+            }
+
+            pushUndo();
+            state.title = nextTitle;
+            state.tiers = nextTiers;
+            selectedAgent = null;
+            const ti = document.getElementById('ztlm-title-inp');
+            if (ti) ti.value = state.title || '';
+            persistState();
+            closeImportModal();
+            renderDynamic();
+            showToast(T().toastImportOk.replace('{n}', seen.size));
         }
 
         function renderShell(force = false) {
@@ -310,6 +570,7 @@
             const t = T();
             const roles = B()?.getRoleDefs?.() || [];
             const hasAnyPlaced = state.tiers.some(tr => tr.items.length > 0);
+            const showCopyPng = canCopyPngToClipboard();
 
             rootEl.innerHTML = `
                 <div class="ztlm-bg-grid"></div>
@@ -325,12 +586,24 @@
                         <button type="button" class="ztlm-btn is-icon" id="ztlm-btn-undo" title="${esc(t.undoTitle)}" aria-label="${esc(t.undoTitle)}" ${undoStack.length === 0 ? 'disabled' : ''}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
                         </button>
+                        <button type="button" class="ztlm-btn is-icon" id="ztlm-btn-redo" title="${esc(t.redoTitle)}" aria-label="${esc(t.redoTitle)}" ${redoStack.length === 0 ? 'disabled' : ''}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+                        </button>
+                        <span class="ztlm-top-sep" aria-hidden="true"></span>
                         <button type="button" class="ztlm-btn" id="ztlm-btn-preset" title="${esc(t.loadOfficial)}">
                             <span class="ztlm-lbl-desk">${t.loadOfficial}</span>
                             <span class="ztlm-lbl-mob">${t.loadOfficialShort}</span>
                         </button>
                         <button type="button" class="ztlm-btn is-danger" id="ztlm-btn-clear" ${!hasAnyPlaced ? 'disabled' : ''}>${t.clearAll}</button>
+                        <span class="ztlm-top-sep" aria-hidden="true"></span>
+                        <button type="button" class="ztlm-btn is-icon" id="ztlm-btn-import" title="${esc(t.importTitle)}" aria-label="${esc(t.importTitle)}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </button>
                         <button type="button" class="ztlm-btn" id="ztlm-btn-json" title="${esc(t.jsonTitle)}">${t.copyJson}</button>
+                        ${showCopyPng ? `
+                        <button type="button" class="ztlm-btn is-icon" id="ztlm-btn-copy-png" title="${esc(t.copyPngTitle)}" aria-label="${esc(t.copyPngTitle)}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>` : ''}
                         <button type="button" class="ztlm-btn is-primary" id="ztlm-btn-png">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                             <span class="ztlm-lbl-desk">${t.exportPng}</span>
@@ -387,6 +660,21 @@
                     </div>
                 </div>
 
+                <div class="ztlm-import-backdrop" id="ztlm-import-modal" role="dialog" aria-modal="true" aria-labelledby="ztlm-import-title">
+                    <div class="ztlm-import-box">
+                        <div class="ztlm-import-head">
+                            <h3 class="ztlm-import-title" id="ztlm-import-title">${t.importTitle}</h3>
+                            <button type="button" class="ztlm-qb-close" id="ztlm-import-x" aria-label="Close">✕</button>
+                        </div>
+                        <p class="ztlm-import-desc">${t.importDesc}</p>
+                        <textarea id="ztlm-import-area" name="import_json" class="ztlm-import-area custom-scrollbar" spellcheck="false" placeholder="${esc(t.importPh)}"></textarea>
+                        <div class="ztlm-import-actions">
+                            <button type="button" class="ztlm-btn" id="ztlm-import-cancel">${t.cancel}</button>
+                            <button type="button" class="ztlm-btn is-primary" id="ztlm-import-apply">${t.importConfirm}</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="ztlm-quickbar" id="ztlm-quickbar"></div>
                 <div class="ztlm-toast" id="ztlm-toast"></div>
             `;
@@ -394,9 +682,27 @@
             bindShellEvents();
         }
 
+        function clearDragIndicators() {
+            rootEl?.querySelectorAll('.is-drag-over, .is-drop-before, .is-drop-after').forEach(x => {
+                x.classList.remove('is-drag-over', 'is-drop-before', 'is-drop-after');
+            });
+        }
+
         function bindShellEvents() {
             document.getElementById('ztlm-close-btn')?.addEventListener('click', () => closeMaker(false));
             document.getElementById('ztlm-btn-undo')?.addEventListener('click', undoLastAction);
+            document.getElementById('ztlm-btn-redo')?.addEventListener('click', redoLastAction);
+            document.getElementById('ztlm-btn-import')?.addEventListener('click', openImportModal);
+            document.getElementById('ztlm-btn-json')?.addEventListener('click', copyAsProxyQGJson);
+            document.getElementById('ztlm-btn-copy-png')?.addEventListener('click', copyAsPNG);
+            document.getElementById('ztlm-btn-png')?.addEventListener('click', exportAsPNG);
+
+            // Modale Import JSON
+            const impModal = document.getElementById('ztlm-import-modal');
+            impModal?.addEventListener('click', (e) => { if (e.target === impModal) closeImportModal(); });
+            document.getElementById('ztlm-import-x')?.addEventListener('click', closeImportModal);
+            document.getElementById('ztlm-import-cancel')?.addEventListener('click', closeImportModal);
+            document.getElementById('ztlm-import-apply')?.addEventListener('click', applyImportedJson);
 
             document.getElementById('ztlm-title-inp')?.addEventListener('input', (e) => {
                 state.title = e.target.value.slice(0, 42);
@@ -451,9 +757,6 @@
                 showToast(T().toastCleared);
             });
 
-            document.getElementById('ztlm-btn-json')?.addEventListener('click', copyAsProxyQGJson);
-            document.getElementById('ztlm-btn-png')?.addEventListener('click', exportAsPNG);
-
             document.getElementById('ztlm-add-tier')?.addEventListener('click', () => {
                 if (state.tiers.length >= 10) return;
                 pushUndo();
@@ -482,15 +785,232 @@
                 renderPoolOnly();
             });
 
-            rootEl.querySelectorAll('[data-mrole]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    poolRole = btn.getAttribute('data-mrole');
-                    rootEl.querySelectorAll('[data-mrole]').forEach(b => b.classList.toggle('active', b === btn));
-                    renderPoolOnly();
-                });
+            document.getElementById('ztlm-pool-roles')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-mrole]');
+                if (!btn) return;
+                poolRole = btn.getAttribute('data-mrole');
+                rootEl.querySelectorAll('[data-mrole]').forEach(b => b.classList.toggle('active', b === btn));
+                renderPoolOnly();
             });
 
-            // Dropzone sur la réserve pour retirer un agent d'un palier par drag & drop
+            // Auto-scroll + désélection au clic dans le vide
+            const bodyScroll = document.getElementById('ztlm-body-scroll');
+            bodyScroll?.addEventListener('click', (e) => {
+                if (!selectedAgent) return;
+                if (e.target.closest('.ztlm-card, .ztlm-row, .ztlm-quickbar, input, button')) return;
+                selectedAgent = null;
+                renderDynamic();
+            });
+            bodyScroll?.addEventListener('dragover', (e) => {
+                if (!draggingAgent) return;
+                updateDragAutoScroll(e.clientY);
+            });
+            bodyScroll?.addEventListener('dragleave', (e) => {
+                if (!bodyScroll.contains(e.relatedTarget)) stopDragAutoScroll();
+            });
+            bodyScroll?.addEventListener('drop', stopDragAutoScroll);
+
+            // Délégation unique : Drag & Drop global sur toutes les cartes (paliers + réserve)
+            const onCardDragStart = (e) => {
+                const card = e.target.closest('.ztlm-card');
+                if (!card) return;
+                const name = card.getAttribute('data-m-agent');
+                if (!name) return;
+                draggingAgent = name;
+                if (selectedAgent) {
+                    selectedAgent = null;
+                    rootEl?.querySelectorAll('.ztlm-card.is-selected').forEach(c => c.classList.remove('is-selected'));
+                    rootEl?.querySelectorAll('.ztlm-row.is-tap-target').forEach(r => r.classList.remove('is-tap-target'));
+                    renderQuickBar();
+                }
+                card.classList.add('is-dragging');
+                try { e.dataTransfer.setData('text/plain', name); } catch (_) {}
+            };
+
+            const onCardDragEnd = (e) => {
+                stopDragAutoScroll();
+                draggingAgent = null;
+                e.target.closest('.ztlm-card')?.classList.remove('is-dragging');
+                clearDragIndicators();
+            };
+
+            // Délégation unique sur les paliers (#ztlm-rows-slot)
+            const rowsSlot = document.getElementById('ztlm-rows-slot');
+            rowsSlot?.addEventListener('dragstart', onCardDragStart);
+            rowsSlot?.addEventListener('dragend', onCardDragEnd);
+
+            rowsSlot?.addEventListener('click', (e) => {
+                const target = e.target;
+                if (target.closest('input')) return;
+
+                const upBtn = target.closest('[data-mtier-up]');
+                if (upBtn && !upBtn.disabled) {
+                    const i = parseInt(upBtn.getAttribute('data-mtier-up'), 10);
+                    if (i > 0) {
+                        pushUndo();
+                        [state.tiers[i - 1], state.tiers[i]] = [state.tiers[i], state.tiers[i - 1]];
+                        persistState();
+                        runWithFLIP(renderDynamic, true);
+                    }
+                    return;
+                }
+                const dnBtn = target.closest('[data-mtier-down]');
+                if (dnBtn && !dnBtn.disabled) {
+                    const i = parseInt(dnBtn.getAttribute('data-mtier-down'), 10);
+                    if (i < state.tiers.length - 1) {
+                        pushUndo();
+                        [state.tiers[i + 1], state.tiers[i]] = [state.tiers[i], state.tiers[i + 1]];
+                        persistState();
+                        runWithFLIP(renderDynamic, true);
+                    }
+                    return;
+                }
+                const delBtn = target.closest('[data-mtier-del]');
+                if (delBtn && !delBtn.disabled) {
+                    if (state.tiers.length <= 2) return;
+                    pushUndo();
+                    const id = delBtn.getAttribute('data-mtier-del');
+                    const removed = state.tiers.find(x => x.id === id);
+                    const movedBack = removed ? removed.items.length : 0;
+                    state.tiers = state.tiers.filter(x => x.id !== id);
+                    persistState();
+                    runWithFLIP(renderDynamic, true);
+                    if (movedBack > 0) {
+                        const msg = movedBack === 1 ? T().tierDelOne : T().tierDelMany.replace('{n}', movedBack);
+                        showToast(msg);
+                    }
+                    return;
+                }
+
+                const card = target.closest('.ztlm-card');
+                if (card) {
+                    const name = card.getAttribute('data-m-agent');
+                    selectedAgent = selectedAgent === name ? null : name;
+                    renderDynamic();
+                    return;
+                }
+
+                const rowEl = target.closest('.ztlm-row');
+                if (rowEl && selectedAgent) {
+                    const tierId = rowEl.getAttribute('data-mtier');
+                    const ag = selectedAgent;
+                    selectedAgent = null;
+                    moveAgent(ag, tierId);
+                }
+            });
+
+            rowsSlot?.addEventListener('input', (e) => {
+                const lblInp = e.target.closest('[data-mtier-lbl]');
+                if (lblInp) {
+                    const tr = state.tiers.find(x => x.id === lblInp.getAttribute('data-mtier-lbl'));
+                    if (tr) {
+                        tr.label = lblInp.value.slice(0, 14);
+                        persistState();
+                        renderQuickBar();
+                    }
+                    return;
+                }
+                const colInp = e.target.closest('[data-mtier-col]');
+                if (colInp) {
+                    const id = colInp.getAttribute('data-mtier-col');
+                    const tr = state.tiers.find(x => x.id === id);
+                    if (tr && tr.color !== colInp.value) {
+                        if (colorUndoTierId !== id) {
+                            pushUndo();
+                            colorUndoTierId = id;
+                        }
+                        tr.color = colInp.value;
+                        colInp.closest('.ztlm-row')?.style.setProperty('--tier-col', tr.color);
+                        persistState();
+                        renderQuickBar();
+                    }
+                }
+            });
+
+            rowsSlot?.addEventListener('change', (e) => {
+                if (e.target.closest('[data-mtier-col]')) colorUndoTierId = null;
+            });
+
+            rowsSlot?.addEventListener('focusout', (e) => {
+                if (e.target.closest('[data-mtier-col]')) {
+                    colorUndoTierId = null;
+                    return;
+                }
+                const lblInp = e.target.closest('[data-mtier-lbl]');
+                if (lblInp) {
+                    const id = lblInp.getAttribute('data-mtier-lbl');
+                    const idx = state.tiers.findIndex(x => x.id === id);
+                    if (idx !== -1 && !state.tiers[idx].label.trim()) {
+                        state.tiers[idx].label = `T${idx + 1}`;
+                        lblInp.value = state.tiers[idx].label;
+                        persistState();
+                        renderQuickBar();
+                    }
+                }
+            });
+
+            rowsSlot?.addEventListener('dragover', (e) => {
+                if (!draggingAgent) return;
+                const rowEl = e.target.closest('.ztlm-row');
+                if (!rowEl) return;
+                e.preventDefault();
+                rowsSlot.querySelectorAll('.ztlm-row.is-drag-over').forEach(r => {
+                    if (r !== rowEl) r.classList.remove('is-drag-over');
+                });
+                rowEl.classList.add('is-drag-over');
+
+                const card = e.target.closest('.ztlm-card');
+                if (card && card.getAttribute('data-m-agent') !== draggingAgent) {
+                    const rect = card.getBoundingClientRect();
+                    const isAfter = (e.clientX - rect.left) > rect.width / 2;
+                    rowsSlot.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
+                        if (x !== card) x.classList.remove('is-drop-before', 'is-drop-after');
+                    });
+                    card.classList.toggle('is-drop-after', isAfter);
+                    card.classList.toggle('is-drop-before', !isAfter);
+                } else {
+                    rowsSlot.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
+                        x.classList.remove('is-drop-before', 'is-drop-after');
+                    });
+                }
+            });
+
+            rowsSlot?.addEventListener('dragleave', (e) => {
+                if (!rowsSlot.contains(e.relatedTarget)) {
+                    rowsSlot.querySelectorAll('.is-drag-over, .is-drop-before, .is-drop-after').forEach(x => {
+                        x.classList.remove('is-drag-over', 'is-drop-before', 'is-drop-after');
+                    });
+                }
+            });
+
+            rowsSlot?.addEventListener('drop', (e) => {
+                stopDragAutoScroll();
+                const rowEl = e.target.closest('.ztlm-row');
+                if (!rowEl) return;
+                e.preventDefault();
+                const tierId = rowEl.getAttribute('data-mtier');
+                const ag = draggingAgent || e.dataTransfer?.getData('text/plain');
+                draggingAgent = null;
+                const targetCard = e.target.closest('.ztlm-card');
+                const refName = targetCard ? targetCard.getAttribute('data-m-agent') : null;
+                const after = !!(targetCard && targetCard.classList.contains('is-drop-after'));
+                clearDragIndicators();
+                if (ag) moveAgent(ag, tierId, refName, after);
+            });
+
+            // Délégation unique sur la Réserve (#ztlm-pool-grid + #ztlm-pool-drop)
+            const poolGrid = document.getElementById('ztlm-pool-grid');
+            poolGrid?.addEventListener('scroll', updatePoolFade, { passive: true });
+            poolGrid?.addEventListener('dragstart', onCardDragStart);
+            poolGrid?.addEventListener('dragend', onCardDragEnd);
+            poolGrid?.addEventListener('click', (e) => {
+                const card = e.target.closest('.ztlm-card');
+                if (!card) return;
+                const name = card.getAttribute('data-m-agent');
+                selectedAgent = selectedAgent === name ? null : name;
+                renderDynamic();
+            });
+
             const poolBox = document.getElementById('ztlm-pool-drop');
             poolBox?.addEventListener('dragover', (e) => {
                 if (!draggingAgent) return;
@@ -501,20 +1021,34 @@
                 if (!poolBox.contains(e.relatedTarget)) poolBox.classList.remove('is-drag-over');
             });
             poolBox?.addEventListener('drop', (e) => {
+                stopDragAutoScroll();
                 e.preventDefault();
                 poolBox.classList.remove('is-drag-over');
                 const ag = draggingAgent || e.dataTransfer?.getData('text/plain');
                 draggingAgent = null;
+                clearDragIndicators();
                 if (ag) moveAgent(ag, '__pool__');
             });
 
-            document.getElementById('ztlm-pool-grid')?.addEventListener('scroll', updatePoolFade, { passive: true });
-
-            document.getElementById('ztlm-body-scroll')?.addEventListener('click', (e) => {
-                if (!selectedAgent) return;
-                if (e.target.closest('.ztlm-card, .ztlm-row, .ztlm-quickbar, input, button')) return;
-                selectedAgent = null;
-                renderDynamic();
+            // Délégation unique sur la barre rapide (#ztlm-quickbar)
+            document.getElementById('ztlm-quickbar')?.addEventListener('click', (e) => {
+                if (e.target.closest('#ztlm-qb-close')) {
+                    selectedAgent = null;
+                    renderDynamic();
+                    return;
+                }
+                const shiftBtn = e.target.closest('[data-qb-shift]');
+                if (shiftBtn && !shiftBtn.disabled) {
+                    shiftSelectedInTier(parseInt(shiftBtn.getAttribute('data-qb-shift'), 10));
+                    return;
+                }
+                const tierBtn = e.target.closest('[data-qb-tier]');
+                if (tierBtn && !tierBtn.disabled && selectedAgent) {
+                    const tid = tierBtn.getAttribute('data-qb-tier');
+                    const ag = selectedAgent;
+                    selectedAgent = null;
+                    moveAgent(ag, tid);
+                }
             });
         }
 
@@ -575,139 +1109,12 @@
                     </div>
                 </div>`).join('');
 
-            // Édition label / couleur / ordre / suppression palier
-            slot.querySelectorAll('[data-mtier-lbl]').forEach((inp, idx) => {
-                inp.addEventListener('click', (e) => e.stopPropagation());
-                inp.addEventListener('input', (e) => {
-                    const tr = state.tiers.find(x => x.id === inp.getAttribute('data-mtier-lbl'));
-                    if (tr) {
-                        tr.label = e.target.value.slice(0, 14);
-                        persistState();
-                        renderQuickBar();
-                    }
-                });
-                inp.addEventListener('blur', (e) => {
-                    const tr = state.tiers.find(x => x.id === inp.getAttribute('data-mtier-lbl'));
-                    if (tr && !tr.label.trim()) {
-                        tr.label = `T${idx + 1}`;
-                        e.target.value = tr.label;
-                        persistState();
-                        renderQuickBar();
-                    }
-                });
-            });
-
-            slot.querySelectorAll('[data-mtier-col]').forEach(inp => {
-                let pushedForColor = false;
-                inp.addEventListener('click', (e) => e.stopPropagation());
-                inp.addEventListener('input', (e) => {
-                    const id = inp.getAttribute('data-mtier-col');
-                    const tr = state.tiers.find(x => x.id === id);
-                    if (tr && tr.color !== e.target.value) {
-                        if (!pushedForColor) {
-                            pushUndo();
-                            pushedForColor = true;
-                        }
-                        tr.color = e.target.value;
-                        inp.closest('.ztlm-row')?.style.setProperty('--tier-col', tr.color);
-                        persistState();
-                        renderQuickBar();
-                    }
-                });
-                inp.addEventListener('change', () => { pushedForColor = false; });
-                inp.addEventListener('blur', () => { pushedForColor = false; });
-            });
-
-            slot.querySelectorAll('[data-mtier-up]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const i = parseInt(btn.getAttribute('data-mtier-up'), 10);
-                    if (i > 0) {
-                        pushUndo();
-                        [state.tiers[i - 1], state.tiers[i]] = [state.tiers[i], state.tiers[i - 1]];
-                        persistState();
-                        renderDynamic();
-                    }
-                });
-            });
-
-            slot.querySelectorAll('[data-mtier-down]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const i = parseInt(btn.getAttribute('data-mtier-down'), 10);
-                    if (i < state.tiers.length - 1) {
-                        pushUndo();
-                        [state.tiers[i + 1], state.tiers[i]] = [state.tiers[i], state.tiers[i + 1]];
-                        persistState();
-                        renderDynamic();
-                    }
-                });
-            });
-
             const addBtn = document.getElementById('ztlm-add-tier');
             if (addBtn) {
                 const atMax = state.tiers.length >= 10;
                 addBtn.disabled = atMax;
                 addBtn.style.display = atMax ? 'none' : '';
             }
-
-            slot.querySelectorAll('[data-mtier-del]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (state.tiers.length <= 2) return;
-                    pushUndo();
-                    const id = btn.getAttribute('data-mtier-del');
-                    const removed = state.tiers.find(x => x.id === id);
-                    const movedBack = removed ? removed.items.length : 0;
-                    state.tiers = state.tiers.filter(x => x.id !== id);
-                    persistState();
-                    renderDynamic();
-                    if (movedBack > 0) {
-                        const msg = movedBack === 1 ? T().tierDelOne : T().tierDelMany.replace('{n}', movedBack);
-                        showToast(msg);
-                    }
-                });
-            });
-
-            // Dropzone & tap-to-place sur toute la ligne de palier (en-tête + grille)
-            slot.querySelectorAll('.ztlm-row').forEach(rowEl => {
-                const tierId = rowEl.getAttribute('data-mtier');
-
-                rowEl.addEventListener('click', (e) => {
-                    if (e.target.closest('.ztlm-card, input, button')) return;
-                    if (selectedAgent) {
-                        const ag = selectedAgent;
-                        selectedAgent = null;
-                        moveAgent(ag, tierId);
-                    }
-                });
-
-                rowEl.addEventListener('dragover', (e) => {
-                    if (!draggingAgent) return;
-                    e.preventDefault();
-                    rowEl.classList.add('is-drag-over');
-                });
-
-                rowEl.addEventListener('dragleave', (e) => {
-                    if (!rowEl.contains(e.relatedTarget)) rowEl.classList.remove('is-drag-over');
-                });
-
-                rowEl.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    rowEl.classList.remove('is-drag-over');
-                    const ag = draggingAgent || e.dataTransfer?.getData('text/plain');
-                    draggingAgent = null;
-                    const targetCard = e.target.closest('.ztlm-card');
-                    const refName = targetCard ? targetCard.getAttribute('data-m-agent') : null;
-                    const after = !!(targetCard && targetCard.classList.contains('is-drop-after'));
-                    rowEl.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
-                        x.classList.remove('is-drop-before', 'is-drop-after');
-                    });
-                    if (ag) moveAgent(ag, tierId, refName, after);
-                });
-            });
-
-            bindCards(slot, true);
         }
 
         function updatePoolFade() {
@@ -745,7 +1152,7 @@
                     const nFn = B()?.norm || (s => String(s || '').toLowerCase());
                     const nm = nFn(B()?.displayName(e.name, lang) || e.name);
                     const elObj = B()?.getElemMeta?.()?.[e.element];
-                    const elTxt = nFn(elObj ? elObj[lang] : e.element);
+                    const elTxt = nFn(elObj ? elObj[lang] : e.element) + (e.element === 'Frost' ? ' glace ice' : '');
                     const facTxt = nFn(typeof window.translateFactionName === 'function' ? window.translateFactionName(e.faction) : e.faction);
                     if (!nm.includes(q) && !nFn(e.name).includes(q) && !elTxt.includes(q) && !facTxt.includes(q)) return false;
                 }
@@ -772,58 +1179,7 @@
 
             grid.innerHTML = visible.map(e => cardHTML(e, lang)).join('');
             grid.scrollTop = prevScroll;
-            bindCards(grid, false);
             requestAnimationFrame(updatePoolFade);
-        }
-
-        function bindCards(container, insideTier) {
-            container.querySelectorAll('.ztlm-card').forEach(card => {
-                const name = card.getAttribute('data-m-agent');
-
-                card.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    selectedAgent = selectedAgent === name ? null : name;
-                    renderDynamic();
-                });
-
-                card.addEventListener('dragstart', (e) => {
-                    draggingAgent = name;
-                    if (selectedAgent) {
-                        selectedAgent = null;
-                        rootEl?.querySelectorAll('.ztlm-card.is-selected').forEach(c => c.classList.remove('is-selected'));
-                        rootEl?.querySelectorAll('.ztlm-row.is-tap-target').forEach(r => r.classList.remove('is-tap-target'));
-                        renderQuickBar();
-                    }
-                    card.classList.add('is-dragging');
-                    try { e.dataTransfer.setData('text/plain', name); } catch (_) {}
-                });
-
-                card.addEventListener('dragend', () => {
-                    draggingAgent = null;
-                    card.classList.remove('is-dragging');
-                    rootEl?.querySelectorAll('.is-drag-over, .is-drop-before, .is-drop-after').forEach(x => {
-                        x.classList.remove('is-drag-over', 'is-drop-before', 'is-drop-after');
-                    });
-                });
-
-                if (insideTier) {
-                    card.addEventListener('dragover', (e) => {
-                        if (!draggingAgent || draggingAgent === name) return;
-                        e.preventDefault();
-                        const rect = card.getBoundingClientRect();
-                        const isAfter = (e.clientX - rect.left) > rect.width / 2;
-                        const row = card.closest('.ztlm-row');
-                        row?.querySelectorAll('.is-drop-before, .is-drop-after').forEach(x => {
-                            if (x !== card) x.classList.remove('is-drop-before', 'is-drop-after');
-                        });
-                        card.classList.toggle('is-drop-after', isAfter);
-                        card.classList.toggle('is-drop-before', !isAfter);
-                    });
-                    card.addEventListener('dragleave', () => {
-                        card.classList.remove('is-drop-before', 'is-drop-after');
-                    });
-                }
-            });
         }
 
         function renderQuickBar() {
@@ -865,26 +1221,6 @@
             `;
 
             bar.classList.add('active');
-
-            bar.querySelectorAll('[data-qb-tier]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const tid = btn.getAttribute('data-qb-tier');
-                    const ag = selectedAgent;
-                    selectedAgent = null;
-                    moveAgent(ag, tid);
-                });
-            });
-
-            bar.querySelectorAll('[data-qb-shift]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    shiftSelectedInTier(parseInt(btn.getAttribute('data-qb-shift'), 10));
-                });
-            });
-
-            document.getElementById('ztlm-qb-close')?.addEventListener('click', () => {
-                selectedAgent = null;
-                renderDynamic();
-            });
         }
 
         function copyAsProxyQGJson() {
@@ -989,217 +1325,223 @@
             });
         }
 
-        async function exportAsPNG() {
+        async function buildPngBlob() {
             const activeTiers = state.tiers.filter(tr => tr.items.length > 0);
-            if (activeTiers.length === 0) {
-                showToast(T().toastEmptyExport);
-                return;
+            if (activeTiers.length === 0) return { empty: true, blob: null };
+
+            if (document.fonts && document.fonts.ready) {
+                try { await document.fonts.ready; } catch (_) {}
             }
+            const lang = getLang();
+            const entriesMap = new Map((B()?.getEntries?.() || []).map(e => [e.name, e]));
+            const elemMeta = B()?.getElemMeta?.() || {};
+            const W = 1520;
+            const PAD = 28;
+            const MONO_W = 190;
+            const CARD_W = 114;
+            const CARD_H = 122;
+            const GAP = 10;
+            const ROW_PAD = 14;
+            const PER_ROW = Math.floor((W - PAD * 2 - MONO_W - ROW_PAD * 2 + GAP) / (CARD_W + GAP));
+
+            const rowMetrics = activeTiers.map(tr => {
+                const lines = Math.max(1, Math.ceil(tr.items.length / PER_ROW));
+                const h = Math.max(150, ROW_PAD * 2 + lines * CARD_H + (lines - 1) * GAP);
+                return { tier: tr, h };
+            });
+
+            const HEAD_H = 88;
+            const FOOT_H = 44;
+            const totalH = HEAD_H + rowMetrics.reduce((a, r) => a + r.h + 14, 0) + FOOT_H;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = totalH;
+            const ctx = canvas.getContext('2d');
+
+            // Fond sombre ZZZ + texture grille discrète
+            const bgGrad = ctx.createLinearGradient(0, 0, W, totalH);
+            bgGrad.addColorStop(0, '#0b0c12');
+            bgGrad.addColorStop(1, '#060609');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, totalH);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < W; gx += 36) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, totalH); ctx.stroke();
+            }
+            for (let gy = 0; gy < totalH; gy += 36) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+            }
+
+            // Liseré néon sous l'en-tête
+            const sepGrad = ctx.createLinearGradient(PAD, 0, W - PAD, 0);
+            sepGrad.addColorStop(0, 'rgba(215, 247, 12, 0)');
+            sepGrad.addColorStop(0.35, 'rgba(215, 247, 12, 0.5)');
+            sepGrad.addColorStop(0.68, 'rgba(56, 189, 248, 0.42)');
+            sepGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = sepGrad;
+            ctx.fillRect(PAD, HEAD_H - 14, W - PAD * 2, 1.5);
+
+            // En-tête
+            ctx.save();
+            ctx.translate(PAD + 8, 24);
+            ctx.transform(1, 0, -0.24, 1, 0, 0);
+            ctx.fillStyle = '#d7f70c';
+            ctx.fillRect(0, 0, 74, 34);
+            ctx.restore();
+
+            ctx.fillStyle = '#050507';
+            ctx.font = 'italic 900 20px Montserrat, sans-serif';
+            ctx.fillText('ZZZ', PAD + 22, 48);
+
+            const titleTxt = (state.title || T().defaultTitle).toUpperCase();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'italic 900 28px Montserrat, sans-serif';
+            ctx.fillText(fitText(ctx, titleTxt, W - PAD * 2 - 430), PAD + 98, 50);
+
+            const patchLabel = `PATCH ${B()?.getMeta?.()?.patch || '3.4 • P1'}  •  PROXYQG.GITHUB.IO`;
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '800 13px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(patchLabel, W - PAD, 46);
+            ctx.textAlign = 'left';
+
+            // Chargement parallèle des portraits nécessaires
+            const uniqueNames = [...new Set(activeTiers.flatMap(tr => tr.items))];
+            const loadedPairs = await Promise.all(
+                uniqueNames.map(async n => [n, await loadImageSafe(`assets/Agents/${encodeURIComponent(n)}.webp`)])
+            );
+            const imgMap = new Map(loadedPairs);
+
+            let y = HEAD_H;
+            for (const rm of rowMetrics) {
+                const tr = rm.tier;
+                const rowH = rm.h;
+
+                // Boîte du palier
+                ctx.save();
+                roundedRectPath(ctx, PAD, y, W - PAD * 2, rowH, 16);
+                ctx.fillStyle = '#11121b';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = tr.color + '66';
+                ctx.stroke();
+                ctx.clip();
+
+                // Fond monolithe gauche
+                const mGrad = ctx.createLinearGradient(PAD, y, PAD + MONO_W, y + rowH);
+                mGrad.addColorStop(0, tr.color + '38');
+                mGrad.addColorStop(1, '#0a0b10');
+                ctx.fillStyle = mGrad;
+                ctx.fillRect(PAD, y, MONO_W, rowH);
+
+                // Barre néon gauche
+                ctx.fillStyle = tr.color;
+                ctx.fillRect(PAD, y, 5, rowH);
+
+                // Séparateur monolithe
+                ctx.fillStyle = tr.color + '44';
+                ctx.fillRect(PAD + MONO_W, y, 1, rowH);
+
+                // Libellé du palier
+                ctx.fillStyle = tr.color;
+                ctx.font = 'italic 900 32px Montserrat, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const safeTierLbl = ((tr.label || '').trim() || `T${activeTiers.indexOf(tr) + 1}`).toUpperCase();
+                ctx.fillText(fitText(ctx, safeTierLbl, MONO_W - 24), PAD + MONO_W / 2, y + rowH / 2 - 10);
+
+                const badgeTxt = `${tr.items.length} ${tr.items.length <= 1 ? 'AGENT' : 'AGENTS'}`;
+                ctx.font = '900 10.5px Montserrat, monospace';
+                const bW = Math.min(MONO_W - 36, Math.max(76, ctx.measureText(badgeTxt).width + 22));
+                const bH = 22;
+                const bX = PAD + (MONO_W - bW) / 2;
+                const bY = y + rowH / 2 + 12;
+                roundedRectPath(ctx, bX, bY, bW, bH, 7);
+                ctx.fillStyle = 'rgba(6, 7, 11, 0.78)';
+                ctx.fill();
+                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = tr.color + '77';
+                ctx.stroke();
+                ctx.fillStyle = '#f4f4f5';
+                ctx.fillText(badgeTxt, PAD + MONO_W / 2, bY + bH / 2 + 0.5);
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+
+                // Cartes agents biseautées ZZZ
+                const startX = PAD + MONO_W + ROW_PAD;
+                const startY = y + ROW_PAD;
+                tr.items.forEach((name, idx) => {
+                    const col = idx % PER_ROW;
+                    const row = Math.floor(idx / PER_ROW);
+                    const cx = startX + col * (CARD_W + GAP);
+                    const cy = startY + row * (CARD_H + GAP);
+                    const img = imgMap.get(name);
+
+                    ctx.save();
+                    beveledCardPath(ctx, cx, cy, CARD_W, CARD_H, 11, 13);
+                    ctx.fillStyle = '#181924';
+                    ctx.fill();
+                    ctx.clip();
+
+                    if (img) {
+                        const iw = img.naturalWidth || img.width;
+                        const ih = img.naturalHeight || img.height;
+                        const sc = Math.max(CARD_W / iw, CARD_H / ih);
+                        const sw = CARD_W / sc;
+                        const sh = CARD_H / sc;
+                        ctx.drawImage(img, (iw - sw) / 2, 0, sw, sh, cx, cy, CARD_W, CARD_H);
+                    }
+
+                    const vGrad = ctx.createLinearGradient(0, cy + CARD_H * 0.55, 0, cy + CARD_H);
+                    vGrad.addColorStop(0, 'rgba(6,7,11,0)');
+                    vGrad.addColorStop(1, 'rgba(6,7,11,0.95)');
+                    ctx.fillStyle = vGrad;
+                    ctx.fillRect(cx, cy, CARD_W, CARD_H);
+
+                    const disp = (B()?.displayName?.(name, lang) || name).toUpperCase();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'italic 900 10.5px Montserrat, sans-serif';
+                    ctx.fillText(fitText(ctx, disp, CARD_W - 18), cx + 6, cy + CARD_H - 7);
+                    ctx.restore();
+
+                    const agEntry = entriesMap.get(name);
+                    const elCol = (agEntry && elemMeta[agEntry.element]?.color) || '#343648';
+                    beveledCardPath(ctx, cx, cy, CARD_W, CARD_H, 11, 13);
+                    ctx.lineWidth = 1.8;
+                    ctx.strokeStyle = elCol + 'b3';
+                    ctx.stroke();
+                });
+
+                ctx.restore();
+                y += rowH + 14;
+            }
+
+            // Pied de page
+            ctx.fillStyle = '#52525b';
+            ctx.font = '700 12px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(T().pngFooter, W / 2, totalH - 18);
+
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+            return { empty: false, blob };
+        }
+
+        async function exportAsPNG() {
             const btn = document.getElementById('ztlm-btn-png');
             const prevBtnHtml = btn ? btn.innerHTML : '';
             if (btn) {
                 btn.disabled = true;
                 btn.textContent = T().exporting;
             }
-
             try {
-                if (document.fonts && document.fonts.ready) {
-                    try { await document.fonts.ready; } catch (_) {}
+                const { empty, blob } = await buildPngBlob();
+                if (empty) {
+                    showToast(T().toastEmptyExport);
+                    return;
                 }
-                const lang = getLang();
-                const entriesMap = new Map((B()?.getEntries?.() || []).map(e => [e.name, e]));
-                const elemMeta = B()?.getElemMeta?.() || {};
-                const W = 1520;
-                const PAD = 28;
-                const MONO_W = 190;
-                const CARD_W = 114;
-                const CARD_H = 122;
-                const GAP = 10;
-                const ROW_PAD = 14;
-                const PER_ROW = Math.floor((W - PAD * 2 - MONO_W - ROW_PAD * 2 + GAP) / (CARD_W + GAP));
-
-                const rowMetrics = activeTiers.map(tr => {
-                    const lines = Math.max(1, Math.ceil(tr.items.length / PER_ROW));
-                    const h = Math.max(150, ROW_PAD * 2 + lines * CARD_H + (lines - 1) * GAP);
-                    return { tier: tr, h };
-                });
-
-                const HEAD_H = 88;
-                const FOOT_H = 44;
-                const totalH = HEAD_H + rowMetrics.reduce((a, r) => a + r.h + 14, 0) + FOOT_H;
-
-                const canvas = document.createElement('canvas');
-                canvas.width = W;
-                canvas.height = totalH;
-                const ctx = canvas.getContext('2d');
-
-                // Fond sombre ZZZ + texture grille discrète
-                const bgGrad = ctx.createLinearGradient(0, 0, W, totalH);
-                bgGrad.addColorStop(0, '#0b0c12');
-                bgGrad.addColorStop(1, '#060609');
-                ctx.fillStyle = bgGrad;
-                ctx.fillRect(0, 0, W, totalH);
-
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
-                ctx.lineWidth = 1;
-                for (let gx = 0; gx < W; gx += 36) {
-                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, totalH); ctx.stroke();
-                }
-                for (let gy = 0; gy < totalH; gy += 36) {
-                    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-                }
-
-                // Liseré néon sous l'en-tête
-                const sepGrad = ctx.createLinearGradient(PAD, 0, W - PAD, 0);
-                sepGrad.addColorStop(0, 'rgba(215, 247, 12, 0)');
-                sepGrad.addColorStop(0.35, 'rgba(215, 247, 12, 0.5)');
-                sepGrad.addColorStop(0.68, 'rgba(56, 189, 248, 0.42)');
-                sepGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-                ctx.fillStyle = sepGrad;
-                ctx.fillRect(PAD, HEAD_H - 14, W - PAD * 2, 1.5);
-
-                // En-tête
-                ctx.save();
-                ctx.translate(PAD + 8, 24);
-                ctx.transform(1, 0, -0.24, 1, 0, 0);
-                ctx.fillStyle = '#d7f70c';
-                ctx.fillRect(0, 0, 74, 34);
-                ctx.restore();
-
-                ctx.fillStyle = '#050507';
-                ctx.font = 'italic 900 20px Montserrat, sans-serif';
-                ctx.fillText('ZZZ', PAD + 22, 48);
-
-                const titleTxt = (state.title || T().defaultTitle).toUpperCase();
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'italic 900 28px Montserrat, sans-serif';
-                ctx.fillText(fitText(ctx, titleTxt, W - PAD * 2 - 430), PAD + 98, 50);
-
-                const patchLabel = `PATCH ${B()?.getMeta?.()?.patch || '3.4 • P1'}  •  PROXYQG.GITHUB.IO`;
-                ctx.fillStyle = '#a1a1aa';
-                ctx.font = '800 13px monospace';
-                ctx.textAlign = 'right';
-                ctx.fillText(patchLabel, W - PAD, 46);
-                ctx.textAlign = 'left';
-
-                // Chargement parallèle des portraits nécessaires
-                const uniqueNames = [...new Set(activeTiers.flatMap(tr => tr.items))];
-                const loadedPairs = await Promise.all(
-                    uniqueNames.map(async n => [n, await loadImageSafe(`assets/Agents/${encodeURIComponent(n)}.webp`)])
-                );
-                const imgMap = new Map(loadedPairs);
-
-                let y = HEAD_H;
-                for (const rm of rowMetrics) {
-                    const tr = rm.tier;
-                    const rowH = rm.h;
-
-                    // Boîte du palier
-                    ctx.save();
-                    roundedRectPath(ctx, PAD, y, W - PAD * 2, rowH, 16);
-                    ctx.fillStyle = '#11121b';
-                    ctx.fill();
-                    ctx.lineWidth = 2;
-                    ctx.strokeStyle = tr.color + '66';
-                    ctx.stroke();
-                    ctx.clip();
-
-                    // Fond monolithe gauche
-                    const mGrad = ctx.createLinearGradient(PAD, y, PAD + MONO_W, y + rowH);
-                    mGrad.addColorStop(0, tr.color + '38');
-                    mGrad.addColorStop(1, '#0a0b10');
-                    ctx.fillStyle = mGrad;
-                    ctx.fillRect(PAD, y, MONO_W, rowH);
-
-                    // Barre néon gauche
-                    ctx.fillStyle = tr.color;
-                    ctx.fillRect(PAD, y, 5, rowH);
-
-                    // Séparateur monolithe
-                    ctx.fillStyle = tr.color + '44';
-                    ctx.fillRect(PAD + MONO_W, y, 1, rowH);
-
-                    // Libellé du palier
-                    ctx.fillStyle = tr.color;
-                    ctx.font = 'italic 900 32px Montserrat, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    const safeTierLbl = ((tr.label || '').trim() || `T${activeTiers.indexOf(tr) + 1}`).toUpperCase();
-                    ctx.fillText(fitText(ctx, safeTierLbl, MONO_W - 24), PAD + MONO_W / 2, y + rowH / 2 - 10);
-
-                    const badgeTxt = `${tr.items.length} ${tr.items.length <= 1 ? 'AGENT' : 'AGENTS'}`;
-                    ctx.font = '900 10.5px Montserrat, monospace';
-                    const bW = Math.min(MONO_W - 36, Math.max(76, ctx.measureText(badgeTxt).width + 22));
-                    const bH = 22;
-                    const bX = PAD + (MONO_W - bW) / 2;
-                    const bY = y + rowH / 2 + 12;
-                    roundedRectPath(ctx, bX, bY, bW, bH, 7);
-                    ctx.fillStyle = 'rgba(6, 7, 11, 0.78)';
-                    ctx.fill();
-                    ctx.lineWidth = 1.2;
-                    ctx.strokeStyle = tr.color + '77';
-                    ctx.stroke();
-                    ctx.fillStyle = '#f4f4f5';
-                    ctx.fillText(badgeTxt, PAD + MONO_W / 2, bY + bH / 2 + 0.5);
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'alphabetic';
-
-                    // Cartes agents
-                    const startX = PAD + MONO_W + ROW_PAD;
-                    const startY = y + ROW_PAD;
-                    tr.items.forEach((name, idx) => {
-                        const col = idx % PER_ROW;
-                        const row = Math.floor(idx / PER_ROW);
-                        const cx = startX + col * (CARD_W + GAP);
-                        const cy = startY + row * (CARD_H + GAP);
-                        const img = imgMap.get(name);
-
-                        ctx.save();
-                        beveledCardPath(ctx, cx, cy, CARD_W, CARD_H, 11, 13);
-                        ctx.fillStyle = '#181924';
-                        ctx.fill();
-                        ctx.clip();
-
-                        if (img) {
-                            const iw = img.naturalWidth || img.width;
-                            const ih = img.naturalHeight || img.height;
-                            const sc = Math.max(CARD_W / iw, CARD_H / ih);
-                            const sw = CARD_W / sc;
-                            const sh = CARD_H / sc;
-                            ctx.drawImage(img, (iw - sw) / 2, 0, sw, sh, cx, cy, CARD_W, CARD_H);
-                        }
-
-                        const vGrad = ctx.createLinearGradient(0, cy + CARD_H * 0.55, 0, cy + CARD_H);
-                        vGrad.addColorStop(0, 'rgba(6,7,11,0)');
-                        vGrad.addColorStop(1, 'rgba(6,7,11,0.95)');
-                        ctx.fillStyle = vGrad;
-                        ctx.fillRect(cx, cy, CARD_W, CARD_H);
-
-                        const disp = (B()?.displayName?.(name, lang) || name).toUpperCase();
-                        ctx.fillStyle = '#ffffff';
-                        ctx.font = 'italic 900 10.5px Montserrat, sans-serif';
-                        ctx.fillText(fitText(ctx, disp, CARD_W - 18), cx + 6, cy + CARD_H - 7);
-                        ctx.restore();
-
-                        const agEntry = entriesMap.get(name);
-                        const elCol = (agEntry && elemMeta[agEntry.element]?.color) || '#343648';
-                        beveledCardPath(ctx, cx, cy, CARD_W, CARD_H, 11, 13);
-                        ctx.lineWidth = 1.8;
-                        ctx.strokeStyle = elCol + 'b3';
-                        ctx.stroke();
-                    });
-
-                    ctx.restore();
-                    y += rowH + 14;
-                }
-
-                // Pied de page
-                ctx.fillStyle = '#52525b';
-                ctx.font = '700 12px monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(T().pngFooter, W / 2, totalH - 18);
-
-                const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
                 if (!blob) {
                     showToast(T().toastPngErr);
                     return;
@@ -1208,7 +1550,9 @@
                 const a = document.createElement('a');
                 a.href = url;
                 a.download = `ProxyQG_TierList_${new Date().toISOString().slice(0, 10)}.png`;
+                document.body.appendChild(a);
                 a.click();
+                a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1500);
                 showToast(T().toastPngOk);
             } catch (e) {
@@ -1221,9 +1565,37 @@
             }
         }
 
+        async function copyAsPNG() {
+            if (!canCopyPngToClipboard()) {
+                showToast(T().toastPngCopyErr);
+                return;
+            }
+            const btn = document.getElementById('ztlm-btn-copy-png');
+            if (btn) btn.disabled = true;
+            try {
+                const { empty, blob } = await buildPngBlob();
+                if (empty) {
+                    showToast(T().toastEmptyExport);
+                    return;
+                }
+                if (!blob) {
+                    showToast(T().toastPngErr);
+                    return;
+                }
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                showToast(T().toastPngCopied);
+            } catch (e) {
+                showToast(T().toastPngCopyErr);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
         function openMaker() {
             state = loadSavedState();
             undoStack = [];
+            redoStack = [];
+            colorUndoTierId = null;
             lastPlacedAgent = null;
             selectedAgent = null;
             renderShell(false);
@@ -1260,6 +1632,8 @@
 
         function closeMaker(fromPop = false) {
             if (!rootEl || !rootEl.classList.contains('visible')) return;
+            stopDragAutoScroll();
+            closeImportModal();
             resetArmedButtons();
             selectedAgent = null;
             renderQuickBar();
@@ -1270,13 +1644,21 @@
         }
 
         function handleStudioKey(e) {
-            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+            if (isImportOpen()) return;
+            const mod = e.ctrlKey || e.metaKey;
+            if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 undoLastAction();
                 return;
             }
-            if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                redoLastAction();
+                return;
+            }
+            if (e.key === '/' && !mod && !e.altKey) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 document.getElementById('ztlm-pool-search')?.focus();
@@ -1328,7 +1710,9 @@
             isOpen: () => !!(rootEl && rootEl.classList.contains('visible')),
             handleKey: handleStudioKey,
             handleEscape: () => {
-                if (selectedAgent) {
+                if (isImportOpen()) {
+                    closeImportModal();
+                } else if (selectedAgent) {
                     selectedAgent = null;
                     renderDynamic();
                 } else {
