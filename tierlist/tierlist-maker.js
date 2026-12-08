@@ -103,6 +103,8 @@
         let shellLang = null;
         let undoStack = [];
         let lastPlacedAgent = null;
+        let enterTimer = null;
+        let resizeTicking = false;
 
         function B() {
             return window.ZZZTierListBridge;
@@ -371,7 +373,7 @@
                                             <span>${t.allRoles}</span>
                                         </button>
                                         ${roles.map(r => `
-                                            <button type="button" class="ztlm-prole-btn ${poolRole === r.id ? 'active' : ''}" data-mrole="${r.id}">
+                                            <button type="button" class="ztlm-prole-btn is-role ${poolRole === r.id ? 'active' : ''}" data-mrole="${r.id}" style="--role-col:${r.color};">
                                                 <img src="${r.icon}" alt="">
                                                 <span>${lang === 'en' ? r.en : r.fr}</span>
                                             </button>`).join('')}
@@ -507,6 +509,13 @@
             });
 
             document.getElementById('ztlm-pool-grid')?.addEventListener('scroll', updatePoolFade, { passive: true });
+
+            document.getElementById('ztlm-body-scroll')?.addEventListener('click', (e) => {
+                if (!selectedAgent) return;
+                if (e.target.closest('.ztlm-card, .ztlm-row, .ztlm-quickbar, input, button')) return;
+                selectedAgent = null;
+                renderDynamic();
+            });
         }
 
         function cardHTML(entry, lang) {
@@ -543,7 +552,7 @@
             const entriesMap = new Map((B()?.getEntries?.() || []).map(e => [e.name, e]));
 
             slot.innerHTML = state.tiers.map((tr, idx) => `
-                <div class="ztlm-row ${selectedAgent ? 'is-tap-target' : ''}" data-mtier="${esc(tr.id)}" style="--tier-col:${tr.color};">
+                <div class="ztlm-row ${selectedAgent ? 'is-tap-target' : ''}" data-mtier="${esc(tr.id)}" style="--tier-col:${tr.color};--row-i:${idx};">
                     <div class="ztlm-row-head">
                         <div class="ztlm-row-title-wrap">
                             <input type="text" id="ztlm-lbl-${esc(tr.id)}" name="tier_label_${esc(tr.id)}" autocomplete="off" class="ztlm-tier-label-input" data-mtier-lbl="${esc(tr.id)}" maxlength="14" value="${esc(tr.label)}" aria-label="${esc(t.tierNameLbl)}">
@@ -829,6 +838,9 @@
             const t = T();
             const disp = B()?.displayName?.(selectedAgent, lang) || selectedAgent;
             const loc = getAgentLocation(selectedAgent);
+            const curTier = loc.tierId !== '__pool__' ? state.tiers.find(x => x.id === loc.tierId) : null;
+            const atStart = !curTier || loc.index <= 0;
+            const atEnd = !curTier || loc.index >= curTier.items.length - 1;
 
             bar.innerHTML = `
                 <div class="ztlm-qb-who">
@@ -836,13 +848,16 @@
                     <span>${esc(disp)}</span>
                 </div>
                 <div class="ztlm-qb-tiers">
-                    ${state.tiers.map(tr => `
-                        <button type="button" class="ztlm-qb-tbtn" data-qb-tier="${esc(tr.id)}" style="--tier-col:${tr.color};">
+                    ${state.tiers.map(tr => {
+                        const isCur = loc.tierId === tr.id;
+                        return `
+                        <button type="button" class="ztlm-qb-tbtn ${isCur ? 'is-current' : ''}" data-qb-tier="${esc(tr.id)}" style="--tier-col:${tr.color};" ${isCur ? 'disabled aria-current="true"' : ''}>
                             ${esc(tr.label)}
-                        </button>`).join('')}
+                        </button>`;
+                    }).join('')}
                     ${loc.tierId !== '__pool__' ? `
-                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="-1" title="←">←</button>
-                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="1" title="→">→</button>
+                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="-1" title="←" ${atStart ? 'disabled' : ''}>←</button>
+                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="1" title="→" ${atEnd ? 'disabled' : ''}>→</button>
                         <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-tier="__pool__">${t.sendPool}</button>
                     ` : ''}
                 </div>
@@ -929,6 +944,22 @@
             ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
             ctx.lineTo(x + w, y + h - rad);
             ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            ctx.lineTo(x + rad, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+            ctx.lineTo(x, y + rad);
+            ctx.quadraticCurveTo(x, y, x + rad, y);
+            ctx.closePath();
+        }
+
+        function beveledCardPath(ctx, x, y, w, h, r, cut) {
+            const rad = Math.min(r, w / 2, h / 2);
+            const bev = Math.min(cut, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.lineTo(x + w - rad, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+            ctx.lineTo(x + w, y + h - bev);
+            ctx.lineTo(x + w - bev, y + h);
             ctx.lineTo(x + rad, y + h);
             ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
             ctx.lineTo(x, y + rad);
@@ -1124,7 +1155,7 @@
                         const img = imgMap.get(name);
 
                         ctx.save();
-                        roundedRectPath(ctx, cx, cy, CARD_W, CARD_H, 11);
+                        beveledCardPath(ctx, cx, cy, CARD_W, CARD_H, 11, 13);
                         ctx.fillStyle = '#181924';
                         ctx.fill();
                         ctx.clip();
@@ -1147,12 +1178,12 @@
                         const disp = (B()?.displayName?.(name, lang) || name).toUpperCase();
                         ctx.fillStyle = '#ffffff';
                         ctx.font = 'italic 900 10.5px Montserrat, sans-serif';
-                        ctx.fillText(fitText(ctx, disp, CARD_W - 12), cx + 6, cy + CARD_H - 7);
+                        ctx.fillText(fitText(ctx, disp, CARD_W - 18), cx + 6, cy + CARD_H - 7);
                         ctx.restore();
 
                         const agEntry = entriesMap.get(name);
                         const elCol = (agEntry && elemMeta[agEntry.element]?.color) || '#343648';
-                        roundedRectPath(ctx, cx, cy, CARD_W, CARD_H, 11);
+                        beveledCardPath(ctx, cx, cy, CARD_W, CARD_H, 11, 13);
                         ctx.lineWidth = 1.8;
                         ctx.strokeStyle = elCol + 'b3';
                         ctx.stroke();
@@ -1196,6 +1227,9 @@
             lastPlacedAgent = null;
             selectedAgent = null;
             renderShell(false);
+            rootEl.classList.add('is-entering');
+            clearTimeout(enterTimer);
+            enterTimer = setTimeout(() => rootEl?.classList.remove('is-entering'), 460);
             renderDynamic();
             if (!window.history.state?.tierListMaker) {
                 try { window.history.pushState({ tierListOpen: true, tierListMaker: true }, '', window.location.href); } catch (e) {}
@@ -1278,6 +1312,15 @@
                 moveAgent(ag, '__pool__');
             }
         }
+
+        window.addEventListener('resize', () => {
+            if (!rootEl || !rootEl.classList.contains('visible') || resizeTicking) return;
+            resizeTicking = true;
+            requestAnimationFrame(() => {
+                updatePoolFade();
+                resizeTicking = false;
+            });
+        }, { passive: true });
 
         window.ZZZTierListMaker = {
             open: openMaker,
