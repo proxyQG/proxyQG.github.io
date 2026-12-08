@@ -260,19 +260,21 @@
     }
     .ztlm-top-actions {
         width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .ztlm-top-actions:not(:has(#ztlm-btn-copy-png)) #ztlm-btn-png {
+        grid-column: span 2;
     }
     .ztlm-btn {
-        flex: 1 1 auto;
-        padding: 0 8px;
+        width: 100%;
+        padding: 0 6px;
         font-size: 9.5px;
         height: 32px;
     }
     .ztlm-btn.is-icon {
-        flex: 0 0 34px;
-        width: 34px;
+        width: 100%;
         padding: 0;
     }
     .ztlm-btn .ztlm-lbl-desk {
