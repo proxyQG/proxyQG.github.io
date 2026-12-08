@@ -637,7 +637,7 @@
 }
 
 .ztl-tc-bar-wrap {
-    padding: 3px 5px;
+    padding: 3px 3px;
     background: #07070b;
     border: 1px solid #20222e;
     border-radius: 10px;
@@ -647,16 +647,17 @@
 .ztl-tc-bar {
     display: flex;
     align-items: stretch;
-    gap: 5px;
     height: 9px;
     width: 100%;
 }
 
 .ztl-spec-seg {
     position: relative;
+    flex: 0 0 0;
     height: 100%;
     border: none;
     padding: 0;
+    margin: 0 2.5px;
     border-radius: 3px;
     transform: skewX(-20deg);
     background: linear-gradient(180deg, color-mix(in srgb, var(--tier-color) 92%, #fff) 0%, var(--tier-color) 100%);
@@ -664,12 +665,20 @@
     cursor: pointer;
     opacity: 0.88;
     min-width: 12px;
-    transition: opacity 0.16s ease, filter 0.16s ease, transform 0.16s ease;
+    transition: flex-grow 0.36s cubic-bezier(0.22, 1, 0.36, 1), min-width 0.24s ease, margin 0.24s ease, opacity 0.2s ease, filter 0.16s ease, transform 0.16s ease;
+}
+
+.ztl-spec-seg.is-zero {
+    flex-grow: 0 !important;
+    min-width: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
 }
 
 @media (hover: hover) {
-    .ztl-spec-seg:hover,
-    .ztl-spec-seg.is-linked-hover {
+    .ztl-spec-seg:hover:not(.is-zero),
+    .ztl-spec-seg.is-linked-hover:not(.is-zero) {
         opacity: 1;
         filter: brightness(1.22);
         transform: skewX(-20deg) scaleY(1.3);
@@ -1263,8 +1272,18 @@
         grid-template-columns: 156px repeat(4, minmax(0, 1fr));
         gap: 0;
         padding: 6px 0;
-        background: rgba(6, 6, 9, 0.92);
+        background: rgba(6, 6, 9, 0.94);
         backdrop-filter: blur(10px);
+    }
+    .ztl-matrix-head::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -16px;
+        height: 16px;
+        background: linear-gradient(to bottom, rgba(6, 6, 9, 0.85), transparent);
+        pointer-events: none;
     }
     .ztl-matrix-head.is-single-col {
         grid-template-columns: 156px 1fr;
@@ -1632,6 +1651,10 @@
     transform: translateX(0);
 }
 
+.ztl-dossier-panel.is-swiping {
+    transition: none !important;
+}
+
 .ztl-dos-hero {
     position: relative;
     height: clamp(245px, 34vh, 340px);
@@ -1640,8 +1663,44 @@
         #0b0c12;
     overflow: hidden;
     flex-shrink: 0;
+    touch-action: pan-y;
 }
 
+.ztl-dos-handle {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.28);
+    z-index: 7;
+    pointer-events: none;
+}
+
+@media (max-width: 639px) {
+    .ztl-dos-handle {
+        display: block;
+    }
+}
+
+.ztl-dossier-panel.dir-next .ztl-dos-splash {
+    animation-name: ztlDosSplashNext;
+}
+
+.ztl-dossier-panel.dir-prev .ztl-dos-splash {
+    animation-name: ztlDosSplashPrev;
+}
+
+.ztl-dossier-panel.dir-next .ztl-dos-body {
+    animation-name: ztlDosBodyNext;
+}
+
+.ztl-dossier-panel.dir-prev .ztl-dos-body {
+    animation-name: ztlDosBodyPrev;
+}
 .ztl-dos-watermark {
     position: absolute;
     left: 50%;
@@ -2350,13 +2409,34 @@
     to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@keyframes ztlDosSplashNext {
+    from { opacity: 0; transform: translateX(28px) scale(0.97); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes ztlDosSplashPrev {
+    from { opacity: 0; transform: translateX(-28px) scale(0.97); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
 @keyframes ztlDosBodyIn {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes ztlDosBodyNext {
+    from { opacity: 0; transform: translateX(14px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ztlDosBodyPrev {
+    from { opacity: 0; transform: translateX(-14px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     #zzz-tierlist-modal,
+    .ztl-spec-seg,
     .ztl-tier-band,
     .ztl-matrix-row,
     .ztl-card,
