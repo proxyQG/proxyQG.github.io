@@ -187,6 +187,15 @@
 .ztlm-btn.is-icon {
     width: 34px;
     padding: 0;
+    flex-shrink: 0;
+}
+
+.ztlm-top-sep {
+    width: 1px;
+    height: 20px;
+    background: #272938;
+    margin: 0 1px;
+    flex-shrink: 0;
 }
 
 .ztlm-btn:disabled {
@@ -238,6 +247,9 @@
     .ztlm-lbl-mob {
         display: inline;
     }
+    .ztlm-top-sep {
+        display: none;
+    }
     .ztlm-back-btn span {
         display: none;
     }
@@ -248,17 +260,19 @@
     }
     .ztlm-top-actions {
         width: 100%;
-        display: grid;
-        grid-template-columns: 36px repeat(4, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         gap: 5px;
     }
     .ztlm-btn {
-        padding: 0 6px;
+        flex: 1 1 auto;
+        padding: 0 8px;
         font-size: 9.5px;
         height: 32px;
     }
     .ztlm-btn.is-icon {
-        width: 100%;
+        flex: 0 0 34px;
+        width: 34px;
         padding: 0;
     }
     .ztlm-btn .ztlm-lbl-desk {
@@ -607,6 +621,7 @@
     padding: 2px;
     background: linear-gradient(155deg, color-mix(in srgb, var(--el-col, #3f4150) 58%, #2c2e3c) 0%, #1c1d27 75%);
     overflow: hidden;
+    pointer-events: none;
     transition: background 0.16s ease;
 }
 
@@ -619,6 +634,7 @@
     border-radius: 9px 9px 2px 8px;
     background: #0d0e15;
     overflow: hidden;
+    pointer-events: none;
 }
 
 .ztlm-card:active {
@@ -1167,6 +1183,101 @@
     transform: translate(-50%, 0);
 }
 
+/* Modale Import JSON */
+.ztlm-import-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 330;
+    background: rgba(0, 0, 0, 0.76);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.ztlm-import-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.ztlm-import-box {
+    width: min(560px, 100%);
+    background: linear-gradient(160deg, #151724 0%, #0a0b10 100%);
+    border: 1.5px solid #323548;
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+    transform: translateY(10px) scale(0.97);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ztlm-import-backdrop.active .ztlm-import-box {
+    transform: none;
+}
+
+.ztlm-import-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.ztlm-import-title {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.ztlm-import-desc {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #a1a1aa;
+}
+
+.ztlm-import-area {
+    width: 100%;
+    min-height: 170px;
+    max-height: 45dvh;
+    resize: vertical;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1.5px solid #2b2d3d;
+    background: #07080d;
+    color: #e4e4e7;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.ztlm-import-area:focus {
+    border-color: #d7f70c;
+    box-shadow: 0 0 0 3px rgba(215, 247, 12, 0.12);
+}
+
+.ztlm-import-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
 @keyframes ztlmRowIn {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -1188,6 +1299,8 @@
     .ztlm-pool-progress-fill,
     .ztlm-quickbar,
     .ztlm-toast,
+    .ztlm-import-backdrop,
+    .ztlm-import-box,
     .ztlm-btn,
     .ztlm-qb-tbtn {
         animation: none !important;
