@@ -486,7 +486,7 @@
                 });
             });
 
-            dossierEl.addEventListener('mousedown', (ev) => {
+            dossierEl.addEventListener('click', (ev) => {
                 if (ev.target === dossierEl) closeDossier();
             });
 
@@ -521,8 +521,12 @@
             document.getElementById('ztl-lbl-matrix').textContent = t.viewMatrix;
             const createLbl = document.getElementById('ztl-lbl-create');
             if (createLbl) createLbl.textContent = t.createBtn;
-            document.getElementById('ztl-open-maker-btn')?.setAttribute('title', t.createBtn);
-            document.getElementById('ztl-open-maker-btn')?.setAttribute('aria-label', t.createBtn);
+            const makerBtn = document.getElementById('ztl-open-maker-btn');
+            if (makerBtn) {
+                makerBtn.setAttribute('title', t.createBtn);
+                makerBtn.setAttribute('aria-label', t.createBtn);
+                makerBtn.disabled = !dataLoaded || ENTRIES.length === 0;
+            }
             document.getElementById('ztl-scrolltop-btn')?.setAttribute('title', t.scrollTop);
             document.getElementById('ztl-scrolltop-btn')?.setAttribute('aria-label', t.scrollTop);
             document.getElementById('ztl-patch-k').textContent = t.patchLbl;
@@ -558,7 +562,7 @@
                 syncFilterControlsUI();
                 return;
             }
-            shellRenderedLang = lang;
+            shellRenderedLang = ENTRIES.length > 0 ? lang : null;
             const t = T();
             const presentElems = new Set(ENTRIES.map(e => e.element));
             const stdKeys = STD_ELEMS.filter(k => presentElems.has(k));
@@ -1125,6 +1129,7 @@
                 ? buildQuickBuildHTML(ag, metaDBs, lang, t)
                 : `<div class="ztl-qb-skeleton" aria-hidden="true"></div>`;
 
+            const wasActive = dossierEl.classList.contains('active');
             dossierEl.innerHTML = `
                 <div class="ztl-dossier-panel" style="--el-col:${el.color};--tier-color:${tier.color};">
                     <div class="ztl-dos-hero">
@@ -1198,7 +1203,10 @@
                 </div>
             `;
 
-            dossierEl.classList.add('active');
+            if (!wasActive) {
+                void dossierEl.offsetWidth;
+                dossierEl.classList.add('active');
+            }
 
             document.getElementById('ztl-dos-close-btn')?.addEventListener('click', closeDossier);
             document.getElementById('ztl-dos-prev')?.addEventListener('click', () => prevAg && openDossier(prevAg.name));
@@ -1282,6 +1290,7 @@
         };
 
         async function openTierListMakerLazy() {
+            if (!dataLoaded || ENTRIES.length === 0) return;
             const btn = document.getElementById('ztl-open-maker-btn');
             if (btn) btn.classList.add('is-loading');
             try {
@@ -1292,14 +1301,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=8';
+                            l.href = 'tierlist/tierlist-maker.css?v=9';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=8';
+                        s.src = 'tierlist/tierlist-maker.js?v=9';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
