@@ -1121,6 +1121,18 @@
                 </div>`;
         }
 
+        const preloadedSplashes = new Set();
+
+        function preloadSplash(ag) {
+            if (!ag || !ag.name) return;
+            const url = `assets/splash/${encodeURIComponent(ag.name)}.webp`;
+            if (preloadedSplashes.has(url)) return;
+            preloadedSplashes.add(url);
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = url;
+        }
+
         function openDossier(agentName, dir = null) {
             if (!dossierEl) return;
             const visibleList = getFilteredEntries();
@@ -1180,79 +1192,89 @@
                 : `<div class="ztl-qb-skeleton" aria-hidden="true"></div>`;
 
             const wasActive = dossierEl.classList.contains('active');
-            const dirCls = wasActive && dir === 'next' ? 'dir-next' : (wasActive && dir === 'prev' ? 'dir-prev' : '');
+            const dirCls = wasActive && dir === 'next' ? ' dir-next' : (wasActive && dir === 'prev' ? ' dir-prev' : '');
 
-            dossierEl.innerHTML = `
-                <div class="ztl-dossier-panel ${dirCls}" style="--el-col:${el.color};--tier-color:${tier.color};">
-                    <div class="ztl-dos-hero" id="ztl-dos-hero">
-                        <div class="ztl-dos-handle" aria-hidden="true"></div>
-                        <div class="ztl-dos-watermark" aria-hidden="true">${escapeHtml(name)}</div>
-                        <img class="ztl-dos-splash" src="assets/splash/${encodeURIComponent(ag.name)}.webp"
-                             alt="${escapeHtml(name)}"
-                             onerror="this.onerror=null;this.src='assets/Agents/${encodeURIComponent(ag.name)}.webp';this.classList.add('is-portrait');">
-                        <div class="ztl-dos-top-controls">
-                            ${prevAg && nextAg ? `
-                            <div class="ztl-dos-nav-group">
-                                <button type="button" class="ztl-dos-nav-btn" id="ztl-dos-prev" title="${t.prevAgent} (${escapeHtml(displayName(prevAg.name, lang))})" aria-label="${t.prevAgent}">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-                                </button>
-                                <button type="button" class="ztl-dos-nav-btn" id="ztl-dos-next" title="${t.nextAgent} (${escapeHtml(displayName(nextAg.name, lang))})" aria-label="${t.nextAgent}">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-                                </button>
-                            </div>` : '<div></div>'}
-                            <button type="button" class="ztl-dos-close" id="ztl-dos-close-btn" aria-label="Close">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            let panelEl = dossierEl.querySelector('.ztl-dossier-panel');
+            if (!panelEl) {
+                panelEl = document.createElement('div');
+                panelEl.className = 'ztl-dossier-panel';
+                dossierEl.appendChild(panelEl);
+            }
+
+            panelEl.className = `ztl-dossier-panel${dirCls}`;
+            panelEl.style.transform = '';
+            panelEl.style.setProperty('--el-col', el.color);
+            panelEl.style.setProperty('--tier-color', tier.color);
+
+            panelEl.innerHTML = `
+                <div class="ztl-dos-hero" id="ztl-dos-hero">
+                    <div class="ztl-dos-handle" aria-hidden="true"></div>
+                    <div class="ztl-dos-watermark" aria-hidden="true">${escapeHtml(name)}</div>
+                    <img class="ztl-dos-splash" src="assets/splash/${encodeURIComponent(ag.name)}.webp"
+                         alt="${escapeHtml(name)}"
+                         onerror="this.onerror=null;this.src='assets/Agents/${encodeURIComponent(ag.name)}.webp';this.classList.add('is-portrait');">
+                    <div class="ztl-dos-top-controls">
+                        ${prevAg && nextAg ? `
+                        <div class="ztl-dos-nav-group">
+                            <button type="button" class="ztl-dos-nav-btn" id="ztl-dos-prev" title="${t.prevAgent} (${escapeHtml(displayName(prevAg.name, lang))})" aria-label="${t.prevAgent}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
                             </button>
-                        </div>
-                        <div class="ztl-dos-hero-title">
-                            <div class="ztl-dos-name-wrap">
-                                <span class="ztl-dos-rank-badge r-${ag.rank}">${ag.rank}</span>
-                                <h3 class="ztl-dos-name">${escapeHtml(name)}</h3>
-                            </div>
-                            <span class="ztl-dos-tier-pill">${tier.code}</span>
-                        </div>
-                    </div>
-
-                    <div class="ztl-dos-body custom-scrollbar">
-                        <div class="ztl-dos-scale" aria-label="${t.tierLabel}">${scaleHTML}</div>
-
-                        ${noteBlockHTML}
-
-                        <div class="ztl-dos-spec-strip">
-                            <div class="ztl-dos-spec-item">
-                                <span class="ztl-dos-chip-lbl">${t.element}</span>
-                                <div class="ztl-dos-chip-val">
-                                    <img src="assets/Icone/${el.icon}" alt="">
-                                    <span>${escapeHtml(el[lang] || ag.element)}</span>
-                                </div>
-                            </div>
-                            <div class="ztl-dos-spec-item">
-                                <span class="ztl-dos-chip-lbl">${t.role}</span>
-                                <div class="ztl-dos-chip-val">
-                                    <img src="${roleDef.icon}" alt="">
-                                    <span>${escapeHtml(roleLbl)}</span>
-                                </div>
-                            </div>
-                            <div class="ztl-dos-spec-item is-full">
-                                <span class="ztl-dos-chip-lbl">${t.faction}</span>
-                                <div class="ztl-dos-chip-val">
-                                    <img src="assets/Faction/${encodeURIComponent(ag.faction)}.webp" alt="" onerror="this.style.display='none'">
-                                    <span>${escapeHtml(facLbl)}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="ztl-dos-quickbuild">${quickBuildInitial}</div>
-
-                        ${tagsHTML}
-                    </div>
-
-                    <div class="ztl-dos-footer">
-                        <button type="button" class="ztl-dos-guide-btn" id="ztl-open-full-guide">
-                            <span>${t.openGuide}</span>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                            <button type="button" class="ztl-dos-nav-btn" id="ztl-dos-next" title="${t.nextAgent} (${escapeHtml(displayName(nextAg.name, lang))})" aria-label="${t.nextAgent}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                            </button>
+                        </div>` : '<div></div>'}
+                        <button type="button" class="ztl-dos-close" id="ztl-dos-close-btn" aria-label="Close">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
                         </button>
                     </div>
+                    <div class="ztl-dos-hero-title">
+                        <div class="ztl-dos-name-wrap">
+                            <span class="ztl-dos-rank-badge r-${ag.rank}">${ag.rank}</span>
+                            <h3 class="ztl-dos-name">${escapeHtml(name)}</h3>
+                        </div>
+                        <span class="ztl-dos-tier-pill">${tier.code}</span>
+                    </div>
+                </div>
+
+                <div class="ztl-dos-body custom-scrollbar">
+                    <div class="ztl-dos-scale" aria-label="${t.tierLabel}">${scaleHTML}</div>
+
+                    ${noteBlockHTML}
+
+                    <div class="ztl-dos-spec-strip">
+                        <div class="ztl-dos-spec-item">
+                            <span class="ztl-dos-chip-lbl">${t.element}</span>
+                            <div class="ztl-dos-chip-val">
+                                <img src="assets/Icone/${el.icon}" alt="">
+                                <span>${escapeHtml(el[lang] || ag.element)}</span>
+                            </div>
+                        </div>
+                        <div class="ztl-dos-spec-item">
+                            <span class="ztl-dos-chip-lbl">${t.role}</span>
+                            <div class="ztl-dos-chip-val">
+                                <img src="${roleDef.icon}" alt="">
+                                <span>${escapeHtml(roleLbl)}</span>
+                            </div>
+                        </div>
+                        <div class="ztl-dos-spec-item is-full">
+                            <span class="ztl-dos-chip-lbl">${t.faction}</span>
+                            <div class="ztl-dos-chip-val">
+                                <img src="assets/Faction/${encodeURIComponent(ag.faction)}.webp" alt="" onerror="this.style.display='none'">
+                                <span>${escapeHtml(facLbl)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ztl-dos-quickbuild">${quickBuildInitial}</div>
+
+                    ${tagsHTML}
+                </div>
+
+                <div class="ztl-dos-footer">
+                    <button type="button" class="ztl-dos-guide-btn" id="ztl-open-full-guide">
+                        <span>${t.openGuide}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                    </button>
                 </div>
             `;
 
@@ -1261,14 +1283,24 @@
                 dossierEl.classList.add('active');
             }
 
+            // Préchargement silencieux des 2 splash arts voisins après priorité à l'agent affiché
+            if (prevAg || nextAg) {
+                setTimeout(() => {
+                    if (myToken !== dossierToken) return;
+                    preloadSplash(nextAg);
+                    preloadSplash(prevAg);
+                }, 120);
+            }
+
             document.getElementById('ztl-dos-close-btn')?.addEventListener('click', closeDossier);
             document.getElementById('ztl-dos-prev')?.addEventListener('click', () => prevAg && openDossier(prevAg.name, 'prev'));
             document.getElementById('ztl-dos-next')?.addEventListener('click', () => nextAg && openDossier(nextAg.name, 'next'));
             document.getElementById('ztl-open-full-guide')?.addEventListener('click', () => openGuideFromTierList(ag.name));
 
-            // Gestes tactiles sur le bandeau du Dossier (swipe gauche/droite = agent suivant/précédent, swipe bas = fermer sur mobile)
+            // Gestes tactiles avec suivi direct sous le doigt (horizontal = feuilletage, vertical bas = fermeture mobile)
             const heroEl = document.getElementById('ztl-dos-hero');
-            const panelEl = dossierEl.querySelector('.ztl-dossier-panel');
+            const splashEl = heroEl?.querySelector('.ztl-dos-splash');
+            const wmEl = heroEl?.querySelector('.ztl-dos-watermark');
             if (heroEl && panelEl) {
                 let sx = 0, sy = 0, lastDx = 0, lastDy = 0, lock = null;
                 heroEl.addEventListener('touchstart', (ev) => {
@@ -1284,15 +1316,27 @@
                     const dy = ev.touches[0].clientY - sy;
                     lastDx = dx; lastDy = dy;
                     if (!lock && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-                        if (Math.abs(dx) > Math.abs(dy) * 1.15) lock = 'h';
+                        if (prevAg && nextAg && Math.abs(dx) > Math.abs(dy) * 1.15) lock = 'h';
                         else if (window.innerWidth <= 639 && dy > 10) lock = 'v';
                     }
                     if (lock === 'v' && dy > 0) {
                         ev.preventDefault();
                         panelEl.classList.add('is-swiping');
-                        panelEl.style.transform = `translateY(${dy}px)`;
+                        panelEl.style.transform = `translate3d(0, ${dy}px, 0)`;
                     } else if (lock === 'h') {
                         ev.preventDefault();
+                        const damp = dx * 0.42;
+                        const op = Math.max(0.35, 1 - Math.abs(dx) / 260);
+                        if (splashEl) {
+                            splashEl.style.animation = 'none';
+                            splashEl.style.transition = 'none';
+                            splashEl.style.transform = `translate3d(${damp}px, 0, 0)`;
+                            splashEl.style.opacity = String(op);
+                        }
+                        if (wmEl) {
+                            wmEl.style.transition = 'none';
+                            wmEl.style.transform = `translate3d(calc(-50% + ${damp * 0.55}px), -50%, 0) skewX(-10deg)`;
+                        }
                     }
                 }, { passive: false });
 
@@ -1302,8 +1346,21 @@
                         panelEl.style.transform = '';
                         if (lastDy > 82) closeDossier();
                     } else if (lock === 'h') {
-                        if (lastDx < -48 && nextAg) openDossier(nextAg.name, 'next');
-                        else if (lastDx > 48 && prevAg) openDossier(prevAg.name, 'prev');
+                        if (lastDx < -48 && nextAg) {
+                            openDossier(nextAg.name, 'next');
+                        } else if (lastDx > 48 && prevAg) {
+                            openDossier(prevAg.name, 'prev');
+                        } else {
+                            if (splashEl) {
+                                splashEl.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+                                splashEl.style.transform = 'translate3d(0, 0, 0)';
+                                splashEl.style.opacity = '1';
+                            }
+                            if (wmEl) {
+                                wmEl.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+                                wmEl.style.transform = '';
+                            }
+                        }
                     }
                     sx = 0; sy = 0; lock = null;
                 };
@@ -1406,7 +1463,7 @@
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=11';
+                        s.src = 'tierlist/tierlist-maker.js?v=12';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
