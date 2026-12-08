@@ -1617,38 +1617,63 @@
     position: fixed;
     inset: 0;
     z-index: 280;
-    background: rgba(0, 0, 0, 0.74);
-    backdrop-filter: blur(5px);
     display: flex;
     justify-content: flex-end;
     align-items: stretch;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear 0.3s;
+}
+
+.ztl-dossier-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: rgba(4, 5, 9, 0.8);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.22s ease;
 }
 
+@media (min-width: 640px) {
+    .ztl-dossier-backdrop::before {
+        background: rgba(0, 0, 0, 0.74);
+        backdrop-filter: blur(5px);
+    }
+}
+
 .ztl-dossier-backdrop.active {
-    opacity: 1;
+    visibility: visible;
     pointer-events: auto;
+    transition: visibility 0s;
+}
+
+.ztl-dossier-backdrop.active::before {
+    opacity: 1;
 }
 
 .ztl-dossier-panel {
     position: relative;
+    z-index: 1;
+    isolation: isolate;
     width: 100%;
     max-width: 455px;
     height: 100%;
-    background: linear-gradient(165deg, #151622 0%, #09090e 100%);
+    background-color: #0b0c12;
+    background-image: linear-gradient(165deg, #151622 0%, #09090e 100%);
     border-left: 2px solid color-mix(in srgb, var(--el-col, #d7f70c) 55%, #2b2d3b);
     box-shadow: -20px 0 60px rgba(0, 0, 0, 0.92);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transform: translateX(100%);
+    backface-visibility: hidden;
+    transform: translate3d(100%, 0, 0);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ztl-dossier-backdrop.active .ztl-dossier-panel {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
 }
 
 .ztl-dossier-panel.is-swiping {
@@ -1800,10 +1825,10 @@
         border-left: none;
         border-top: 2px solid color-mix(in srgb, var(--el-col, #d7f70c) 65%, #2b2d3b);
         border-radius: 22px 22px 0 0;
-        transform: translateY(100%);
+        transform: translate3d(0, 100%, 0);
     }
     .ztl-dossier-backdrop.active .ztl-dossier-panel {
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
     }
     .ztl-dos-hero {
         height: 210px;
@@ -2441,6 +2466,8 @@
     .ztl-matrix-row,
     .ztl-card,
     .ztl-view-slider,
+    .ztl-dossier-backdrop,
+    .ztl-dossier-backdrop::before,
     .ztl-dossier-panel,
     .ztl-dos-splash,
     .ztl-dos-body,
