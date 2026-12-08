@@ -1301,7 +1301,7 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=9';
+                            l.href = 'tierlist/tierlist-maker.css?v=10';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
