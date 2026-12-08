@@ -1508,12 +1508,35 @@
                 ctx.stroke();
                 ctx.clip();
 
-                // Fond monolithe gauche
+                const safeTierLbl = ((tr.label || '').trim() || `T${activeTiers.indexOf(tr) + 1}`).toUpperCase();
+
+                // Fond monolithe gauche (dégradé + hachures ZZZ + grand filigrane discret)
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(PAD, y, MONO_W, rowH);
+                ctx.clip();
+
                 const mGrad = ctx.createLinearGradient(PAD, y, PAD + MONO_W, y + rowH);
                 mGrad.addColorStop(0, tr.color + '38');
                 mGrad.addColorStop(1, '#0a0b10');
                 ctx.fillStyle = mGrad;
                 ctx.fillRect(PAD, y, MONO_W, rowH);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.028)';
+                ctx.lineWidth = 3;
+                for (let sx = PAD - rowH; sx < PAD + MONO_W + rowH; sx += 14) {
+                    ctx.beginPath();
+                    ctx.moveTo(sx, y + rowH);
+                    ctx.lineTo(sx + rowH * 0.72, y);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = tr.color + '16';
+                ctx.font = 'italic 900 66px Montserrat, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(safeTierLbl, PAD + MONO_W + 6, y + rowH + 14);
+                ctx.restore();
 
                 // Barre néon gauche
                 ctx.fillStyle = tr.color;
@@ -1523,13 +1546,23 @@
                 ctx.fillStyle = tr.color + '44';
                 ctx.fillRect(PAD + MONO_W, y, 1, rowH);
 
-                // Libellé du palier
+                // Libellé du palier avec taille de police auto-adaptative (32px -> 18px)
+                let lblSize = 32;
+                ctx.font = `italic 900 ${lblSize}px Montserrat, sans-serif`;
+                while (lblSize > 18 && ctx.measureText(safeTierLbl).width > MONO_W - 26) {
+                    lblSize -= 2;
+                    ctx.font = `italic 900 ${lblSize}px Montserrat, sans-serif`;
+                }
+                ctx.save();
                 ctx.fillStyle = tr.color;
-                ctx.font = 'italic 900 32px Montserrat, sans-serif';
+                ctx.shadowColor = tr.color + '66';
+                ctx.shadowBlur = 14;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                const safeTierLbl = ((tr.label || '').trim() || `T${activeTiers.indexOf(tr) + 1}`).toUpperCase();
                 ctx.fillText(fitText(ctx, safeTierLbl, MONO_W - 24), PAD + MONO_W / 2, y + rowH / 2 - 10);
+                ctx.restore();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
 
                 const badgeTxt = `${tr.items.length} ${tr.items.length <= 1 ? 'AGENT' : 'AGENTS'}`;
                 ctx.font = '900 10.5px Montserrat, monospace';
