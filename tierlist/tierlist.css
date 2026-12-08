@@ -1,5 +1,11 @@
 /* tierlist/tierlist.css — Tier List ProxyQG v5 (100% isolé sous #zzz-tierlist-modal / .ztl-*) */
 
+@property --el-col {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #d7f70c;
+}
+
 #zzz-tierlist-modal,
 #zzz-tierlist-modal * {
     box-sizing: border-box;
@@ -1669,7 +1675,7 @@
     overflow: hidden;
     backface-visibility: hidden;
     transform: translate3d(100%, 0, 0);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.34s ease, --el-col 0.38s ease;
 }
 
 .ztl-dossier-backdrop.active .ztl-dossier-panel {
