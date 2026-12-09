@@ -103,7 +103,38 @@ function buildVideoButton(team) {
 
 // --- BLOCS DE CONSTRUCTION PRINCIPAUX ---
 
-function buildHeader(agentName, data, c, iconName, agentMeta = null) {
+export function buildStatusBanner(status) {
+    if (!status) return '';
+    const isEn = currentLang === 'en';
+    const isBeta = status === 'beta';
+
+    const accent = isBeta ? '#f59e0b' : '#d7f70c';
+    const badge = isBeta
+        ? (isEn ? 'BETA • PRELIMINARY' : 'BÊTA • PRÉLIMINAIRE')
+        : (isEn ? 'UPCOMING AGENT' : 'AGENT À VENIR');
+    const text = isBeta
+        ? (isEn
+            ? 'Preliminary build — stats, discs, and teams may change before or after official release.'
+            : 'Build préliminaire — les stats, disques et équipes peuvent évoluer d’ici la sortie officielle.')
+        : (isEn
+            ? 'Kit pending official release — discs, stats, and teams will be added upon launch.'
+            : 'Kit en attente de sortie officielle — les disques, stats et équipes seront ajoutés dès sa disponibilité.');
+
+    return `
+    <div class="relative mb-6 md:mb-8 rounded-xl border border-zinc-800 overflow-hidden shadow-lg" style="background-color: #0d0e14;">
+        <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; background-color: ${accent}; box-shadow: 0 0 10px ${accent};"></div>
+        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, ${accent}14 0%, transparent 45%);"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-4 py-3">
+            <span class="inline-flex items-center gap-1.5 w-fit shrink-0 px-2.5 py-1 rounded-md text-[10px] font-mono font-black tracking-wider uppercase border" style="color: ${accent}; background-color: ${accent}18; border-color: ${accent}45;">
+                <span class="rounded-full animate-pulse" style="width: 6px; height: 6px; background-color: ${accent}; box-shadow: 0 0 6px ${accent};"></span>
+                ${badge}
+            </span>
+            <p class="text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed">${text}</p>
+        </div>
+    </div>`;
+}
+
+export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
     const webpIcon = iconName ? iconName.replace('.png', '.webp') : 'physique.webp';
     const role = agentMeta?.role || data.role || '';
     const elemKey = agentMeta?.element || data.element || '';
@@ -868,10 +899,13 @@ export function generateGuideFromData(agentName, data, mindscapesDB, agentMeta =
         ? buildMindscapes(mindscapesDB[agentName], c)
         : `<div id="guide-mindscapes-slot" data-color="${escapeHTML(c)}"></div>`;
     const placeSkillsLeft = (data.discs || []).length <= 2;
+    const hasPlaceholder = (data.engines || []).some(e => String(e.img || '').toLowerCase().includes('nothing'));
+    const statusBannerHTML = buildStatusBanner(agentMeta?.status || (hasPlaceholder ? 'upcoming' : null));
 
     return `
     <div class="max-w-[1400px] w-full mx-auto pb-20 pt-4 text-zinc-100">
         ${buildHeader(agentName, data, c, iconName, agentMeta)}
+        ${statusBannerHTML}
         ${buildStats(data, c, txt)}
 
 <div class="grid grid-cols-1 xl:grid-cols-2 gap-10 mb-14">
