@@ -113,7 +113,7 @@ export async function getGuideHTML(agentName, agentMeta = null) {
             await ensureAgentDatabase();
         } catch (error) {
             console.error("Erreur lors du chargement des guides :", error);
-            if (!cachedDatabase) return generateGenericGuide(agentName);
+            if (!cachedDatabase) return generateGenericGuide(agentName, agentMeta);
         }
     }
     if (!cachedMindscapes) {
@@ -126,7 +126,7 @@ export async function getGuideHTML(agentName, agentMeta = null) {
     if (cachedDatabase && cachedDatabase[agentName]) {
         return generateGuideFromData(agentName, cachedDatabase[agentName], cachedMindscapes, agentMeta, cachedGameplay);
     } else {
-        return generateGenericGuide(agentName);
+        return generateGenericGuide(agentName, agentMeta);
     }
 }
 
