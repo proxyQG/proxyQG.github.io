@@ -1191,7 +1191,7 @@ function buildInitialGrid() {
                 </div>
             </div>`;
         }
-        finalHTML += createCardHTML(agent, Boolean(agent.isNew) || index < 3, index);
+        finalHTML += createCardHTML(agent, Boolean(agent.isNew), index);
     });
     
     DOM.grid.innerHTML = finalHTML;
