@@ -588,7 +588,7 @@ main { transition: opacity 0.3s ease; }
     right: 0;
     bottom: -1px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(215, 247, 12, 0.48) 32%, rgba(56, 189, 248, 0.4) 72%, transparent);
+    background: linear-gradient(90deg, transparent 5%, rgba(215, 247, 12, 0.22) 25%, rgba(215, 247, 12, 0.65) 50%, rgba(215, 247, 12, 0.22) 75%, transparent 95%);
     pointer-events: none;
 }
 
