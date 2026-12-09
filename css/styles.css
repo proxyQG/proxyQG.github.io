@@ -612,19 +612,23 @@ main { transition: opacity 0.3s ease; }
     transform: scale(0.96);
 }
 
+.hdr-emblem-wrap {
+    display: inline-flex;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 10px rgba(215, 247, 12, 0.24));
+    transition: filter 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .hdr-emblem {
     position: relative;
     display: block;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     padding: 1.5px;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
     border-radius: 9px 9px 2px 9px;
-    background: linear-gradient(145deg, #d7f70c 0%, #4b5520 55%, #2a2d3d 100%);
-    box-shadow: 0 0 18px rgba(215, 247, 12, 0.22);
-    flex-shrink: 0;
+    background: linear-gradient(145deg, #d7f70c 0%, #525d22 55%, #2a2d3d 100%);
     overflow: hidden;
-    transition: box-shadow 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hdr-emblem::after {
@@ -668,7 +672,7 @@ main { transition: opacity 0.3s ease; }
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 19px;
+    font-size: 20px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     display: inline-flex;
@@ -693,9 +697,9 @@ main { transition: opacity 0.3s ease; }
     gap: 5px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 800;
-    font-size: 8px;
-    letter-spacing: 0.14em;
-    color: #71717a;
+    font-size: 8.5px;
+    letter-spacing: 0.15em;
+    color: #9a9aa8;
     text-transform: uppercase;
     white-space: nowrap;
 }
@@ -716,8 +720,8 @@ main { transition: opacity 0.3s ease; }
 }
 
 @media (hover: hover) {
-    .hdr-logo:hover .hdr-emblem {
-        box-shadow: 0 0 26px rgba(215, 247, 12, 0.48);
+    .hdr-logo:hover .hdr-emblem-wrap {
+        filter: drop-shadow(0 0 14px rgba(215, 247, 12, 0.52));
         transform: scale(1.04);
     }
     .hdr-logo:hover .hdr-emblem::after {
@@ -863,15 +867,23 @@ main { transition: opacity 0.3s ease; }
     display: none;
 }
 
+.hdr-dock-ico-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
 .hdr-signal-dot {
     position: absolute;
-    top: 2px;
-    right: 2px;
+    top: -4px;
+    right: -4px;
     width: 8px;
     height: 8px;
     border-radius: 9999px;
     background-color: #ef4444;
-    box-shadow: 0 0 8px #ef4444;
+    box-shadow: 0 0 7px #ef4444;
     border: 1.5px solid #0a0b10;
     pointer-events: none;
 }
@@ -1028,7 +1040,7 @@ body.modal-open .hdr-pt-pulse {
         height: 26px;
     }
     .hdr-wordmark {
-        font-size: 22px;
+        font-size: 23px;
     }
     .hdr-tagline {
         font-size: 8.5px;
@@ -1070,21 +1082,49 @@ body.modal-open .hdr-pt-pulse {
     /* Aligne la zone marque exactement sur la sidebar de 340px */
     .hdr-brand-zone {
         width: 340px;
-        padding: 0 20px;
+        padding: 0 22px;
         border-right: 1px solid rgba(39, 39, 42, 0.8);
     }
+    .hdr-logo {
+        gap: 12px;
+    }
+    .hdr-emblem {
+        width: 42px;
+        height: 42px;
+    }
+    .hdr-emblem-svg {
+        width: 28px;
+        height: 28px;
+    }
+    .hdr-wordmark {
+        font-size: 25px;
+    }
+    .hdr-tagline {
+        font-size: 9px;
+        letter-spacing: 0.16em;
+    }
     .hdr-main-zone {
-        padding: 0 32px;
+        padding: 0 24px;
     }
     .hdr-patch-timer {
         display: flex;
     }
 }
 
-@media (min-width: 1520px) {
-    .hdr-search-wrap {
-        max-width: 380px;
+@media (min-width: 1440px) {
+    .hdr-main-zone {
+        padding: 0 32px;
     }
+    .hdr-desktop-tools {
+        justify-content: center;
+        gap: 12px;
+    }
+    .hdr-search-wrap {
+        max-width: 440px;
+    }
+}
+
+@media (min-width: 1520px) {
     .hdr-pwa-label-full {
         display: inline;
     }
@@ -1098,6 +1138,7 @@ body.modal-open .hdr-pt-pulse {
 
 @media (prefers-reduced-motion: reduce) {
     .hdr-logo,
+    .hdr-emblem-wrap,
     .hdr-emblem,
     .hdr-emblem::after,
     .hdr-pt-pulse {
