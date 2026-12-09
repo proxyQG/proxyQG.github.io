@@ -1771,38 +1771,6 @@ function hydrateMindscapesSlot(guideContainer, agentName, token) {
     }).catch(() => {});
 }
 
-function getUpcomingBannerHTML(guideHTML, agentMeta = null) {
-    const status = agentMeta?.status || (guideHTML && guideHTML.includes('nothing.webp') ? 'upcoming' : null);
-    if (!status) return '';
-    const isEn = currentLang === 'en';
-
-    if (status === 'beta') {
-        const badge = isEn ? 'BETA • PRELIMINARY' : 'BÊTA • PRÉLIMINAIRE';
-        const text = isEn
-            ? 'Build based on early data — stats, discs, and teams are subject to change before or after official release.'
-            : 'Build basé sur des informations préliminaires — les stats, disques et équipes sont susceptibles d’évoluer avant ou après la sortie officielle.';
-        return `
-        <div class="mb-5 flex items-center gap-3 rounded-xl px-4 py-3 shadow-md" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45);">
-            <span class="shrink-0 font-display font-black italic text-[10px] tracking-wider uppercase px-2 py-0.5 skew-x-[-10deg]" style="background: #f59e0b; color: #000000;">
-                <span class="block skew-x-[10deg]">${badge}</span>
-            </span>
-            <span class="text-xs text-zinc-200 font-medium leading-snug">${text}</span>
-        </div>`;
-    }
-
-    const badge = isEn ? 'UPCOMING AGENT' : 'AGENT À VENIR';
-    const text = isEn
-        ? 'Kit not yet finalized — discs, stats, and teams will be updated upon official release.'
-        : 'Kit en attente de sortie officielle — les disques, stats et équipes seront complétés dès sa disponibilité.';
-    return `
-    <div class="mb-5 flex items-center gap-3 bg-[#d7f70c]/10 border border-[#d7f70c]/40 rounded-xl px-4 py-3 shadow-md">
-        <span class="shrink-0 bg-[#d7f70c] text-black font-display font-black italic text-[10px] tracking-wider uppercase px-2 py-0.5 skew-x-[-10deg]">
-            <span class="block skew-x-[10deg]">${badge}</span>
-        </span>
-        <span class="text-xs text-zinc-200 font-medium leading-snug">${text}</span>
-    </div>`;
-}
-
 // Préchargement à la demande au survol d'un coéquipier (zéro téléchargement inutile à l'ouverture)
 function bindTeammateHoverPreload() {
     if (window.innerWidth < 768 || window.matchMedia('(hover: none)').matches) return;
