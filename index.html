@@ -106,7 +106,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css" rel="stylesheet">
-    <link href="css/styles.css" rel="stylesheet">
+    <link href="css/styles.css?v=2" rel="stylesheet">
     <link href="css/tooltip.css" rel="stylesheet" media="print" onload="this.media='all'">
     <link href="css/disc-tooltip.css" rel="stylesheet" media="print" onload="this.media='all'">
 
@@ -157,96 +157,103 @@
         </div>
     </div>
 
-    <header class="bg-gradient-to-b from-[#0d0d10] to-[#070709] h-16 md:h-20 border-b border-zinc-800/90 shadow-[0_10px_30px_rgba(0,0,0,0.85)] z-50 shrink-0 relative flex items-center justify-between gap-3 px-3.5 md:pl-4 md:pr-8">
-        <!-- Filet lumineux H.D.D. inférieur -->
-        <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#d7f70c]/35 to-transparent pointer-events-none"></div>
-
-        <!-- Module Gauche PC : Cartouche H.D.D. alignée sur la Sidebar (308px) -->
-        <div id="patchTimerDesktop" class="hidden xl:flex items-center justify-between w-[308px] h-[46px] bg-[#121214]/95 border border-zinc-800/90 hover:border-[#d7f70c]/40 rounded-xl pl-3.5 pr-3 shadow-[inset_0_2px_8px_rgba(0,0,0,0.7)] transition-colors z-20 shrink-0 relative overflow-hidden cursor-default">
-            <!-- Lueur latérale gauche -->
-            <div class="absolute left-0 top-0 bottom-0 w-1 bg-[#d7f70c] shadow-[0_0_10px_#d7f70c]"></div>
-
-            <!-- Gauche : Compte à rebours agrandi -->
-            <div class="flex flex-col justify-center leading-none pl-1">
-                <div class="flex items-center gap-1.5 mb-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#d7f70c] shadow-[0_0_6px_#d7f70c] animate-pulse"></span>
-                    <span class="patch-timer-sub text-[8.5px] font-black uppercase tracking-[0.18em] text-zinc-400">PATCH SUIV. :</span>
-                </div>
-                <span class="patch-timer-clock text-[14px] font-mono font-black text-white tracking-wider whitespace-nowrap" style="font-variant-numeric: tabular-nums;">--J --H --M --S</span>
-            </div>
-
-            <!-- Droite : Version actuelle biseautée façon ZZZ -->
-            <div class="flex items-center pl-3 border-l border-zinc-800/90 h-7">
-                <div class="bg-[#d7f70c] px-2.5 py-1 skew-x-[-12deg] shadow-[0_0_14px_rgba(215,247,12,0.25)]">
-                    <span class="patch-timer-badge block text-black font-display font-black italic text-[11px] skew-x-[12deg] tracking-wider uppercase leading-none whitespace-nowrap">3.3 • P2</span>
-                </div>
-            </div>
+    <header class="hdr-bar z-50 shrink-0 relative">
+        <!-- Zone Gauche : Identité Marque (alignée sur la Sidebar 340px dès 1280px) -->
+        <div class="hdr-brand-zone">
+            <a href="./" onclick="window.handleLogoClick(event)" class="hdr-logo group" aria-label="ProxyQG — Accueil">
+                <span class="hdr-emblem" aria-hidden="true">
+                    <span class="hdr-emblem-inner">
+                        <svg viewBox="0 0 40 40" fill="none" class="hdr-emblem-svg">
+                            <!-- Monogramme géométrique PQ provisoire (prêt pour le logo définitif) -->
+                            <path d="M8 9h11.5c4.7 0 8 2.9 8 7.3 0 4.5-3.3 7.5-8 7.5h-5.6V31H8V9Zm5.9 9.7h5c1.7 0 2.7-0.9 2.7-2.4s-1-2.3-2.7-2.3h-5v4.7Z" fill="#ffffff"/>
+                            <path d="M23.2 21.8l8.8 9.2h-6.4l-5.6-6.2 3.2-3Z" fill="#d7f70c"/>
+                            <rect x="27.5" y="9" width="4.5" height="4.5" rx="1" fill="#d7f70c"/>
+                        </svg>
+                    </span>
+                </span>
+                <span class="hdr-brand-copy">
+                    <h1 class="hdr-wordmark">
+                        <span class="hdr-wm-proxy">PROXY</span><span class="hdr-wm-qg">QG</span>
+                    </h1>
+                    <span class="hdr-tagline">
+                        <span class="hdr-tagline-dot" aria-hidden="true"></span>
+                        <span>ZENLESS ZONE ZERO</span>
+                    </span>
+                </span>
+            </a>
         </div>
 
-        <!-- Logo ZZZ PROXYQG (Centré sur grands écrans >= 1640px, flex fluide en dessous) -->
-        <a href="./" onclick="window.handleLogoClick(event)" class="hdr-logo group flex items-center gap-2.5 md:gap-4 hover:scale-[1.03] active:scale-95 transition-transform duration-300 cursor-pointer z-10 shrink-0">
-            <div class="relative overflow-hidden bg-[#d7f70c] px-2.5 sm:px-3.5 md:px-5 py-1 md:py-1.5 skew-x-[-15deg] shadow-[0_0_20px_rgba(215,247,12,0.3)] group-hover:shadow-[0_0_28px_rgba(215,247,12,0.6)] transition-shadow duration-300">
-                <div class="absolute inset-0 w-[60%] bg-gradient-to-r from-transparent via-white/70 to-transparent -translate-x-[150%] group-hover:translate-x-[250%] transition-transform duration-700 ease-in-out"></div>
-                <span class="relative z-10 block text-black font-display font-black italic text-lg sm:text-xl md:text-3xl skew-x-[15deg] tracking-tight">ZZZ</span>
-            </div>
-            <h1 class="text-white font-display font-black italic text-lg sm:text-xl md:text-3xl uppercase chromatic-text drop-shadow-lg tracking-wider group-hover:text-zinc-100 transition-colors">PROXYQG</h1>
-        </a>
-
-        <!-- Conteneur Droit (Recherche PC + Recherche Signal + PWA + Langue) -->
-        <div class="ml-auto flex items-center gap-2.5 md:gap-3.5 shrink-0 z-20">
-            <!-- Outils Desktop (>= 768px) -->
+        <!-- Zone Principale : Recherche + Dock Navigation + Timer + Outils -->
+        <div class="hdr-main-zone">
+            <!-- Outils Desktop (>= 768px) : Recherche + Dock Signal / Tier List -->
             <div class="hdr-desktop-tools">
-                <!-- Barre de recherche globale -->
                 <div class="hdr-search-wrap relative z-50 group">
                     <div class="relative flex items-center">
                         <svg class="w-4 h-4 text-zinc-500 group-focus-within:text-[#d7f70c] transition-colors absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        <input type="text" id="searchInput" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#121214] border border-zinc-800 rounded-xl py-2.5 pl-10 pr-10 text-white text-xs font-semibold focus:outline-none focus:border-[#d7f70c] focus:bg-[#161619] focus:shadow-[0_0_15px_rgba(215,247,12,0.12)] transition-all placeholder-zinc-500">
+                        <input type="text" id="searchInput" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="hdr-search-input">
                         <div class="hidden md:flex items-center absolute right-3 pointer-events-none">
-                            <kbd id="searchShortcutHint" class="px-1.5 py-0.5 text-[10px] font-mono font-bold text-zinc-500 bg-zinc-900 border border-zinc-800 rounded">/</kbd>
+                            <kbd id="searchShortcutHint" class="hdr-search-kbd">/</kbd>
                         </div>
                         <button id="clearSearchBtn" aria-label="Effacer la recherche" class="absolute right-2.5 text-zinc-500 hover:text-[#d7f70c] transition-colors hidden p-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
                     </div>
                     <div id="searchDropdown" class="hdr-search-dropdown custom-scrollbar absolute top-full mt-2 bg-[#0c0c0e]/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.95)] overflow-y-auto flex flex-col hidden divide-y divide-zinc-800/80 backdrop-blur-xl transform origin-top transition-all duration-300 z-[150]"></div>
                 </div>
 
-                <!-- Bouton Recherche Signal -->
-                <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="hdr-signal-btn group">
-                    <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
-                        <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
-                        <circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                        <circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                    </svg>
-                    <span data-i18n-extra="signalSearch" class="hdr-signal-label group-hover:text-[#d7f70c] transition-colors">Recherche Signal</span>
-                    <span class="gacha-quest-dot-global hdr-signal-dot" style="display:none;"></span>
-                </button>
-
-                <!-- Bouton Tier List -->
-                <button type="button" onclick="window.openTierListModal()" aria-label="Tier List" title="Tier List" class="hdr-signal-btn hdr-tierlist-btn group">
-                    <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
-                    </svg>
-                    <span class="hdr-signal-label group-hover:text-[#38bdf8] transition-colors">Tier List</span>
-                </button>
+                <!-- Dock Tactique unifié (Recherche Signal | Tier List) -->
+                <nav class="hdr-nav-dock" aria-label="Outils ProxyQG">
+                    <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="hdr-dock-btn is-signal">
+                        <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
+                            <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
+                            <circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
+                            <circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
+                        </svg>
+                        <span data-i18n-extra="signalSearch" class="hdr-dock-label">Recherche Signal</span>
+                        <span class="gacha-quest-dot-global hdr-signal-dot" style="display:none;"></span>
+                    </button>
+                    <span class="hdr-dock-sep" aria-hidden="true"></span>
+                    <button type="button" onclick="window.openTierListModal()" aria-label="Tier List" title="Tier List" class="hdr-dock-btn is-tierlist">
+                        <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+                        </svg>
+                        <span class="hdr-dock-label">Tier List</span>
+                    </button>
+                </nav>
             </div>
 
-            <div class="hdr-divider" aria-hidden="true"></div>
+            <!-- Zone Droite : Patch Timer compact (>= 1280px) + PWA + Langue -->
+            <div class="hdr-right-zone">
+                <div id="patchTimerDesktop" class="hdr-patch-timer">
+                    <span class="hdr-pt-bar" aria-hidden="true"></span>
+                    <div class="hdr-pt-badge-wrap">
+                        <span class="patch-timer-badge hdr-pt-badge">3.4 • P1</span>
+                    </div>
+                    <div class="hdr-pt-readout">
+                        <div class="hdr-pt-top">
+                            <span class="hdr-pt-pulse" aria-hidden="true"></span>
+                            <span class="patch-timer-sub hdr-pt-sub">PATCH SUIV. :</span>
+                        </div>
+                        <span class="patch-timer-clock hdr-pt-clock">--J --H --M --S</span>
+                    </div>
+                </div>
 
-            <!-- Bouton PWA harmonisé en #d7f70c -->
-            <button id="pwa-install-btn" class="hidden group relative overflow-hidden items-center justify-center gap-1.5 px-3 py-1.5 md:px-4 md:py-1.5 rounded-full font-black uppercase tracking-wider bg-[#121214] border border-[#d7f70c]/45 text-[#d7f70c] transition-all duration-300 hover:border-[#d7f70c] hover:bg-[#d7f70c]/10 hover:shadow-[0_0_18px_rgba(215,247,12,0.3)] hover:scale-105 active:scale-95 cursor-pointer shrink-0 z-50">
-                <svg class="w-3.5 h-3.5 md:w-4 md:h-4 md:transition-transform md:duration-300 md:group-hover:-translate-y-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span data-i18n="installApp" class="relative z-10 hidden sm:block text-[11px] whitespace-nowrap">INSTALLER L'APP</span>
-                <span class="relative z-10 sm:hidden text-[10px] whitespace-nowrap pt-[1px]">APP</span>
-                <div class="absolute inset-0 w-[50%] bg-gradient-to-r from-transparent via-[#d7f70c]/25 to-transparent -translate-x-full group-hover:animate-shine z-0 hidden md:block"></div>
-            </button>
+                <div class="hdr-divider" aria-hidden="true"></div>
 
-            <!-- Bouton Langue -->
-            <div id="langSwitcher" class="lang-switch-wrap shrink-0" data-active="fr">
-                <div class="lang-indicator"></div>
-                <div class="lang-option fr">FR</div>
-                <div class="lang-option en">EN</div>
+                <!-- Bouton PWA -->
+                <button id="pwa-install-btn" class="hidden hdr-pwa-btn group relative overflow-hidden items-center justify-center gap-1.5 rounded-full font-black uppercase tracking-wider bg-[#121216] border border-[#d7f70c]/45 text-[#d7f70c] transition-all duration-300 hover:border-[#d7f70c] hover:bg-[#d7f70c]/10 hover:shadow-[0_0_18px_rgba(215,247,12,0.3)] active:scale-95 cursor-pointer shrink-0 z-50">
+                    <svg class="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span data-i18n="installApp" class="hdr-pwa-label-full relative z-10 text-[10.5px] whitespace-nowrap">INSTALLER L'APP</span>
+                    <span class="hdr-pwa-label-short relative z-10 text-[10px] whitespace-nowrap pt-[1px]">APP</span>
+                </button>
+
+                <!-- Sélecteur Langue -->
+                <div id="langSwitcher" class="lang-switch-wrap shrink-0" data-active="fr">
+                    <div class="lang-indicator"></div>
+                    <div class="lang-option fr">FR</div>
+                    <div class="lang-option en">EN</div>
+                </div>
             </div>
         </div>
     </header>
