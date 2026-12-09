@@ -1726,7 +1726,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
                 await Promise.race([preloadGuideAssetsFromHTML(guideHTML), wait(180)]);
                 if (token !== openAgentToken) return;
             }
-            guideContainer.innerHTML = getUpcomingBannerHTML(guideHTML, agentMeta) + guideHTML;
+            guideContainer.innerHTML = guideHTML;
             guideContainer.scrollTo(0, 0);
             if (isDirectInitialLoad) {
                 guideContainer.style.transition = '';
@@ -2245,7 +2245,7 @@ function initLanguageSwitcher() {
                 const guideHTML = await getGuideHTML(targetAgent, agentMeta);
                 if (langToken !== openAgentToken || State.currentAgent !== targetAgent || agentModal.classList.contains('hidden')) return;
                 if (guideContainer) {
-                    guideContainer.innerHTML = getUpcomingBannerHTML(guideHTML, agentMeta) + guideHTML;
+                    guideContainer.innerHTML = guideHTML;
                     guideContainer.scrollTop = savedGuideScroll;
                 }
                 if (modalScroll) modalScroll.scrollTop = savedModalScroll;
