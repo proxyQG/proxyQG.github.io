@@ -655,8 +655,9 @@ main { transition: opacity 0.3s ease; }
 }
 
 .hdr-emblem-svg {
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
     display: block;
 }
 
@@ -1036,8 +1037,8 @@ body.modal-open .hdr-pt-pulse {
         height: 38px;
     }
     .hdr-emblem-svg {
-        width: 26px;
-        height: 26px;
+        width: 32px;
+        height: 32px;
     }
     .hdr-wordmark {
         font-size: 23px;
@@ -1093,8 +1094,8 @@ body.modal-open .hdr-pt-pulse {
         height: 42px;
     }
     .hdr-emblem-svg {
-        width: 28px;
-        height: 28px;
+        width: 34px;
+        height: 34px;
     }
     .hdr-wordmark {
         font-size: 25px;
