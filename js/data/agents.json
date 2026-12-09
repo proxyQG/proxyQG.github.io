@@ -64,5 +64,6 @@
     { "name": "Robin", "element": "Ether", "rank": "S", "faction": "Royaume inconnu", "role": "Defense", "version": "V3" },
     { "name": "Sunbringer", "element": "Genesis Flare", "rank": "S", "faction": "Roscaelifer", "role": "Armorer", "version": "V3" },
     { "name": "Kafka", "element": "Electric", "rank": "S", "faction": "Royaume inconnu", "role": "Anomaly", "version": "V3", "isNew": true, "status": "beta" },
-    { "name": "Hugie", "element": "Ice", "rank": "S", "faction": "Ridu Times", "role": "Rupture", "version": "V3", "isNew": true, "status": "upcoming" }
+    { "name": "Hugie", "element": "Ice", "rank": "S", "faction": "Ridu Times", "role": "Rupture", "version": "V3", "isNew": true, "status": "upcoming" },
+    { "name": "Cecilia", "element": "Wind", "rank": "S", "faction": "Anges de l'illusion", "role": "Support", "version": "V3", "isNew": true, "status": "upcoming" }
 ]
