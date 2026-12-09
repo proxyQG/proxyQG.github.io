@@ -385,13 +385,19 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://proxyqg.github.io/agents/Sunbringer/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://proxyqg.github.io/agents/Kafka/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://proxyqg.github.io/agents/Sunbringer/</loc>
+    <loc>https://proxyqg.github.io/agents/Hugie/</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
