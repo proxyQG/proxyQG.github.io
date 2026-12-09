@@ -2988,5 +2988,51 @@
         "en": "Upon entering the battlefield, the first Basic Attack: Flagbearer - Gathering Blades Sunbringer uses no longer grants Flag Order and instead grants Wishcore. In Investigation Zone mode, this effect can trigger once every 180s. After Sunbringer uses Ultimate: \"This Wish, Shall Reshape the World\" to trigger Emberburst, she will quickly follow up with a special EX Special Attack: Kindled Light - Torch of Eternal Day without consuming Flag Order. This EX Special Attack: Kindled Light - Torch of Eternal Day deals no actual damage, but directly applies Embermarks to the target equal to 80% of the Embermarks accumulated by the target from the preceding Ultimate: \"This Wish, Shall Reshape the World\". All Embermarks on the target are then removed, triggering Emberburst once. DMG dealt by Sunbringer skills ignores 15% of the target's DEF."
       }
     }
+  ],
+  "Hugie": [
+    {
+      "rank": "M1",
+      "title": {
+        "fr": "Mindscape 01",
+        "en": "Mindscape 01"
+      },
+      "desc": {
+        "fr": "En entrant sur le champ de bataille, Hugie gagne 6 points de Combo (déclenchable une fois toutes les 180 s en mode Zone d'investigation). Les attaques de Hugie ignorent 15 % de la RÉS aux DGT de Glace de la cible.",
+        "en": "When Hugie enters the battlefield, she gains 6 Combo points. This effect can trigger once every 180s in Investigation Zone mode; Hugie's attacks ignore 15% of the target's Ice DMG RES."
+      }
+    },
+    {
+      "rank": "M2",
+      "title": {
+        "fr": "Mindscape 02",
+        "en": "Mindscape 02"
+      },
+      "desc": {
+        "fr": "Les DGT de l'Attaque spéciale EX de Hugie augmentent de 15 %. L'Adrénaline consommée lorsque Hugie active l'Attaque spéciale EX : Ground ou l'Attaque spéciale EX : Aerial est réduite à 50.",
+        "en": "Hugie's EX Special Attack DMG increases by 15%. The Adrenaline consumed when Hugie activates EX Special Attack: Ground and EX Special Attack: Aerial is reduced to 50."
+      }
+    },
+    {
+      "rank": "M4",
+      "title": {
+        "fr": "Mindscape 04",
+        "en": "Mindscape 04"
+      },
+      "desc": {
+        "fr": "Lorsque les compétences Attaque spéciale EX : Aerial ALT Attack et Attaque spéciale EX : Finishing Move ALT Attack de Hugie touchent un ennemi, elle récupère 270 Décibels (déclenchable une fois toutes les 20 s).",
+        "en": "When Hugie's EX Special Attack: Aerial ALT Attack and EX Special Attack: Finishing Move ALT Attack skills hit an enemy, she recovers 270 Decibels. This effect can trigger once every 20s."
+      }
+    },
+    {
+      "rank": "M6",
+      "title": {
+        "fr": "En cours de décryptage",
+        "en": "Decryption in progress"
+      },
+      "desc": {
+        "fr": "Les détails de ce Mindscape seront ajoutés dès leur disponibilité.",
+        "en": "Details for this Mindscape will be added as soon as they become available."
+      }
+    }
   ]
 }
