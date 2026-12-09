@@ -103,15 +103,45 @@ function buildVideoButton(team) {
 
 // --- BLOCS DE CONSTRUCTION PRINCIPAUX ---
 
+export function buildStatusPill(status) {
+    if (!status) return '';
+    const isEn = currentLang === 'en';
+    const isBeta = status === 'beta';
+
+    const capBg = isBeta
+        ? 'linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%)'
+        : 'linear-gradient(135deg, #e7ff3b 0%, #d7f70c 100%)';
+    const borderCol = isBeta ? 'rgba(245, 158, 11, 0.38)' : 'rgba(215, 247, 12, 0.42)';
+    const glowCol = isBeta ? 'rgba(245, 158, 11, 0.16)' : 'rgba(215, 247, 12, 0.16)';
+    const subColor = isBeta ? '#fcd34d' : '#f4f4f5';
+
+    const mainLabel = isBeta
+        ? (isEn ? 'BETA' : 'BÊTA')
+        : (isEn ? 'UPCOMING' : 'À VENIR');
+    const subLabel = isBeta
+        ? (isEn ? 'PRELIMINARY' : 'PRÉLIMINAIRE')
+        : (isEn ? 'NEW AGENT' : 'NOUVEL AGENT');
+
+    const iconSvg = isBeta
+        ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>'
+        : '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z"/></svg>';
+
+    return `
+    <span class="inline-flex items-center w-fit shrink-0 select-none" style="background: #090a0f; border: 1px solid ${borderCol}; border-radius: 9px; padding: 3px; box-shadow: 0 2px 14px ${glowCol};">
+        <span class="inline-flex items-center gap-1 font-display font-black italic uppercase leading-none" style="background: ${capBg}; color: #050507; padding: 5px 9px; border-radius: 6px; font-size: 10px; letter-spacing: 0.08em;">
+            ${iconSvg}
+            <span>${mainLabel}</span>
+        </span>
+        <span class="font-display uppercase leading-none" style="color: ${subColor}; padding: 0 10px 0 8px; font-size: 10px; font-weight: 800; letter-spacing: 0.12em;">${subLabel}</span>
+    </span>`;
+}
+
 export function buildStatusBanner(status) {
     if (!status) return '';
     const isEn = currentLang === 'en';
     const isBeta = status === 'beta';
 
     const accent = isBeta ? '#f59e0b' : '#d7f70c';
-    const badge = isBeta
-        ? (isEn ? 'BETA • PRELIMINARY' : 'BÊTA • PRÉLIMINAIRE')
-        : (isEn ? 'UPCOMING AGENT' : 'AGENT À VENIR');
     const text = isBeta
         ? (isEn
             ? 'Preliminary build — stats, discs, and teams may change before or after official release.'
@@ -121,14 +151,11 @@ export function buildStatusBanner(status) {
             : 'Kit en attente de sortie officielle — les disques, stats et équipes seront ajoutés dès sa disponibilité.');
 
     return `
-    <div class="relative mb-6 md:mb-8 rounded-xl border border-zinc-800 overflow-hidden shadow-lg" style="background-color: #0d0e14;">
+    <div class="relative mb-6 md:mb-8 rounded-xl border overflow-hidden shadow-lg" style="background-color: #0b0c12; border-color: #232535;">
         <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; background-color: ${accent}; box-shadow: 0 0 10px ${accent};"></div>
-        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, ${accent}14 0%, transparent 45%);"></div>
-        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-4 py-3">
-            <span class="inline-flex items-center gap-1.5 w-fit shrink-0 px-2.5 py-1 rounded-md text-[10px] font-mono font-black tracking-wider uppercase border" style="color: ${accent}; background-color: ${accent}18; border-color: ${accent}45;">
-                <span class="rounded-full animate-pulse" style="width: 6px; height: 6px; background-color: ${accent}; box-shadow: 0 0 6px ${accent};"></span>
-                ${badge}
-            </span>
+        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, ${accent}12 0%, transparent 42%);"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 px-4 py-3">
+            ${buildStatusPill(status)}
             <p class="text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed">${text}</p>
         </div>
     </div>`;
