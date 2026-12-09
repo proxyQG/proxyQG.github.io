@@ -1037,7 +1037,7 @@ body.modal-open .hdr-pt-pulse {
         font-size: 8.5px;
     }
     .hdr-tagline-dot {
-        transform: translateY(-1.5px);
+        transform: translateY(-1px);
     }
     .hdr-main-zone {
         justify-content: space-between;
