@@ -171,33 +171,23 @@ function buildRankStarburst(rankRaw) {
     const rank = String(rankRaw || 'S').toUpperCase().trim();
     const isS = rank === 'S';
     const isA = rank === 'A';
-    const gradId = `zzz-star-${isS ? 's' : (isA ? 'a' : 'x')}`;
     const rankTitle = currentLang === 'en' ? `Rank ${rank}` : `Rang ${rank}`;
 
-    const stops = isS
-        ? '<stop offset="0%" stop-color="#fff066"/><stop offset="48%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff6a00"/>'
-        : (isA
-            ? '<stop offset="0%" stop-color="#f5d0fe"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/>'
-            : '<stop offset="0%" stop-color="#f4f4f5"/><stop offset="100%" stop-color="#71717a"/>');
-    const strokeCol = isS ? '#fff7ad' : (isA ? '#fae8ff' : '#d4d4d8');
-    const letterFill = isS ? '#09090b' : '#ffffff';
+    if (!isS && !isA) {
+        return `<span title="${escapeHTML(rankTitle)}" class="font-display font-black italic text-2xl text-zinc-200 shrink-0">${escapeHTML(rank)}</span>`;
+    }
+
+    const imgUrl = isS ? 'assets/Icone/Rank_S.webp' : 'assets/Icone/Rank_A.webp';
+    const bgGrad = isS
+        ? 'linear-gradient(155deg, #fff58a 0%, #ffb700 52%, #ff6a00 100%)'
+        : 'linear-gradient(155deg, #f5d0fe 0%, #c084fc 52%, #8b5cf6 100%)';
     const glow = isS
-        ? 'drop-shadow(0 0 14px rgba(255, 165, 0, 0.55)) drop-shadow(0 4px 10px rgba(0,0,0,0.7))'
-        : (isA
-            ? 'drop-shadow(0 0 14px rgba(168, 85, 247, 0.58)) drop-shadow(0 4px 10px rgba(0,0,0,0.7))'
-            : 'drop-shadow(0 4px 10px rgba(0,0,0,0.7))');
+        ? 'drop-shadow(0 0 12px rgba(255, 170, 0, 0.45)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75))'
+        : 'drop-shadow(0 0 12px rgba(168, 85, 247, 0.48)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75))';
 
     return `
-    <div title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="flex items-center justify-center shrink-0 select-none" style="width: 54px; height: 54px; filter: ${glow};">
-        <svg viewBox="0 0 64 64" class="w-full h-full block overflow-visible" aria-hidden="true">
-            <defs>
-                <linearGradient id="${gradId}" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-                    ${stops}
-                </linearGradient>
-            </defs>
-            <polygon points="32.0,2.0 37.9,10.0 47.0,6.0 48.1,15.9 58.0,17.0 54.0,26.1 62.0,32.0 54.0,37.9 58.0,47.0 48.1,48.1 47.0,58.0 37.9,54.0 32.0,62.0 26.1,54.0 17.0,58.0 15.9,48.1 6.0,47.0 10.0,37.9 2.0,32.0 10.0,26.1 6.0,17.0 15.9,15.9 17.0,6.0 26.1,10.0" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="1.4" stroke-linejoin="round"/>
-            <text x="31" y="42.5" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-style="italic" font-size="31" fill="${letterFill}">${escapeHTML(rank)}</text>
-        </svg>
+    <div title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="flex items-center justify-center shrink-0 select-none" style="width: 48px; height: 48px; filter: ${glow};">
+        <span aria-hidden="true" style="display: block; width: 100%; height: 100%; background: ${bgGrad}; -webkit-mask-image: url('${imgUrl}'); mask-image: url('${imgUrl}'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"></span>
     </div>`;
 }
 
@@ -504,22 +494,29 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
 
     const subHTML = parsedSubs.map(item => {
         const spanClass = item.fullRow ? 'col-span-2' : '';
-        const cardBorder = item.highlight
-            ? `border-color: ${c}55; background-color: #11131e;`
-            : 'border-color: #232535; background-color: #10121b;';
+        const cardStyle = item.highlight
+            ? `background: linear-gradient(90deg, ${c}14 0%, #10131f 55%, #0d0f18 100%); border-color: ${c}48; padding: 9px 12px 9px 13px;`
+            : `background-color: #0e1018; border-color: #202333; padding: 9px 12px 9px 13px;`;
+        const barStyle = item.highlight
+            ? `background-color: ${c}; box-shadow: 0 0 8px ${c}80;`
+            : 'background-color: #2b2f44;';
         const badgeStyle = item.highlight
-            ? `background-color: ${c}; color: #050507;`
-            : 'background-color: #1c1f2e; color: #a1a1aa;';
-        const textStyle = item.highlight ? `color: ${c};` : 'color: #e4e4e7;';
+            ? `background-color: ${c}; color: #050507; box-shadow: 0 0 10px ${c}45;`
+            : 'background-color: #171a26; border: 1px solid #2a2e42; color: #a1a1aa;';
+        const textStyle = item.highlight ? 'color: #ffffff;' : 'color: #d4d4d8;';
+        const noteStyle = item.highlight
+            ? `background-color: ${c}16; border-color: ${c}45; color: #f4f4f5;`
+            : 'background-color: #090a0f; border-color: #26293b; color: #a1a1aa;';
         const noteHTML = item.note
-            ? `<span class="text-[10px] font-semibold text-zinc-300 border px-2 py-0.5 rounded-md shrink-0" style="background-color: #090a0f; border-color: #2a2d40;">${escapeHTML(item.note)}</span>`
+            ? `<span class="text-[10px] font-semibold border px-2 py-0.5 rounded-md shrink-0 leading-tight" style="${noteStyle}">${escapeHTML(item.note).replace(/ %/g, '&nbsp;%')}</span>`
             : '';
 
         return `
-        <div class="${spanClass} flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border shadow-inner" style="${cardBorder}">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-5 h-5 rounded-md text-[10px] font-mono font-black flex items-center justify-center shrink-0" style="${badgeStyle}">${item.rank}</span>
-                <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wide leading-tight break-words" style="${textStyle}">${escapeHTML(item.label)}</span>
+        <div class="${spanClass} relative overflow-hidden flex items-center justify-between flex-wrap gap-2 rounded-xl border shadow-inner" style="${cardStyle}">
+            <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 2.5px; ${barStyle}"></div>
+            <div class="relative z-10 flex items-center gap-2.5 min-w-0">
+                <span class="rounded-md font-display font-black italic flex items-center justify-center shrink-0 leading-none" style="width: 24px; height: 24px; font-size: 11px; padding-right: 1px; ${badgeStyle}">${item.rank}</span>
+                <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-wide leading-tight break-words" style="${textStyle}">${escapeHTML(item.label)}</span>
             </div>
             ${noteHTML}
         </div>`;
@@ -532,7 +529,10 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
             ${mainHTML}
         </div>
         <div class="p-4 rounded-xl border flex flex-col" style="background-color: #0b0c12; border-color: #232535;">
-            <span class="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3">${txt.substatsPrio}</span>
+            <div class="flex items-center gap-2 border-b pb-3 mb-3.5" style="border-color: #1d2030;">
+                <span class="rounded-full shrink-0" style="width: 6px; height: 6px; background-color: ${c}; box-shadow: 0 0 8px ${c};"></span>
+                <span class="font-display font-black text-[10px] text-zinc-300 uppercase tracking-widest leading-none">${txt.substatsPrio}</span>
+            </div>
             <div class="grid grid-cols-2 gap-2.5">
                 ${subHTML}
             </div>
