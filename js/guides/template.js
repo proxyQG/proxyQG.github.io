@@ -200,7 +200,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
 
     const factionHTML = rawFaction
         ? `<button type="button" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');" title="${factionFilterHint}" class="inline-flex items-center gap-2 w-fit mb-2.5 rounded-lg border transition-all duration-200 cursor-pointer group/fac text-left" style="background: #0b0c12; border-color: #232535; padding: 5px 10px 5px 7px;" onmouseover="this.style.borderColor='rgba(215, 247, 12, 0.48)'" onmouseout="this.style.borderColor='#232535'">
-               <img src="${factionImgPath}" alt="" loading="eager" decoding="sync" class="w-6 h-6 object-contain shrink-0" onerror="this.style.display='none'">
+               <img src="${factionImgPath}" alt="" loading="eager" decoding="sync" class="object-contain shrink-0" style="width: 24px; height: 24px;" onerror="this.style.display='none'">
                <span class="text-zinc-200 group-hover/fac:text-[#d7f70c] font-display font-bold uppercase text-[10px] sm:text-[11px] leading-none transition-colors truncate" style="letter-spacing: 0.14em; max-width: 240px;">${escapeHTML(factionDisplay)}</span>
                <svg class="w-3 h-3 text-zinc-500 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
            </button>`
@@ -275,7 +275,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
 function buildStats(data, c, txt) {
     const statsHTML = (data.stats || []).map(stat => {
         const noteHTML = stat.note
-            ? `<p class="text-zinc-400 font-medium mt-2.5 pt-2.5 border-t leading-relaxed text-left break-words" style="border-color: #1e2030; font-size: 11.5px; text-transform: none;">${escapeHTML(tData(stat.note))}</p>`
+            ? `<p class="text-zinc-400 font-medium mt-2.5 border-t leading-relaxed text-left break-words" style="border-color: #1e2030; padding-top: 10px; font-size: 11.5px; text-transform: none;">${escapeHTML(tData(stat.note))}</p>`
             : '';
         return `
         <div class="p-4 rounded-xl border w-full min-w-0 shadow-inner flex flex-col justify-start" style="background-color: #10121b; border-color: #232535;">
@@ -305,7 +305,7 @@ function buildDiscs(data, c, txt) {
         const tagBg = isFirst ? c : '#181a24';
         const tagColor = isFirst ? '#050507' : '#e4e4e7';
         const tagBorder = isFirst ? '#050507' : '#2a2d40';
-        const tagShadow = isFirst ? `0 0 15px ${c}55` : 'none';
+        const tagShadow = isFirst ? `0 0 15px ${c}55` : '0 4px 12px rgba(0,0,0,0.65)';
         const cardBorder = isFirst ? `${c}45` : '#232535';
         const noteHTML = disc.note ? `<p class="text-[11px] text-zinc-400 mt-2 leading-relaxed">${escapeHTML(tDisc(tData(disc.note)))}</p>` : '';
 
@@ -320,7 +320,7 @@ function buildDiscs(data, c, txt) {
 
         return `
         <div class="border rounded-xl p-5 transition-all duration-300 relative shadow-xl group flex flex-col justify-center" style="background-color: #0b0c12; border-color: ${cardBorder};">
-            <div class="absolute -top-3 right-3 sm:-right-3 inline-flex items-center text-[10px] font-black px-3 py-1.5 rounded-lg border-2 uppercase leading-none" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder}; box-shadow: ${tagShadow};">${formatTag(tData(disc.tag))}</div>
+            <div class="absolute -top-3 right-3 sm:-right-3 text-[10px] font-black px-3 py-1.5 rounded-lg uppercase leading-none" style="background-color: ${tagBg}; color: ${tagColor}; border: ${isFirst ? '2px' : '1px'} solid ${tagBorder}; box-shadow: ${tagShadow};">${formatTag(tData(disc.tag))}</div>
             <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-2">
                 <div class="flex -space-x-4 shrink-0">
                     <!-- Disque 4P -->
@@ -426,7 +426,7 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
 
     const mainHTML = mainList.map((m) => {
         return `
-        <div class="flex items-center gap-3.5 px-3.5 py-3 rounded-xl border" style="background-color: #0b0c12; border-color: #232535;">
+        <div class="flex items-center gap-3.5 rounded-xl border" style="background-color: #0b0c12; border-color: #232535; padding: 12px 14px;">
             <span class="w-7 h-7 rounded-lg font-mono font-black text-sm flex items-center justify-center shrink-0 border" style="background-color: #131520; border-color: #2d3146; color: #f4f4f5;">${escapeHTML(m.slot)}</span>
             <span class="font-bold uppercase tracking-wider text-xs sm:text-sm flex-1 text-zinc-100 leading-snug">${escapeHTML(tStats(m.label))}</span>
         </div>`;
@@ -537,7 +537,7 @@ function buildEngines(data, c, txt) {
             <div class="flex flex-col justify-center min-w-0 pr-8">
                 <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
                     <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-black leading-none shrink-0" style="${rankStyle}">#${rankNum}</span>
-                    <span class="inline-flex items-center text-[10px] uppercase font-bold px-2 py-0.5 rounded border w-fit leading-none" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(tData(eng.tag))}</span>
+                    <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded border w-fit leading-tight" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(tData(eng.tag))}</span>
                 </div>
                 <span class="font-black text-xs uppercase tracking-wide truncate" style="color: ${titleColor};">${escapeHTML(tEngine(eng.name))}</span>
             </div>
@@ -578,7 +578,7 @@ function buildTeams(agentName, data, c, txt) {
                     <span class="text-white font-display font-black italic text-xl sm:text-2xl tracking-widest drop-shadow-md">${escapeHTML(tData(team.name))}</span>
                     <div class="flex items-center gap-2 flex-wrap">
                         ${buildVideoButton(team)}
-                        <span class="inline-flex items-center text-[10px] font-bold uppercase border px-3 py-1 rounded tracking-wide shadow-sm" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(tData(team.tag))}</span>
+                        <span class="text-[10px] font-bold uppercase border px-3 py-1 rounded tracking-wide shadow-sm" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(tData(team.tag))}</span>
                     </div>
                 </div>
             </div>
@@ -990,7 +990,7 @@ export function generateGuideFromData(agentName, data, mindscapesDB, agentMeta =
         ${statusBannerHTML}
         ${buildStats(data, c, txt)}
 
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-10 mb-14 items-start">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-10 mb-14" style="align-items: start;">
     <div class="flex flex-col gap-8">
         ${buildDiscs(data, c, txt)}
         ${placeSkillsLeft ? buildSkills(data, c, txt) : ''}
