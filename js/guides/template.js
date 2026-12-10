@@ -22,9 +22,7 @@ function formatTag(raw) {
 // --- SOUS-COMPOSANTS DES ÉQUIPES ---
 
 function buildTeamMember(m, i, currentAgentName) {
-    const isFirst = i === 0;
     const memberColor = m.color || '#52525b';
-    const borderStyle = `border-color: ${memberColor}; box-shadow: ${isFirst ? '0 0 15px ' + memberColor + '40' : 'none'};`;
 
     if (m.img) {
         const agentName = m.img.replace('.webp', '').replace('.png', '');
@@ -32,11 +30,11 @@ function buildTeamMember(m, i, currentAgentName) {
 
         if (agentName.toLowerCase() === 'nothing') {
             return `
-            <div class="flex flex-col items-center gap-2 cursor-default select-none min-w-0">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="${borderStyle}">
+            <div class="flex-1 flex flex-col items-center gap-2 cursor-default select-none min-w-0">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="border-color: ${memberColor};">
                     <img src="${imgSrc}" alt="..." loading="eager" decoding="sync" class="w-full h-full object-cover object-center">
                 </div>
-                <span class="text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-500 text-center">...</span>
+                <span class="block w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-500 text-center">...</span>
             </div>`;
         }
 
@@ -48,21 +46,24 @@ function buildTeamMember(m, i, currentAgentName) {
 
         if (isCurrentAgent) {
             return `
-            <div class="flex flex-col items-center gap-2 cursor-default min-w-0">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="${borderStyle}">
-                    <img src="${imgSrc}" alt="${escapedName}" loading="eager" decoding="sync" class="w-full h-full object-cover object-top scale-110">
+            <div class="flex-1 flex flex-col items-center gap-2 cursor-default min-w-0">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="border-color: ${memberColor}; box-shadow: 0 0 18px ${memberColor}55;">
+                    <img src="${imgSrc}" alt="${escapedName}" loading="eager" decoding="sync" class="w-full h-full object-cover object-top">
                 </div>
-                <span title="${escapedName}" class="text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-white truncate max-w-[84px] sm:max-w-[116px] text-center">${escapedName}</span>
+                <span title="${escapedName}" class="block w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-white truncate text-center">${escapedName}</span>
             </div>`;
         }
 
         const encodedAgent = encodeURIComponent(agentName);
         return `
-        <a href="/agents/${encodedAgent}/" data-agent="${escapeHTML(agentName)}" class="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform duration-300 group/fac min-w-0" onclick="window.handleAgentLinkClick(event, '${jsSafeName}', true)" title="${guideHint}">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative hover:shadow-lg transition-shadow duration-300 shrink-0" style="${borderStyle}">
-                <img src="${imgSrc}" alt="${escapedName}" loading="eager" decoding="sync" class="w-full h-full object-cover object-top scale-110">
+        <a href="/agents/${encodedAgent}/" data-agent="${escapeHTML(agentName)}" class="flex-1 flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform duration-300 group/fac min-w-0" onclick="window.handleAgentLinkClick(event, '${jsSafeName}', true)" title="${guideHint}">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative hover:shadow-lg transition-shadow duration-300 shrink-0" style="border-color: ${memberColor}; box-shadow: 0 0 12px ${memberColor}28;">
+                <img src="${imgSrc}" alt="${escapedName}" loading="eager" decoding="sync" class="w-full h-full object-cover object-top">
             </div>
-            <span class="text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-400 group-hover/fac:text-[#d7f70c] transition-colors truncate max-w-[84px] sm:max-w-[116px] text-center">${escapedName}</span>
+            <span title="${escapedName}" class="flex items-center justify-center gap-0.5 w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-300 group-hover/fac:text-[#d7f70c] transition-colors">
+                <span class="truncate">${escapedName}</span>
+                <svg class="w-3 h-3 shrink-0 text-zinc-500 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+            </span>
         </a>`;
     }
 
@@ -76,23 +77,28 @@ function buildTeamMember(m, i, currentAgentName) {
     else if (rawRole.includes('rupture')) targetRole = 'Rupture';
     else if (rawRole.includes('armor') || rawRole.includes('forge')) targetRole = 'Armorer';
 
+    const flexBg = 'background: radial-gradient(circle at 50% 35%, #161926 0%, #090a0f 100%);';
+
     if (targetRole) {
         const hint = currentLang === 'en' ? `Filter by ${tTerm(targetRole)}` : `Filtrer par ${tTerm(targetRole)}`;
         return `
-        <div class="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform duration-300 group/fac min-w-0" onclick="window.filterByRoleFromGuide('${targetRole}')" title="${escapeHTML(hint)}">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-zinc-700 hover:border-[#d7f70c] bg-black overflow-hidden relative transition-colors duration-300 text-zinc-400 hover:text-[#d7f70c] shrink-0">
+        <div class="flex-1 flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform duration-300 group/fac min-w-0" onclick="window.filterByRoleFromGuide('${targetRole}')" title="${escapeHTML(hint)}">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 hover:border-[#d7f70c] overflow-hidden relative transition-colors duration-300 text-zinc-300 hover:text-[#d7f70c] shrink-0" style="${flexBg} border-color: #2d3146;">
                 <span class="text-xs font-bold text-center px-2 flex h-full items-center justify-center leading-tight">${tTerm(m.role)}</span>
             </div>
-            <span class="text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-500 group-hover/fac:text-[#d7f70c] transition-colors text-center">FLEX</span>
+            <span class="flex items-center justify-center gap-0.5 w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-500 group-hover/fac:text-[#d7f70c] transition-colors text-center">
+                <span>FLEX</span>
+                <svg class="w-3 h-3 shrink-0 text-zinc-600 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+            </span>
         </div>`;
     }
 
     return `
-    <div class="flex flex-col items-center gap-2 min-w-0">
-        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="${borderStyle}">
+    <div class="flex-1 flex flex-col items-center gap-2 min-w-0">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 overflow-hidden relative shrink-0" style="${flexBg} border-color: ${memberColor};">
             <span class="text-xs font-bold text-center text-zinc-400 px-2 flex h-full items-center justify-center leading-tight">${tTerm(m.role)}</span>
         </div>
-        <span class="text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-500 text-center">FLEX</span>
+        <span class="block w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-500 text-center">FLEX</span>
     </div>`;
 }
 
@@ -101,7 +107,7 @@ function buildVideoButton(team) {
     const vidId = escapeHTML(team.videoId);
     const start = Number(team.startTime) || 0;
     return `
-    <button onclick="window.openVideoModal('${vidId}', ${start}, event)" class="flex items-center gap-1.5 bg-[#1a1a1a] hover:bg-[#d7f70c] text-zinc-400 hover:text-black border border-zinc-700 hover:border-[#d7f70c] px-3 py-1 rounded shadow-[0_0_10px_rgba(0,0,0,0.5)] hover:shadow-[0_0_15px_rgba(215,247,12,0.4)] transition-all duration-300 group/btn">
+    <button onclick="window.openVideoModal('${vidId}', ${start}, event)" class="flex items-center gap-1.5 hover:bg-[#d7f70c] text-zinc-300 hover:text-black border hover:border-[#d7f70c] px-3 py-1 rounded transition-all duration-300 cursor-pointer group/btn" style="background-color: #131520; border-color: #2a2e42;">
         <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         <span class="text-[9px] font-black uppercase tracking-widest">${currentLang === 'en' ? 'Watch' : 'Voir'}</span>
     </button>`;
@@ -633,25 +639,42 @@ function buildTeams(agentName, data, c, txt) {
     const teamsList = data.teams || [];
     const teamsHTML = teamsList.map((team, index) => {
         const isFirst = index === 0;
-        const tagBg = isFirst ? `${c}20` : '#131520';
+        const cardStyle = isFirst
+            ? `background: linear-gradient(110deg, ${c}14 0%, #0e101a 48%, #0b0c12 100%); border-color: ${c}4c; box-shadow: 0 0 22px ${c}14;`
+            : `background: linear-gradient(110deg, #11131e 0%, #0b0c12 58%); border-color: #232535;`;
+        const barStyle = isFirst
+            ? `background-color: ${c}; box-shadow: 0 0 10px ${c}80;`
+            : 'background-color: #2b2f44;';
+        const dotStyle = isFirst
+            ? `background-color: ${c}; box-shadow: 0 0 8px ${c};`
+            : 'background-color: #3f4562;';
+        const tagBg = isFirst ? `${c}1e` : '#131520';
         const tagColor = isFirst ? c : '#a1a1aa';
-        const tagBorder = isFirst ? `${c}45` : '#26293b';
-        const num = String(index + 1).padStart(2, '0');
+        const tagBorder = isFirst ? `${c}48` : '#26293b';
 
         const membersList = team.members || [];
         const membersHTML = membersList.map((m, i) => {
             const memberCard = buildTeamMember(m, i, agentName);
-            const separator = (i < membersList.length - 1) ? `<div class="w-4 sm:w-6 h-px -mt-4 shrink-0" style="background-color: #2b2f42;"></div>` : '';
+            const separator = (i < membersList.length - 1)
+                ? `<div class="flex items-center shrink-0 select-none" style="width: clamp(22px, 4vw, 44px); transform: translateY(-12px);">
+                       <div class="flex-1" style="height: 1px; background: linear-gradient(90deg, transparent, #2d3146);"></div>
+                       <span class="flex items-center justify-center rounded-full font-mono font-black shrink-0" style="width: 18px; height: 18px; font-size: 11px; line-height: 1; background-color: #131520; border: 1px solid #2a2e42; color: #71717a;">+</span>
+                       <div class="flex-1" style="height: 1px; background: linear-gradient(90deg, #2d3146, transparent);"></div>
+                   </div>`
+                : '';
             return memberCard + separator;
         }).join('');
 
         return `
-        <div class="border rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden group transition-colors" style="background: linear-gradient(135deg, #0d0f17 0%, #090a0f 100%); border-color: #232535;">
-            <div class="absolute right-4 -top-5 text-[85px] font-display font-black text-zinc-800/20 italic tracking-tighter leading-none pointer-events-none select-none transform group-hover:scale-110 transition-all duration-700">${num}</div>
-            
+        <div class="border rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden group transition-colors" style="${cardStyle}">
+            <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; ${barStyle}"></div>
+
             <div class="flex flex-col mb-6 border-b pb-3 relative z-10" style="border-color: #1e2030;">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-white font-display font-black italic text-xl sm:text-2xl tracking-widest drop-shadow-md">${escapeHTML(tData(team.name))}</span>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="rounded-full shrink-0" style="width: 7px; height: 7px; ${dotStyle}"></span>
+                        <span class="text-white font-display font-black italic text-xl sm:text-2xl tracking-widest drop-shadow-md">${escapeHTML(tData(team.name))}</span>
+                    </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         ${buildVideoButton(team)}
                         <span class="text-[10px] font-bold uppercase border px-3 py-1 rounded tracking-wide shadow-sm" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(tData(team.tag))}</span>
@@ -668,7 +691,7 @@ function buildTeams(agentName, data, c, txt) {
     return `
     <div id="guide-sec-teams" style="scroll-margin-top: 96px; border-color: #232535;" class="border-t pt-10">
         <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-8" style="border-color: ${c};">${txt.teams}</h3>
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
             ${teamsHTML}
         </div>
     </div>`;
