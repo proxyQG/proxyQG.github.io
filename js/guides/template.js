@@ -161,43 +161,6 @@ export function buildStatusBanner(status) {
     </div>`;
 }
 
-function buildRankGlyph(rankRaw) {
-    const rank = String(rankRaw || 'S').toUpperCase().trim();
-    const isS = rank === 'S';
-    const isA = rank === 'A';
-    const gradId = `zzz-hdr-rank-${isS ? 's' : (isA ? 'a' : 'x')}`;
-
-    const stop0 = isS ? '#fef08a' : (isA ? '#f3e8ff' : '#e4e4e7');
-    const stop1 = isS ? '#fbbf24' : (isA ? '#c084fc' : '#a1a1aa');
-    const stop2 = isS ? '#f59e0b' : (isA ? '#9333ea' : '#71717a');
-    const glow = isS
-        ? 'drop-shadow(0 0 12px rgba(245, 158, 11, 0.38))'
-        : (isA ? 'drop-shadow(0 0 12px rgba(168, 85, 247, 0.38))' : 'none');
-
-    const letterShape = isS
-        ? `<path d="M9 2 H39 L43 6 V10.5 H18 V15 H39 L43 19 V31 L39 35 H9 L5 31 V26.5 H30 V22 H9 L5 18 V6 Z" fill="url(#${gradId})"/>`
-        : (isA
-            ? `<path fill-rule="evenodd" d="M15 2 H33 L44 35 H31 L29.5 29 H18.5 L17 35 H4 Z M24 11 L19.5 21.5 H28.5 Z" fill="url(#${gradId})"/>`
-            : `<text x="24" y="31" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="34" fill="url(#${gradId})">${escapeHTML(rank)}</text>`);
-
-    const rankTitle = currentLang === 'en' ? `Rank ${rank}` : `Rang ${rank}`;
-
-    return `
-    <span title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="inline-flex items-center justify-center shrink-0 select-none" style="height: clamp(2.15rem, 3.9vw, 3.85rem); filter: ${glow};">
-        <svg viewBox="0 0 48 50" class="h-full w-auto block" aria-hidden="true">
-            <defs>
-                <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="50" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="${stop0}"/>
-                    <stop offset="52%" stop-color="${stop1}"/>
-                    <stop offset="100%" stop-color="${stop2}"/>
-                </linearGradient>
-            </defs>
-            ${letterShape}
-            <text x="24" y="47.5" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.2" fill="url(#${gradId})">RANK</text>
-        </svg>
-    </span>`;
-}
-
 export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
     const webpIcon = iconName ? iconName.replace('.png', '.webp') : 'physique.webp';
     const role = agentMeta?.role || data.role || '';
@@ -207,6 +170,21 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
     const isEn = currentLang === 'en';
     const elemMicro = isEn ? 'ELEMENT' : 'ÉLÉMENT';
     const roleMicro = isEn ? 'ROLE' : 'RÔLE';
+
+    const rank = String(data.rank || agentMeta?.rank || 'S').toUpperCase().trim();
+    const isS = rank === 'S';
+    const isA = rank === 'A';
+    const rankTitle = isEn ? `Rank ${rank}` : `Rang ${rank}`;
+    const rankTextColor = isS ? '#fde047' : (isA ? '#d8b4fe' : '#e4e4e7');
+    const rankBorderColor = isS ? 'rgba(251, 191, 36, 0.45)' : (isA ? 'rgba(192, 132, 252, 0.45)' : 'rgba(255, 255, 255, 0.14)');
+    const rankBg = isS
+        ? 'linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(245, 158, 11, 0.06) 100%)'
+        : (isA
+            ? 'linear-gradient(135deg, rgba(192, 132, 252, 0.2) 0%, rgba(147, 51, 234, 0.06) 100%)'
+            : '#12131c');
+    const rankShadow = isS
+        ? '0 0 10px rgba(245, 158, 11, 0.5)'
+        : (isA ? '0 0 10px rgba(168, 85, 247, 0.5)' : 'none');
 
     const rawFaction = agentMeta?.faction || '';
     const jsSafeFaction = rawFaction.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -226,11 +204,9 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
            </button>`
         : `<span class="text-zinc-400 font-bold tracking-[0.2em] text-[10px] sm:text-xs uppercase mb-2 leading-snug">${escapeHTML(factionDisplay)}</span>`;
 
-    const rankGlyphHTML = buildRankGlyph(data.rank || agentMeta?.rank || 'S');
-
-    // Dock unifié PC (Élément | Rôle avec icône + libellé)
+    // Dock unifié PC (Élément | Rôle | Rang)
     const desktopDockHTML = `
-    <div class="hidden md:inline-flex items-center shrink-0 self-end rounded-xl border select-none" style="background: #0b0c12; border-color: #232535; padding: 6px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
+    <div class="hidden md:inline-flex items-center shrink-0 self-end rounded-xl border select-none" style="background: #0b0c12; border-color: #232535; padding: 6px 12px 6px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
         <div class="flex items-center gap-2.5">
             <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 34px; height: 34px; background: #12131c; border: 1px solid ${c}35;">
                 <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 0 6px ${c});">
@@ -251,26 +227,29 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
                 <span class="font-display font-black uppercase text-zinc-100 whitespace-nowrap" style="font-size: 11.5px; letter-spacing: 0.06em;">${escapeHTML(roleLabel)}</span>
             </div>
         </div>` : ''}
+        <div style="width: 1px; height: 26px; background: #232535; margin: 0 12px 0 14px;"></div>
+        <div title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="flex items-center justify-center rounded-lg shrink-0" style="width: 36px; height: 34px; background: ${rankBg}; border: 1px solid ${rankBorderColor};">
+            <span class="font-display font-black italic leading-none" style="font-size: 18px; color: ${rankTextColor}; text-shadow: ${rankShadow}; padding-right: 2px;">${escapeHTML(rank)}</span>
+        </div>
     </div>`;
 
-    // Dock compact Mobile (Élément | Rôle)
+    // Mini-pastilles Mobile séparées (zéro barre orpheline au retour à la ligne)
     const mobileDockHTML = `
-    <div class="inline-flex md:hidden items-center flex-wrap gap-x-2.5 gap-y-1 mt-2.5 w-fit rounded-lg border select-none" style="background: #0b0c12; border-color: #232535; padding: 4px 10px;">
-        <span class="inline-flex items-center gap-1.5">
-            <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 15px; height: 15px; object-fit: contain; filter: drop-shadow(0 0 5px ${c});">
-            <span class="font-display font-black uppercase leading-none" style="font-size: 10px; letter-spacing: 0.06em; color: ${c};">${escapeHTML(elemLabel)}</span>
+    <div class="flex md:hidden items-center flex-wrap gap-1.5 mt-2.5 select-none">
+        <span class="inline-flex items-center gap-1.5 rounded-lg border" style="background: #0b0c12; border-color: ${c}38; padding: 4px 8px;">
+            <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 14px; height: 14px; object-fit: contain; filter: drop-shadow(0 0 5px ${c});">
+            <span class="font-display font-black uppercase leading-none" style="font-size: 10px; letter-spacing: 0.05em; color: ${c};">${escapeHTML(elemLabel)}</span>
         </span>
         ${role ? `
-        <span style="width: 1px; height: 12px; background: #232535;"></span>
-        <span class="inline-flex items-center gap-1.5">
-            <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 14px; height: 14px; object-fit: contain; opacity: 0.9;">
-            <span class="font-display font-black uppercase text-zinc-200 leading-none" style="font-size: 10px; letter-spacing: 0.06em;">${escapeHTML(roleLabel)}</span>
+        <span class="inline-flex items-center gap-1.5 rounded-lg border" style="background: #0b0c12; border-color: #232535; padding: 4px 8px;">
+            <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 13px; height: 13px; object-fit: contain; opacity: 0.9;">
+            <span class="font-display font-black uppercase text-zinc-200 leading-none" style="font-size: 10px; letter-spacing: 0.05em;">${escapeHTML(roleLabel)}</span>
         </span>` : ''}
     </div>`;
 
     const displayAgentName = tAgentName(agentName);
 
-    // Avatar mobile 84x84 sans zoom excessif, aligné avec Faction + Nom + Dock
+    // Avatar mobile 84x84 sans zoom excessif, aligné avec Faction + Nom + Pastilles
     const mobileAvatarHTML = `
     <div class="md:hidden relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#121214] border-2 overflow-hidden shrink-0 shadow-[0_8px_20px_rgba(0,0,0,0.85)]" style="border-color: ${c}; box-shadow: 0 0 18px ${c}30;">
         <img src="assets/Agents/${agentName}.webp" alt="${escapeHTML(displayAgentName)}" loading="eager" decoding="sync" class="w-full h-full object-cover object-bottom">
@@ -283,10 +262,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
             ${mobileAvatarHTML}
             <div class="flex flex-col min-w-0 flex-1">
                 ${factionHTML}
-                <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                    ${rankGlyphHTML}
-                    <h2 class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words min-w-0" style="font-size: clamp(1.85rem, 3.8vw, 4.35rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</h2>
-                </div>
+                <h2 class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.8vw, 4.35rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</h2>
                 ${mobileDockHTML}
             </div>
         </div>
