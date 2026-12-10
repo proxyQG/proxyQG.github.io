@@ -216,6 +216,9 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
         ? window.translateFactionName(rawFaction)
         : tData(data.factionTitle);
 
+    const displayAgentName = tAgentName(agentName);
+
+    // --- VERSION PC (INCHANGÉE) ---
     const factionHTML = rawFaction
         ? `<button type="button" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');" title="${factionFilterHint}" class="inline-flex items-center gap-2 w-fit mb-2.5 rounded-lg border transition-all duration-200 cursor-pointer group/fac text-left" style="background: #0b0c12; border-color: #232535; padding: 5px 10px 5px 7px;" onmouseover="this.style.borderColor='rgba(215, 247, 12, 0.48)'" onmouseout="this.style.borderColor='#232535'">
                <img src="${factionImgPath}" alt="" loading="eager" decoding="sync" class="object-contain shrink-0" style="width: 24px; height: 24px;" onerror="this.style.display='none'">
@@ -224,70 +227,94 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
            </button>`
         : `<span class="text-zinc-400 font-bold tracking-[0.2em] text-[10px] sm:text-xs uppercase mb-2 leading-snug">${escapeHTML(factionDisplay)}</span>`;
 
-    // Bloc PC : Dock Élément | Rôle plus présent + Médaillon étoilé S / A
-    const desktopDockHTML = `
-    <div class="hidden md:flex items-center gap-3.5 shrink-0 self-end select-none">
-        <div class="inline-flex items-center rounded-xl border" style="background: #0b0c12; border-color: #232535; padding: 7px 16px 7px 10px; box-shadow: 0 10px 26px rgba(0,0,0,0.5);">
-            <div class="flex items-center gap-2.5">
-                <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 40px; height: 40px; background: #131520; border: 1px solid ${c}45; box-shadow: inset 0 0 12px ${c}18;">
-                    <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 0 8px ${c});">
+    const desktopHeaderHTML = `
+    <div class="hidden md:flex relative md:flex-row md:items-end justify-between flex-wrap mb-8 pb-6 gap-4" style="border-bottom: 1px solid #232535;">
+        <div class="absolute pointer-events-none" style="left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, ${c}99 0%, ${c}30 42%, transparent 88%);"></div>
+        <div class="flex flex-col flex-1 min-w-0">
+            ${factionHTML}
+            <h2 class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.8vw, 4.35rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</h2>
+        </div>
+        <div class="flex items-center gap-3.5 shrink-0 self-end select-none">
+            <div class="inline-flex items-center rounded-xl border" style="background: #0b0c12; border-color: #232535; padding: 7px 16px 7px 10px; box-shadow: 0 10px 26px rgba(0,0,0,0.5);">
+                <div class="flex items-center gap-2.5">
+                    <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 40px; height: 40px; background: #131520; border: 1px solid ${c}45; box-shadow: inset 0 0 12px ${c}18;">
+                        <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 0 8px ${c});">
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="font-bold uppercase text-zinc-500" style="font-size: 9px; letter-spacing: 0.14em; margin-bottom: 4px;">${elemMicro}</span>
+                        <span class="font-display font-black uppercase whitespace-nowrap" style="font-size: 12.5px; letter-spacing: 0.05em; color: ${c};">${escapeHTML(elemLabel)}</span>
+                    </div>
                 </div>
-                <div class="flex flex-col leading-none">
-                    <span class="font-bold uppercase text-zinc-500" style="font-size: 9px; letter-spacing: 0.14em; margin-bottom: 4px;">${elemMicro}</span>
-                    <span class="font-display font-black uppercase whitespace-nowrap" style="font-size: 12.5px; letter-spacing: 0.05em; color: ${c};">${escapeHTML(elemLabel)}</span>
+                ${role ? `
+                <div style="width: 1px; height: 30px; background: #232535; margin: 0 16px;"></div>
+                <div class="flex items-center gap-2.5">
+                    <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 40px; height: 40px; background: #131520; border: 1px solid rgba(255,255,255,0.1);">
+                        <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 24px; height: 24px; object-fit: contain; opacity: 0.95;">
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="font-bold uppercase text-zinc-500" style="font-size: 9px; letter-spacing: 0.14em; margin-bottom: 4px;">${roleMicro}</span>
+                        <span class="font-display font-black uppercase text-zinc-100 whitespace-nowrap" style="font-size: 12.5px; letter-spacing: 0.05em;">${escapeHTML(roleLabel)}</span>
+                    </div>
+                </div>` : ''}
+            </div>
+            ${buildRankStarburst(rank)}
+        </div>
+    </div>`;
+
+    // --- VERSION MOBILE : CARTE DOSSIER AGENT ---
+    const mobileFactionBarHTML = rawFaction
+        ? `<button type="button" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');" title="${factionFilterHint}" class="relative z-10 w-full flex items-center justify-between gap-2 border-b cursor-pointer group/fac text-left transition-colors" style="background: rgba(5, 6, 10, 0.55); border-color: #1e2030; padding: 9px 14px;">
+               <span class="flex items-center gap-2 min-w-0">
+                   <img src="${factionImgPath}" alt="" loading="eager" decoding="sync" class="object-contain shrink-0" style="width: 20px; height: 20px;" onerror="this.style.display='none'">
+                   <span class="text-zinc-200 group-hover/fac:text-[#d7f70c] font-display font-bold uppercase text-[10.5px] leading-none transition-colors truncate" style="letter-spacing: 0.14em;">${escapeHTML(factionDisplay)}</span>
+               </span>
+               <svg class="w-3.5 h-3.5 text-zinc-500 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+           </button>`
+        : (factionDisplay
+            ? `<div class="relative z-10 w-full border-b text-zinc-400 font-display font-bold uppercase text-[10px] leading-none truncate" style="background: rgba(5, 6, 10, 0.55); border-color: #1e2030; padding: 9px 14px; letter-spacing: 0.16em;">${escapeHTML(factionDisplay)}</div>`
+            : '');
+
+    const mobileHeaderHTML = `
+    <div class="md:hidden relative mb-6 rounded-2xl border overflow-hidden shadow-2xl select-none" style="background: linear-gradient(155deg, #10121c 0%, #0b0c12 58%, #090a0f 100%); border-color: #232535;">
+        <div class="absolute pointer-events-none" style="top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, ${c} 0%, ${c}45 55%, transparent 100%);"></div>
+        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 18% 48%, ${c}1c 0%, transparent 62%);"></div>
+
+        ${mobileFactionBarHTML}
+
+        <div class="relative z-10 flex items-center gap-4" style="padding: 14px;">
+            <div class="relative rounded-2xl border-2 overflow-hidden shrink-0 shadow-lg" style="width: 78px; height: 78px; background-color: #090a0f; border-color: ${c}; box-shadow: 0 0 18px ${c}35;">
+                <img src="assets/Agents/${agentName}.webp" alt="${escapeHTML(displayAgentName)}" loading="eager" decoding="sync" class="w-full h-full object-cover object-bottom">
+            </div>
+            <div class="flex flex-col justify-center min-w-0 flex-1">
+                <h2 class="font-display font-black italic text-white leading-none uppercase break-words" style="font-size: clamp(1.55rem, 6.8vw, 2.35rem); text-shadow: 0 0 18px ${c}42;">${escapeHTML(displayAgentName)}</h2>
+            </div>
+        </div>
+
+        <div class="relative z-10 flex border-t" style="align-items: stretch; background: rgba(5, 6, 10, 0.55); border-color: #1e2030;">
+            <div class="flex items-center gap-2.5 min-w-0" style="flex: 1 1 auto; padding: 10px 12px;">
+                <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 30px; height: 30px; background: #131520; border: 1px solid ${c}42; box-shadow: inset 0 0 10px ${c}16;">
+                    <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 19px; height: 19px; object-fit: contain; filter: drop-shadow(0 0 6px ${c});">
+                </div>
+                <div class="flex flex-col min-w-0 leading-none">
+                    <span class="font-bold uppercase text-zinc-500" style="font-size: 8px; letter-spacing: 0.14em; margin-bottom: 3px;">${elemMicro}</span>
+                    <span class="font-display font-black uppercase leading-tight" style="font-size: 10.5px; letter-spacing: 0.04em; color: ${c};">${escapeHTML(elemLabel)}</span>
                 </div>
             </div>
             ${role ? `
-            <div style="width: 1px; height: 30px; background: #232535; margin: 0 16px;"></div>
-            <div class="flex items-center gap-2.5">
-                <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 40px; height: 40px; background: #131520; border: 1px solid rgba(255,255,255,0.1);">
-                    <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 24px; height: 24px; object-fit: contain; opacity: 0.95;">
+            <div style="width: 1px; background: #1e2030; flex-shrink: 0;"></div>
+            <div class="flex items-center gap-2.5 min-w-0" style="flex: 0 1 auto; min-width: 38%; padding: 10px 12px;">
+                <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 30px; height: 30px; background: #131520; border: 1px solid rgba(255,255,255,0.09);">
+                    <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 18px; height: 18px; object-fit: contain; opacity: 0.94;">
                 </div>
-                <div class="flex flex-col leading-none">
-                    <span class="font-bold uppercase text-zinc-500" style="font-size: 9px; letter-spacing: 0.14em; margin-bottom: 4px;">${roleMicro}</span>
-                    <span class="font-display font-black uppercase text-zinc-100 whitespace-nowrap" style="font-size: 12.5px; letter-spacing: 0.05em;">${escapeHTML(roleLabel)}</span>
+                <div class="flex flex-col min-w-0 leading-none">
+                    <span class="font-bold uppercase text-zinc-500" style="font-size: 8px; letter-spacing: 0.14em; margin-bottom: 3px;">${roleMicro}</span>
+                    <span class="font-display font-black uppercase text-zinc-100 leading-tight truncate" style="font-size: 10.5px; letter-spacing: 0.04em;">${escapeHTML(roleLabel)}</span>
                 </div>
             </div>` : ''}
         </div>
-        ${buildRankStarburst(rank)}
     </div>`;
 
-    // Pastilles Mobile pleine largeur sous l'avatar + titre (1 seule ligne propre)
-    const mobileDockHTML = `
-    <div class="flex md:hidden items-center flex-wrap gap-2 mt-3 select-none">
-        <span class="inline-flex items-center gap-2 rounded-lg border" style="background: #0b0c12; border-color: ${c}42; padding: 6px 10px;">
-            <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 16px; height: 16px; object-fit: contain; filter: drop-shadow(0 0 6px ${c});">
-            <span class="font-display font-black uppercase leading-none" style="font-size: 11px; letter-spacing: 0.05em; color: ${c};">${escapeHTML(elemLabel)}</span>
-        </span>
-        ${role ? `
-        <span class="inline-flex items-center gap-2 rounded-lg border" style="background: #0b0c12; border-color: #232535; padding: 6px 10px;">
-            <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 15px; height: 15px; object-fit: contain; opacity: 0.92;">
-            <span class="font-display font-black uppercase text-zinc-100 leading-none" style="font-size: 11px; letter-spacing: 0.05em;">${escapeHTML(roleLabel)}</span>
-        </span>` : ''}
-    </div>`;
-
-    const displayAgentName = tAgentName(agentName);
-
-    const mobileAvatarHTML = `
-    <div class="md:hidden relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 overflow-hidden shrink-0 shadow-[0_8px_20px_rgba(0,0,0,0.85)]" style="background-color: #0b0c12; border-color: ${c}; box-shadow: 0 0 18px ${c}30;">
-        <img src="assets/Agents/${agentName}.webp" alt="${escapeHTML(displayAgentName)}" loading="eager" decoding="sync" class="w-full h-full object-cover object-bottom">
-    </div>`;
-
-    return `
-    <div class="relative flex flex-col md:flex-row md:items-end justify-between flex-wrap mb-6 md:mb-8 pb-5 md:pb-6 gap-4" style="border-bottom: 1px solid #232535;">
-        <div class="absolute pointer-events-none" style="left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, ${c}99 0%, ${c}30 42%, transparent 88%);"></div>
-        <div class="flex flex-col flex-1 min-w-0">
-            <div class="flex items-center gap-4 sm:gap-5 min-w-0">
-                ${mobileAvatarHTML}
-                <div class="flex flex-col min-w-0 flex-1">
-                    ${factionHTML}
-                    <h2 class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.8vw, 4.35rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</h2>
-                </div>
-            </div>
-            ${mobileDockHTML}
-        </div>
-        ${desktopDockHTML}
-    </div>`;
+    return `${mobileHeaderHTML}${desktopHeaderHTML}`;
 }
 
 function buildStats(data, c, txt) {
