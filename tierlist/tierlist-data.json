@@ -2,7 +2,7 @@
   "_guide": "Codes valides : APEX, S+, S, A, B, C | Format simple : \"Anby\": \"C\" | Format avancé : { \"tier\": \"S+\", \"tags\": [\"NEW\",\"BETA\",\"UP\",\"DOWN\",\"EXPERT\",\"P6\",\"M6\",\"M2\"], \"note\": { \"fr\": \"...\", \"en\": \"...\" } }",
   "meta": {
     "patch": "3.4 • P1",
-    "updated": "2026-12-06"
+    "updated": "2026-12-10"
   },
   "rankings": {
     "Sunbringer": { "tier": "APEX", "tags": ["NEW"], "note": { "fr": "Nouveau sommet absolu des DPS Crit/Forge grâce à l'accumulation d'Embermark et son double Ultime.", "en": "New pinnacle of CRIT/Armorer DPS thanks to Embermark detonation and double Ultimate." } },
@@ -20,11 +20,13 @@
     "Yuzuha": "APEX",
     "Sunna": "APEX",
     "Robin": { "tier": "APEX", "tags": ["NEW"], "note": { "fr": "Soutien hors-terrain incontournable des équipes Forge (Sunbringer / Claret), offerte gratuitement en 3.4.", "en": "Core off-field buffer for Armorer squads (Sunbringer / Claret), gifted free in 3.4." } },
+    "Cecilia": { "tier": "APEX", "tags": ["BETA"], "note": { "fr": "Placement provisoire (agent à venir) : soutien Vent annoncé au sommet de la méta dès sa sortie.", "en": "Provisional ranking (upcoming agent): Wind Support projected at the top of the meta on release." } },
 
     "Yixuan": "S+",
     "Starlight Billy": "S+",
     "Yidhari": "S+",
     "Banyue": { "tier": "S+", "tags": ["EXPERT"] },
+    "Hugie": { "tier": "S+", "tags": ["BETA"], "note": { "fr": "Placement provisoire (agent à venir) : nouveau DPS Rupture Glace à fort potentiel, susceptible d'évoluer à sa sortie officielle.", "en": "Provisional ranking (upcoming agent): upcoming Ice Rupture DPS with strong potential, subject to change on official release." } },
     "Pyrois": { "tier": "S+", "tags": ["M2"] },
     "Cissia": "S+",
     "Miyabi": "S+",
