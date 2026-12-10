@@ -504,8 +504,8 @@ main { transition: opacity 0.3s ease; }
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 4px;
-    background-color: #09090b;
-    border: 1px solid #27272a;
+    background-color: #090a0f;
+    border: 1px solid #232535;
     border-radius: 14px;
     isolation: isolate;
 }
