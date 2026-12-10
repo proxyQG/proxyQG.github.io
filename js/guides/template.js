@@ -543,35 +543,79 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
 function buildEngines(data, c, txt) {
     const enginesList = data.engines || [];
     const isOddTotal = enginesList.length % 2 !== 0;
+    const isEn = currentLang === 'en';
 
     const enginesHTML = enginesList.map((eng, index) => {
         const isFirst = index === 0;
         const rankNum = index + 1;
+        const wmNum = String(rankNum).padStart(2, '0');
         const spanClass = (isFirst && isOddTotal) ? 'col-span-full' : '';
-        const borderColor = isFirst ? `${c}55` : '#232535';
-        const shadow = isFirst ? `0 0 18px ${c}15` : 'none';
+
+        const cardStyle = isFirst
+            ? `background: linear-gradient(90deg, ${c}16 0%, #0e101a 52%, #0b0c12 100%); border-color: ${c}50; box-shadow: 0 0 20px ${c}18;`
+            : `background: linear-gradient(90deg, #11131e 0%, #0b0c12 58%); border-color: #232535;`;
+        const barStyle = isFirst
+            ? `background-color: ${c}; box-shadow: 0 0 10px ${c}80;`
+            : 'background-color: #2b2f44;';
+        const iconBoxStyle = isFirst
+            ? `width: 58px; height: 58px; background: radial-gradient(circle at 50% 45%, ${c}2b 0%, #07080d 76%); border-color: ${c}55; box-shadow: inset 0 0 12px ${c}20;`
+            : 'width: 58px; height: 58px; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.09) 0%, #07080d 76%); border-color: #282c3f;';
         const rankStyle = isFirst
-            ? `background-color: ${c}; color: #050507;`
-            : 'background-color: #1c1f2e; color: #e4e4e7;';
-        const tagBg = isFirst ? `${c}20` : '#131520';
-        const tagBorder = isFirst ? `${c}45` : '#26293b';
+            ? `background-color: ${c}; color: #050507; box-shadow: 0 0 10px ${c}45;`
+            : 'background-color: #171a26; border: 1px solid #2a2e42; color: #d4d4d8;';
+        const tagBg = isFirst ? `${c}1e` : '#131520';
+        const tagBorder = isFirst ? `${c}48` : '#26293b';
         const tagColor = isFirst ? c : '#a1a1aa';
-        const titleColor = isFirst ? '#ffffff' : '#d4d4d8';
+        const titleColor = isFirst ? '#ffffff' : '#e4e4e7';
+
         const imgSrc = `assets/W-Engine/${(eng.img || '').replace('.png', '.webp')}`;
         const isPlaceholder = !eng.name || String(eng.name).toLowerCase() === 'nothing';
         const engineAttr = isPlaceholder ? '' : `data-engine="${escapeHTML(eng.name)}"`;
         const cursorClass = isPlaceholder ? 'cursor-default' : 'cursor-pointer';
+        const displayName = tEngine(eng.name);
+
+        // Extraction optionnelle du % de performance dans le tag (ex: "(85,4 %)")
+        const rawTag = String(tData(eng.tag) || '');
+        const pctMatch = rawTag.match(/\(\s*(~?\s*\d+(?:[.,]\d+)?)\s*%\s*\)/);
+        const pctNum = pctMatch ? parseFloat(pctMatch[1].replace('~', '').replace(',', '.').trim()) : null;
+        const pctWidth = (pctNum !== null && !Number.isNaN(pctNum)) ? Math.min(100, Math.max(8, pctNum)) : null;
+        const pctLabel = pctMatch ? `${escapeHTML(pctMatch[1].replace(/\s+/g, ''))}${isEn ? '%' : '&nbsp;%'}` : '';
+        const cleanTag = pctMatch ? rawTag.replace(pctMatch[0], '').replace(/\s{2,}/g, ' ').trim() : rawTag;
+
+        const tagHTML = cleanTag
+            ? `<span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded border w-fit leading-tight" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(cleanTag)}</span>`
+            : '';
+
+        const pctBadgeHTML = pctWidth !== null
+            ? `<span class="font-mono font-black text-xs leading-none shrink-0" style="margin-left: auto; color: ${isFirst ? c : '#d4d4d8'};">${pctLabel}</span>`
+            : '';
+
+        const pctBarHTML = pctWidth !== null
+            ? `<div class="w-full rounded-full overflow-hidden mt-2" style="height: 3px; background-color: #181b28;">
+                   <div class="h-full rounded-full" style="width: ${pctWidth}%; background-color: ${isFirst ? c : `${c}75`}; ${isFirst ? `box-shadow: 0 0 8px ${c}80;` : ''}"></div>
+               </div>`
+            : '';
+
+        const watermarkHTML = pctWidth === null
+            ? `<div class="absolute pointer-events-none select-none font-display font-black italic leading-none" style="right: 36px; top: 50%; transform: translateY(-50%); font-size: 40px; color: rgba(255, 255, 255, 0.03); letter-spacing: -0.04em;">${wmNum}</div>`
+            : '';
 
         return `
-        <div ${engineAttr} class="${spanClass} ${cursorClass} flex items-center gap-4 p-3.5 rounded-xl border" style="background-color: #0b0c12; border-color: ${borderColor}; box-shadow: ${shadow};">
+        <div ${engineAttr} class="${spanClass} ${cursorClass} relative overflow-hidden flex items-center gap-4 p-3.5 rounded-xl border shadow-inner" style="${cardStyle}">
+            <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; ${barStyle}"></div>
+            ${watermarkHTML}
             ${isPlaceholder ? '' : '<div class="sheen"></div>'}
-            <div class="w-14 h-14 bg-black rounded-lg border overflow-hidden shrink-0 p-1" style="border-color: #232535;"><img src="${imgSrc}" alt="" loading="eager" decoding="sync" class="w-full h-full object-contain"></div>
-            <div class="flex flex-col justify-center min-w-0 pr-8">
+            <div class="relative z-10 rounded-xl border overflow-hidden shrink-0 p-1 flex items-center justify-center" style="${iconBoxStyle}">
+                <img src="${imgSrc}" alt="${escapeHTML(displayName)}" loading="eager" decoding="sync" class="w-full h-full object-contain">
+            </div>
+            <div class="relative z-10 flex flex-col justify-center flex-1 min-w-0 pr-8">
                 <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-black leading-none shrink-0" style="${rankStyle}">#${rankNum}</span>
-                    <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded border w-fit leading-tight" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(tData(eng.tag))}</span>
+                    <span class="rounded font-display font-black italic leading-none shrink-0" style="font-size: 10.5px; padding: 3px 6px 3px 5px; ${rankStyle}">#${rankNum}</span>
+                    ${tagHTML}
+                    ${pctBadgeHTML}
                 </div>
-                <span class="font-black text-xs uppercase tracking-wide truncate" style="color: ${titleColor};">${escapeHTML(tEngine(eng.name))}</span>
+                <span title="${escapeHTML(displayName)}" class="font-display font-black text-xs sm:text-sm uppercase tracking-wide truncate" style="color: ${titleColor};">${escapeHTML(displayName)}</span>
+                ${pctBarHTML}
             </div>
         </div>`;
     }).join('');
