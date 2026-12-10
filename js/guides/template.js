@@ -192,7 +192,7 @@ function buildRankStarburst(rankRaw) {
         : 'drop-shadow(0 0 12px rgba(168, 85, 247, 0.48)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75))';
 
     return `
-    <div title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="flex items-center justify-center shrink-0 select-none" style="width: 48px; height: 48px; filter: ${glow};">
+    <div role="img" title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="flex items-center justify-center shrink-0 select-none" style="width: 48px; height: 48px; filter: ${glow};">
         <span aria-hidden="true" style="display: block; width: 100%; height: 100%; background: ${bgGrad}; -webkit-mask-image: url('${imgUrl}'); mask-image: url('${imgUrl}'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"></span>
     </div>`;
 }
@@ -230,11 +230,11 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
     const desktopHeaderHTML = `
     <div class="hidden md:flex relative md:flex-row md:items-end justify-between flex-wrap mb-8 pb-6 gap-4" style="border-bottom: 1px solid #232535;">
         <div class="absolute pointer-events-none" style="left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, ${c}99 0%, ${c}30 42%, transparent 88%);"></div>
-        <div class="flex flex-col flex-1 min-w-0">
+        <div class="flex flex-col" style="flex: 1 1 360px; min-width: min(100%, 360px);">
             ${factionHTML}
-            <h2 class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.8vw, 4.35rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</h2>
+            <h2 class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.6vw, 4.25rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</h2>
         </div>
-        <div class="flex items-center gap-3.5 shrink-0 self-end select-none">
+        <div class="flex items-center flex-wrap gap-3 max-w-full shrink-0 self-end select-none">
             <div class="inline-flex items-center rounded-xl border" style="background: #0b0c12; border-color: #232535; padding: 7px 16px 7px 10px; box-shadow: 0 10px 26px rgba(0,0,0,0.5);">
                 <div class="flex items-center gap-2.5">
                     <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 40px; height: 40px; background: #131520; border: 1px solid ${c}45; box-shadow: inset 0 0 12px ${c}18;">
@@ -425,7 +425,7 @@ function buildSkills(data, c, txt) {
             : '';
 
         const arrow = (index < skillsList.length - 1)
-            ? `<svg class="w-3 h-3 sm:w-4 sm:h-4 2xl:w-5 2xl:h-5 text-zinc-700 shrink-0 -mt-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>`
+            ? `<svg class="w-3 h-3 2xl:w-5 2xl:h-5 text-zinc-700 shrink-0 -mt-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>`
             : '';
 
         let iconContainer;
@@ -451,7 +451,7 @@ function buildSkills(data, c, txt) {
         return `
         <div title="${escapeHTML(fullTitle)}${titleLevel}" class="flex flex-col items-center gap-1 flex-1 min-w-0 ${isFirst ? 'group cursor-default' : 'opacity-80 cursor-default'}">
             ${iconContainer}
-            <span class="text-[8.5px] sm:text-[10px] font-black uppercase tracking-tight sm:tracking-wider text-center truncate w-full" style="color: ${isFirst ? c : '#a1a1aa'};">${escapeHTML(shortLabel)}</span>
+            <span class="font-black uppercase text-center truncate w-full" style="font-size: clamp(8.5px, 0.58vw, 10px); letter-spacing: 0.02em; color: ${isFirst ? c : '#a1a1aa'};">${escapeHTML(shortLabel)}</span>
         </div>
         ${arrow}`;
     }).join('');
@@ -459,7 +459,7 @@ function buildSkills(data, c, txt) {
     return `
     <div id="guide-sec-skills" style="scroll-margin-top: 96px;" class="h-fit overflow-hidden w-full">
         <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.skillPrio}</h3>
-        <div class="px-2.5 py-4 sm:px-4 sm:py-5 2xl:p-5 rounded-2xl border shadow-inner flex items-center justify-between gap-0.5 sm:gap-2 w-full" style="background-color: #0b0c12; border-color: #232535;">
+        <div class="px-2.5 py-4 2xl:p-5 rounded-2xl border shadow-inner flex items-center justify-between gap-0.5 w-full" style="background-color: #0b0c12; border-color: #232535;">
             ${skillsHTML}
         </div>
     </div>`;
