@@ -13,6 +13,12 @@ function escapeHTML(str) {
     }[tag] || tag));
 }
 
+const CROWN_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block;vertical-align:-1.5px;margin-left:4px;flex-shrink:0;" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2L1.5 6.5l5.5 4L12 4l5 6.5 5.5-4L21 16H3z"/></svg>';
+
+function formatTag(raw) {
+    return escapeHTML(raw || '').replace(/\s*👑/g, CROWN_SVG);
+}
+
 // --- SOUS-COMPOSANTS DES ÉQUIPES ---
 
 function buildTeamMember(m, i, currentAgentName) {
@@ -175,16 +181,14 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
     const isS = rank === 'S';
     const isA = rank === 'A';
     const rankTitle = isEn ? `Rank ${rank}` : `Rang ${rank}`;
-    const rankTextColor = isS ? '#fde047' : (isA ? '#d8b4fe' : '#e4e4e7');
-    const rankBorderColor = isS ? 'rgba(251, 191, 36, 0.45)' : (isA ? 'rgba(192, 132, 252, 0.45)' : 'rgba(255, 255, 255, 0.14)');
-    const rankBg = isS
-        ? 'linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(245, 158, 11, 0.06) 100%)'
-        : (isA
-            ? 'linear-gradient(135deg, rgba(192, 132, 252, 0.2) 0%, rgba(147, 51, 234, 0.06) 100%)'
-            : '#12131c');
+    const rankTextColor = isS ? '#fde047' : (isA ? '#e9d5ff' : '#e4e4e7');
+    const rankBorderColor = isS ? 'rgba(250, 204, 21, 0.58)' : (isA ? 'rgba(192, 132, 252, 0.58)' : 'rgba(255, 255, 255, 0.14)');
+    const rankInnerGlow = isS
+        ? 'inset 0 0 12px rgba(250, 204, 21, 0.14)'
+        : (isA ? 'inset 0 0 12px rgba(192, 132, 252, 0.16)' : 'none');
     const rankShadow = isS
-        ? '0 0 10px rgba(245, 158, 11, 0.5)'
-        : (isA ? '0 0 10px rgba(168, 85, 247, 0.5)' : 'none');
+        ? '0 0 12px rgba(250, 204, 21, 0.55)'
+        : (isA ? '0 0 12px rgba(192, 132, 252, 0.55)' : 'none');
 
     const rawFaction = agentMeta?.faction || '';
     const jsSafeFaction = rawFaction.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -195,41 +199,39 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
         : tData(data.factionTitle);
 
     const factionHTML = rawFaction
-        ? `<button type="button" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');" title="${factionFilterHint}" class="inline-flex items-center gap-2 w-fit mb-2.5 rounded-lg border transition-all duration-200 cursor-pointer group/fac text-left" style="background: #0c0d14; border-color: #232535; padding: 4px 10px 4px 5px;" onmouseover="this.style.borderColor='rgba(215, 247, 12, 0.48)'" onmouseout="this.style.borderColor='#232535'">
-               <span class="flex items-center justify-center rounded-md overflow-hidden shrink-0" style="width: 22px; height: 22px; background: #050507; border: 1px solid rgba(255,255,255,0.08); padding: 2px;">
-                   <img src="${factionImgPath}" alt="" loading="eager" decoding="sync" class="w-full h-full object-contain" onerror="this.parentElement.style.display='none'">
-               </span>
-               <span class="text-zinc-300 group-hover/fac:text-[#d7f70c] font-display font-bold uppercase text-[10px] sm:text-[11px] leading-none transition-colors truncate" style="letter-spacing: 0.14em; max-width: 240px;">${escapeHTML(factionDisplay)}</span>
+        ? `<button type="button" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');" title="${factionFilterHint}" class="inline-flex items-center gap-2 w-fit mb-2.5 rounded-lg border transition-all duration-200 cursor-pointer group/fac text-left" style="background: #0b0c12; border-color: #232535; padding: 5px 10px 5px 7px;" onmouseover="this.style.borderColor='rgba(215, 247, 12, 0.48)'" onmouseout="this.style.borderColor='#232535'">
+               <img src="${factionImgPath}" alt="" loading="eager" decoding="sync" class="w-6 h-6 object-contain shrink-0" onerror="this.style.display='none'">
+               <span class="text-zinc-200 group-hover/fac:text-[#d7f70c] font-display font-bold uppercase text-[10px] sm:text-[11px] leading-none transition-colors truncate" style="letter-spacing: 0.14em; max-width: 240px;">${escapeHTML(factionDisplay)}</span>
                <svg class="w-3 h-3 text-zinc-500 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
            </button>`
         : `<span class="text-zinc-400 font-bold tracking-[0.2em] text-[10px] sm:text-xs uppercase mb-2 leading-snug">${escapeHTML(factionDisplay)}</span>`;
 
     // Dock unifié PC (Élément | Rôle | Rang)
     const desktopDockHTML = `
-    <div class="hidden md:inline-flex items-center shrink-0 self-end rounded-xl border select-none" style="background: #0b0c12; border-color: #232535; padding: 6px 12px 6px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
-        <div class="flex items-center gap-2.5">
-            <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 34px; height: 34px; background: #12131c; border: 1px solid ${c}35;">
-                <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 0 6px ${c});">
+    <div class="hidden md:inline-flex items-center shrink-0 self-end rounded-xl border select-none" style="background: #0b0c12; border-color: #232535; padding: 5px 10px 5px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
+        <div class="flex items-center gap-2">
+            <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 32px; height: 32px; background: #131520; border: 1px solid ${c}38;">
+                <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 20px; height: 20px; object-fit: contain; filter: drop-shadow(0 0 6px ${c});">
             </div>
             <div class="flex flex-col leading-none">
-                <span class="font-bold uppercase text-zinc-500" style="font-size: 8.5px; letter-spacing: 0.14em; margin-bottom: 3px;">${elemMicro}</span>
-                <span class="font-display font-black uppercase whitespace-nowrap" style="font-size: 11.5px; letter-spacing: 0.06em; color: ${c};">${escapeHTML(elemLabel)}</span>
+                <span class="font-bold uppercase text-zinc-500" style="font-size: 8px; letter-spacing: 0.14em; margin-bottom: 3px;">${elemMicro}</span>
+                <span class="font-display font-black uppercase whitespace-nowrap" style="font-size: 11px; letter-spacing: 0.05em; color: ${c};">${escapeHTML(elemLabel)}</span>
             </div>
         </div>
         ${role ? `
-        <div style="width: 1px; height: 26px; background: #232535; margin: 0 14px;"></div>
-        <div class="flex items-center gap-2.5">
-            <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 34px; height: 34px; background: #12131c; border: 1px solid rgba(255,255,255,0.08);">
-                <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 20px; height: 20px; object-fit: contain; opacity: 0.92;">
+        <div style="width: 1px; height: 24px; background: #232535; margin: 0 11px;"></div>
+        <div class="flex items-center gap-2">
+            <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 32px; height: 32px; background: #131520; border: 1px solid rgba(255,255,255,0.08);">
+                <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 19px; height: 19px; object-fit: contain; opacity: 0.92;">
             </div>
             <div class="flex flex-col leading-none">
-                <span class="font-bold uppercase text-zinc-500" style="font-size: 8.5px; letter-spacing: 0.14em; margin-bottom: 3px;">${roleMicro}</span>
-                <span class="font-display font-black uppercase text-zinc-100 whitespace-nowrap" style="font-size: 11.5px; letter-spacing: 0.06em;">${escapeHTML(roleLabel)}</span>
+                <span class="font-bold uppercase text-zinc-500" style="font-size: 8px; letter-spacing: 0.14em; margin-bottom: 3px;">${roleMicro}</span>
+                <span class="font-display font-black uppercase text-zinc-100 whitespace-nowrap" style="font-size: 11px; letter-spacing: 0.05em;">${escapeHTML(roleLabel)}</span>
             </div>
         </div>` : ''}
-        <div style="width: 1px; height: 26px; background: #232535; margin: 0 12px 0 14px;"></div>
-        <div title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="flex items-center justify-center rounded-lg shrink-0" style="width: 36px; height: 34px; background: ${rankBg}; border: 1px solid ${rankBorderColor};">
-            <span class="font-display font-black italic leading-none" style="font-size: 18px; color: ${rankTextColor}; text-shadow: ${rankShadow}; padding-right: 2px;">${escapeHTML(rank)}</span>
+        <div style="width: 1px; height: 24px; background: #232535; margin: 0 10px 0 11px;"></div>
+        <div title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="flex items-center justify-center rounded-lg shrink-0" style="width: 34px; height: 32px; background: #131520; border: 1px solid ${rankBorderColor}; box-shadow: ${rankInnerGlow};">
+            <span class="font-display font-black italic leading-none" style="font-size: 20px; color: ${rankTextColor}; text-shadow: ${rankShadow}; padding-right: 2px;">${escapeHTML(rank)}</span>
         </div>
     </div>`;
 
@@ -251,7 +253,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
 
     // Avatar mobile 84x84 sans zoom excessif, aligné avec Faction + Nom + Pastilles
     const mobileAvatarHTML = `
-    <div class="md:hidden relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#121214] border-2 overflow-hidden shrink-0 shadow-[0_8px_20px_rgba(0,0,0,0.85)]" style="border-color: ${c}; box-shadow: 0 0 18px ${c}30;">
+    <div class="md:hidden relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 overflow-hidden shrink-0 shadow-[0_8px_20px_rgba(0,0,0,0.85)]" style="background-color: #0b0c12; border-color: ${c}; box-shadow: 0 0 18px ${c}30;">
         <img src="assets/Agents/${agentName}.webp" alt="${escapeHTML(displayAgentName)}" loading="eager" decoding="sync" class="w-full h-full object-cover object-bottom">
     </div>`;
 
@@ -273,10 +275,10 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
 function buildStats(data, c, txt) {
     const statsHTML = (data.stats || []).map(stat => {
         const noteHTML = stat.note
-            ? `<span class="block text-zinc-400 text-[10px] font-bold uppercase tracking-wide mt-2 pt-2 border-t border-zinc-800/80 leading-snug text-right break-words">${escapeHTML(tData(stat.note))}</span>`
+            ? `<p class="text-zinc-400 font-medium mt-2.5 pt-2.5 border-t leading-relaxed text-left break-words" style="border-color: #1e2030; font-size: 11.5px; text-transform: none;">${escapeHTML(tData(stat.note))}</p>`
             : '';
         return `
-        <div class="bg-black/50 p-4 rounded-xl border border-zinc-800 w-full min-w-0 shadow-inner flex flex-col justify-center">
+        <div class="p-4 rounded-xl border w-full min-w-0 shadow-inner flex flex-col justify-start" style="background-color: #10121b; border-color: #232535;">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span class="text-zinc-400 text-[10px] font-bold uppercase tracking-widest leading-snug">${escapeHTML(tStats(stat.label))}</span>
                 <span class="text-white font-black text-xl drop-shadow-md leading-tight ml-auto text-right whitespace-nowrap">${escapeHTML(tData(stat.value))}</span>
@@ -286,9 +288,9 @@ function buildStats(data, c, txt) {
     }).join('');
 
     return `
-    <div id="guide-sec-stats" style="scroll-margin-top: 96px;" class="bg-[#111] text-white rounded-2xl p-5 sm:p-6 mb-10 shadow-2xl border border-zinc-800 relative overflow-hidden group">
+    <div id="guide-sec-stats" style="scroll-margin-top: 96px; background-color: #0b0c12; border-color: #232535;" class="text-white rounded-2xl p-5 sm:p-6 mb-10 shadow-2xl border relative overflow-hidden group">
         <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full blur-3xl transition-all duration-700" style="background-color: ${c}15;"></div>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 relative z-10 gap-2 border-b border-zinc-800/50 pb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 relative z-10 gap-2 border-b pb-4" style="border-color: #1e2030;">
             <h3 class="font-display font-black uppercase text-xl sm:text-2xl tracking-wide" style="color: ${c};">${txt.statsLabel}</h3>
         </div>
         <div class="guide-stats-grid relative z-10">
@@ -300,9 +302,11 @@ function buildStats(data, c, txt) {
 function buildDiscs(data, c, txt) {
     const discsHTML = (data.discs || []).map((disc, index) => {
         const isFirst = index === 0;
-        const tagBg = isFirst ? c : '#27272a';
-        const tagColor = isFirst ? '#000' : '#fff';
-        const tagShadow = isFirst ? `0 0 15px ${c}60` : 'transparent';
+        const tagBg = isFirst ? c : '#181a24';
+        const tagColor = isFirst ? '#050507' : '#e4e4e7';
+        const tagBorder = isFirst ? '#050507' : '#2a2d40';
+        const tagShadow = isFirst ? `0 0 15px ${c}55` : 'none';
+        const cardBorder = isFirst ? `${c}45` : '#232535';
         const noteHTML = disc.note ? `<p class="text-[11px] text-zinc-400 mt-2 leading-relaxed">${escapeHTML(tDisc(tData(disc.note)))}</p>` : '';
 
         const isPlaceholder1 = !disc.set1 || String(disc.set1).toLowerCase() === 'nothing';
@@ -315,22 +319,22 @@ function buildDiscs(data, c, txt) {
         const d2TxtCls = isPlaceholder2 ? 'cursor-default' : 'disc-trigger-text is-sub cursor-pointer hover:text-[#d7f70c] transition-colors';
 
         return `
-        <div class="bg-[#121212] border border-zinc-700 rounded-xl p-5 transition-all duration-300 relative shadow-xl group flex-1 flex flex-col justify-center">
-            <div class="absolute -top-3 right-3 sm:-right-3 text-[10px] font-black px-3 py-1.5 rounded-lg border-2 border-black uppercase" style="background-color: ${tagBg}; color: ${tagColor}; box-shadow: ${tagShadow};">${escapeHTML(tData(disc.tag))}</div>
+        <div class="border rounded-xl p-5 transition-all duration-300 relative shadow-xl group flex flex-col justify-center" style="background-color: #0b0c12; border-color: ${cardBorder};">
+            <div class="absolute -top-3 right-3 sm:-right-3 inline-flex items-center text-[10px] font-black px-3 py-1.5 rounded-lg border-2 uppercase leading-none" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder}; box-shadow: ${tagShadow};">${formatTag(tData(disc.tag))}</div>
             <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-2">
-                <div class="flex -space-x-4">
+                <div class="flex -space-x-4 shrink-0">
                     <!-- Disque 4P -->
-                    <div ${d1Attr} title="${escapeHTML(tDisc(disc.set1Name))}" class="${d1IconCls} relative w-14 h-14 rounded-full border-2 border-zinc-800 bg-black z-10 overflow-hidden shadow-lg">
+                    <div ${d1Attr} title="${escapeHTML(tDisc(disc.set1Name))}" class="${d1IconCls} relative w-14 h-14 rounded-full border-2 bg-black z-10 overflow-hidden shadow-lg" style="border-color: #232535;">
                         <img src="assets/Disque/${disc.set1}.webp" alt="" loading="eager" decoding="sync" class="w-full h-full object-cover">
                     </div>
                     <!-- Disque 2P -->
-                    <div ${d2Attr} title="${escapeHTML(tDisc(disc.set2Name))}" class="${d2IconCls} relative w-12 h-12 rounded-full border-2 border-zinc-800 bg-black z-0 opacity-80 overflow-hidden">
+                    <div ${d2Attr} title="${escapeHTML(tDisc(disc.set2Name))}" class="${d2IconCls} relative w-12 h-12 rounded-full border-2 bg-black z-0 opacity-80 overflow-hidden" style="border-color: #232535;">
                         <img src="assets/Disque/${disc.set2}.webp" alt="" loading="eager" decoding="sync" class="w-full h-full object-cover">
                     </div>
                 </div>
-                <div class="flex flex-col gap-1.5">
-                    <span ${d1Attr} class="${d1TxtCls} font-black text-sm uppercase text-white tracking-wide">${escapeHTML(tDisc(disc.set1Name))}</span>
-                    <span ${d2Attr} class="${d2TxtCls} font-bold text-xs text-zinc-400">${escapeHTML(tDisc(disc.set2Name))}</span>
+                <div class="flex flex-col gap-1.5 min-w-0">
+                    <span ${d1Attr} class="${d1TxtCls} font-black text-sm uppercase text-white tracking-wide w-fit leading-snug">${escapeHTML(tDisc(disc.set1Name))}</span>
+                    <span ${d2Attr} class="${d2TxtCls} font-bold text-xs text-zinc-400 w-fit leading-snug">${escapeHTML(tDisc(disc.set2Name))}</span>
                 </div>
             </div>
             ${noteHTML}
@@ -338,9 +342,9 @@ function buildDiscs(data, c, txt) {
     }).join('');
 
     return `
-    <div id="guide-sec-discs" style="scroll-margin-top: 96px;" class="flex-1 flex flex-col">
+    <div id="guide-sec-discs" style="scroll-margin-top: 96px;" class="flex flex-col">
         <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.discSets}</h3>
-        <div class="flex flex-col gap-5 flex-1">
+        <div class="flex flex-col gap-5">
             ${discsHTML}
         </div>
     </div>`;
@@ -372,7 +376,7 @@ function buildSkills(data, c, txt) {
 
         // Badge de niveau intégré au pied de l'icône (style natif ZZZ : 0 px de largeur ajoutée au texte)
         const levelBadgeHTML = rawLevel
-            ? `<span class="absolute left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-mono font-black leading-none border" style="bottom: -5px; background-color: ${isFirst ? c : '#18181b'}; color: ${isFirst ? '#000' : '#e4e4e7'}; border-color: ${isFirst ? '#000' : '#3f3f46'};">${rawLevel}</span>`
+            ? `<span class="absolute left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-mono font-black leading-none border" style="bottom: -5px; background-color: ${isFirst ? c : '#131520'}; color: ${isFirst ? '#000' : '#e4e4e7'}; border-color: ${isFirst ? '#000' : '#2d3146'};">${rawLevel}</span>`
             : '';
 
         const arrow = (index < skillsList.length - 1)
@@ -392,7 +396,7 @@ function buildSkills(data, c, txt) {
         } else {
             iconContainer = `
             <div class="relative mb-1">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 2xl:w-12 2xl:h-12 rounded-full border-2 border-zinc-700 bg-black relative z-10 overflow-hidden">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 2xl:w-12 2xl:h-12 rounded-full border-2 bg-black relative z-10 overflow-hidden" style="border-color: #2b2f42;">
                     <img src="${iconSrc}" alt="${escapeHTML(fullTitle)}" loading="eager" decoding="sync" draggable="false" class="w-full h-full object-cover object-center ${scaleClass} pointer-events-none">
                 </div>
                 ${levelBadgeHTML}
@@ -410,7 +414,7 @@ function buildSkills(data, c, txt) {
     return `
     <div id="guide-sec-skills" style="scroll-margin-top: 96px;" class="h-fit overflow-hidden w-full">
         <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.skillPrio}</h3>
-        <div class="bg-[#0f0f0f] px-2.5 py-4 sm:px-4 sm:py-5 2xl:p-5 rounded-2xl border border-zinc-800 shadow-inner flex items-center justify-between gap-0.5 sm:gap-2 w-full">
+        <div class="px-2.5 py-4 sm:px-4 sm:py-5 2xl:p-5 rounded-2xl border shadow-inner flex items-center justify-between gap-0.5 sm:gap-2 w-full" style="background-color: #0b0c12; border-color: #232535;">
             ${skillsHTML}
         </div>
     </div>`;
@@ -420,14 +424,11 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
     const mainList = data.statPriority?.main || [];
     const subList = data.statPriority?.sub || [];
 
-    const mainHTML = mainList.map((m, index) => {
-        const slotColor = index === 0 ? c : (index === 1 ? '#ef4444' : '#71717a');
-        const borderColor = index === 0 ? 'border-zinc-600 shadow-lg' : 'border-zinc-800';
-        const labelColor = index === 0 ? 'text-white' : 'text-zinc-300';
+    const mainHTML = mainList.map((m) => {
         return `
-        <div class="flex-1 flex items-center gap-4 bg-[#121212] p-3.5 rounded-xl border ${borderColor}">
-            <span class="font-black text-xl w-6 text-center" style="color: ${slotColor};">${escapeHTML(m.slot)}</span>
-            <span class="font-bold uppercase tracking-wider text-sm flex-1 ${labelColor}">${escapeHTML(tStats(m.label))}</span>
+        <div class="flex items-center gap-3.5 px-3.5 py-3 rounded-xl border" style="background-color: #0b0c12; border-color: #232535;">
+            <span class="w-7 h-7 rounded-lg font-mono font-black text-sm flex items-center justify-center shrink-0 border" style="background-color: #131520; border-color: #2d3146; color: #f4f4f5;">${escapeHTML(m.slot)}</span>
+            <span class="font-bold uppercase tracking-wider text-xs sm:text-sm flex-1 text-zinc-100 leading-snug">${escapeHTML(tStats(m.label))}</span>
         </div>`;
     }).join('');
 
@@ -437,7 +438,8 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
     const parsedSubs = subList.map((s, index) => {
         const raw = String(tStats(s.label) || '').trim();
         const noteMatch = raw.match(/\(([^)]+)\)/);
-        const note = noteMatch ? noteMatch[1].trim() : '';
+        const rawNote = noteMatch ? noteMatch[1].trim() : '';
+        const note = rawNote ? rawNote.charAt(0).toUpperCase() + rawNote.slice(1) : '';
         const cleanLabel = raw.replace(/\s*\([^)]+\)/g, '').trim();
         const needsFullRow = forceFullRows || !!note || cleanLabel.length > 16;
         return {
@@ -470,13 +472,15 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
 
     const subHTML = parsedSubs.map(item => {
         const spanClass = item.fullRow ? 'col-span-2' : '';
-        const cardBorder = item.highlight ? `border-color: ${c}55; background-color: #141417;` : 'border-color: #27272a; background-color: #121214;';
+        const cardBorder = item.highlight
+            ? `border-color: ${c}55; background-color: #11131e;`
+            : 'border-color: #232535; background-color: #10121b;';
         const badgeStyle = item.highlight
-            ? `background-color: ${c}; color: #000000;`
-            : 'background-color: #27272a; color: #a1a1aa;';
+            ? `background-color: ${c}; color: #050507;`
+            : 'background-color: #1c1f2e; color: #a1a1aa;';
         const textStyle = item.highlight ? `color: ${c};` : 'color: #e4e4e7;';
         const noteHTML = item.note
-            ? `<span class="text-[9.5px] font-semibold text-zinc-300 bg-black/60 border border-zinc-700/80 px-2 py-0.5 rounded-md shrink-0">${escapeHTML(item.note)}</span>`
+            ? `<span class="text-[10px] font-semibold text-zinc-300 border px-2 py-0.5 rounded-md shrink-0" style="background-color: #090a0f; border-color: #2a2d40;">${escapeHTML(item.note)}</span>`
             : '';
 
         return `
@@ -490,12 +494,12 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
     }).join('');
 
     return `
-    <div class="flex-1 flex flex-col">
+    <div class="flex flex-col">
         <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.statistics}</h3>
-        <div class="flex-1 flex flex-col gap-3 mb-5">
+        <div class="flex flex-col gap-2.5 mb-5">
             ${mainHTML}
         </div>
-        <div class="bg-[#0f0f0f] p-4 rounded-xl border border-zinc-800/80 flex flex-col">
+        <div class="p-4 rounded-xl border flex flex-col" style="background-color: #0b0c12; border-color: #232535;">
             <span class="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-3">${txt.substatsPrio}</span>
             <div class="grid grid-cols-2 gap-2.5">
                 ${subHTML}
@@ -512,13 +516,13 @@ function buildEngines(data, c, txt) {
         const isFirst = index === 0;
         const rankNum = index + 1;
         const spanClass = (isFirst && isOddTotal) ? 'col-span-full' : '';
-        const borderColor = isFirst ? `${c}55` : '#27272a';
+        const borderColor = isFirst ? `${c}55` : '#232535';
         const shadow = isFirst ? `0 0 18px ${c}15` : 'none';
         const rankStyle = isFirst
-            ? `background-color: ${c}; color: #000000;`
-            : 'background-color: #27272a; color: #e4e4e7;';
-        const tagBg = isFirst ? `${c}20` : '#18181b';
-        const tagBorder = isFirst ? `${c}45` : '#27272a';
+            ? `background-color: ${c}; color: #050507;`
+            : 'background-color: #1c1f2e; color: #e4e4e7;';
+        const tagBg = isFirst ? `${c}20` : '#131520';
+        const tagBorder = isFirst ? `${c}45` : '#26293b';
         const tagColor = isFirst ? c : '#a1a1aa';
         const titleColor = isFirst ? '#ffffff' : '#d4d4d8';
         const imgSrc = `assets/W-Engine/${(eng.img || '').replace('.png', '.webp')}`;
@@ -527,13 +531,13 @@ function buildEngines(data, c, txt) {
         const cursorClass = isPlaceholder ? 'cursor-default' : 'cursor-pointer';
 
         return `
-        <div ${engineAttr} class="${spanClass} ${cursorClass} flex items-center gap-4 p-3.5 rounded-xl border bg-[#121212]" style="border-color: ${borderColor}; box-shadow: ${shadow};">
+        <div ${engineAttr} class="${spanClass} ${cursorClass} flex items-center gap-4 p-3.5 rounded-xl border" style="background-color: #0b0c12; border-color: ${borderColor}; box-shadow: ${shadow};">
             ${isPlaceholder ? '' : '<div class="sheen"></div>'}
-            <div class="w-14 h-14 bg-black rounded-lg border border-zinc-800 overflow-hidden shrink-0 p-1"><img src="${imgSrc}" alt="" loading="eager" decoding="sync" class="w-full h-full object-contain"></div>
+            <div class="w-14 h-14 bg-black rounded-lg border overflow-hidden shrink-0 p-1" style="border-color: #232535;"><img src="${imgSrc}" alt="" loading="eager" decoding="sync" class="w-full h-full object-contain"></div>
             <div class="flex flex-col justify-center min-w-0 pr-8">
                 <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
                     <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-black leading-none shrink-0" style="${rankStyle}">#${rankNum}</span>
-                    <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded border w-fit leading-none" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${escapeHTML(tData(eng.tag))}</span>
+                    <span class="inline-flex items-center text-[10px] uppercase font-bold px-2 py-0.5 rounded border w-fit leading-none" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(tData(eng.tag))}</span>
                 </div>
                 <span class="font-black text-xs uppercase tracking-wide truncate" style="color: ${titleColor};">${escapeHTML(tEngine(eng.name))}</span>
             </div>
@@ -553,28 +557,28 @@ function buildTeams(agentName, data, c, txt) {
     const teamsList = data.teams || [];
     const teamsHTML = teamsList.map((team, index) => {
         const isFirst = index === 0;
-        const tagBg = isFirst ? `${c}20` : '#27272a';
+        const tagBg = isFirst ? `${c}20` : '#131520';
         const tagColor = isFirst ? c : '#a1a1aa';
-        const tagBorder = isFirst ? `${c}40` : '#3f3f46';
+        const tagBorder = isFirst ? `${c}45` : '#26293b';
         const num = String(index + 1).padStart(2, '0');
 
         const membersList = team.members || [];
         const membersHTML = membersList.map((m, i) => {
             const memberCard = buildTeamMember(m, i, agentName);
-            const separator = (i < membersList.length - 1) ? `<div class="w-4 sm:w-6 h-px bg-zinc-700 -mt-4 shrink-0"></div>` : '';
+            const separator = (i < membersList.length - 1) ? `<div class="w-4 sm:w-6 h-px -mt-4 shrink-0" style="background-color: #2b2f42;"></div>` : '';
             return memberCard + separator;
         }).join('');
 
         return `
-        <div class="bg-gradient-to-br from-[#111] to-[#0a0a0a] border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden group transition-colors hover:border-zinc-700">
+        <div class="border rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden group transition-colors" style="background: linear-gradient(135deg, #0d0f17 0%, #090a0f 100%); border-color: #232535;">
             <div class="absolute right-4 -top-5 text-[85px] font-display font-black text-zinc-800/20 italic tracking-tighter leading-none pointer-events-none select-none transform group-hover:scale-110 transition-all duration-700">${num}</div>
             
-            <div class="flex flex-col mb-6 border-b border-zinc-800/80 pb-3 relative z-10">
+            <div class="flex flex-col mb-6 border-b pb-3 relative z-10" style="border-color: #1e2030;">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-white font-display font-black italic text-xl sm:text-2xl tracking-widest drop-shadow-md">${escapeHTML(tData(team.name))}</span>
                     <div class="flex items-center gap-2 flex-wrap">
                         ${buildVideoButton(team)}
-                        <span class="text-[10px] font-bold uppercase border px-3 py-1 rounded tracking-wide shadow-sm" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${escapeHTML(tData(team.tag))}</span>
+                        <span class="inline-flex items-center text-[10px] font-bold uppercase border px-3 py-1 rounded tracking-wide shadow-sm" style="background-color: ${tagBg}; color: ${tagColor}; border-color: ${tagBorder};">${formatTag(tData(team.tag))}</span>
                     </div>
                 </div>
             </div>
@@ -586,7 +590,7 @@ function buildTeams(agentName, data, c, txt) {
     }).join('');
 
     return `
-    <div id="guide-sec-teams" style="scroll-margin-top: 96px;" class="border-t border-zinc-800/80 pt-10">
+    <div id="guide-sec-teams" style="scroll-margin-top: 96px; border-color: #232535;" class="border-t pt-10">
         <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-8" style="border-color: ${c};">${txt.teams}</h3>
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
             ${teamsHTML}
@@ -605,17 +609,17 @@ if (typeof window !== 'undefined') {
 
         tabs.forEach((tab, i) => {
             const isActive = (i === idx);
-                tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
             if (isActive) {
                 tab.style.backgroundColor = color;
-                tab.style.color = '#000';
+                tab.style.color = '#050507';
                 tab.style.borderColor = color;
                 tab.style.boxShadow = `0 0 18px ${color}60`;
                 tab.classList.add('scale-[1.02]', 'z-10');
             } else {
-                tab.style.backgroundColor = '#141414';
+                tab.style.backgroundColor = '#11131d';
                 tab.style.color = '#71717a';
-                tab.style.borderColor = '#27272a';
+                tab.style.borderColor = '#232535';
                 tab.style.boxShadow = 'none';
                 tab.classList.remove('scale-[1.02]', 'z-10');
             }
@@ -668,12 +672,12 @@ if (typeof window !== 'undefined') {
         btns.forEach((btn, i) => {
             const active = i === safeIdx;
             btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            btn.style.backgroundColor = active ? `${color}22` : '#121215';
-            btn.style.borderColor = active ? color : '#27272a';
+            btn.style.backgroundColor = active ? `${color}22` : '#11131d';
+            btn.style.borderColor = active ? color : '#232535';
             btn.style.color = active ? '#ffffff' : '#a1a1aa';
             const numBadge = btn.querySelector('.gp-step-num');
             if (numBadge) {
-                numBadge.style.backgroundColor = active ? color : '#27272a';
+                numBadge.style.backgroundColor = active ? color : '#1c1f2e';
                 numBadge.style.color = active ? '#000000' : '#a1a1aa';
             }
         });
@@ -719,7 +723,7 @@ export function buildGameplay(gameplay, c) {
         : '';
 
     const mechanicsHTML = (gameplay.mechanics || []).map((mech) => `
-        <div class="bg-[#121215] border border-zinc-800/90 rounded-xl p-3.5 sm:p-4 flex flex-col gap-1.5 shadow-inner">
+        <div class="border rounded-xl p-3.5 sm:p-4 flex flex-col gap-1.5 shadow-inner" style="background-color: #10121b; border-color: #232535;">
             <span class="text-[9px] font-mono font-black uppercase tracking-widest" style="color: ${c};">${escapeHTML(tData(mech.badge))}</span>
             <h4 class="text-white font-display font-black uppercase text-xs sm:text-sm tracking-wide leading-snug">${escapeHTML(tData(mech.title))}</h4>
             <p class="text-zinc-400 text-xs leading-relaxed">${escapeHTML(tData(mech.desc))}</p>
@@ -740,8 +744,8 @@ export function buildGameplay(gameplay, c) {
             onclick="window.setGameplayStep(${idx}, '${c}')"
             aria-pressed="${isFirst ? 'true' : 'false'}"
             class="gp-step-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-            style="background-color: ${isFirst ? `${c}22` : '#121215'}; border-color: ${isFirst ? c : '#27272a'}; color: ${isFirst ? '#ffffff' : '#a1a1aa'};">
-            <span class="gp-step-num px-1.5 py-0.5 rounded text-[9px] font-mono font-black leading-none" style="background-color: ${isFirst ? c : '#27272a'}; color: ${isFirst ? '#000000' : '#a1a1aa'};">${num}</span>
+            style="background-color: ${isFirst ? `${c}22` : '#11131d'}; border-color: ${isFirst ? c : '#232535'}; color: ${isFirst ? '#ffffff' : '#a1a1aa'};">
+            <span class="gp-step-num px-1.5 py-0.5 rounded text-[9px] font-mono font-black leading-none" style="background-color: ${isFirst ? c : '#1c1f2e'}; color: ${isFirst ? '#000000' : '#a1a1aa'};">${num}</span>
             <span class="truncate max-w-[145px] sm:max-w-none">${escapeHTML(tData(st.short))}</span>
         </button>`;
     }).join('');
@@ -771,7 +775,7 @@ export function buildGameplay(gameplay, c) {
     const tipsHTML = tipsList.map((tip) => {
         const st = tipStyles[tip.type] || tipStyles.tip;
         return `
-        <div class="bg-[#121215] border border-zinc-800/90 rounded-xl p-3.5 flex flex-col gap-1.5 shadow-inner">
+        <div class="border rounded-xl p-3.5 flex flex-col gap-1.5 shadow-inner" style="background-color: #10121b; border-color: #232535;">
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black uppercase tracking-wider border" style="background-color: ${st.bg}; border-color: ${st.border}; color: ${st.text};">${st.label}</span>
                 <span class="text-white font-bold text-xs tracking-wide">${escapeHTML(tData(tip.title))}</span>
@@ -781,7 +785,7 @@ export function buildGameplay(gameplay, c) {
     }).join('');
 
     const bangbooHTML = gameplay.bangboo ? `
-        <div class="bg-black/50 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-center gap-1">
+        <div class="border rounded-xl p-3.5 flex flex-col justify-center gap-1" style="background-color: #090a0f; border-color: #232535;">
             <span class="text-[9px] font-mono font-black uppercase tracking-widest text-zinc-500">${isEn ? 'BiS Bangboo' : 'Bangbou BiS'}</span>
             <span class="text-xs font-black uppercase tracking-wide" style="color: ${c};">${escapeHTML(tData(gameplay.bangboo.name))}</span>
             <p class="text-[11px] text-zinc-400 leading-snug">${escapeHTML(tData(gameplay.bangboo.desc))}</p>
@@ -792,9 +796,9 @@ export function buildGameplay(gameplay, c) {
             ? `<svg class="w-3.5 h-3.5 text-zinc-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>`
             : '';
         return `
-        <div class="flex-1 min-w-[96px] bg-[#141418] border rounded-lg p-2.5 flex flex-col gap-0.5" style="border-color: ${inv.highlight ? `${c}55` : '#27272a'};">
+        <div class="flex-1 min-w-[96px] border rounded-lg p-2.5 flex flex-col gap-0.5" style="background-color: #10121b; border-color: ${inv.highlight ? `${c}55` : '#232535'};">
             <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black leading-none" style="background-color: ${inv.highlight ? c : '#27272a'}; color: ${inv.highlight ? '#000' : '#e4e4e7'};">${escapeHTML(inv.step)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black leading-none" style="background-color: ${inv.highlight ? c : '#1c1f2e'}; color: ${inv.highlight ? '#050507' : '#e4e4e7'};">${escapeHTML(inv.step)}</span>
                 <span class="text-[10px] font-bold text-white uppercase truncate">${escapeHTML(tData(inv.label))}</span>
             </div>
             <span class="text-[10px] text-zinc-400 leading-tight">${escapeHTML(tData(inv.note))}</span>
@@ -802,16 +806,16 @@ export function buildGameplay(gameplay, c) {
     }).join('');
 
     const investHTML = investSteps ? `
-        <div class="bg-black/50 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-center gap-2">
+        <div class="border rounded-xl p-3.5 flex flex-col justify-center gap-2" style="background-color: #090a0f; border-color: #232535;">
             <span class="text-[9px] font-mono font-black uppercase tracking-widest text-zinc-500">${isEn ? 'Pull Priority' : 'Priorité des tirages'}</span>
             <div class="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">${investSteps}</div>
         </div>` : '';
 
     return `
-    <div id="guide-sec-gameplay" data-gp-step="0" style="scroll-margin-top: 96px; --gp-accent: ${c};" class="mt-14 border-t border-zinc-800/80 pt-10">
+    <div id="guide-sec-gameplay" data-gp-step="0" style="scroll-margin-top: 96px; --gp-accent: ${c}; border-color: #232535;" class="mt-14 border-t pt-10">
         <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${sectionTitle}</h3>
 
-        <div class="bg-gradient-to-br from-[#121214] via-[#0e0e10] to-[#09090b] border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+        <div class="border rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden" style="background: linear-gradient(135deg, #0d0f17 0%, #090a0f 100%); border-color: #232535;">
             <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-15" style="background-color: ${c};"></div>
             <div class="absolute right-4 bottom-0 text-[72px] sm:text-[105px] font-display font-black text-white/[0.025] italic select-none pointer-events-none leading-none">H.D.D.</div>
 
@@ -846,10 +850,10 @@ export function buildGameplay(gameplay, c) {
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="gp-step-counter text-[10px] font-mono font-bold text-zinc-400 mr-1">01 / ${totalStepsStr}</span>
-                        <button type="button" onclick="window.stepGameplayCombo(-1, '${c}')" aria-label="${isEn ? 'Previous step' : 'Étape précédente'}" class="w-7 h-7 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+                        <button type="button" onclick="window.stepGameplayCombo(-1, '${c}')" aria-label="${isEn ? 'Previous step' : 'Étape précédente'}" class="w-7 h-7 rounded-lg hover:bg-zinc-800 border text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60" style="background-color: #131520; border-color: #26293b;">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                         </button>
-                        <button type="button" onclick="window.stepGameplayCombo(1, '${c}')" aria-label="${isEn ? 'Next step' : 'Étape suivante'}" class="w-7 h-7 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+                        <button type="button" onclick="window.stepGameplayCombo(1, '${c}')" aria-label="${isEn ? 'Next step' : 'Étape suivante'}" class="w-7 h-7 rounded-lg hover:bg-zinc-800 border text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60" style="background-color: #131520; border-color: #26293b;">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                         </button>
                     </div>
@@ -861,8 +865,8 @@ export function buildGameplay(gameplay, c) {
                 </div>
 
                 <!-- Lecteur HUD d'étape avec barre de progression GPU -->
-                <div class="bg-black/60 border border-zinc-800 rounded-xl relative overflow-hidden">
-                    <div class="h-0.5 w-full bg-zinc-800/80">
+                <div class="border rounded-xl relative overflow-hidden" style="background-color: #090a0f; border-color: #232535;">
+                    <div class="h-0.5 w-full" style="background-color: #1c1f2e;">
                         <div class="gp-progress-bar h-full w-full" style="background-color: ${c}; transform: scaleX(${initialScale});"></div>
                     </div>
                     <div class="p-3.5 sm:p-4 min-h-[116px] sm:min-h-[84px] flex flex-col justify-center">
@@ -893,9 +897,9 @@ export function buildMindscapes(mindscapes, c) {
     // 1. Boutons Sélecteurs (M1, M2, M4, M6)
     const tabsHTML = mindscapes.map((ms, index) => {
         const isFirst = index === 0;
-        const initialBg = isFirst ? c : '#141414';
-        const initialColor = isFirst ? '#000' : '#71717a';
-        const initialBorder = isFirst ? c : '#27272a';
+        const initialBg = isFirst ? c : '#11131d';
+        const initialColor = isFirst ? '#050507' : '#71717a';
+        const initialBorder = isFirst ? c : '#232535';
         const initialShadow = isFirst ? `box-shadow: 0 0 18px ${c}60;` : '';
         const initialScale = isFirst ? 'scale-[1.02] z-10' : '';
         const rankLabel = escapeHTML(ms.rank || `M${index + 1}`);
@@ -917,7 +921,7 @@ export function buildMindscapes(mindscapes, c) {
 
         return `
         <div class="ms-panel-card ${isFirst ? '' : 'hidden'} relative z-10">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5 border-b border-zinc-800/80 pb-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5 border-b pb-3" style="border-color: #1e2030;">
                 <div class="flex items-center gap-3">
                     <span class="font-black text-xs px-2.5 py-1 rounded-md border tracking-widest uppercase shadow-sm" style="color: ${c}; background-color: ${c}15; border-color: ${c}40;">
                         ${rankText}
@@ -937,10 +941,10 @@ export function buildMindscapes(mindscapes, c) {
     }).join('');
 
     return `
-    <div id="guide-sec-mindscapes" style="scroll-margin-top: 96px;" class="mt-14 border-t border-zinc-800/80 pt-10">
+    <div id="guide-sec-mindscapes" style="scroll-margin-top: 96px; border-color: #232535;" class="mt-14 border-t pt-10">
         <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">Mindscapes</h3>
 
-        <div class="bg-gradient-to-br from-[#121212] via-[#0e0e0e] to-[#0a0a0a] border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden group">
+        <div class="border rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden group" style="background: linear-gradient(135deg, #0d0f17 0%, #090a0f 100%); border-color: #232535;">
             <!-- Lueur diffuse de fond -->
             <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-20" style="background-color: ${c};"></div>
             
@@ -986,7 +990,7 @@ export function generateGuideFromData(agentName, data, mindscapesDB, agentMeta =
         ${statusBannerHTML}
         ${buildStats(data, c, txt)}
 
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-10 mb-14">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-10 mb-14 items-start">
     <div class="flex flex-col gap-8">
         ${buildDiscs(data, c, txt)}
         ${placeSkillsLeft ? buildSkills(data, c, txt) : ''}
