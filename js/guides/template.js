@@ -297,7 +297,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
 function buildStats(data, c, txt) {
     const statsHTML = (data.stats || []).map(stat => {
         const noteHTML = stat.note
-            ? `<p class="text-zinc-400 font-medium mt-2.5 border-t leading-relaxed text-left break-words" style="border-color: #1e2030; padding-top: 10px; font-size: 11.5px; text-transform: none;">${escapeHTML(tData(stat.note))}</p>`
+            ? `<p class="text-zinc-400 font-medium mt-2.5 border-t leading-relaxed text-left break-words" style="border-color: #1e2030; padding-top: 10px; font-size: 11.5px; text-transform: none;">${escapeHTML(tData(stat.note)).replace(/ %/g, '&nbsp;%')}</p>`
             : '';
         return `
         <div class="p-4 rounded-xl border w-full min-w-0 shadow-inner flex flex-col justify-start" style="background-color: #10121b; border-color: #232535;">
@@ -446,11 +446,21 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
     const mainList = data.statPriority?.main || [];
     const subList = data.statPriority?.sub || [];
 
+    const isEn = currentLang === 'en';
+    const discMicro = isEn ? 'DRIVE DISC' : 'DISQUE';
+
     const mainHTML = mainList.map((m) => {
+        const slotStr = String(m.slot || '').trim();
+        const wmNum = slotStr.length === 1 ? `0${slotStr}` : slotStr;
         return `
-        <div class="flex-1 flex items-center gap-3.5 rounded-xl border" style="background-color: #0b0c12; border-color: #232535; padding: 12px 14px;">
-            <span class="w-7 h-7 rounded-lg font-mono font-black text-sm flex items-center justify-center shrink-0 border" style="background-color: #131520; border-color: #2d3146; color: #f4f4f5;">${escapeHTML(m.slot)}</span>
-            <span class="font-bold uppercase tracking-wider text-xs sm:text-sm flex-1 text-zinc-100 leading-snug">${escapeHTML(tStats(m.label))}</span>
+        <div class="relative overflow-hidden flex-1 flex items-center gap-3.5 rounded-xl border shadow-inner" style="background: linear-gradient(90deg, ${c}14 0%, #0d0f18 52%, #0b0c12 100%); border-color: ${c}40; padding: 12px 16px;">
+            <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; background-color: ${c}; box-shadow: 0 0 10px ${c}80;"></div>
+            <div class="absolute pointer-events-none select-none font-display font-black italic leading-none" style="right: 12px; top: 50%; transform: translateY(-50%); font-size: 46px; color: rgba(255, 255, 255, 0.035); letter-spacing: -0.04em;">${escapeHTML(wmNum)}</div>
+            <span class="relative z-10 flex items-center justify-center rounded-lg font-display font-black italic shrink-0" style="width: 34px; height: 34px; background-color: ${c}; color: #050507; font-size: 16px; padding-right: 2px; box-shadow: 0 0 14px ${c}45;">${escapeHTML(slotStr)}</span>
+            <div class="relative z-10 flex flex-col min-w-0 flex-1" style="gap: 3px;">
+                <span class="font-mono font-black uppercase leading-none" style="font-size: 9px; letter-spacing: 0.14em; color: ${c}; opacity: 0.9;">${discMicro}</span>
+                <span class="font-display font-black uppercase tracking-wide text-xs sm:text-sm text-white leading-snug break-words">${escapeHTML(tStats(m.label))}</span>
+            </div>
         </div>`;
     }).join('');
 
