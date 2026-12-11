@@ -685,6 +685,11 @@ const ACADEMIE_STATUS = 'On';
             </section>
         ` : '';
 
+        const heroTitleHTML = formatFr(collab.seriesTitle).replace(
+            /(Zenless Zone Zero)/i,
+            '<span class="acd-hero-title-accent">$1</span>'
+        );
+
         const stage = modalEl.querySelector('#acd-stage');
         stage.innerHTML = `
             <div class="acd-view-wrap ${animate ? 'is-anim' : ''}">
@@ -694,38 +699,48 @@ const ACADEMIE_STATUS = 'On';
                             <img src="${escapeHTML(collab.logo)}" alt="${escapeHTML(collab.creator)}">
                         </div>
                         <div class="acd-hero-copy">
-                            <span class="acd-hero-kicker">
-                                <span class="acd-hero-dot" aria-hidden="true"></span>
-                                <span>Collaboration officielle • ProxyQG × ${escapeHTML(collab.creator)}</span>
+                            <div class="acd-hero-kicker">
+                                <span class="acd-hero-collab-tag">
+                                    <span class="acd-hero-dot" aria-hidden="true"></span>
+                                    <span>ProxyQG × ${escapeHTML(collab.creator)}</span>
+                                </span>
                                 ${sharedPatch ? `<span class="acd-hero-patch">Patch ${escapeHTML(sharedPatch)}</span>` : ''}
-                            </span>
-                            <h2 class="acd-hero-title">${formatFr(collab.seriesTitle)}</h2>
+                            </div>
+                            <h2 class="acd-hero-title">${heroTitleHTML}</h2>
+                            ${collab.tagline ? `<p class="acd-hero-desc">${formatFr(collab.tagline)}</p>` : ''}
                             <div class="acd-hero-cta-row">
                                 ${nextUnread ? `
-                                    <button type="button" class="acd-btn-primary is-lime" data-acd-open="${escapeHTML(nextUnread.id)}">
+                                    <button type="button" class="acd-btn-primary is-lime acd-hero-cta" data-acd-open="${escapeHTML(nextUnread.id)}">
                                         <span>${escapeHTML(ctaLabel)}</span>${ICONS.arrowRight}
                                     </button>` : ''}
-                                <button type="button" class="acd-btn-secondary" data-acd-share-board title="Copier le lien de l'Académie">
+                                <button type="button" class="acd-btn-secondary acd-hero-share" data-acd-share-board title="Copier le lien de l'Académie">
                                     ${ICONS.share}<span>Partager</span>
                                 </button>
                             </div>
                         </div>
                     </div>
-                    <div class="acd-hero-right">
-                        <div class="acd-progress-row">
-                            <div class="acd-progress-badge">
-                                <span>Progression :</span>
-                                <strong>${readCount} / ${allGuides.length}</strong>
-                                <span class="acd-progress-mini-track" aria-hidden="true">
-                                    <span class="acd-progress-mini-fill" style="width:${readPct}%;"></span>
-                                </span>
+
+                    <div class="acd-hero-dock">
+                        <div class="acd-dock-prog">
+                            <div class="acd-dock-prog-head">
+                                <span class="acd-dock-label">Ta progression</span>
+                                <div class="acd-dock-prog-nums">
+                                    <strong>${readCount} / ${allGuides.length}</strong>
+                                    <span class="acd-dock-pct">${readPct}&nbsp;%</span>
+                                    ${readCount > 0 ? `
+                                        <button type="button" class="acd-icon-ghost-btn is-xs" data-acd-reset-progress title="Réinitialiser ma progression" aria-label="Réinitialiser ma progression">
+                                            ${ICONS.reset}
+                                        </button>` : ''}
+                                </div>
                             </div>
-                            ${readCount > 0 ? `
-                                <button type="button" class="acd-icon-ghost-btn" data-acd-reset-progress title="Réinitialiser ma progression" aria-label="Réinitialiser ma progression">
-                                    ${ICONS.reset}
-                                </button>` : ''}
+                            <div class="acd-dock-track" aria-hidden="true">
+                                <span class="acd-dock-fill" style="width:${readPct}%;"></span>
+                            </div>
                         </div>
-                        ${buildSocialButtons(collab.socials)}
+                        <div class="acd-dock-socials">
+                            <span class="acd-dock-label">Suivre ${escapeHTML(collab.creator)}</span>
+                            ${buildSocialButtons(collab.socials)}
+                        </div>
                     </div>
                 </section>
 
