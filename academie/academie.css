@@ -1,0 +1,2578 @@
+/* ==========================================================================
+   PROXYQG × HIIUK — ACADÉMIE INTER-NŒUD (100 % ISOLÉ • CHARGEMENT À LA DEMANDE)
+   ========================================================================== */
+
+#zzz-academie-modal {
+    --acd-bg: #07080d;
+    --acd-surface: #0c0e16;
+    --acd-surface-2: #121522;
+    --acd-border: #232638;
+    --acd-lime: #d7f70c;
+    --acd-orange: #ff4d1c;
+    --acd-hiiuk: #3b82f6;
+    --acd-hiiuk-glow: rgba(59, 130, 246, 0.35);
+
+    position: fixed;
+    inset: 0;
+    z-index: 230;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--acd-bg);
+    background-image:
+        repeating-linear-gradient(
+            -45deg,
+            rgba(255, 255, 255, 0.016) 0px,
+            rgba(255, 255, 255, 0.016) 4px,
+            transparent 4px,
+            transparent 16px
+        ),
+        radial-gradient(circle at 16% 0%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 86% 100%, rgba(215, 247, 12, 0.08) 0%, transparent 45%);
+    color: #f4f4f5;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, 14px, 0) scale(0.99);
+    transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0s linear 0.32s;
+}
+
+#zzz-academie-modal.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0s linear 0s;
+}
+
+#zzz-academie-modal *,
+#zzz-academie-modal *::before,
+#zzz-academie-modal *::after {
+    box-sizing: border-box;
+}
+
+/* Filigrane typographique diagonal (rappel Inter-Nœud ZZZ) */
+.acd-bg-watermark {
+    position: absolute;
+    inset: -10%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    opacity: 0.028;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    transform: rotate(-10deg);
+    user-select: none;
+}
+
+.acd-bg-watermark span {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   1. BARRE SUPÉRIEURE INTER-NŒUD (RETOUR ORANGE + CO-BRANDING + ONGLETS ZZZ)
+   ========================================================================== */
+
+.acd-topbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 68px;
+    padding: 10px 16px;
+    background: linear-gradient(180deg, rgba(11, 13, 20, 0.98) 0%, rgba(7, 8, 13, 0.94) 100%);
+    border-bottom: 1px solid var(--acd-border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+    flex-shrink: 0;
+}
+
+.acd-topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.55) 0%, rgba(215, 247, 12, 0.7) 50%, rgba(59, 130, 246, 0.35) 100%);
+    pointer-events: none;
+}
+
+.acd-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* Bouton retour orange incurvé façon ZZZ */
+.acd-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 36px;
+    border-radius: 999px;
+    background: #141010;
+    border: 2px solid var(--acd-orange);
+    color: var(--acd-orange);
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(255, 77, 28, 0.25), inset 0 0 10px rgba(255, 77, 28, 0.14);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.acd-back-btn:hover {
+    background: var(--acd-orange);
+    color: #07080d;
+    transform: translateX(-2px);
+    box-shadow: 0 0 22px rgba(255, 77, 28, 0.55);
+}
+
+.acd-back-btn:active {
+    transform: scale(0.94);
+}
+
+/* Pilule Co-branding PROXYQG × HIIUK */
+.acd-collab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 14px 0 8px;
+    border-radius: 999px;
+    background: linear-gradient(95deg, #10131e 0%, #0a0c14 100%);
+    border: 1px solid #292e45;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.45);
+    min-width: 0;
+}
+
+.acd-collab-logos {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.acd-logo-chip {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #07080d;
+    border: 1.5px solid rgba(215, 247, 12, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 3px;
+}
+
+.acd-logo-chip.is-hiiuk {
+    border-color: rgba(59, 130, 246, 0.7);
+    background: radial-gradient(circle, #121c33 0%, #070a14 100%);
+    padding: 2px;
+}
+
+.acd-logo-chip img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.acd-collab-x {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    color: #71717a;
+}
+
+.acd-collab-titles {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+    min-width: 0;
+}
+
+.acd-collab-main {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.acd-collab-main em {
+    font-style: italic;
+    color: var(--acd-lime);
+}
+
+.acd-collab-sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    white-space: nowrap;
+}
+
+/* Barre d'onglets inclinés ZZZ (Tableau d'informations) */
+.acd-tabs-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    background: #090a10;
+    border: 1.5px solid #26293d;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+}
+
+.acd-tabs-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.acd-tab-btn {
+    position: relative;
+    padding: 7px 16px;
+    border: none;
+    background: transparent;
+    color: #a1a1aa;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: color 0.2s ease, transform 0.2s ease;
+    isolation: isolate;
+}
+
+.acd-tab-btn:hover {
+    color: #ffffff;
+}
+
+.acd-tab-btn.is-active {
+    color: #050507;
+}
+
+.acd-tab-btn.is-active::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, #e5ff2e 0%, #d7f70c 60%, #b7da00 100%);
+    transform: skewX(-16deg);
+    border-radius: 9px;
+    box-shadow: 0 0 18px rgba(215, 247, 12, 0.42);
+}
+
+/* Barre de progression de lecture (visible en mode Lecteur) */
+.acd-read-progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.05);
+    z-index: 25;
+    display: none;
+}
+
+.acd-read-progress-track.is-visible {
+    display: block;
+}
+
+.acd-read-progress-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #d7f70c 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+    box-shadow: 0 0 10px rgba(215, 247, 12, 0.65);
+}
+
+/* ==========================================================================
+   2. ZONE SCROLLABLE & BANDEAU DE COLLABORATION
+   ========================================================================== */
+
+.acd-scroll-body {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 22px 16px 64px 16px;
+}
+
+.acd-container {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+}
+
+/* Bandeau Collaboratif ProxyQG × Hiiuk */
+.acd-hero-strip {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 8% 50%, rgba(59, 130, 246, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 92% 50%, rgba(215, 247, 12, 0.1) 0%, transparent 45%),
+        linear-gradient(120deg, #101320 0%, #0b0d15 62%, #090a10 100%);
+    border: 1px solid #262a40;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+.acd-hero-strip::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #3b82f6 0%, #d7f70c 100%);
+    box-shadow: 0 0 14px rgba(215, 247, 12, 0.45);
+}
+
+.acd-hero-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    flex: 1 1 320px;
+}
+
+.acd-hero-emblem {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.25) 0%, #070a14 80%);
+    border: 1.5px solid rgba(59, 130, 246, 0.55);
+    box-shadow: 0 0 24px rgba(59, 130, 246, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    flex-shrink: 0;
+}
+
+.acd-hero-emblem img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.acd-hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.acd-hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    flex-wrap: wrap;
+}
+
+.acd-hero-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--acd-lime);
+    box-shadow: 0 0 8px var(--acd-lime);
+}
+
+.acd-hero-title {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.1;
+}
+
+.acd-hero-desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: #a1a1aa;
+    line-height: 1.45;
+}
+
+.acd-hero-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.acd-progress-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #090a10;
+    border: 1px solid #262a40;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #d4d4d8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.acd-progress-badge strong {
+    color: var(--acd-lime);
+}
+
+.acd-socials {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.acd-social-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 10px;
+    background: #121523;
+    border: 1px solid #292e45;
+    color: #e4e4e7;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+
+.acd-social-btn:hover {
+    transform: translateY(-1px);
+    color: #ffffff;
+}
+
+.acd-social-btn.is-yt:hover { border-color: #ef4444; background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+.acd-social-btn.is-dc:hover { border-color: #5865f2; background: rgba(88, 101, 242, 0.18); color: #c7d2fe; }
+.acd-social-btn.is-tw:hover { border-color: #a855f7; background: rgba(168, 85, 247, 0.18); color: #e9d5ff; }
+.acd-social-btn.is-x:hover  { border-color: #e4e4e7; background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+
+/* ==========================================================================
+   3. TABLEAU D'INFORMATIONS MASONRY (FAÇON IMAGE 3 INTER-NŒUD ZZZ)
+   ========================================================================== */
+
+.acd-masonry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+@media (min-width: 1180px) {
+    .acd-masonry-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.acd-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    background: #141620;
+    border: 2px solid #26293d;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    padding: 0;
+    color: inherit;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.25s ease,
+                box-shadow 0.28s ease;
+    animation: acdCardIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--acd-i, 0) * 55ms);
+}
+
+.acd-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--card-accent, var(--acd-lime));
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.85), 0 0 26px color-mix(in srgb, var(--card-accent, #d7f70c) 32%, transparent);
+}
+
+.acd-card:active {
+    transform: translateY(-2px) scale(0.985);
+}
+
+@keyframes acdCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Zone visuelle supérieure (miniature + badges flottants Inter-Nœud) */
+.acd-card-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #08090f;
+    overflow: hidden;
+}
+
+.acd-card.is-tall .acd-card-media {
+    aspect-ratio: 4 / 3.2;
+}
+
+.acd-card-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.acd-card:hover .acd-card-thumb {
+    transform: scale(1.07);
+}
+
+.acd-card-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(7, 8, 13, 0.45) 0%, transparent 38%, rgba(16, 18, 28, 0.92) 100%);
+    pointer-events: none;
+}
+
+/* Badges haut-gauche exacts façon ZZZ (Pilule colorée + pilule noire chrono) */
+.acd-card-top-badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.acd-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px 4px 7px;
+    border-radius: 999px;
+    background: var(--card-badge-bg, linear-gradient(90deg, #0ea5e9, #38bdf8));
+    color: #05060a;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.acd-cat-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(5, 6, 10, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.acd-time-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.acd-time-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(6, 7, 11, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f4f4f5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+}
+
+.acd-new-tag {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--acd-lime);
+    color: #050507;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 0 12px rgba(215, 247, 12, 0.55);
+}
+
+/* Corps inférieur de carte (Avatar chevauchant + ! Titre + Pied) */
+.acd-card-body {
+    position: relative;
+    z-index: 4;
+    padding: 0 14px 14px 14px;
+    background: linear-gradient(180deg, #161926 0%, #10121c 100%);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.acd-card-author-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: -22px;
+    margin-bottom: 10px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #262a3f;
+}
+
+.acd-card-author-left {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    min-width: 0;
+}
+
+.acd-author-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #14223d 0%, #070a14 100%);
+    border: 2.5px solid #161926;
+    box-shadow: 0 0 0 1.5px rgba(59, 130, 246, 0.65), 0 6px 14px rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.acd-author-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.acd-author-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    color: #ffffff;
+    letter-spacing: 0.03em;
+    padding-bottom: 2px;
+}
+
+.acd-ep-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 10px;
+    color: #9ca3af;
+    background: #0a0b12;
+    border: 1px solid #262a3f;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+}
+
+/* Titre avec icône ! façon commission ZZZ */
+.acd-card-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-bottom: 7px;
+}
+
+.acd-bang-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--card-accent, #38bdf8);
+    color: #05060a;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--card-accent, #38bdf8) 45%, transparent);
+}
+
+.acd-card-title {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--card-accent, #38bdf8);
+    transition: color 0.2s ease;
+}
+
+.acd-card:hover .acd-card-title {
+    color: #ffffff;
+}
+
+.acd-card-desc {
+    margin: 0 0 12px 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #9ca3af;
+    flex: 1;
+}
+
+.acd-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #222638;
+}
+
+.acd-card-meta-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.acd-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #0a0b12;
+    border: 1px solid #23273a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 9.5px;
+    color: #cbd5e1;
+    text-transform: uppercase;
+}
+
+.acd-read-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.5);
+    color: #4ade80;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.acd-open-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #0a0b12;
+    border: 1px solid #262a3f;
+    color: #9ca3af;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.acd-card:hover .acd-open-arrow {
+    background: var(--card-accent, var(--acd-lime));
+    border-color: var(--card-accent, var(--acd-lime));
+    color: #05060a;
+    transform: translateX(2px);
+}
+
+/* Cartes « À venir / Signal crypté » */
+.acd-card.is-locked {
+    cursor: default;
+    border-style: dashed;
+    border-color: #25283a;
+    background: #0d0f18;
+    opacity: 0.72;
+}
+
+.acd-card.is-locked:hover {
+    transform: none;
+    border-color: #353954;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+}
+
+.acd-locked-visual {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 6px, transparent 6px, transparent 14px),
+        radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.14) 0%, #07080e 75%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #64748b;
+}
+
+.acd-locked-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #090a10;
+    border: 1px solid #2a2e45;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+/* ==========================================================================
+   4. LECTEUR DE GUIDE INTERACTIF (VUE ARTICLE)
+   ========================================================================== */
+
+.acd-reader-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    animation: acdFadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 1080px) {
+    .acd-reader-layout {
+        grid-template-columns: 270px minmax(0, 1fr);
+    }
+}
+
+@keyframes acdFadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Sommaire latéral collant (PC) */
+.acd-toc-aside {
+    position: sticky;
+    top: 12px;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+}
+
+@media (min-width: 1080px) {
+    .acd-toc-aside {
+        display: flex;
+    }
+}
+
+.acd-toc-card {
+    background: #0b0d15;
+    border: 1px solid var(--acd-border);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.acd-toc-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 11px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #1d2030;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+.acd-toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.acd-toc-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #a1a1aa;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.acd-toc-btn:hover {
+    background: #131624;
+    color: #ffffff;
+}
+
+.acd-toc-btn.is-active {
+    background: color-mix(in srgb, var(--reader-accent, #d7f70c) 14%, #10131e);
+    border-color: color-mix(in srgb, var(--reader-accent, #d7f70c) 45%, transparent);
+    color: #ffffff;
+}
+
+.acd-toc-num {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 10px;
+    color: var(--reader-accent, var(--acd-lime));
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Sommaire horizontal mobile */
+.acd-toc-mobile {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+}
+
+.acd-toc-mobile::-webkit-scrollbar {
+    display: none;
+}
+
+@media (min-width: 1080px) {
+    .acd-toc-mobile {
+        display: none;
+    }
+}
+
+.acd-toc-pill-m {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #0d0f18;
+    border: 1px solid #24283b;
+    color: #d4d4d8;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* En-tête d'article (Hero avec vidéo intégrée + lien YouTube) */
+.acd-article-hero {
+    position: relative;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #111524 0%, #0b0d15 62%, #080a10 100%);
+    border: 1px solid #262a40;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+}
+
+.acd-article-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--reader-accent, #d7f70c) 0%, #3b82f6 65%, transparent 100%);
+}
+
+.acd-article-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 20px;
+}
+
+@media (min-width: 768px) {
+    .acd-article-hero-grid {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+        padding: 24px;
+        align-items: center;
+    }
+}
+
+.acd-article-title {
+    margin: 10px 0 10px 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(1.35rem, 2.7vw, 2.15rem);
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.acd-article-intro {
+    margin: 0 0 16px 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #cbd5e1;
+}
+
+.acd-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.acd-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--reader-accent, var(--acd-lime));
+    color: #05060a;
+    border: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 0 20px color-mix(in srgb, var(--reader-accent, #d7f70c) 40%, transparent);
+    transition: transform 0.18s ease, filter 0.2s ease;
+}
+
+.acd-btn-primary:hover {
+    transform: translateY(-1.5px);
+    filter: brightness(1.08);
+}
+
+.acd-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #131625;
+    color: #e4e4e7;
+    border: 1px solid #2b3048;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.acd-btn-secondary:hover {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.14);
+    color: #ffffff;
+}
+
+/* Vignette vidéo interactive dans le Hero */
+.acd-video-preview {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1.5px solid #2b3048;
+    background: #06070c;
+    cursor: pointer;
+    padding: 0;
+    width: 100%;
+    display: block;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+}
+
+.acd-video-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acd-video-preview:hover img {
+    transform: scale(1.05);
+}
+
+.acd-video-play-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(5, 6, 10, 0.28) 0%, rgba(5, 6, 10, 0.62) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.acd-play-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(215, 247, 12, 0.94);
+    color: #05060a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px rgba(215, 247, 12, 0.55);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acd-video-preview:hover .acd-play-circle {
+    transform: scale(1.1);
+}
+
+.acd-video-play-label {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(6, 7, 11, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 10px;
+    color: #ffffff;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Chapitres de l'article */
+.acd-chapters-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.acd-chapter {
+    position: relative;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #0d0f18 0%, #090b11 100%);
+    border: 1px solid var(--acd-border);
+    padding: 20px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    scroll-margin-top: 24px;
+}
+
+@media (min-width: 640px) {
+    .acd-chapter {
+        padding: 24px;
+    }
+}
+
+.acd-chapter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #1d2030;
+}
+
+.acd-chapter-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.acd-chapter-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--reader-accent, var(--acd-lime));
+    color: #05060a;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 13px;
+    padding-right: 2px;
+    flex-shrink: 0;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--reader-accent, #d7f70c) 45%, transparent);
+}
+
+.acd-chapter-title {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: clamp(0.98rem, 1.5vw, 1.22rem);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    line-height: 1.25;
+}
+
+/* Pastille Timestamp vidéo cliquable */
+.acd-ts-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #131625;
+    border: 1px solid #2b3048;
+    color: #d4d4d8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.acd-ts-btn:hover {
+    background: var(--acd-lime);
+    border-color: var(--acd-lime);
+    color: #05060a;
+}
+
+.acd-chapter-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.acd-prose {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.72;
+    color: #cbd5e1;
+}
+
+.acd-prose strong {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+/* ==========================================================================
+   5. WIDGETS PÉDAGOGIQUES INTERACTIFS
+   ========================================================================== */
+
+/* 5.1 Encart Callout */
+.acd-callout {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 14px 16px 14px 18px;
+    border: 1px solid #25293d;
+    background: #10131e;
+}
+
+.acd-callout::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3.5px;
+    background: var(--co-accent, var(--acd-lime));
+    box-shadow: 0 0 10px var(--co-accent, var(--acd-lime));
+}
+
+.acd-callout.is-lime  { --co-accent: #d7f70c; background: linear-gradient(90deg, rgba(215, 247, 12, 0.09) 0%, #10131e 55%); border-color: rgba(215, 247, 12, 0.32); }
+.acd-callout.is-amber { --co-accent: #f59e0b; background: linear-gradient(90deg, rgba(245, 158, 11, 0.1) 0%, #10131e 55%); border-color: rgba(245, 158, 11, 0.35); }
+.acd-callout.is-info  { --co-accent: #38bdf8; background: linear-gradient(90deg, rgba(56, 189, 248, 0.1) 0%, #10131e 55%); border-color: rgba(56, 189, 248, 0.35); }
+
+.acd-callout-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--co-accent, var(--acd-lime));
+    margin-bottom: 4px;
+}
+
+.acd-callout-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.acd-callout-text {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #cbd5e1;
+}
+
+/* 5.2 Bandeau d'agents cliquables vers ProxyQG */
+.acd-strip-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: 10px;
+}
+
+.acd-agent-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 10px;
+}
+
+.acd-agent-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 13px;
+    background: #10131e;
+    border: 1px solid #25293e;
+    color: #ffffff;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, transform 0.18s ease, background-color 0.2s ease;
+}
+
+.acd-agent-chip:hover {
+    border-color: var(--acd-lime);
+    background: #151929;
+    transform: translateY(-2px);
+}
+
+.acd-agent-chip img {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: top;
+    background: #07080d;
+    border: 1.5px solid #2c3148;
+    flex-shrink: 0;
+}
+
+.acd-agent-chip-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+    display: block;
+    line-height: 1.2;
+}
+
+.acd-agent-chip:hover .acd-agent-chip-name {
+    color: var(--acd-lime);
+}
+
+.acd-agent-chip-note {
+    font-size: 10px;
+    color: #9ca3af;
+    display: block;
+    margin-top: 2px;
+}
+
+/* 5.3 Les 3 grands rôles (Ep. 01) */
+.acd-role-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.acd-role-group {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 15px 15px 15px 17px;
+    background: #10131e;
+    border: 1px solid #25293d;
+}
+
+.acd-role-group::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--rg-accent, #d7f70c);
+}
+
+.acd-role-group h4 {
+    margin: 0 0 6px 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--rg-accent, #ffffff);
+}
+
+.acd-role-group p {
+    margin: 0 0 12px 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #a1a1aa;
+}
+
+.acd-role-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.acd-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: #090b11;
+    border: 1px solid #262a40;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10.5px;
+    color: #f4f4f5;
+}
+
+.acd-role-pill img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+}
+
+/* 5.4 Simulateur de Synergie 3/3 (Ep. 01) */
+.acd-interactive-box {
+    border-radius: 16px;
+    background: #090b12;
+    border: 1px solid #262a40;
+    padding: 16px;
+}
+
+.acd-ibox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.acd-ibox-title {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.acd-ibox-sub {
+    margin: 2px 0 0 0;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.acd-sim-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.acd-sim-tab {
+    padding: 7px 12px;
+    border-radius: 9px;
+    background: #121523;
+    border: 1px solid #272c42;
+    color: #a1a1aa;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.acd-sim-tab:hover {
+    color: #ffffff;
+    border-color: #3f4668;
+}
+
+.acd-sim-tab.is-active {
+    background: var(--acd-lime);
+    border-color: var(--acd-lime);
+    color: #05060a;
+    box-shadow: 0 0 14px rgba(215, 247, 12, 0.35);
+}
+
+.acd-sim-stage {
+    border-radius: 14px;
+    background: #0f121d;
+    border: 1px solid #25293d;
+    padding: 16px;
+}
+
+.acd-sim-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #1e2234;
+}
+
+.acd-sim-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+}
+
+.acd-sim-badge.is-ok {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.55);
+    color: #4ade80;
+}
+
+.acd-sim-badge.is-ko {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    color: #f87171;
+}
+
+.acd-sim-members {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+}
+
+.acd-sim-member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #090b12;
+    border: 1.5px solid #262a40;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.18s ease, border-color 0.2s ease;
+}
+
+.acd-sim-member:hover {
+    transform: translateY(-2px);
+}
+
+.acd-sim-member.is-ok { border-color: rgba(34, 197, 94, 0.45); }
+.acd-sim-member.is-ko { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.06); }
+
+.acd-sim-member img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    border: 2px solid #2c3148;
+    flex-shrink: 0;
+}
+
+.acd-sim-member-info {
+    min-width: 0;
+}
+
+.acd-sim-member-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    color: #ffffff;
+    text-transform: uppercase;
+    display: block;
+}
+
+.acd-sim-member-role {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #93c5fd;
+    letter-spacing: 0.08em;
+}
+
+.acd-sim-member-cond {
+    font-size: 10.5px;
+    color: #a1a1aa;
+    margin-top: 2px;
+    line-height: 1.3;
+}
+
+/* 5.5 Matrice des Supports attitrés (Ep. 01) */
+.acd-support-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+}
+
+.acd-support-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 14px 14px 14px 16px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--sp-accent, #d7f70c) 12%, #10131e) 0%, #0b0d15 70%);
+    border: 1px solid color-mix(in srgb, var(--sp-accent, #d7f70c) 38%, #232638);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.acd-support-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--sp-accent, var(--acd-lime));
+}
+
+.acd-support-spec {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sp-accent, var(--acd-lime));
+}
+
+.acd-support-spec img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.acd-support-main {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: #090b12;
+    border: 1px solid #25293d;
+    border-radius: 12px;
+    padding: 8px 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, transform 0.18s ease;
+}
+
+.acd-support-main:hover {
+    border-color: var(--sp-accent, var(--acd-lime));
+    transform: translateY(-1px);
+}
+
+.acd-support-main img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    border: 2px solid var(--sp-accent, #d7f70c);
+    flex-shrink: 0;
+}
+
+.acd-support-alts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.acd-alt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    background: #0a0c14;
+    border: 1px solid #262a40;
+    color: #d4d4d8;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.acd-alt-btn:hover {
+    border-color: var(--acd-lime);
+    color: var(--acd-lime);
+}
+
+.acd-alt-btn img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+}
+
+/* 5.6 Schéma Pont de Synergie (Ep. 01) */
+.acd-bridge-box {
+    border-radius: 16px;
+    background: radial-gradient(circle at 50% 35%, rgba(215, 247, 12, 0.08) 0%, #090b12 72%);
+    border: 1px solid #262a40;
+    padding: 18px;
+}
+
+.acd-bridge-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+@media (min-width: 720px) {
+    .acd-bridge-row {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: stretch;
+    }
+}
+
+.acd-bridge-node {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 14px 10px;
+    border-radius: 14px;
+    background: #10131e;
+    border: 1px solid #262a40;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.18s ease;
+}
+
+.acd-bridge-node:hover {
+    transform: translateY(-2px);
+    border-color: var(--acd-lime);
+}
+
+.acd-bridge-node.is-center {
+    border-color: rgba(215, 247, 12, 0.55);
+    background: linear-gradient(180deg, rgba(215, 247, 12, 0.12) 0%, #10131e 100%);
+    box-shadow: 0 0 24px rgba(215, 247, 12, 0.14);
+}
+
+.acd-bridge-node img {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    border: 2px solid #353b56;
+}
+
+.acd-bridge-node.is-center img {
+    border-color: var(--acd-lime);
+}
+
+.acd-bridge-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #4ade80;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 10px;
+    white-space: nowrap;
+    align-self: center;
+}
+
+/* 5.7 Vitrine d'équipes (Ep. 01) */
+.acd-teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.acd-team-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #10131e;
+    border: 1px solid #25293d;
+    padding: 14px 14px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.acd-team-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--tm-accent, var(--acd-lime));
+}
+
+.acd-team-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.acd-team-head h4 {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.acd-team-tag {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--tm-accent, #d7f70c) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tm-accent, #d7f70c) 45%, transparent);
+    color: var(--tm-accent, var(--acd-lime));
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 9.5px;
+    white-space: nowrap;
+}
+
+.acd-team-avatars {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 6px;
+}
+
+.acd-team-mini-member {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    color: #d4d4d8;
+    cursor: pointer;
+    padding: 2px;
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.acd-team-mini-member:hover {
+    transform: translateY(-2px);
+    color: var(--acd-lime);
+}
+
+.acd-team-mini-member img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    border: 2px solid #2f344d;
+    background: #07080d;
+}
+
+.acd-team-mini-member span {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    max-width: 82px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 5.8 Éléments améliorés Void Hunters (Ep. 02) */
+.acd-boosted-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 11px;
+}
+
+.acd-boosted-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--el-col, #38bdf8) 14%, #10131e) 0%, #0b0d15 70%);
+    border: 1px solid color-mix(in srgb, var(--el-col, #38bdf8) 42%, #232638);
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.18s ease, border-color 0.2s ease;
+}
+
+.acd-boosted-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--el-col, #38bdf8);
+}
+
+.acd-boosted-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    object-fit: cover;
+    object-position: top;
+    border: 1.5px solid var(--el-col, #38bdf8);
+    flex-shrink: 0;
+}
+
+.acd-boosted-flow {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+}
+
+.acd-boosted-flow img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+}
+
+/* 5.9 Encyclopédie interactive des 7 Éléments (Ep. 02) */
+.acd-elem-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.acd-elem-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #10131e;
+    border: 1.5px solid #25293e;
+    color: #d4d4d8;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.acd-elem-tab img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.acd-elem-tab:hover {
+    border-color: var(--el-col, #fff);
+    color: #ffffff;
+}
+
+.acd-elem-tab.is-active {
+    background: color-mix(in srgb, var(--el-col, #d7f70c) 20%, #121523);
+    border-color: var(--el-col, #d7f70c);
+    color: #ffffff;
+    box-shadow: 0 0 16px color-mix(in srgb, var(--el-col, #d7f70c) 32%, transparent);
+}
+
+.acd-elem-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--el-col, #d7f70c) 14%, #10131e) 0%, #090b12 65%);
+    border: 1px solid color-mix(in srgb, var(--el-col, #d7f70c) 45%, #25293d);
+    padding: 18px 18px 18px 20px;
+}
+
+.acd-elem-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3.5px;
+    background: var(--el-col, var(--acd-lime));
+    box-shadow: 0 0 12px var(--el-col, var(--acd-lime));
+}
+
+.acd-elem-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.acd-elem-bullets {
+    margin: 10px 0 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.acd-elem-bullets li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #e4e4e7;
+}
+
+.acd-elem-bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--el-col, var(--acd-lime));
+}
+
+/* 5.10 Ligne de 3 étapes tactiques */
+.acd-steps-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+.acd-step-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #10131e;
+    border: 1px solid #25293d;
+    padding: 15px 15px 15px 17px;
+}
+
+.acd-step-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--reader-accent, var(--acd-lime));
+}
+
+.acd-step-num-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--reader-accent, var(--acd-lime));
+    color: #05060a;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 10.5px;
+    margin-bottom: 8px;
+}
+
+.acd-step-card h4 {
+    margin: 0 0 5px 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.acd-step-card p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #a1a1aa;
+}
+
+/* 5.11 Comparateur des 3 Nœuds Shiyu (Ep. 03) */
+.acd-shiyu-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.acd-shiyu-tab {
+    padding: 10px 8px;
+    border-radius: 11px;
+    background: #10131e;
+    border: 1.5px solid #25293d;
+    color: #a1a1aa;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.acd-shiyu-tab.is-active {
+    background: color-mix(in srgb, var(--nd-col, #d7f70c) 18%, #121523);
+    border-color: var(--nd-col, #d7f70c);
+    color: #ffffff;
+    box-shadow: 0 0 16px color-mix(in srgb, var(--nd-col, #d7f70c) 30%, transparent);
+}
+
+.acd-shiyu-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 9px;
+    margin: 12px 0;
+}
+
+.acd-shiyu-spec-cell {
+    background: #090b12;
+    border: 1px solid #22263a;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.acd-shiyu-spec-lbl {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #71717a;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.acd-shiyu-spec-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f4f4f5;
+    line-height: 1.4;
+}
+
+/* 5.12 Score & Multiplicateur ×5 → ×1 (Ep. 03) */
+.acd-rank-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.acd-rank-tile {
+    border-radius: 12px;
+    background: #10131e;
+    border: 1px solid color-mix(in srgb, var(--rk-col, #d7f70c) 40%, #24283b);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.acd-rank-letter {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--rk-col, #d7f70c);
+}
+
+.acd-rank-pts {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 13px;
+    color: #ffffff;
+}
+
+.acd-rank-note {
+    font-size: 10.5px;
+    color: #9ca3af;
+}
+
+.acd-mult-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.acd-mult-row {
+    background: #10131e;
+    border: 1px solid #24283b;
+    border-radius: 12px;
+    padding: 11px 14px;
+}
+
+.acd-mult-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.acd-mult-val {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--acd-lime);
+}
+
+.acd-mult-phase {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #a1a1aa;
+}
+
+.acd-mult-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #1a1e2e;
+    overflow: hidden;
+    margin-bottom: 7px;
+}
+
+.acd-mult-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f05432 0%, #fbbf24 50%, #d7f70c 100%);
+}
+
+/* Pied de fin de guide (Marquer comme lu + Épisode suivant) */
+.acd-reader-footer {
+    margin-top: 24px;
+    padding: 20px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #111524 0%, #0b0d15 65%);
+    border: 1px solid #262a40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.acd-done-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    background: #131625;
+    border: 1.5px solid #2f3550;
+    color: #f4f4f5;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.acd-done-btn:hover {
+    border-color: #4ade80;
+    color: #4ade80;
+}
+
+.acd-done-btn.is-done {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: #22c55e;
+    color: #4ade80;
+    box-shadow: 0 0 18px rgba(34, 197, 94, 0.25);
+}
+
+/* ==========================================================================
+   6. ÉCRAN DE MAINTENANCE (QUAND ACADEMIE_STATUS = 'off')
+   ========================================================================== */
+
+.acd-maint-wrap {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.acd-maint-card {
+    position: relative;
+    width: 100%;
+    max-width: 580px;
+    border-radius: 24px;
+    background: linear-gradient(155deg, #111422 0%, #0a0c14 70%);
+    border: 1.5px solid #282d45;
+    overflow: hidden;
+    box-shadow: 0 26px 65px rgba(0, 0, 0, 0.85), 0 0 40px rgba(215, 247, 12, 0.08);
+    text-align: center;
+}
+
+/* Bandeau chantier ZZZ jaune & noir */
+.acd-hazard-stripe {
+    height: 10px;
+    width: 100%;
+    background: repeating-linear-gradient(
+        -45deg,
+        #d7f70c 0px,
+        #d7f70c 12px,
+        #07080d 12px,
+        #07080d 24px
+    );
+}
+
+.acd-maint-inner {
+    padding: 32px 24px 30px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.acd-maint-logos {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.acd-maint-logo-box {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: #070910;
+    border: 1.5px solid rgba(215, 247, 12, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    box-shadow: 0 0 24px rgba(215, 247, 12, 0.16);
+}
+
+.acd-maint-logo-box.is-hiiuk {
+    border-color: rgba(59, 130, 246, 0.65);
+    box-shadow: 0 0 24px rgba(59, 130, 246, 0.25);
+    padding: 7px;
+}
+
+.acd-maint-logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.acd-maint-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(215, 247, 12, 0.12);
+    border: 1px solid rgba(215, 247, 12, 0.45);
+    color: var(--acd-lime);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.acd-maint-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--acd-lime);
+    box-shadow: 0 0 8px var(--acd-lime);
+    animation: acdPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes acdPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.4; transform: scale(0.75); }
+}
+
+.acd-maint-title {
+    margin: 0 0 10px 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(1.35rem, 3vw, 1.9rem);
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.15;
+}
+
+.acd-maint-desc {
+    margin: 0 0 22px 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #a1a1aa;
+    max-width: 440px;
+}
+
+/* ==========================================================================
+   7. RESPONSIVE MOBILE & RÉDUCTION D'ANIMATION
+   ========================================================================== */
+
+@media (max-width: 767px) {
+    .acd-topbar {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .acd-tabs-bar {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .acd-collab-sub {
+        display: none;
+    }
+
+    .acd-hero-strip {
+        padding: 15px 14px 15px 18px;
+    }
+
+    .acd-hero-right {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .acd-scroll-body {
+        padding: 14px 12px 56px 12px;
+    }
+
+    .acd-shiyu-tabs {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #zzz-academie-modal,
+    .acd-card,
+    .acd-reader-layout,
+    .acd-maint-pulse,
+    .acd-card-thumb {
+        animation: none !important;
+        transition: none !important;
+    }
+}
