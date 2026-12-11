@@ -100,7 +100,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="assets/Icone/logo-192.png?v=2">
     <link rel="apple-touch-icon" href="assets/Icone/logo-192.png?v=2">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#d7f70c">
+    <meta name="theme-color" content="#050505">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ProxyQG">
@@ -487,79 +487,73 @@
     </div>
 
     <!-- MODALE DES FILTRES MOBILE -->
-    <div id="mobileFilterModal" class="fixed inset-0 z-[180] hidden md:hidden bg-[#050505] overflow-y-auto p-5 transition-opacity duration-300 opacity-0 flex flex-col justify-between">
+    <div id="mobileFilterModal" class="fixed inset-0 z-[180] hidden md:hidden bg-[#050505] overflow-y-auto p-4 transition-opacity duration-300 opacity-0 flex flex-col justify-between">
         <div>
-            <!-- Header Filtres Mobile -->
-            <div class="flex items-center justify-between pb-4 mb-6 border-b border-zinc-800">
+            <!-- Header Filtres Mobile (Reset intégré à côté de la croix si actif) -->
+            <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-zinc-800">
                 <span class="text-white font-display font-black text-xl uppercase tracking-wider" data-i18n="filtersTitle">MENU &amp; FILTRES</span>
-                <button id="closeMobileFilterBtn" aria-label="Fermer les filtres" class="text-zinc-400 hover:text-white p-2">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.resetAllFilters()" class="reset-filters-btn hidden items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#d7f70c] bg-[#d7f70c]/10 border border-[#d7f70c]/30 px-2.5 py-1 rounded-md transition-all">
+                        <span data-i18n="resetFilters">Réinitialiser</span>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    </button>
+                    <button id="closeMobileFilterBtn" aria-label="Fermer les filtres" class="text-zinc-400 hover:text-white p-1.5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
             </div>
 
             <!-- Onglets Mobile -->
-            <div id="mobileTabContainer" class="tab-container mb-4" data-active="elements">
+            <div id="mobileTabContainer" class="tab-container mb-3" data-active="elements">
                 <div class="tab-slider"></div>
                 <button id="tabElementsMobile" class="tab-pill active"><span data-i18n="elements">Éléments</span><span class="tab-dot hidden" data-dot="element"></span></button>
                 <button id="tabRolesMobile" class="tab-pill"><span data-i18n="roles">Rôles</span><span class="tab-dot hidden" data-dot="role"></span></button>
                 <button id="tabVersionsMobile" class="tab-pill"><span data-i18n="versions">Mises à jour</span><span class="tab-dot hidden" data-dot="version"></span></button>
             </div>
 
-            <!-- Barre de statut Mobile (Compteur + Reset) -->
-            <div class="flex items-center justify-between px-1 mb-4 h-6">
-                <div class="flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#d7f70c] shadow-[0_0_8px_#d7f70c]"></span>
-                    <span class="text-[11px] font-black uppercase tracking-widest text-zinc-400"><span class="active-agent-count text-white">67</span> <span data-i18n="agentsFound">Agents</span></span>
-                </div>
-                <button onclick="window.resetAllFilters()" class="reset-filters-btn hidden items-center gap-1 text-[11px] font-black uppercase tracking-wider text-[#d7f70c] bg-[#d7f70c]/10 border border-[#d7f70c]/30 px-2.5 py-1 rounded-md transition-all">
-                    <span data-i18n="resetFilters">Réinitialiser</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                </button>
-            </div>
-
             <!-- Groupes Filtres Mobile -->
-            <div class="mb-6">
+            <div class="mb-4">
                 <div id="groupElementsMobile">
                     <div class="elem-grid elem-grid-mobile">
-                        <button data-filter="All" class="filter-btn filter-elem-btn active elem-span-all px-3 py-2.5 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
-                        <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/physique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Physical">Physique</span></button>
-                        <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/feu.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Fire">Feu</span></button>
-                        <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ice">Glace</span></button>
-                        <button data-filter="Electric" style="--btn-color: #3182eb;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/electrique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Electric">Électrique</span></button>
-                        <button data-filter="Ether" style="--btn-color: #f23c8a;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ether.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ether">Éther</span></button>
-                        <button data-filter="Wind" style="--btn-color: #4da2f8;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Vent.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Wind">Vent</span></button>
-                        <button data-filter="Lumiflux" style="--btn-color: #fba2d0;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Lumiflux.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Lumiflux">Lumen</span></button>
-                        <button data-filter="Honed Edge" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Honed_Edge.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Honed Edge">Lame affûtée</span></button>
-                        <button data-filter="Auric Ink" style="--btn-color: #c88e34;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Auric_Ink.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Auric Ink">Sépia</span></button>
-                        <button data-filter="Genesis Flare" style="--btn-color: #38bdf8;" class="filter-btn filter-elem-btn elem-span-spec elem-btn-long px-1.5 py-2.5 rounded-xl font-bold gap-1"><img src="assets/Icone/Genesis_Flare.webp" alt="" loading="lazy" class="w-3.5 h-3.5 object-contain shrink-0"><span class="dyn-term truncate" data-term="Genesis Flare">Flambeau de la genèse</span></button>
+                        <button data-filter="All" class="filter-btn filter-elem-btn active elem-span-all px-3 py-2 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
+                        <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/physique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Physical">Physique</span></button>
+                        <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/feu.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Fire">Feu</span></button>
+                        <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ice">Glace</span></button>
+                        <button data-filter="Electric" style="--btn-color: #3182eb;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/electrique.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Electric">Électrique</span></button>
+                        <button data-filter="Ether" style="--btn-color: #f23c8a;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Ether.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Ether">Éther</span></button>
+                        <button data-filter="Wind" style="--btn-color: #4da2f8;" class="filter-btn filter-elem-btn elem-span-std px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Vent.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Wind">Vent</span></button>
+                        <button data-filter="Lumiflux" style="--btn-color: #fba2d0;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Lumiflux.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Lumiflux">Lumen</span></button>
+                        <button data-filter="Honed Edge" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Honed_Edge.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Honed Edge">Lame affûtée</span></button>
+                        <button data-filter="Auric Ink" style="--btn-color: #c88e34;" class="filter-btn filter-elem-btn elem-span-spec px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Icone/Auric_Ink.webp" alt="" loading="lazy" class="w-4 h-4 object-contain shrink-0"><span class="dyn-term" data-term="Auric Ink">Sépia</span></button>
+                        <button data-filter="Genesis Flare" style="--btn-color: #38bdf8;" class="filter-btn filter-elem-btn elem-span-spec elem-btn-long px-1.5 py-2 rounded-xl font-bold gap-1"><img src="assets/Icone/Genesis_Flare.webp" alt="" loading="lazy" class="w-3.5 h-3.5 object-contain shrink-0"><span class="dyn-term truncate" data-term="Genesis Flare">Flambeau de la genèse</span></button>
                     </div>
                 </div>
 
                 <div id="groupRolesMobile" class="hidden">
                     <div class="grid grid-cols-3 gap-2">
-                        <button data-role="All" class="filter-btn filter-role-btn active col-span-3 px-3 py-2.5 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
-                        <button data-role="Attack" class="filter-btn filter-role-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Attack.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Attack">Attaque</span></button>
-                        <button data-role="Stun" class="filter-btn filter-role-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Stun.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Stun">Stun</span></button>
-                        <button data-role="Anomaly" class="filter-btn filter-role-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Anomaly.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Anomaly">Anomalie</span></button>
-                        <button data-role="Support" class="filter-btn filter-role-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Support.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Support">Soutien</span></button>
-                        <button data-role="Defense" class="filter-btn filter-role-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Defense.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Defense">Défense</span></button>
-                        <button data-role="Armorer" class="filter-btn filter-role-btn px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Armorer.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Armorer">Forge</span></button>
-                        <button data-role="Rupture" class="filter-btn filter-role-btn col-span-3 px-2 py-2.5 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Rupture.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Rupture">Rupture</span></button>
+                        <button data-role="All" class="filter-btn filter-role-btn active col-span-3 px-3 py-2 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
+                        <button data-role="Attack" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Attack.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Attack">Attaque</span></button>
+                        <button data-role="Stun" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Stun.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Stun">Stun</span></button>
+                        <button data-role="Anomaly" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Anomaly.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Anomaly">Anomalie</span></button>
+                        <button data-role="Support" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Support.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Support">Soutien</span></button>
+                        <button data-role="Defense" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Defense.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Defense">Défense</span></button>
+                        <button data-role="Armorer" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Armorer.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Armorer">Forge</span></button>
+                        <button data-role="Rupture" class="filter-btn filter-role-btn col-span-3 px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Rupture.webp" alt="" loading="lazy" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Rupture">Rupture</span></button>
                     </div>
                 </div>
 
                 <div id="groupVersionsMobile" class="hidden">
                     <div class="grid grid-cols-2 gap-2">
-                        <button data-version="All" class="filter-btn filter-version-btn active col-span-2 px-2 py-3 rounded-xl text-sm font-black tracking-widest uppercase" data-i18n="allVersions">Toutes les versions</button>
-                        <button data-version="V1" class="filter-btn filter-version-btn px-2 py-2.5 rounded-xl text-xs font-bold">V1.0 - V1.7</button>
-                        <button data-version="V2" class="filter-btn filter-version-btn px-2 py-2.5 rounded-xl text-xs font-bold">V2.0 - V2.8</button>
-                        <button data-version="V3" class="filter-btn filter-version-btn col-span-2 px-2 py-2.5 rounded-xl text-xs font-bold">V3.0 - V3.X</button>
+                        <button data-version="All" class="filter-btn filter-version-btn active col-span-2 px-2 py-2.5 rounded-xl text-sm font-black tracking-widest uppercase" data-i18n="allVersions">Toutes les versions</button>
+                        <button data-version="V1" class="filter-btn filter-version-btn px-2 py-2 rounded-xl text-xs font-bold">V1.0 - V1.7</button>
+                        <button data-version="V2" class="filter-btn filter-version-btn px-2 py-2 rounded-xl text-xs font-bold">V2.0 - V2.8</button>
+                        <button data-version="V3" class="filter-btn filter-version-btn col-span-2 px-2 py-2 rounded-xl text-xs font-bold">V3.0 - V3.X</button>
                     </div>
                 </div>
             </div>
 
             <!-- Faction Active Mobile (Flou allégé) -->
-            <div class="active-faction-tag hidden items-center justify-between bg-[#151515] border-2 border-yellow-400/50 px-4 py-3 rounded-xl transition-all duration-300 mb-6">
+            <div class="active-faction-tag hidden items-center justify-between bg-[#151515] border-2 border-yellow-400/50 px-4 py-2.5 rounded-xl transition-all duration-300 mb-3.5">
                 <div class="flex flex-col">
                     <span class="text-[10px] text-yellow-400 font-black uppercase tracking-widest" data-i18n="activeFaction">Faction active</span>
                     <span class="active-faction-name text-xs font-bold text-white mt-0.5 leading-tight"></span>
@@ -567,55 +561,55 @@
                 <button aria-label="Retirer le filtre de faction" class="clear-faction-btn text-zinc-300 hover:text-black bg-zinc-800 hover:bg-yellow-400 rounded-full p-2 transition-all ml-2 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
 
-            <!-- Favoris Mobile -->
-            <div class="pt-4 border-t border-zinc-800 mb-6">
-                <h2 class="text-zinc-400 text-[10px] font-black uppercase tracking-widest mb-3" data-i18n="custom">Outils &amp; Favoris</h2>
-                <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openGachaModal();" class="relative w-full mb-3 py-3 px-4 rounded-xl bg-gradient-to-r from-[#18181c] to-[#121215] border border-[#d7f70c]/50 text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all">
-                <div class="flex items-center gap-2.5">
-                    <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="14" rx="2.5"/><polyline points="17 2.5 12 6.5 7 2.5"/><circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/></svg>
-                    <span data-i18n-extra="signalSearch">Recherche Signal</span>
-                </div>
-                <span class="gacha-quest-dot-global w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" style="display:none;"></span>
-            </button>
+            <!-- Outils & Favoris Mobile -->
+            <div class="pt-4 border-t border-zinc-800 mb-2">
+                <h2 class="text-zinc-400 text-[10px] font-black uppercase tracking-widest mb-2.5" data-i18n="custom">Outils &amp; Favoris</h2>
+                <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openGachaModal();" class="relative w-full mb-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#18181c] to-[#121215] border border-[#d7f70c]/50 text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="14" rx="2.5"/><polyline points="17 2.5 12 6.5 7 2.5"/><circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                        <span data-i18n-extra="signalSearch">Recherche Signal</span>
+                    </div>
+                    <span class="gacha-quest-dot-global w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" style="display:none;"></span>
+                </button>
 
-            <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openTierListModal();" class="relative w-full mb-3 py-3 px-4 rounded-xl bg-gradient-to-r from-[#141822] to-[#101218] border border-[#38bdf8]/50 text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all">
-                <div class="flex items-center gap-2.5">
-                    <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-                    <span>Tier List</span>
-                </div>
-                <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
+                <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openTierListModal();" class="relative w-full mb-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#141822] to-[#101218] border border-[#38bdf8]/50 text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                        <span>Tier List</span>
+                    </div>
+                    <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
 
-            <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openAcademieModal();" class="relative w-full mb-3 py-3 px-4 rounded-xl text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all" style="background: linear-gradient(90deg, #16182c 0%, #10121a 100%); border: 1px solid rgba(129, 140, 248, 0.55);">
-                <div class="flex items-center gap-2.5">
-                    <svg class="w-4 h-4 shrink-0" style="color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                    </svg>
-                    <span>Académie</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="font-mono font-black uppercase rounded" style="font-size: 9px; letter-spacing: 0.08em; padding: 2px 6px; background: rgba(129, 140, 248, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe;">× HIIUK</span>
-                    <svg class="w-4 h-4 shrink-0" style="color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                </div>
-            </button>
+                <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openAcademieModal();" class="relative w-full mb-2 py-2.5 px-4 rounded-xl text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all" style="background: linear-gradient(90deg, #16182c 0%, #10121a 100%); border: 1px solid rgba(129, 140, 248, 0.55);">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-4 h-4 shrink-0" style="color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                        </svg>
+                        <span>Académie</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-black uppercase rounded" style="font-size: 9px; letter-spacing: 0.08em; padding: 2px 6px; background: rgba(129, 140, 248, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe;">× HIIUK</span>
+                        <svg class="w-4 h-4 shrink-0" style="color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                    </div>
+                </button>
 
-            <a href="https://zfae.net/" target="_blank" rel="noopener noreferrer" onclick="window.closeModal('mobileFilterModal')" class="zfae-cta-btn zfae-cta-mobile">
-                <span class="zfae-cta-hover-bg" aria-hidden="true"></span>
-                <span class="zfae-cta-shine" aria-hidden="true"></span>
-                <span class="zfae-cta-content">
-                    <span class="zfae-cta-text">
-                        <span class="zfae-cta-sub">
-                            <span data-i18n="zfaeSub">UID en jeu • FAE</span>
-                            <svg class="zfae-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                <a href="https://zfae.net/" target="_blank" rel="noopener noreferrer" onclick="window.closeModal('mobileFilterModal')" class="zfae-cta-btn zfae-cta-mobile" style="margin-bottom: 8px;">
+                    <span class="zfae-cta-hover-bg" aria-hidden="true"></span>
+                    <span class="zfae-cta-shine" aria-hidden="true"></span>
+                    <span class="zfae-cta-content">
+                        <span class="zfae-cta-text">
+                            <span class="zfae-cta-sub">
+                                <span data-i18n="zfaeSub">UID en jeu • FAE</span>
+                                <svg class="zfae-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                            </span>
+                            <span class="zfae-cta-title" data-i18n="zfaeTitle">Voir mes builds</span>
                         </span>
-                        <span class="zfae-cta-title" data-i18n="zfaeTitle">Voir mes builds</span>
+                        <img src="assets/Icone/LogoZfae.webp" alt="" width="32" height="30" loading="lazy" class="zfae-cta-logo">
                     </span>
-                    <img src="assets/Icone/LogoZfae.webp" alt="" width="32" height="30" loading="lazy" class="zfae-cta-logo">
-                </span>
-            </a>
+                </a>
 
-            <button class="favorite-filter-btn w-full py-3 px-4 rounded-xl bg-[#151515] border border-zinc-800 text-zinc-400 font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all">
+                <button class="favorite-filter-btn w-full py-2.5 px-4 rounded-xl bg-[#151515] border border-zinc-800 text-zinc-400 font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all">
                     <div class="flex items-center gap-2">
                         <svg class="w-4 h-4 text-zinc-500 group-hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> <span data-i18n="favorites">Mes Favoris</span>
                     </div>
@@ -623,8 +617,7 @@
                 </button>
             </div>
         </div>
-
-        </div>
+    </div>
 
 <!-- Agent Detail Modal -->
     <div id="agentDetailModal" class="fixed inset-0 z-[200] hidden bg-[#050505] carbon-bg overflow-hidden opacity-0 transition-opacity duration-300">
