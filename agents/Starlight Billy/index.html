@@ -201,7 +201,7 @@
                     <div id="searchDropdown" class="hdr-search-dropdown custom-scrollbar absolute top-full mt-2 bg-[#0c0c0e]/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.95)] overflow-y-auto flex flex-col hidden divide-y divide-zinc-800/80 backdrop-blur-xl transform origin-top transition-all duration-300 z-[150]"></div>
                 </div>
 
-                <!-- Dock Tactique unifié (Recherche Signal | Tier List) -->
+                <!-- Dock Tactique unifié (Recherche Signal | Tier List | Académie) -->
                 <nav class="hdr-nav-dock" aria-label="Outils ProxyQG">
                     <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="hdr-dock-btn is-signal">
                         <span class="hdr-dock-ico-wrap">
@@ -221,6 +221,14 @@
                             <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
                         </svg>
                         <span class="hdr-dock-label">Tier List</span>
+                    </button>
+                    <span class="hdr-dock-sep" aria-hidden="true"></span>
+                    <button type="button" onclick="window.openAcademieModal()" aria-label="Académie — Guides débutants avec Hiiuk" title="Académie × Hiiuk" class="hdr-dock-btn is-academie">
+                        <svg class="w-4 h-4 shrink-0" style="color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                        </svg>
+                        <span class="hdr-dock-label">Académie</span>
                     </button>
                 </nav>
             </div>
@@ -580,6 +588,20 @@
                     <span>Tier List</span>
                 </div>
                 <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+
+            <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openAcademieModal();" class="relative w-full mb-3 py-3 px-4 rounded-xl text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all" style="background: linear-gradient(90deg, #16182c 0%, #10121a 100%); border: 1px solid rgba(129, 140, 248, 0.55);">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0" style="color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                    <span>Académie</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-mono font-black uppercase rounded" style="font-size: 9px; letter-spacing: 0.08em; padding: 2px 6px; background: rgba(129, 140, 248, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe;">× HIIUK</span>
+                    <svg class="w-4 h-4 shrink-0" style="color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
             </button>
 
             <a href="https://zfae.net/" target="_blank" rel="noopener noreferrer" onclick="window.closeModal('mobileFilterModal')" class="zfae-cta-btn zfae-cta-mobile">
@@ -988,6 +1010,50 @@
                 }
             }).catch(() => { tlPromise = null; });
         };
+    })();
+    </script>
+    <script>
+    (function () {
+        let acdPromise = null;
+        window.openAcademieModal = function (initialGuideId) {
+            if (!acdPromise) {
+                const cssReady = document.getElementById('zzz-academie-css')
+                    ? Promise.resolve()
+                    : new Promise((res) => {
+                        const l = document.createElement('link');
+                        l.id = 'zzz-academie-css';
+                        l.rel = 'stylesheet';
+                        l.href = 'academie/academie.css?v=1';
+                        l.onload = res;
+                        l.onerror = res;
+                        document.head.appendChild(l);
+                    });
+                const jsReady = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'academie/academie.js?v=1';
+                    s.onload = resolve;
+                    s.onerror = (err) => { s.remove(); acdPromise = null; reject(err); };
+                    document.body.appendChild(s);
+                });
+                acdPromise = Promise.all([cssReady, jsReady]);
+            }
+            return acdPromise.then(() => {
+                if (typeof window.__realOpenAcademieModal === 'function') {
+                    return window.__realOpenAcademieModal(initialGuideId || null);
+                }
+            }).catch(() => { acdPromise = null; });
+        };
+
+        // Ouverture directe si l'URL contient ?academie ou ?academie=id-du-cours
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('academie')) {
+            const targetGuide = params.get('academie') || null;
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => window.openAcademieModal(targetGuide), { once: true });
+            } else {
+                window.openAcademieModal(targetGuide);
+            }
+        }
     })();
     </script>
 </body>
