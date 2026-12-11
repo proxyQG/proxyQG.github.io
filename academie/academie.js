@@ -49,6 +49,20 @@ const ACADEMIE_STATUS = 'On';
         }[tag] || tag));
     }
 
+    // Empêche les ? ! : % orphelins en début de ligne
+    function formatFr(str) {
+        return escapeHTML(str)
+            .replace(/ ([?!:;%»])/g, '&nbsp;$1')
+            .replace(/« /g, '«&nbsp;');
+    }
+
+    function difficultyClass(diff) {
+        const d = String(diff || '').toLowerCase();
+        if (d.includes('interm')) return 'is-diff-mid';
+        if (d.includes('+')) return 'is-diff-plus';
+        return 'is-diff-easy';
+    }
+
     function displayAgentName(key) {
         if (key === 'Sunbringer') return "Dame de l'Aurore";
         if (key === 'Jane') return 'Jane Doe';
@@ -120,6 +134,8 @@ const ACADEMIE_STATUS = 'On';
         arrowLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
         arrowRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
         check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        cross: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        book: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
         lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
         share: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a2.5 2.5 0 0 0 0-1.4l7.05-4.11A3 3 0 1 0 15 5a2.9 2.9 0 0 0 .09.7L8.04 9.81a3 3 0 1 0 0 4.38l7.12 4.16a2.9 2.9 0 0 0-.08.65 3 3 0 1 0 2.92-2.92z"/></svg>'
     };
@@ -259,9 +275,11 @@ const ACADEMIE_STATUS = 'On';
         );
 
         const readCount = allGuides.filter(g => readSet.has(g.id)).length;
+        const readPct = allGuides.length ? Math.round((readCount / allGuides.length) * 100) : 0;
 
         const cardsHTML = filtered.map((g, i) => {
             const isRead = readSet.has(g.id);
+            const isStartHere = readCount === 0 && g.episode === '01';
             const href = `/?academie=${encodeURIComponent(g.id)}`;
             return `
             <a href="${href}"
@@ -273,9 +291,11 @@ const ACADEMIE_STATUS = 'On';
                         <span class="acd-cat-dot">${escapeHTML(g.episode)}</span>
                         <span>${escapeHTML(g.categoryLabel)}</span>
                     </span>
-                    ${g.isNew
-                        ? '<span class="acd-new-tag">NOUVEAU</span>'
-                        : `<span class="acd-ep-num">EP. ${escapeHTML(g.episode)}</span>`}
+                    <div style="display:inline-flex;align-items:center;gap:6px;">
+                        ${isStartHere ? '<span class="acd-start-tag">Commencer ici</span>' : ''}
+                        ${g.isNew ? '<span class="acd-new-tag">NOUVEAU</span>' : ''}
+                        <span class="acd-ep-num">EP. ${escapeHTML(g.episode)}</span>
+                    </div>
                 </div>
                 <div class="acd-card-media">
                     <img class="acd-card-thumb"
@@ -292,17 +312,21 @@ const ACADEMIE_STATUS = 'On';
                             </div>
                             <span class="acd-author-name">${escapeHTML(collab.creator)}</span>
                         </div>
-                        <span class="acd-card-duration">${ICONS.clock}<span>${escapeHTML(g.videoDuration)} • ${escapeHTML(g.readTime)}</span></span>
+                        <span class="acd-card-duration" title="Durée vidéo / temps de lecture">
+                            <span class="acd-dur-item">${ICONS.play}<span>${escapeHTML(g.videoDuration)}</span></span>
+                            <span class="acd-dur-sep" aria-hidden="true"></span>
+                            <span class="acd-dur-item">${ICONS.book}<span>${escapeHTML(g.readTime)}</span></span>
+                        </span>
                     </div>
                     <div class="acd-card-title-row">
                         <span class="acd-bang-ico" aria-hidden="true">!</span>
-                        <h3 class="acd-card-title">${escapeHTML(g.title)}</h3>
+                        <h3 class="acd-card-title">${formatFr(g.title)}</h3>
                     </div>
-                    <p class="acd-card-desc">${escapeHTML(g.shortDesc)}</p>
+                    <p class="acd-card-desc">${formatFr(g.shortDesc)}</p>
                     <div class="acd-card-footer">
                         <div class="acd-card-meta-chips">
-                            <span class="acd-meta-chip">v${escapeHTML(g.patch)}</span>
-                            <span class="acd-meta-chip">${escapeHTML(g.difficulty)}</span>
+                            <span class="acd-meta-chip">Patch ${escapeHTML(g.patch)}</span>
+                            <span class="acd-meta-chip ${difficultyClass(g.difficulty)}">${escapeHTML(g.difficulty)}</span>
                             ${isRead ? `<span class="acd-read-chip">${ICONS.check}<span>LU</span></span>` : ''}
                         </div>
                         <span class="acd-open-arrow" aria-hidden="true">${ICONS.arrowRight}</span>
@@ -354,10 +378,10 @@ const ACADEMIE_STATUS = 'On';
                     <div class="acd-progress-badge">
                         <span>Progression :</span>
                         <strong>${readCount} / ${allGuides.length}</strong>
-                        <span>cours lus</span>
+                        <span class="acd-progress-mini-track" aria-hidden="true">
+                            <span class="acd-progress-mini-fill" style="display:block;width:${readPct}%;"></span>
+                        </span>
                     </div>
-                    ${buildSocialButtons(collab.socials)}
-                </div>
             </section>
             <section class="acd-cards-grid" aria-label="Liste des cours débutants">
                 ${cardsHTML}
@@ -395,6 +419,7 @@ const ACADEMIE_STATUS = 'On';
                             <span class="acd-agent-chip-name">${escapeHTML(name)}</span>
                             <span class="acd-agent-chip-note">${escapeHTML(a.note || '')}</span>
                         </span>
+                        <span class="acd-chip-arrow" aria-hidden="true">${ICONS.arrowRight}</span>
                     </button>`;
                 }).join('');
                 return `
@@ -451,6 +476,7 @@ const ACADEMIE_STATUS = 'On';
                                 <span class="acd-agent-chip-name">${escapeHTML(mainName)}</span>
                                 <span class="acd-agent-chip-note" style="color:#cbd5e1;">${escapeHTML(it.verdict)}</span>
                             </span>
+                            <span class="acd-chip-arrow" aria-hidden="true">${ICONS.arrowRight}</span>
                         </button>
                         ${altsHTML}
                     </div>`;
@@ -498,13 +524,14 @@ const ACADEMIE_STATUS = 'On';
                             <span class="acd-team-tag">${escapeHTML(tm.tag)}</span>
                         </div>
                         <div class="acd-team-avatars">
-                            ${(tm.members || []).map(mk => {
+                            ${(tm.members || []).map((mk, mIdx, arr) => {
                                 const nm = displayAgentName(mk);
+                                const plus = mIdx < arr.length - 1 ? '<span class="acd-team-plus" aria-hidden="true">+</span>' : '';
                                 return `
                                 <button type="button" class="acd-team-mini-member" data-acd-agent="${escapeHTML(mk)}" title="Voir le build de ${escapeHTML(nm)}">
                                     <img src="assets/Agents/${escapeHTML(mk)}.webp" alt="${escapeHTML(nm)}" loading="lazy">
                                     <span>${escapeHTML(nm)}</span>
-                                </button>`;
+                                </button>${plus}`;
                             }).join('')}
                         </div>
                         <p class="acd-prose" style="font-size:12px;color:#a1a1aa;">${escapeHTML(tm.note)}</p>
@@ -517,18 +544,23 @@ const ACADEMIE_STATUS = 'On';
                 const cards = (block.items || []).map(it => {
                     const nm = displayAgentName(it.agent);
                     return `
-                    <button type="button" class="acd-boosted-card" data-acd-agent="${escapeHTML(it.agent)}" style="--el-col:${escapeHTML(it.color || '#38bdf8')};">
+                    <button type="button" class="acd-boosted-card" data-acd-agent="${escapeHTML(it.agent)}" style="--el-col:${escapeHTML(it.color || '#38bdf8')};" title="Voir le build de ${escapeHTML(nm)}">
                         <img class="acd-boosted-avatar" src="assets/Agents/${escapeHTML(it.agent)}.webp" alt="${escapeHTML(nm)}" loading="lazy">
                         <span style="min-width:0;flex:1;">
                             <span class="acd-agent-chip-name">${escapeHTML(nm)}</span>
                             <span class="acd-boosted-flow">
-                                <img src="assets/Icone/${escapeHTML(it.boostedIcon)}" alt="">
-                                <span style="color:${escapeHTML(it.color)};">${escapeHTML(it.boostedName)}</span>
-                                <span style="color:#71717a;">=</span>
-                                <img src="assets/Icone/${escapeHTML(it.baseIcon)}" alt="">
-                                <span style="color:#d4d4d8;">${escapeHTML(it.baseName)}</span>
+                                <span class="acd-el-pill" style="border-color:${escapeHTML(it.color)}45;color:${escapeHTML(it.color)};">
+                                    <img src="assets/Icone/${escapeHTML(it.boostedIcon)}" alt="">
+                                    <span>${escapeHTML(it.boostedName)}</span>
+                                </span>
+                                <span style="color:#64748b;font-weight:900;font-size:11px;" aria-hidden="true">→</span>
+                                <span class="acd-el-pill" style="color:#e4e4e7;">
+                                    <img src="assets/Icone/${escapeHTML(it.baseIcon)}" alt="">
+                                    <span>${escapeHTML(it.baseName)}</span>
+                                </span>
                             </span>
                         </span>
+                        <span class="acd-chip-arrow" aria-hidden="true">${ICONS.arrowRight}</span>
                     </button>`;
                 }).join('');
                 return `<div class="acd-boosted-grid">${cards}</div>`;
@@ -591,6 +623,9 @@ const ACADEMIE_STATUS = 'On';
         const st = steps[safeIdx];
         if (!st) return '';
 
+        const prevIdx = (safeIdx - 1 + steps.length) % steps.length;
+        const nextIdx = (safeIdx + 1) % steps.length;
+
         const tabs = steps.map((s, i) => `
             <button type="button" class="acd-sim-tab ${i === safeIdx ? 'is-active' : ''}" aria-pressed="${i === safeIdx ? 'true' : 'false'}" data-acd-sim="${i}">
                 ${escapeHTML(s.label)}
@@ -599,34 +634,42 @@ const ACADEMIE_STATUS = 'On';
 
         const members = (st.members || []).map(m => {
             const nm = displayAgentName(m.key);
+            const cleanCond = String(m.cond || '').replace(/\s*[✓✗]\s*$/, '');
             return `
             <button type="button" class="acd-sim-member ${m.active ? 'is-ok' : 'is-ko'}" data-acd-agent="${escapeHTML(m.key)}" title="Ouvrir le guide de ${escapeHTML(nm)}">
                 <img src="assets/Agents/${escapeHTML(m.key)}.webp" alt="${escapeHTML(nm)}" loading="lazy">
                 <span class="acd-sim-member-info">
                     <span class="acd-sim-member-name">${escapeHTML(nm)}</span>
                     <span class="acd-sim-member-role">${escapeHTML(m.role)}</span>
-                    <span class="acd-sim-member-cond" style="display:block;">${escapeHTML(m.cond)}</span>
+                    <span class="acd-sim-member-cond" style="display:block;">${formatFr(cleanCond)}</span>
                 </span>
+                <span class="acd-sim-member-status" aria-hidden="true">${m.active ? ICONS.check : ICONS.cross}</span>
             </button>`;
         }).join('');
 
         return `
             <div class="acd-ibox-head">
                 <div>
-                    <h4 class="acd-ibox-title">${escapeHTML(block.title)}</h4>
-                    <p class="acd-ibox-sub">${escapeHTML(block.subtitle || '')}</p>
+                    <h4 class="acd-ibox-title">${formatFr(block.title)}</h4>
+                    <p class="acd-ibox-sub">${formatFr(block.subtitle || '')}</p>
+                </div>
+                <div class="acd-sim-nav">
+                    <span class="acd-sim-counter">${String(safeIdx + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}</span>
+                    <button type="button" class="acd-sim-nav-btn" data-acd-sim="${prevIdx}" aria-label="Étape précédente">${ICONS.arrowLeft}</button>
+                    <button type="button" class="acd-sim-nav-btn" data-acd-sim="${nextIdx}" aria-label="Étape suivante">${ICONS.arrowRight}</button>
                 </div>
             </div>
             <div class="acd-sim-tabs">${tabs}</div>
             <div class="acd-sim-stage">
                 <div class="acd-sim-status-bar">
                     <span class="acd-sim-badge ${st.valid ? 'is-ok' : 'is-ko'}">
-                        <span>${st.valid ? '✓ SYNERGIE ACTIVE' : '✗ SYNERGIE INCOMPLÈTE'}</span>
+                        ${st.valid ? ICONS.check : ICONS.cross}
+                        <span>${st.valid ? 'SYNERGIE ACTIVE' : 'SYNERGIE INCOMPLÈTE'}</span>
                         <span>• ${escapeHTML(st.score)}</span>
                     </span>
                 </div>
                 <div class="acd-sim-members">${members}</div>
-                <p class="acd-prose" style="margin-top:12px;font-size:12.5px;">${escapeHTML(st.summary)}</p>
+                <p class="acd-prose" style="margin-top:12px;font-size:12.5px;">${formatFr(st.summary)}</p>
             </div>`;
     }
 
@@ -657,7 +700,7 @@ const ACADEMIE_STATUS = 'On';
                             <div style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:15px;text-transform:uppercase;color:${escapeHTML(el.color)};">
                                 ${escapeHTML(el.name)} — ${escapeHTML(el.effectFr)}
                             </div>
-                            <div style="font-family:ui-monospace,monospace;font-size:10px;font-weight:800;color:#9ca3af;text-transform:uppercase;letter-spacing:0.1em;">
+                            <div style="font-family:'Montserrat',sans-serif;font-size:10px;font-weight:800;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;">
                                 En jeu : ${escapeHTML(el.effectEn)}
                             </div>
                         </div>
@@ -686,7 +729,8 @@ const ACADEMIE_STATUS = 'On';
                 aria-pressed="${i === safeIdx ? 'true' : 'false'}"
                 data-acd-shiyu="${i}"
                 style="--nd-col:${escapeHTML(n.accent)};">
-                ${escapeHTML(n.name)}
+                <span>${escapeHTML(n.name)}</span>
+                <span class="acd-shiyu-tab-sub">${escapeHTML(n.tag)}</span>
             </button>
         `).join('');
 
@@ -772,7 +816,7 @@ const ACADEMIE_STATUS = 'On';
                 <div class="acd-chapter-head">
                     <div class="acd-chapter-title-wrap">
                         <span class="acd-chapter-num">${escapeHTML(ch.num)}</span>
-                        <h3 class="acd-chapter-title">${escapeHTML(ch.title)}</h3>
+                        <h3 class="acd-chapter-title">${formatFr(ch.title)}</h3>
                     </div>
                     ${ch.timestamp != null ? `
                         <button type="button" class="acd-ts-btn" data-acd-video="${escapeHTML(guide.videoId)}" data-acd-ts="${Number(ch.timestamp)}" title="Lancer la vidéo de Hiiuk à ${escapeHTML(ch.timestampLabel)}">
@@ -825,9 +869,9 @@ const ACADEMIE_STATUS = 'On';
                                         <span>${escapeHTML(guide.categoryLabel)}</span>
                                     </span>
                                     <span class="acd-meta-chip">Patch ${escapeHTML(guide.patch)}</span>
-                                    <span class="acd-meta-chip">${escapeHTML(guide.difficulty)}</span>
+                                    <span class="acd-meta-chip ${difficultyClass(guide.difficulty)}">${escapeHTML(guide.difficulty)}</span>
                                 </div>
-                                <h2 class="acd-article-title">${escapeHTML(guide.title)}</h2>
+                                <h2 class="acd-article-title">${formatFr(guide.title)}</h2>
                                 <p class="acd-article-intro">${escapeHTML(guide.intro)}</p>
                                 <div class="acd-hero-actions">
                                     <button type="button" class="acd-btn-primary" data-acd-video="${escapeHTML(guide.videoId)}" data-acd-ts="0">
@@ -859,7 +903,7 @@ const ACADEMIE_STATUS = 'On';
                     <footer class="acd-reader-footer">
                         <button type="button" class="acd-done-btn ${isDone ? 'is-done' : ''}" data-acd-toggle-read="${escapeHTML(guide.id)}">
                             ${ICONS.check}
-                            <span>${isDone ? 'Cours terminé ✓' : 'Marquer comme lu'}</span>
+                            <span>${isDone ? 'Cours terminé' : 'Marquer comme lu'}</span>
                         </button>
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                             ${prevGuide ? `
@@ -1145,7 +1189,7 @@ const ACADEMIE_STATUS = 'On';
                 const isDone = readSet.has(gid);
                 readBtn.classList.toggle('is-done', isDone);
                 const lbl = readBtn.querySelector('span');
-                if (lbl) lbl.textContent = isDone ? 'Cours terminé ✓' : 'Marquer comme lu';
+                if (lbl) lbl.textContent = isDone ? 'Cours terminé' : 'Marquer comme lu';
                 return;
             }
 
