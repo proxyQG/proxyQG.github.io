@@ -1,0 +1,752 @@
+{
+  "collab": {
+    "creator": "Hiiuk",
+    "seriesTitle": "Bien débuter sur Zenless Zone Zero",
+    "tagline": "Cours vidéo de Hiiuk retranscrits en fiches interactives sur ProxyQG",
+    "logo": "assets/Icone/hiiuk-logo.webp",
+    "socials": {
+      "youtube": "https://www.youtube.com/watch?v=nBn_fG_Bppw",
+      "discord": "https://discordapp.com/invite/Nk98Huc",
+      "twitch": "https://www.twitch.tv/hiiuk",
+      "twitter": "https://x.com/Hiiuk_Officiel",
+      "patreon": "https://www.patreon.com/Hiiuk"
+    }
+  },
+  "categories": [
+    { "id": "all", "label": "Tous les cours" },
+    { "id": "equipes", "label": "Équipes" },
+    { "id": "elements", "label": "Éléments" },
+    { "id": "endgame", "label": "Endgame" }
+  ],
+  "guides": [
+    {
+      "id": "creer-une-equipe",
+      "episode": "01",
+      "category": "equipes",
+      "categoryLabel": "Équipes & Synergies",
+      "accent": "#38bdf8",
+      "badgeColor": "linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%)",
+      "cardHeight": "tall",
+      "patch": "3.4",
+      "date": "4 déc. 2026",
+      "videoId": "nBn_fG_Bppw",
+      "videoDuration": "24 min",
+      "readTime": "5 min",
+      "difficulty": "Débutant",
+      "isNew": false,
+      "title": "Comment créer une bonne équipe ?",
+      "shortDesc": "Spécialisations, capacité supplémentaire 3/3, supports attitrés et astuce du pont F2P.",
+      "intro": "Composer une équipe qui tourne bien est la base absolue sur Zenless Zone Zero. Dans ce premier cours, Hiiuk démonte le système des 7 spécialisations, montre pas à pas comment activer le 3/3 de synergie et partage les raccourcis pour ne plus jamais hésiter sur vos supports.",
+      "chapters": [
+        {
+          "id": "ch-patch-vh",
+          "num": "01",
+          "title": "Repères 3.4 & Chasseurs du Néant",
+          "timestamp": 95,
+          "timestampLabel": "01:35",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Un numéro de version comme <strong>3.4</strong> indique la <strong>Saison 3</strong> de l'histoire (après la 1.0 et la 2.0) et son 5e patch (3.0 → 3.4). Ce patch marque l'arrivée de <strong>Dame de l'Aurore (Sunbringer)</strong>, un <strong>Chasseur du Néant (Void Hunter)</strong>."
+            },
+            {
+              "type": "callout",
+              "tone": "lime",
+              "label": "CONSEIL DE HIIUK",
+              "title": "Construisez votre box autour des Chasseurs du Néant",
+              "text": "Les Chasseurs du Néant sont les personnages les plus puissants du jeu. En posséder au moins un dans votre compte donne immédiatement une base ultra-solide pour bâtir votre première équipe."
+            },
+            {
+              "type": "agentStrip",
+              "title": "Chasseurs du Néant actuels (cliquables vers leurs builds)",
+              "agents": [
+                { "key": "Sunbringer", "note": "Forge • Flambeau de la genèse" },
+                { "key": "Ye Shunguang", "note": "Attaque • Lame affûtée" },
+                { "key": "Yixuan", "note": "Rupture • Sépia" },
+                { "key": "Miyabi", "note": "Anomalie • Givre" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch-roles",
+          "num": "02",
+          "title": "Les 7 spécialisations résumées en 3 vrais rôles",
+          "timestamp": 164,
+          "timestampLabel": "02:44",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Dans le filtre d'agents, le jeu affiche <strong>7 spécialisations</strong>, mais en pratique elles se regroupent en <strong>3 grands rôles</strong> très simples à retenir."
+            },
+            {
+              "type": "roleGroups",
+              "groups": [
+                {
+                  "title": "1. Les DPS (Dégâts)",
+                  "accent": "#f05432",
+                  "desc": "Leur seul objectif : infliger un maximum de dégâts et porter le combat.",
+                  "roles": [
+                    { "key": "Attack", "label": "Attaque" },
+                    { "key": "Anomaly", "label": "Anomalie" },
+                    { "key": "Armorer", "label": "Forge" },
+                    { "key": "Rupture", "label": "Rupture" }
+                  ]
+                },
+                {
+                  "title": "2. Les Supports (Boost d'équipe)",
+                  "accent": "#38bdf8",
+                  "desc": "Ils renforcent votre DPS et stabilisent toute l'escouade.",
+                  "roles": [
+                    { "key": "Support", "label": "Soutien" },
+                    { "key": "Defense", "label": "Défense" }
+                  ]
+                },
+                {
+                  "title": "3. Les Confusions (Étourdissement)",
+                  "accent": "#eab308",
+                  "desc": "Remplissent la jauge jaune sous les PV ennemis pour paralyser le boss (+DGT subis) tout en apportant des bonus.",
+                  "roles": [
+                    { "key": "Stun", "label": "Confusion / Stun" }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "amber",
+              "label": "RAPPEL HISTORIQUE",
+              "title": "Pourquoi Défenseur = Support aujourd'hui ?",
+              "text": "À la sortie du jeu, les Défenseurs devaient surtout protéger l'équipe. Mais dès qu'on maîtrise l'esquive et les parades, on prend très peu de dégâts : le jeu les a donc transformés en véritables Supports offensifs. Ne cherchez pas de grande différence entre Soutien et Défenseur !"
+            }
+          ]
+        },
+        {
+          "id": "ch-synergy-lab",
+          "num": "03",
+          "title": "La règle d'or : la Capacité Supplémentaire (3/3)",
+          "timestamp": 352,
+          "timestampLabel": "05:52",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Allez dans <strong>Compétences → Passif principal</strong>, puis descendez tout en bas : chaque agent possède une <strong>Capacité supplémentaire</strong> qui ne s'active que si une condition précise est remplie dans l'escouade. Sur l'écran d'équipe (en haut à droite), le compteur <strong>3/3</strong> et le petit icône souriant confirment que toutes les synergies sont actives."
+            },
+            {
+              "type": "synergySim",
+              "title": "Simulateur pas à pas : bâtir une équipe autour de Dame de l'Aurore",
+              "subtitle": "Cliquez sur chaque étape pour reproduire la démonstration de la vidéo",
+              "steps": [
+                {
+                  "label": "Étape 1 : Base 2/2",
+                  "score": "2 / 2",
+                  "valid": true,
+                  "summary": "Dame de l'Aurore (Forge) demande Confusion, Défense ou Forge. Robin (Défense) demande Forge ou Confusion. Les deux s'activent mutuellement !",
+                  "members": [
+                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Demande : Confusion / Défense / Forge" },
+                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Demande : Forge / Confusion" }
+                  ]
+                },
+                {
+                  "label": "Étape 2 : Erreur 2/3",
+                  "score": "2 / 3",
+                  "valid": false,
+                  "summary": "Si on ajoute Dialyn (Confusion), ça bloque ! Dialyn exige un personnage Attaque ou Rupture : sa capacité reste inactive.",
+                  "members": [
+                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Activée par Robin & Dialyn" },
+                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Activée par Sunbringer" },
+                    { "key": "Dialyn", "role": "Confusion", "active": false, "cond": "Demande : Attaque ou Rupture ✗" }
+                  ]
+                },
+                {
+                  "label": "Étape 3 : Double Forge",
+                  "score": "3 / 3",
+                  "valid": true,
+                  "summary": "En remplaçant Dialyn par Claret (Forge), les 3 conditions matchent parfaitement. Cette composition Double Forge est l'une des plus puissantes du jeu.",
+                  "members": [
+                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Activée (Forge + Défense)" },
+                    { "key": "Claret", "role": "Forge", "active": true, "cond": "Demande : Confusion / Forge / Électrique ✓" },
+                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Activée (Forge)" }
+                  ]
+                },
+                {
+                  "label": "Étape 4 : Classique (Roxy)",
+                  "score": "3 / 3",
+                  "valid": true,
+                  "summary": "Sans Claret, Roxy (Confusion) s'active avec Attaque, Rupture ou Forge. On retrouve l'archétype standard : 1 DPS + 1 Confusion + 1 Support.",
+                  "members": [
+                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "DPS principal" },
+                    { "key": "Roxy", "role": "Confusion", "active": true, "cond": "Demande : Attaque / Rupture / Forge ✓" },
+                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Support Forge" }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "label": "ARCHÉTYPE DE BASE",
+              "title": "1 DPS + 1 Confusion + 1 Support",
+              "text": "Si vous ne voulez pas vous prendre la tête, cette formule fonctionne partout. Les variantes sans Confusion (comme Double Forge ou Double Anomalie) sont des exceptions très fortes, mais l'archétype classique reste la valeur sûre."
+            }
+          ]
+        },
+        {
+          "id": "ch-supports",
+          "num": "04",
+          "title": "Le mémo des Supports attitrés par spécialisation",
+          "timestamp": 705,
+          "timestampLabel": "11:45",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Pour ne plus être perdu dans le choix du Support, retenez simplement que <strong>chaque famille de DPS possède son Support de référence</strong> dans la méta actuelle."
+            },
+            {
+              "type": "supportMatrix",
+              "items": [
+                {
+                  "spec": "Rupture",
+                  "roleIcon": "Rupture",
+                  "accent": "#c88e34",
+                  "agent": "Lucia",
+                  "verdict": "Le support Rupture par excellence.",
+                  "alts": []
+                },
+                {
+                  "spec": "Anomalie",
+                  "roleIcon": "Anomaly",
+                  "accent": "#f23c8a",
+                  "agent": "Yuzuha",
+                  "verdict": "Indétrônable pour booster vos équipes Anomalie.",
+                  "alts": []
+                },
+                {
+                  "spec": "Forge",
+                  "roleIcon": "Armorer",
+                  "accent": "#38bdf8",
+                  "agent": "Robin",
+                  "verdict": "Le support dédié à tous les agents Forge.",
+                  "alts": []
+                },
+                {
+                  "spec": "Attaque",
+                  "roleIcon": "Attack",
+                  "accent": "#e8a838",
+                  "agent": "Sunna",
+                  "verdict": "Représentante n°1 des Attaquants (jouable en duo avec Zhao, notamment pour Ye Shunguang).",
+                  "alts": ["Zhao", "Astra", "Rina", "Caesar"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch-bridge",
+          "num": "05",
+          "title": "L'astuce du « Pont de synergie » (Spécial débutants)",
+          "timestamp": 918,
+          "timestampLabel": "15:18",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Deux personnages n'ont <strong>pas besoin de fonctionner entre eux</strong> si le <strong>3e personnage fait le pont</strong> entre les deux ! Exemple parfait avec <strong>Nicole</strong> (gratuite au démarrage) :"
+            },
+            {
+              "type": "bridgeDiagram",
+              "left": { "key": "Sunbringer", "tag": "Forge • Feu amél.", "needs": "Veut : Défense" },
+              "center": { "key": "Robin", "tag": "Défense • Éther", "role": "LE PONT 3/3" },
+              "right": { "key": "Nicole", "tag": "Soutien • Éther", "needs": "Veut : Éther" },
+              "leftLink": "Forge ↔ Défense ✓",
+              "rightLink": "Éther ↔ Éther ✓",
+              "caption": "Dame de l'Aurore + Nicole seules donnent 0/2. En glissant Robin au milieu, on passe instantanément à 3/3 : une équipe F2P très solide capable de nettoyer tout le contenu."
+            }
+          ]
+        },
+        {
+          "id": "ch-variants",
+          "num": "06",
+          "title": "Cas particuliers & Équipes Double DPS",
+          "timestamp": 1085,
+          "timestampLabel": "18:05",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Une fois la logique comprise, vous pouvez sortir du cadre classique ou exploiter des synergies asymétriques très puissantes :"
+            },
+            {
+              "type": "teamShowcase",
+              "teams": [
+                {
+                  "title": "Anomalie + Confusion dédiée",
+                  "tag": "TOP MIYABI",
+                  "accent": "#00d5be",
+                  "members": ["Miyabi", "Nangong Yu", "Yuzuha"],
+                  "note": "Miyabi ne demande pas de Confusion, mais Nangong Yu s'active avec une Anomalie et c'est la seule Confusion du jeu qui booste l'accumulation d'anomalie. Yuzuha complète le 3/3."
+                },
+                {
+                  "title": "Rupture classique",
+                  "tag": "TOP YIXUAN",
+                  "accent": "#c88e34",
+                  "members": ["Yixuan", "Lucia", "Dialyn"],
+                  "note": "Le trio parfait DPS Rupture + Support Rupture (Lucia) + Confusion (Dialyn). Tout s'emboîte naturellement en 3/3."
+                },
+                {
+                  "title": "Double Anomalie",
+                  "tag": "DOUBLE DPS",
+                  "accent": "#3182eb",
+                  "members": ["Miyabi", "Yanagi", "Yuzuha"],
+                  "note": "On retire le Confusion pour jouer deux Anomalies qui déclenchent le Désordre en chaîne. Un grand classique toujours très agréable."
+                },
+                {
+                  "title": "Double Attaque",
+                  "tag": "DOUBLE DPS",
+                  "accent": "#f05432",
+                  "members": ["Seed", "Orphie and Magus", "Astra"],
+                  "note": "Seed demande un autre Attaquant, et Orphie & Magus demande un Soutien ou un Confusion : n'importe quel Soutien/Confusion (ex. Astra) verrouille le 3/3."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "lime",
+              "label": "LE MOT DE LA FIN",
+              "title": "Comprenez la logique avant de copier-coller",
+              "text": "Le vrai plaisir de ZZZ est d'adapter vos équipes à votre propre box. Vérifiez le 3/3, associez un support cohérent et amusez-vous !"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elements-et-anomalies",
+      "episode": "02",
+      "category": "elements",
+      "categoryLabel": "Éléments & Anomalies",
+      "accent": "#f05432",
+      "badgeColor": "linear-gradient(90deg, #ea580c 0%, #f97316 100%)",
+      "cardHeight": "medium",
+      "patch": "3.4",
+      "date": "7 déc. 2026",
+      "videoId": "6urHddSHtak",
+      "videoDuration": "18 min",
+      "readTime": "5 min",
+      "difficulty": "Débutant+",
+      "isNew": false,
+      "title": "Comment fonctionnent VRAIMENT les éléments ?",
+      "shortDesc": "Les 7 attributs, les éléments améliorés des Void Hunters, chaque anomalie élémentaire et le cas unique Lumen.",
+      "intro": "Dans ce 2e cours, Hiiuk décortique les 7 éléments du jeu, explique pourquoi les Chasseurs du Néant possèdent leurs propres icônes d'éléments « améliorés », et démontre en jeu l'effet réel de chaque anomalie élémentaire — jusqu'aux subtilités du Vent et de l'élément Lumen.",
+      "chapters": [
+        {
+          "id": "el-boosted",
+          "num": "01",
+          "title": "7 éléments de base + 4 éléments améliorés (Void Hunters)",
+          "timestamp": 47,
+          "timestampLabel": "00:47",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Zenless Zone Zero compte <strong>7 attributs de base</strong> : Physique, Feu, Glace, Électrique, Vent, Éther et Lumen. Mais si vous regardez les <strong>Chasseurs du Néant</strong>, vous verrez des noms d'éléments inédits : ce sont des <strong>éléments améliorés</strong>, boostés par le kit unique du personnage, qui comptent toujours comme leur élément d'origine pour les dégâts et les filtres."
+            },
+            {
+              "type": "boostedElements",
+              "items": [
+                {
+                  "agent": "Sunbringer",
+                  "boostedName": "Flambeau de la genèse",
+                  "boostedIcon": "Genesis_Flare.webp",
+                  "baseName": "Feu",
+                  "baseIcon": "feu.webp",
+                  "color": "#38bdf8"
+                },
+                {
+                  "agent": "Ye Shunguang",
+                  "boostedName": "Lame affûtée",
+                  "boostedIcon": "Honed_Edge.webp",
+                  "baseName": "Physique",
+                  "baseIcon": "physique.webp",
+                  "color": "#e8a838"
+                },
+                {
+                  "agent": "Miyabi",
+                  "boostedName": "Givre",
+                  "boostedIcon": "Ice.webp",
+                  "baseName": "Glace",
+                  "baseIcon": "Ice.webp",
+                  "color": "#00d5be"
+                },
+                {
+                  "agent": "Yixuan",
+                  "boostedName": "Sépia",
+                  "boostedIcon": "Auric_Ink.webp",
+                  "baseName": "Éther",
+                  "baseIcon": "Ether.webp",
+                  "color": "#c88e34"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "el-buildup",
+          "num": "02",
+          "title": "La jauge d'anomalie : ça concerne TOUS les agents",
+          "timestamp": 254,
+          "timestampLabel": "04:14",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Point crucial : <strong>tous les personnages du jeu</strong> (Attaque, Confusion, Soutien, Forge…) remplissent la jauge d'anomalie de leur élément à côté des PV de l'ennemi lorsqu'ils frappent. Les personnages de spécialisation <em>Anomalie</em> la remplissent simplement beaucoup plus vite et exploitent davantage ces déclenchements."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "label": "BON À SAVOIR EN COMBAT",
+              "title": "Changer d'agent n'efface pas la jauge",
+              "text": "Si Norma charge la jauge Feu puis que vous passez sur Sigrid (Glace), la progression Feu reste mémorisée sur l'ennemi pendant que la jauge Glace monte. Dès qu'une jauge atteint 100 %, l'anomalie élémentaire se déclenche !"
+            }
+          ]
+        },
+        {
+          "id": "el-matrix",
+          "num": "03",
+          "title": "Encyclopédie interactive des 7 anomalies élémentaires",
+          "timestamp": 366,
+          "timestampLabel": "06:06",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Cliquez sur chaque élément ci-dessous pour découvrir son effet exact à 100 % d'accumulation (en français et son nom affiché en jeu)."
+            },
+            {
+              "type": "elementLab",
+              "elements": [
+                {
+                  "id": "Fire",
+                  "name": "Feu",
+                  "icon": "feu.webp",
+                  "color": "#f05432",
+                  "effectFr": "Brûlure",
+                  "effectEn": "Burn",
+                  "timestamp": 343,
+                  "summary": "Inflige des dégâts de feu continus additionnels à l'ennemi tant qu'il brûle.",
+                  "mechanics": [
+                    "Dégâts sur la durée (DoT) simples et efficaces.",
+                    "Idéal pour maintenir une pression constante sans action supplémentaire."
+                  ]
+                },
+                {
+                  "id": "Electric",
+                  "name": "Électrique",
+                  "icon": "electrique.webp",
+                  "color": "#3182eb",
+                  "effectFr": "Électrocution",
+                  "effectEn": "Shock",
+                  "timestamp": 386,
+                  "summary": "Inflige des dégâts électriques additionnels puissants lorsque l'ennemi est touché.",
+                  "mechanics": [
+                    "Ajoute des procs de dégâts électriques supplémentaires pendant que l'état est actif.",
+                    "Facile à exploiter dans toutes les compositions."
+                  ]
+                },
+                {
+                  "id": "Ice",
+                  "name": "Glace",
+                  "icon": "Ice.webp",
+                  "color": "#00d5be",
+                  "effectFr": "Gel • Brise-glace • Gelure",
+                  "effectEn": "Freeze / Shatter / Frostbite",
+                  "timestamp": 411,
+                  "summary": "Deux mécaniques cumulées : immobilisation + explosion de dégâts + bonus de DGT CRIT.",
+                  "mechanics": [
+                    "Gel : cristallise et immobilise complètement l'ennemi.",
+                    "Brise-glace (Shatter) : se déclenche à la fin du Gel ou immédiatement via une attaque lourde → inflige de gros dégâts de Glace et étourdit.",
+                    "Gelure (Frostbite) : augmente les Dégâts CRIT subis par l'adversaire (effet discret mais énorme)."
+                  ]
+                },
+                {
+                  "id": "Physical",
+                  "name": "Physique",
+                  "icon": "physique.webp",
+                  "color": "#e8a838",
+                  "effectFr": "Assaut & Frousse",
+                  "effectEn": "Assault / Flinch",
+                  "timestamp": 489,
+                  "summary": "Un gros pic de burst physique instantané combiné à un boost d'étourdissement.",
+                  "mechanics": [
+                    "Assaut : interrompt l'ennemi et déclenche d'importants dégâts physiques immédiats.",
+                    "Frousse : augmente la vitesse à laquelle la jauge de confusion (jaune) se remplit sur la cible."
+                  ]
+                },
+                {
+                  "id": "Ether",
+                  "name": "Éther",
+                  "icon": "Ether.webp",
+                  "color": "#f23c8a",
+                  "effectFr": "Corruption",
+                  "effectEn": "Corruption",
+                  "timestamp": 540,
+                  "summary": "Applique Corruption pour infliger des dégâts d'Éther additionnels à l'adversaire.",
+                  "mechanics": [
+                    "Fonctionnement direct et très lisible : l'ennemi subit des dégâts d'Éther bonus lorsqu'il est attaqué."
+                  ]
+                },
+                {
+                  "id": "Wind",
+                  "name": "Vent",
+                  "icon": "Vent.webp",
+                  "color": "#4da2f8",
+                  "effectFr": "Harassement & Contamination",
+                  "effectEn": "Duo élémentaire",
+                  "timestamp": 585,
+                  "summary": "Élément « duo » pensé pour se booster lui-même ET amplifier un second élément.",
+                  "mechanics": [
+                    "Harassement : l'anomalie Vent augmente les dégâts Vent de votre équipe.",
+                    "Contamination : si un allié d'un autre élément (ex. Éther) déclenche ensuite son anomalie, la cible est contaminée et subit davantage de dégâts de cet élément allié !"
+                  ]
+                },
+                {
+                  "id": "Lumiflux",
+                  "name": "Lumen",
+                  "icon": "Lumiflux.webp",
+                  "color": "#fba2d0",
+                  "effectFr": "Transmutation & Réfraction",
+                  "effectEn": "Refringe (Remielle)",
+                  "timestamp": 719,
+                  "summary": "Élément unique (porté par Remielle) : copie l'élément de l'allié suivant et démultiplie ses anomalies.",
+                  "mechanics": [
+                    "Transmutation d'attribut : copie l'élément du personnage placé juste après elle dans l'équipe → tape toujours la faiblesse ennemie sans jamais subir de résistance.",
+                    "Réfraction (4 segments) : ne se charge pas aux attaques classiques, mais via certaines capacités (ex. fin d'attaque normale). À 4 segments + anomalie alliée → explosion de Réfraction qui booste fortement les dégâts de l'anomalie !"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "el-lumen-deep",
+          "num": "04",
+          "title": "Zoom sur le cas unique : Lumen (Remielle)",
+          "timestamp": 725,
+          "timestampLabel": "12:05",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Contrairement aux Chasseurs du Néant, <strong>Remielle</strong> n'a pas un élément amélioré mais un attribut à part entière : <strong>Lumen</strong>. Il repose sur deux étapes très simples une fois visualisées :"
+            },
+            {
+              "type": "stepsRow",
+              "steps": [
+                {
+                  "num": "01",
+                  "title": "Transmutation en sélection d'équipe",
+                  "desc": "Placez un allié de la faiblesse du boss juste après Remielle (ex. Norma Feu) : en bas à gauche s'affiche « Transmutation : Lumen → Feu ». Adieu les résistances !"
+                },
+                {
+                  "num": "02",
+                  "title": "Charger les 4 segments",
+                  "desc": "Les coups basiques ne montent pas la jauge : utilisez ses déclencheurs dédiés (ex. dernier coup d'attaque normale) pour allumer les 4 segments de Lumen."
+                },
+                {
+                  "num": "03",
+                  "title": "Déclencher la Réfraction",
+                  "desc": "Provoquez ensuite l'anomalie alliée (ex. Brûlure) : « Refringe Burn » éclate et amplifie nettement les dégâts de l'anomalie déclenchée."
+                }
+              ]
+            },
+            {
+              "type": "agentStrip",
+              "title": "Agents présentés dans ce cours",
+              "agents": [
+                { "key": "Remielle", "note": "Lumen • Réfraction" },
+                { "key": "Norma", "note": "Feu • Démonstration" },
+                { "key": "Sigrid", "note": "Glace • Gel / Brise-glace" },
+                { "key": "Trigger", "note": "Électrique • Électrocution" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "defense-de-shiyu",
+      "episode": "03",
+      "category": "endgame",
+      "categoryLabel": "Endgame • Shiyu",
+      "accent": "#d7f70c",
+      "badgeColor": "linear-gradient(90deg, #a3e635 0%, #d7f70c 100%)",
+      "cardHeight": "tall",
+      "patch": "3.4",
+      "date": "11 déc. 2026",
+      "videoId": "HsPHK8nAlys",
+      "videoDuration": "17 min",
+      "readTime": "5 min",
+      "difficulty": "Intermédiaire",
+      "isNew": true,
+      "title": "Comprendre l'endgame : la Défense de Shiyu",
+      "shortDesc": "Avant-poste Scott, différences entre Nœuds Stable / Critique / Disputé, et astuce du multiplicateur ×5 en étage 5.",
+      "intro": "Prêt à mettre les mains dans le cambouis ? Hiiuk vous emmène à l'Avant-poste Scott pour décrypter la Défense de Shiyu : comment progresser sans stress, où farmer vos Polychromes renouvelables et comment décrocher le rang S / S+ sur le redoutable étage 5.",
+      "chapters": [
+        {
+          "id": "sh-intro",
+          "num": "01",
+          "title": "Où trouver l'endgame et à quoi ça sert ?",
+          "timestamp": 12,
+          "timestampLabel": "00:12",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "Tout se passe sur la carte à l'<strong>Avant-poste Scott</strong> (débloqué en avançant dans l'histoire). L'<em>endgame</em> regroupe les modes de défi avancés où l'on teste ses builds, où l'on pousse sa box plus loin et où l'on récupère un maximum de <strong>Polychromes</strong> pour invoquer. La <strong>Défense de Shiyu</strong> est le premier grand pilier (l'Assaut mortel aura son propre cours dédié)."
+            }
+          ]
+        },
+        {
+          "id": "sh-nodes",
+          "num": "02",
+          "title": "Les 3 types de Nœuds expliqués (Interactif)",
+          "timestamp": 74,
+          "timestampLabel": "01:14",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "L'interface de Shiyu divise le mode en <strong>3 onglets très différents</strong>. Cliquez sur chaque nœud pour voir ses règles, son nombre d'équipes et s'il se réinitialise :"
+            },
+            {
+              "type": "shiyuNodes",
+              "nodes": [
+                {
+                  "id": "stable",
+                  "name": "Nœud Stable",
+                  "tag": "PERMANENT • BASES",
+                  "accent": "#38bdf8",
+                  "reset": "Ne se réinitialise pas (récompenses uniques)",
+                  "floors": "10 étages (Ennemis Niv. 25 → Niv. 50)",
+                  "teams": "1 équipe (étages 1–6) puis 2 équipes dès l'étage 7",
+                  "goal": "Rang S = finir avec plus de 300 s restantes",
+                  "timestamp": 107,
+                  "desc": "Votre rampe de lancement. Les premiers étages se passent facilement, mais vous ne pourrez pas tout nettoyer jour 1 : montez vos agents, profitez du mode Histoire et revenez gratter les Polychromes petit à petit."
+                },
+                {
+                  "id": "critical",
+                  "name": "Nœud Critique",
+                  "tag": "RESET RÉGULIER • ENDGAME",
+                  "accent": "#d7f70c",
+                  "reset": "Se réinitialise régulièrement à chaque patch (Polychromes renouvelés !)",
+                  "floors": "5 étages (Ennemis Niv. 50 → Niv. 65+)",
+                  "teams": "2 équipes (étages 1–4) puis 3 équipes à l'étage 5",
+                  "goal": "Étage 5 : 25 000 pts/salle (S) et 100 000 pts au total (S+)",
+                  "timestamp": 313,
+                  "desc": "Le vrai cœur de la Défense de Shiyu. À chaque reset, de nouveaux ennemis et de nouvelles faiblesses arrivent avec une nouvelle fournée de Polychromes. C'est ici que votre profondeur de box fait toute la différence."
+                },
+                {
+                  "id": "disputed",
+                  "name": "Nœud Disputé",
+                  "tag": "PERMANENT • PUNITIF",
+                  "accent": "#f05432",
+                  "reset": "Ne se réinitialise pas (récompenses uniques)",
+                  "floors": "Ennemis Niv. 40 → Niv. 60",
+                  "teams": "2 équipes",
+                  "goal": "Note max = 0 agent vaincu (aucune mort autorisée)",
+                  "timestamp": 784,
+                  "desc": "Ici pas de chronomètre fou, mais des ennemis qui tapent extrêmement fort : quelques coups suffisent à tomber un agent. Hiiuk le recommande chaudement aux débutants pour apprendre les patterns, l'esquive et les placements en conditions réelles."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sh-floor5",
+          "num": "03",
+          "title": "Comprendre le scoring & le multiplicateur ×5 (Étage 5 Critique)",
+          "timestamp": 412,
+          "timestampLabel": "06:52",
+          "blocks": [
+            {
+              "type": "text",
+              "html": "L'<strong>étage 5 du Nœud Critique</strong> fonctionne différemment du reste : il demande <strong>3 équipes</strong> et vous note au score sur chaque salle. Le secret pour atteindre facilement les <strong>25 000 points (Rang S)</strong> tient en un mécanisme : le <strong>multiplicateur dégressif</strong>."
+            },
+            {
+              "type": "shiyuScoreWidget",
+              "ranks": [
+                { "rank": "B", "pts": "8 000 pts", "note": "Par salle", "color": "#38bdf8" },
+                { "rank": "A", "pts": "16 000 pts", "note": "Par salle", "color": "#c084fc" },
+                { "rank": "S", "pts": "25 000 pts", "note": "Par salle", "color": "#fbbf24" },
+                { "rank": "S+", "pts": "100 000 pts", "note": "Total 3 salles + Rang S partout", "color": "#d7f70c" }
+              ],
+              "curve": [
+                { "mult": "×5.0", "phase": "Ouverture", "pct": 100, "tip": "Burst maximal immédiat ! Claquez vos EX et Ultimes dès que possible : chaque dégât vaut 5×." },
+                { "mult": "×4.2 → ×3.5", "phase": "Chute rapide", "pct": 74, "tip": "Le multiplicateur fond très vite dès l'arrivée du boss. Ne gardez jamais vos gros sorts en réserve." },
+                { "mult": "×2.5 → ×1.6", "phase": "Milieu de combat", "pct": 44, "tip": "Les points montent beaucoup plus lentement : sécurisez vos derniers paliers avant la fin du chrono." },
+                { "mult": "×1.0", "phase": "Plancher", "pct": 20, "tip": "Multiplicateur minimum : finir le boss reste important, mais le gros du score s'est joué dans les premières secondes." }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "amber",
+              "label": "RÈGLE N°1 DE L'ÉTAGE 5",
+              "title": "Envoyez la sauce dès le ×5 !",
+              "text": "Ne jouez pas timidement en début de salle : le multiplicateur ×5 du démarrage est votre meilleure fenêtre pour faire exploser le compteur avant qu'il ne descende vers ×1."
+            }
+          ]
+        },
+        {
+          "id": "sh-recap",
+          "num": "04",
+          "title": "Récapitulatif pour bien aborder Shiyu",
+          "timestamp": 952,
+          "timestampLabel": "15:52",
+          "blocks": [
+            {
+              "type": "stepsRow",
+              "steps": [
+                {
+                  "num": "01",
+                  "title": "Nettoyez les 10 Nœuds Stables",
+                  "desc": "À votre rythme en parallèle de l'histoire pour débloquer la suite et engranger vos premiers Polychromes."
+                },
+                {
+                  "num": "02",
+                  "title": "Entraînez-vous sur le Disputé",
+                  "desc": "Mode exigeant sur la survie (0 mort) : parfait pour progresser en esquive et lecture des ennemis."
+                },
+                {
+                  "num": "03",
+                  "title": "Farmez le Nœud Critique",
+                  "desc": "Priorité à chaque reset de patch pour les Polychromes gratuits, avec 2 puis 3 équipes bien préparées."
+                }
+              ]
+            },
+            {
+              "type": "agentStrip",
+              "title": "Agents visibles dans la démonstration",
+              "agents": [
+                { "key": "Remielle", "note": "Démo Étage 5 (×5)" },
+                { "key": "Phoenix", "note": "Synergie Étage 5" },
+                { "key": "Sunbringer", "note": "Nœud Critique" },
+                { "key": "Miyabi", "note": "Nœud Stable / Disputé" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "upcoming": [
+    {
+      "id": "upcoming-assaut-mortel",
+      "episode": "04",
+      "category": "endgame",
+      "categoryLabel": "Endgame • À venir",
+      "title": "Comprendre l'Assaut mortel",
+      "shortDesc": "Le second grand pilier de l'endgame ZZZ — prochainement dans la série de Hiiuk."
+    },
+    {
+      "id": "upcoming-mecaniques-combat",
+      "episode": "05",
+      "category": "equipes",
+      "categoryLabel": "Combat • À venir",
+      "title": "Mécaniques de combat, switchs & parades",
+      "shortDesc": "Maîtriser les rotations, soutiens défensifs et timings avancés en combat."
+    }
+  ]
+}
