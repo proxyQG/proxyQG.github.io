@@ -461,17 +461,34 @@
 .acd-progress-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 12px;
+    gap: 10px;
+    padding: 6px 13px;
     border-radius: 999px;
     background: #090a10;
     border: 1px solid #262a40;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10.5px;
+    font-family: 'Montserrat', 'Inter', sans-serif;
+    font-size: 10px;
     font-weight: 800;
     color: #d4d4d8;
     text-transform: uppercase;
     letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+}
+
+.acd-progress-mini-track {
+    width: 58px;
+    height: 5px;
+    border-radius: 999px;
+    background: #1b1f31;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.acd-progress-mini-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6 0%, #d7f70c 100%);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .acd-progress-badge strong {
@@ -742,17 +759,49 @@
 .acd-card-duration {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: 6px;
+    gap: 8px;
+    padding: 4px 9px;
+    border-radius: 8px;
     background: #0a0b12;
     border: 1px solid #23273b;
     color: #d4d4d8;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'Montserrat', 'Inter', sans-serif;
     font-weight: 800;
     font-size: 9.5px;
     white-space: nowrap;
     margin-bottom: 1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.acd-dur-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.acd-dur-item svg {
+    color: #93c5fd;
+    flex-shrink: 0;
+}
+
+.acd-dur-sep {
+    width: 1px;
+    height: 10px;
+    background: #272c42;
+}
+
+.acd-start-tag {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #7dd3fc;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
 }
 
 /* Titre blanc net (contraste uniforme sur toutes les couleurs d'accent) */
@@ -822,16 +871,36 @@
 .acd-meta-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 7px;
-    border-radius: 6px;
-    background: #0a0b12;
-    border: 1px solid #23273a;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: #0b0d16;
+    border: 1px solid #252a3f;
+    font-family: 'Montserrat', 'Inter', sans-serif;
     font-weight: 800;
     font-size: 9.5px;
+    letter-spacing: 0.05em;
     color: #cbd5e1;
     text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+}
+
+.acd-meta-chip.is-diff-easy {
+    background: rgba(34, 197, 94, 0.12);
+    border-color: rgba(34, 197, 94, 0.4);
+    color: #4ade80;
+}
+
+.acd-meta-chip.is-diff-plus {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.42);
+    color: #7dd3fc;
+}
+
+.acd-meta-chip.is-diff-mid {
+    background: rgba(245, 158, 11, 0.13);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
 }
 
 .acd-read-chip {
@@ -1481,15 +1550,27 @@
 
 .acd-agent-strip {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
+}
+
+@media (min-width: 560px) {
+    .acd-agent-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1240px) {
+    .acd-agent-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 .acd-agent-chip {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 10px;
+    padding: 9px 11px;
     border-radius: 13px;
     background: #10131e;
     border: 1px solid #25293e;
@@ -1497,6 +1578,20 @@
     cursor: pointer;
     text-align: left;
     transition: border-color 0.2s ease, transform 0.18s ease, background-color 0.2s ease;
+}
+
+.acd-chip-arrow {
+    color: #525870;
+    flex-shrink: 0;
+    display: inline-flex;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.acd-agent-chip:hover .acd-chip-arrow,
+.acd-support-main:hover .acd-chip-arrow,
+.acd-boosted-card:hover .acd-chip-arrow {
+    color: var(--acd-lime);
+    transform: translateX(2px);
 }
 
 .acd-agent-chip:hover {
@@ -1551,6 +1646,8 @@
     padding: 15px 15px 15px 17px;
     background: #10131e;
     border: 1px solid #25293d;
+    display: flex;
+    flex-direction: column;
 }
 
 .acd-role-group::before {
@@ -1583,6 +1680,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    margin-top: auto;
 }
 
 .acd-role-pill {
@@ -1667,6 +1765,62 @@
     border-color: var(--acd-lime);
     color: #05060a;
     box-shadow: 0 0 14px rgba(215, 247, 12, 0.35);
+}
+
+.acd-sim-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.acd-sim-counter {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    color: #9ca3af;
+    margin-right: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.acd-sim-nav-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #131625;
+    border: 1px solid #2a2f47;
+    color: #e4e4e7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.acd-sim-nav-btn:hover {
+    border-color: var(--acd-lime);
+    background: rgba(215, 247, 12, 0.14);
+    color: var(--acd-lime);
+}
+
+.acd-sim-member-status {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.acd-sim-member.is-ok .acd-sim-member-status {
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ade80;
+}
+
+.acd-sim-member.is-ko .acd-sim-member-status {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
 }
 
 .acd-sim-stage {
@@ -1778,8 +1932,14 @@
 /* 5.5 Matrice des Supports attitrés (Ep. 01) */
 .acd-support-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+}
+
+@media (min-width: 680px) {
+    .acd-support-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .acd-support-card {
@@ -1967,8 +2127,14 @@
 /* 5.7 Vitrine d'équipes (Ep. 01) */
 .acd-teams-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+}
+
+@media (min-width: 720px) {
+    .acd-teams-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .acd-team-card {
@@ -2059,19 +2225,42 @@
 .acd-team-mini-member span {
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
-    font-size: 9.5px;
+    font-size: 10px;
     text-transform: uppercase;
-    max-width: 82px;
+    max-width: 112px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.acd-team-plus {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0a0c14;
+    border: 1px solid #262b40;
+    color: #64748b;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-bottom: 16px;
+}
+
 /* 5.8 Éléments améliorés Void Hunters (Ep. 02) */
 .acd-boosted-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 11px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+@media (min-width: 680px) {
+    .acd-boosted-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .acd-boosted-card {
@@ -2105,17 +2294,30 @@
 .acd-boosted-flow {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
-    margin-top: 4px;
-    font-size: 10.5px;
-    font-weight: 800;
+    margin-top: 6px;
 }
 
-.acd-boosted-flow img {
-    width: 15px;
-    height: 15px;
+.acd-el-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: #090b12;
+    border: 1px solid #24283c;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.acd-el-pill img {
+    width: 14px;
+    height: 14px;
     object-fit: contain;
+    flex-shrink: 0;
 }
 
 /* 5.9 Encyclopédie interactive des 7 Éléments (Ep. 02) */
@@ -2285,18 +2487,33 @@
 }
 
 .acd-shiyu-tab {
-    padding: 10px 8px;
+    padding: 10px 10px;
     border-radius: 11px;
     background: #10131e;
     border: 1.5px solid #25293d;
     color: #a1a1aa;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: 11px;
+    font-size: 11.5px;
     text-transform: uppercase;
     cursor: pointer;
     transition: all 0.2s ease;
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.acd-shiyu-tab-sub {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #71717a;
+}
+
+.acd-shiyu-tab.is-active .acd-shiyu-tab-sub {
+    color: var(--nd-col, #d7f70c);
 }
 
 .acd-shiyu-tab.is-active {
