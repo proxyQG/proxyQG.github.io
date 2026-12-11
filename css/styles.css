@@ -752,8 +752,8 @@ main { transition: opacity 0.3s ease; }
 }
 
 .hdr-search-wrap {
-    flex: 1 1 200px;
-    min-width: 150px;
+    flex: 1 1 190px;
+    min-width: 130px;
     max-width: 340px;
 }
 
@@ -861,6 +861,12 @@ main { transition: opacity 0.3s ease; }
         border-color: rgba(56, 189, 248, 0.55);
         color: #38bdf8;
         box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    }
+    .hdr-dock-btn.is-academie:hover {
+        background: rgba(129, 140, 248, 0.14);
+        border-color: rgba(129, 140, 248, 0.6);
+        color: #a5b4fc;
+        box-shadow: 0 0 14px rgba(129, 140, 248, 0.24);
     }
 }
 
@@ -1065,7 +1071,7 @@ body.modal-open .hdr-pt-pulse {
 
 @media (min-width: 1024px) {
     .hdr-dock-btn {
-        padding: 0 12px;
+        padding: 0 10px;
     }
     .hdr-dock-label {
         display: inline;
