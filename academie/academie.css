@@ -3752,25 +3752,38 @@
 }
 
 .acd-reward-chip {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 8px 6px;
+    padding: 9px 6px 8px 6px;
     border-radius: var(--acd-r-sm);
-    background: #101320;
-    border: 1px solid #242940;
-    color: #e4e4e7;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--rw-col, #d7f70c) 11%, #101320) 0%, #0c0e18 100%);
+    border: 1px solid color-mix(in srgb, var(--rw-col, #d7f70c) 34%, #242940);
+    color: #f4f4f5;
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
     font-size: 10px;
+    letter-spacing: 0.03em;
     text-align: center;
+    white-space: nowrap;
 }
 
-.acd-reward-chip svg {
-    color: var(--reader-accent, var(--acd-lime));
-    flex-shrink: 0;
+.acd-reward-chip::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--rw-col, var(--acd-lime));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--rw-col, #d7f70c) 55%, transparent);
 }
+
+.acd-reward-chip.is-poly  { --rw-col: #38bdf8; }
+.acd-reward-chip.is-denny { --rw-col: #fbbf24; }
+.acd-reward-chip.is-mats  { --rw-col: #a78bfa; }
 /* Encyclopédie 7 Éléments */
 .acd-elem-tabs {
     display: flex;
