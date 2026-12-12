@@ -89,6 +89,8 @@ const ACADEMIE_STATUS = 'On';
     let sortMode = 'course'; // 'course' | 'recent'
     let currentGuideId = null;
     let historyDepth = 0;
+    let isSyncingHistory = false;
+    let historySyncToken = 0;
     let originalDocTitle = document.title;
     let lastFocusedEl = null;
     let returnContext = null;
@@ -1970,7 +1972,25 @@ const ACADEMIE_STATUS = 'On';
         return (guidesData.guides || []).find(g => g.id === currentGuideId) || null;
     }
 
+    function waitForPendingBack() {
+        return new Promise((resolve) => {
+            let done = false;
+            const finish = () => {
+                if (done) return;
+                done = true;
+                window.removeEventListener('popstate', onPop, true);
+                clearTimeout(timer);
+                setTimeout(resolve, 0);
+            };
+            const onPop = () => finish();
+            window.addEventListener('popstate', onPop, true);
+            const timer = setTimeout(finish, 120);
+        });
+    }
+
     function openGuideInReader(guideId, pushHistory = true, chapterId = null) {
+        historySyncToken++;
+        isSyncingHistory = false;
         const wasReader = currentView === 'reader';
         renderReader(guideId, chapterId);
         const hash = chapterId ? `#${encodeURIComponent(chapterId)}` : '';
@@ -2000,7 +2020,10 @@ const ACADEMIE_STATUS = 'On';
         ensureDOM();
         hideReturnPill();
 
+        const myToken = ++historySyncToken;
         const wasVisible = modalEl.classList.contains('visible');
+        const waitBack = !wasVisible && (Boolean(window.history.state) || window.innerWidth < 768);
+
         if (!wasVisible) {
             lastFocusedEl = document.activeElement;
             originalDocTitle = document.title;
@@ -2011,11 +2034,16 @@ const ACADEMIE_STATUS = 'On';
 
         if (!isAcademieOn()) {
             renderMaintenance();
-            if (!wasVisible && !window.history.state?.academieModal) {
-                window.history.pushState({ academieModal: true, academieView: 'maintenance' }, '', window.location.href);
-                historyDepth = 1;
-            }
             requestAnimationFrame(() => modalEl.classList.add('visible'));
+            if (!wasVisible) {
+                isSyncingHistory = true;
+                if (waitBack) await waitForPendingBack();
+                if (myToken === historySyncToken && !window.history.state?.academieModal) {
+                    window.history.pushState({ academieModal: true, academieView: 'maintenance' }, '', window.location.href);
+                    historyDepth = 1;
+                }
+                isSyncingHistory = false;
+            }
             return;
         }
 
@@ -2024,8 +2052,16 @@ const ACADEMIE_STATUS = 'On';
             requestAnimationFrame(() => modalEl.classList.add('visible'));
         }
 
-        const data = await loadGuidesData();
+        isSyncingHistory = waitBack;
+        const [data] = await Promise.all([
+            loadGuidesData(),
+            waitBack ? waitForPendingBack() : Promise.resolve()
+        ]);
+
+        if (myToken !== historySyncToken) return;
+
         if (!data) {
+            isSyncingHistory = false;
             renderNetworkError();
             requestAnimationFrame(() => modalEl.classList.add('visible'));
             return;
@@ -2053,6 +2089,8 @@ const ACADEMIE_STATUS = 'On';
             renderBoard(true);
         }
 
+        isSyncingHistory = false;
+
         requestAnimationFrame(() => {
             modalEl.classList.add('visible');
             const backBtn = modalEl.querySelector('[data-acd-back]');
@@ -2061,6 +2099,8 @@ const ACADEMIE_STATUS = 'On';
     }
 
     function closeAcademieModal(fromPopstate = false) {
+        historySyncToken++;
+        isSyncingHistory = false;
         if (!modalEl || !modalEl.classList.contains('visible')) return;
         closeGlossary();
         closeMemo();
@@ -2484,7 +2524,7 @@ const ACADEMIE_STATUS = 'On';
 
         // Bouton Retour navigateur / mobile
         window.addEventListener('popstate', (e) => {
-            if (!modalEl || !modalEl.classList.contains('visible')) return;
+            if (isSyncingHistory || !modalEl || !modalEl.classList.contains('visible')) return;
             const st = e.state || {};
             if (st.academieModal) {
                 if (st.academieView === 'reader' && st.guideId) {
