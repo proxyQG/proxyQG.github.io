@@ -19,6 +19,7 @@ const ACADEMIE_STATUS = 'On';
         logo: 'assets/Icone/hiiuk-logo.webp',
         socials: {
             youtube: 'https://www.youtube.com/@Hiiuk01',
+            playlist: 'https://youtube.com/playlist?list=PLXEKpL4OHypI&si=f8tOCtgVqRcVJxhL',
             discord: 'https://discordapp.com/invite/Nk98Huc',
             twitch: 'https://www.twitch.tv/hiiuk',
             twitter: 'https://x.com/Hiiuk_Officiel'
@@ -664,8 +665,8 @@ const ACADEMIE_STATUS = 'On';
                         <span class="acd-hero-dot is-muted" aria-hidden="true"></span>
                         <span>Prochains cours sur la chaîne</span>
                     </span>
-                    ${collab.socials?.youtube ? `
-                        <a href="${escapeHTML(collab.socials.youtube)}" target="_blank" rel="noopener noreferrer" class="acd-upcoming-yt-link">
+                    ${(collab.socials?.playlist || collab.socials?.youtube) ? `
+                        <a href="${escapeHTML(collab.socials.playlist || collab.socials.youtube)}" target="_blank" rel="noopener noreferrer" class="acd-upcoming-yt-link">
                             ${ICONS.youtube}<span>Suivre la série sur YouTube</span>${ICONS.arrowRight}
                         </a>` : ''}
                 </div>
