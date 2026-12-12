@@ -1125,9 +1125,9 @@ const ACADEMIE_STATUS = 'On';
                     <div class="acd-rewards-block">
                         <div class="acd-path-kicker">Récompenses à la clé</div>
                         <div class="acd-rewards-row">
-                            <span class="acd-reward-chip">${ICONS.star}<span>Polychromes</span></span>
-                            <span class="acd-reward-chip">${ICONS.sparkles}<span>Denny</span></span>
-                            <span class="acd-reward-chip">${ICONS.layers}<span>Matériaux</span></span>
+                            <span class="acd-reward-chip is-poly">Polychromes</span>
+                            <span class="acd-reward-chip is-denny">Denny</span>
+                            <span class="acd-reward-chip is-mats">Matériaux</span>
                         </div>
                     </div>
                 </div>`;
