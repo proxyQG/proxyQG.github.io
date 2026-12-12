@@ -15,7 +15,7 @@ const ACADEMIE_STATUS = 'On';
     const FALLBACK_COLLAB = {
         creator: 'Hiiuk',
         seriesTitle: 'Bien débuter sur Zenless Zone Zero',
-        tagline: 'La série vidéo officielle de Hiiuk transformée en cours interactifs',
+        tagline: 'La série vidéo officielle de Hiiuk transformée en cours interactifs sur ProxyQG',
         logo: 'assets/Icone/hiiuk-logo.webp',
         socials: {
             youtube: 'https://www.youtube.com/@Hiiuk01',
@@ -79,6 +79,7 @@ const ACADEMIE_STATUS = 'On';
     let modalEl = null;
     let scrollEl = null;
     let glossaryPopEl = null;
+    let glossaryBackdropEl = null;
     let returnPillEl = null;
     let guidesData = null;
     let dataPromise = null;
@@ -88,6 +89,7 @@ const ACADEMIE_STATUS = 'On';
     let searchQuery = '';
     let onlyUnread = false;
     let sortMode = 'course'; // 'course' | 'recent'
+    let mobileSearchOpen = false;
     let currentGuideId = null;
     let historyDepth = 0;
     let isSyncingHistory = false;
@@ -95,6 +97,7 @@ const ACADEMIE_STATUS = 'On';
     let originalDocTitle = document.title;
     let lastFocusedEl = null;
     let returnContext = null;
+    let resetConfirmTimer = null;
 
     let widgetState = {};
     let sandboxSelection = ['Sunbringer', 'Robin', null];
@@ -189,9 +192,10 @@ const ACADEMIE_STATUS = 'On';
     }
 
     // Détecte aussi le faux placeholder 120×90 renvoyé par YouTube sans erreur HTTP
-    function thumbAttrs(videoId) {
+    function thumbAttrs(videoId, eager = false) {
         const fb = ytThumbFallback(videoId);
-        return `src="${ytThumb(videoId)}" onload="if(!this.dataset.fb&&this.naturalWidth<=120){this.dataset.fb='1';this.src='${fb}';}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fb}';}"`;
+        const loadingAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+        return `src="${ytThumb(videoId)}" ${loadingAttr} decoding="async" onload="if(!this.dataset.fb&&this.naturalWidth<=120){this.dataset.fb='1';this.src='${fb}';}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fb}';}"`;
     }
 
     function formatTimestamp(sec) {
@@ -293,13 +297,14 @@ const ACADEMIE_STATUS = 'On';
         arrowLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
         arrowRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
         arrowUp: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',
+        sort: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>',
         check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
         cross: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
         book: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
         lock: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
         share: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a2.5 2.5 0 0 0 0-1.4l7.05-4.11A3 3 0 1 0 15 5a2.9 2.9 0 0 0 .09.7L8.04 9.81a3 3 0 1 0 0 4.38l7.12 4.16a2.9 2.9 0 0 0-.08.65 3 3 0 1 0 2.92-2.92z"/></svg>',
         link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-        search: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+        search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
         reset: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
         layers: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
         users: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
@@ -350,6 +355,10 @@ const ACADEMIE_STATUS = 'On';
                             <span class="acd-collab-sub" id="acd-topbar-sub">COLLAB • PROXYQG × HIIUK</span>
                         </span>
                     </button>
+                    <button type="button" class="acd-mob-search-btn" id="acd-mob-search-btn" data-acd-toggle-mob-search aria-label="Rechercher ou filtrer les cours" aria-expanded="false" title="Rechercher un cours">
+                        ${ICONS.search}
+                        <span class="acd-mob-search-dot" aria-hidden="true"></span>
+                    </button>
                 </div>
                 <nav class="acd-tabs-bar" id="acd-tabs-bar" aria-label="Navigation Académie"></nav>
                 <div class="acd-read-progress-track" id="acd-progress-track">
@@ -362,18 +371,20 @@ const ACADEMIE_STATUS = 'On';
             <button type="button" class="acd-scroll-top-btn" id="acd-scroll-top-btn" data-acd-scroll-top aria-label="Retour en haut" title="Retour en haut">
                 ${ICONS.arrowUp}
             </button>
+            <div class="acd-gloss-backdrop" id="acd-gloss-backdrop" aria-hidden="true"></div>
             <div class="acd-gloss-popover" id="acd-gloss-popover" role="dialog" aria-hidden="true"></div>
             <div class="acd-memo-overlay" id="acd-memo-overlay" aria-hidden="true"></div>
         `;
         document.body.appendChild(modalEl);
         scrollEl = modalEl.querySelector('#acd-scroll-body');
         glossaryPopEl = modalEl.querySelector('#acd-gloss-popover');
+        glossaryBackdropEl = modalEl.querySelector('#acd-gloss-backdrop');
 
         bindEvents();
     }
 
-    // --- CURSEUR COULISSANT GPU SUR LA TOPBAR ---
-    function syncTopbarSlider() {
+    // --- CURSEUR COULISSANT GPU SUR LA TOPBAR + RECENTRAGE MOBILE ---
+    function syncTopbarSlider(scrollActiveIntoView = false) {
         const bar = modalEl?.querySelector('#acd-tabs-bar');
         if (!bar) return;
         const active = bar.querySelector('.acd-tab-btn.is-active');
@@ -392,7 +403,21 @@ const ACADEMIE_STATUS = 'On';
             slider.style.opacity = '1';
             slider.style.width = `${active.offsetWidth}px`;
             slider.style.transform = `translate3d(${active.offsetLeft}px, 0, 0) skewX(-14deg)`;
+            if (scrollActiveIntoView && window.innerWidth < 768) {
+                try { active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+            }
         });
+    }
+
+    function syncMobileSearchBtn() {
+        const btn = modalEl?.querySelector('#acd-mob-search-btn');
+        if (!btn) return;
+        const isBoard = currentView === 'board';
+        const hasFilter = Boolean(searchQuery.trim() || onlyUnread || sortMode !== 'course');
+        btn.classList.toggle('is-hidden', !isBoard);
+        btn.classList.toggle('is-open', isBoard && mobileSearchOpen);
+        btn.classList.toggle('has-filter', isBoard && hasFilter);
+        btn.setAttribute('aria-expanded', isBoard && mobileSearchOpen ? 'true' : 'false');
     }
 
     function updateBackLabel(text) {
@@ -421,6 +446,7 @@ const ACADEMIE_STATUS = 'On';
         const collab = guidesData?.collab || FALLBACK_COLLAB;
 
         updateBackLabel('Fermer');
+        syncMobileSearchBtn();
         toggleProgressBar(false);
         hideScrollTop();
 
@@ -462,6 +488,7 @@ const ACADEMIE_STATUS = 'On';
         currentView = 'error';
         currentGuideId = null;
         updateBackLabel('Fermer');
+        syncMobileSearchBtn();
         toggleProgressBar(false);
         hideScrollTop();
 
@@ -492,7 +519,7 @@ const ACADEMIE_STATUS = 'On';
         `;
     }
 
-    // --- RENDU : TABLEAU D'INFORMATIONS (VUE PRINCIPALE) ---
+    // --- RENDU : TABLEAU D'INFORMATIONS (SÉPARATION STRUCTURE / RÉSULTATS) ---
     function getGuideWidgetLabel(g) {
         const types = new Set();
         (g.chapters || []).forEach(ch => (ch.blocks || []).forEach(b => types.add(b.type)));
@@ -516,40 +543,12 @@ const ACADEMIE_STATUS = 'On';
         return normalizeSearch(parts.join(' '));
     }
 
-    function renderBoard(animate = true) {
-        if (!guidesData) return;
-        currentView = 'board';
-        currentGuideId = null;
-        document.title = 'Académie × Hiiuk — ProxyQG';
-        updateBackLabel('Fermer');
-        toggleProgressBar(false);
-        hideScrollTop();
-        closeGlossary();
-        closeMemo();
-
+    function buildBoardResultsHTML() {
         const collab = guidesData.collab || FALLBACK_COLLAB;
-        const logoImg = modalEl.querySelector('#acd-topbar-hiiuk-logo');
-        if (logoImg && collab.logo) logoImg.src = collab.logo;
-        const sub = modalEl.querySelector('#acd-topbar-sub');
-        if (sub) sub.textContent = 'BIEN DÉBUTER • HIIUK';
-
         const allGuides = guidesData.guides || [];
-        const cats = guidesData.categories || [];
-
-        const tabsBar = modalEl.querySelector('#acd-tabs-bar');
-        tabsBar.innerHTML = cats.map(cat => {
-            const count = cat.id === 'all'
-                ? allGuides.length
-                : allGuides.filter(g => g.category === cat.id).length;
-            return `
-            <button type="button"
-                data-acd-cat="${escapeHTML(cat.id)}"
-                class="acd-tab-btn ${currentCategory === cat.id ? 'is-active' : ''}">
-                <span>${escapeHTML(cat.label)}</span>
-                <span class="acd-tab-count">${count}</span>
-            </button>`;
-        }).join('');
-        syncTopbarSlider();
+        const readCount = allGuides.filter(g => readSet.has(g.id)).length;
+        const uniquePatches = [...new Set(allGuides.map(g => g.patch).filter(Boolean))];
+        const sharedPatch = uniquePatches.length === 1 ? uniquePatches[0] : null;
 
         const q = normalizeSearch(searchQuery.trim());
         let filtered = allGuides.filter(g => {
@@ -565,21 +564,6 @@ const ACADEMIE_STATUS = 'On';
             !q && !onlyUnread && (currentCategory === 'all' || u.category === currentCategory)
         );
 
-        const readCount = allGuides.filter(g => readSet.has(g.id)).length;
-        const readPct = allGuides.length ? Math.round((readCount / allGuides.length) * 100) : 0;
-        const nextUnread = allGuides.find(g => !readSet.has(g.id)) || allGuides[0] || null;
-
-        const uniquePatches = [...new Set(allGuides.map(g => g.patch).filter(Boolean))];
-        const sharedPatch = uniquePatches.length === 1 ? uniquePatches[0] : null;
-
-        const ctaLabel = !nextUnread
-            ? ''
-            : (readCount === 0
-                ? `Commencer l'Ép. ${nextUnread.episode}`
-                : (readCount < allGuides.length
-                    ? `Continuer : Ép. ${nextUnread.episode}`
-                    : `Revoir l'Ép. ${allGuides[0].episode}`));
-
         const cardsHTML = filtered.map((g, i) => {
             const isRead = readSet.has(g.id);
             const prog = progMap[g.id] || {};
@@ -593,6 +577,12 @@ const ACADEMIE_STATUS = 'On';
                 `<span class="acd-kw-chip">${escapeHTML(k)}</span>`
             ).join('');
 
+            // Un seul badge d'état à droite (zéro collision sur 360px)
+            let rightBadge = '';
+            if (isRead) rightBadge = `<span class="acd-read-chip">${ICONS.check}<span>Lu</span></span>`;
+            else if (isStartHere) rightBadge = '<span class="acd-start-tag">Débuter</span>';
+            else if (g.isNew) rightBadge = '<span class="acd-new-tag">Nouveau</span>';
+
             return `
             <a href="${href}"
                 class="acd-card ${isRead ? 'is-read' : ''}"
@@ -604,17 +594,12 @@ const ACADEMIE_STATUS = 'On';
                         <span class="acd-cat-dot">${escapeHTML(g.episode)}</span>
                         <span>${escapeHTML(g.categoryLabel)}</span>
                     </span>
-                    <div class="acd-card-top-right">
-                        ${isRead ? `<span class="acd-read-chip">${ICONS.check}<span>Lu</span></span>` : ''}
-                        ${!isRead && isStartHere ? '<span class="acd-start-tag">Commencer ici</span>' : ''}
-                        ${!isRead && g.isNew ? '<span class="acd-new-tag">Nouveau</span>' : ''}
-                    </div>
+                    <div class="acd-card-top-right">${rightBadge}</div>
                 </div>
                 <div class="acd-card-media">
                     <img class="acd-card-thumb"
-                         ${thumbAttrs(g.videoId)}
-                         alt="${escapeHTML(g.title)}"
-                         loading="lazy" decoding="async">
+                         ${thumbAttrs(g.videoId, i === 0)}
+                         alt="${escapeHTML(g.title)}">
                     ${savedPct > 5 && !isRead ? `
                         <div class="acd-card-resume-bar" title="Lu à ${savedPct} %">
                             <span style="width:${savedPct}%;"></span>
@@ -623,9 +608,8 @@ const ACADEMIE_STATUS = 'On';
                 <div class="acd-card-body">
                     <div class="acd-card-info-strip">
                         <span class="acd-dur-item" title="Durée de la vidéo YouTube">${ICONS.play}<span>Vidéo ${escapeHTML(g.videoDuration)}</span></span>
-                        <span class="acd-dur-sep" aria-hidden="true"></span>
                         <span class="acd-dur-item" title="Temps de lecture estimé">${ICONS.book}<span>${escapeHTML(g.readTime)}</span></span>
-                        ${widgetLbl ? `<span class="acd-dur-sep" aria-hidden="true"></span><span class="acd-dur-item is-tool">${ICONS.sparkles}<span>${escapeHTML(widgetLbl)}</span></span>` : ''}
+                        ${widgetLbl ? `<span class="acd-dur-item is-tool">${ICONS.sparkles}<span>${escapeHTML(widgetLbl)}</span></span>` : ''}
                     </div>
                     <div class="acd-card-title-row">
                         <span class="acd-bang-ico" aria-hidden="true">!</span>
@@ -652,7 +636,7 @@ const ACADEMIE_STATUS = 'On';
             <div class="acd-empty-state">
                 <p class="acd-empty-title">Aucun cours trouvé</p>
                 <p class="acd-empty-desc">Essayez un autre mot-clé ou réinitialisez les filtres actifs.</p>
-                <button type="button" class="acd-btn-secondary" data-acd-reset-filters>
+                <button type="button" class="acd-btn-secondary acd-empty-reset" data-acd-reset-filters>
                     ${ICONS.reset}<span>Afficher tous les cours</span>
                 </button>
             </div>
@@ -688,10 +672,105 @@ const ACADEMIE_STATUS = 'On';
             </section>
         ` : '';
 
+        return `
+            ${filtered.length
+                ? `<section class="acd-cards-grid" aria-label="Liste des cours débutants">${cardsHTML}</section>`
+                : emptyStateHTML}
+            ${upcomingSectionHTML}
+        `;
+    }
+
+    // Met à jour uniquement la grille sans reconstruire l'input recherche (zéro fermeture du clavier sur mobile)
+    function refreshBoardResultsOnly() {
+        const resEl = modalEl?.querySelector('#acd-board-results');
+        if (!resEl || !guidesData) return;
+        resEl.innerHTML = buildBoardResultsHTML();
+
+        const clearBtn = modalEl.querySelector('[data-acd-clear-search]');
+        if (clearBtn) clearBtn.classList.toggle('is-hidden', !searchQuery);
+
+        const unreadBtn = modalEl.querySelector('[data-acd-toggle-unread]');
+        if (unreadBtn) {
+            unreadBtn.classList.toggle('is-active', onlyUnread);
+            unreadBtn.setAttribute('aria-pressed', onlyUnread ? 'true' : 'false');
+        }
+
+        const sortBtn = modalEl.querySelector('[data-acd-toggle-sort] span');
+        if (sortBtn) {
+            const total = (guidesData.guides || []).length;
+            sortBtn.textContent = sortMode === 'course'
+                ? `Parcours 01 → ${String(total).padStart(2, '0')}`
+                : 'Plus récents';
+        }
+
+        syncMobileSearchBtn();
+    }
+
+    function renderBoard(animate = true) {
+        if (!guidesData) return;
+        currentView = 'board';
+        currentGuideId = null;
+        document.title = 'Académie × Hiiuk — ProxyQG';
+        updateBackLabel('Fermer');
+        toggleProgressBar(false);
+        hideScrollTop();
+        closeGlossary();
+        closeMemo();
+
+        const collab = guidesData.collab || FALLBACK_COLLAB;
+        const logoImg = modalEl.querySelector('#acd-topbar-hiiuk-logo');
+        if (logoImg && collab.logo) logoImg.src = collab.logo;
+        const sub = modalEl.querySelector('#acd-topbar-sub');
+        if (sub) sub.textContent = 'BIEN DÉBUTER • HIIUK';
+
+        const allGuides = guidesData.guides || [];
+        const cats = guidesData.categories || [];
+
+        const tabsBar = modalEl.querySelector('#acd-tabs-bar');
+        tabsBar.innerHTML = cats.map(cat => {
+            const count = cat.id === 'all'
+                ? allGuides.length
+                : allGuides.filter(g => g.category === cat.id).length;
+            const labelHTML = cat.id === 'all'
+                ? `<span class="acd-lbl-desk">${escapeHTML(cat.label)}</span><span class="acd-lbl-mob">Tous</span>`
+                : `<span>${escapeHTML(cat.label)}</span>`;
+            return `
+            <button type="button"
+                data-acd-cat="${escapeHTML(cat.id)}"
+                class="acd-tab-btn ${currentCategory === cat.id ? 'is-active' : ''}">
+                ${labelHTML}
+                <span class="acd-tab-count">${count}</span>
+            </button>`;
+        }).join('');
+        syncTopbarSlider(!animate);
+
+        const readCount = allGuides.filter(g => readSet.has(g.id)).length;
+        const unreadCount = Math.max(0, allGuides.length - readCount);
+        const readPct = allGuides.length ? Math.round((readCount / allGuides.length) * 100) : 0;
+        const nextUnread = allGuides.find(g => !readSet.has(g.id)) || allGuides[0] || null;
+        const uniquePatches = [...new Set(allGuides.map(g => g.patch).filter(Boolean))];
+        const sharedPatch = uniquePatches.length === 1 ? uniquePatches[0] : null;
+
+        const ctaLabel = !nextUnread
+            ? ''
+            : (readCount === 0
+                ? `Commencer l'Ép. ${nextUnread.episode}`
+                : (readCount < allGuides.length
+                    ? `Continuer : Ép. ${nextUnread.episode}`
+                    : `Revoir l'Ép. ${allGuides[0].episode}`));
+
         const heroTitleHTML = formatFr(collab.seriesTitle).replace(
             /(Zenless Zone Zero)/i,
             '<span class="acd-hero-title-accent">$1</span>'
         );
+
+        const segsHTML = allGuides.map(g =>
+            `<span class="acd-dock-seg ${readSet.has(g.id) ? 'is-done' : ''}"></span>`
+        ).join('');
+
+        const hasActiveToolbar = Boolean(searchQuery.trim() || onlyUnread || sortMode !== 'course');
+        if (hasActiveToolbar) mobileSearchOpen = true;
+        syncMobileSearchBtn();
 
         const stage = modalEl.querySelector('#acd-stage');
         stage.innerHTML = `
@@ -710,14 +789,14 @@ const ACADEMIE_STATUS = 'On';
                                 ${sharedPatch ? `<span class="acd-hero-patch">Patch ${escapeHTML(sharedPatch)}</span>` : ''}
                             </div>
                             <h2 class="acd-hero-title">${heroTitleHTML}</h2>
-                            ${collab.tagline ? `<p class="acd-hero-desc">${formatFr(collab.tagline)}</p>` : ''}
+                            ${collab.tagline ? `<p class="acd-hero-desc"><span class="acd-lbl-desk">${formatFr(collab.tagline)}</span><span class="acd-lbl-mob">Les cours vidéo de ${escapeHTML(collab.creator)} en fiches interactives.</span></p>` : ''}
                             <div class="acd-hero-cta-row">
                                 ${nextUnread ? `
                                     <button type="button" class="acd-btn-primary is-lime acd-hero-cta" data-acd-open="${escapeHTML(nextUnread.id)}">
                                         <span>${escapeHTML(ctaLabel)}</span>${ICONS.arrowRight}
                                     </button>` : ''}
-                                <button type="button" class="acd-btn-secondary acd-hero-share" data-acd-share-board title="Copier le lien de l'Académie">
-                                    ${ICONS.share}<span>Partager</span>
+                                <button type="button" class="acd-btn-secondary acd-hero-share" data-acd-share-board title="Copier le lien de l'Académie" aria-label="Partager l'Académie">
+                                    ${ICONS.share}<span class="acd-share-lbl">Partager</span>
                                 </button>
                             </div>
                         </div>
@@ -736,9 +815,7 @@ const ACADEMIE_STATUS = 'On';
                                         </button>` : ''}
                                 </div>
                             </div>
-                            <div class="acd-dock-track" aria-hidden="true">
-                                <span class="acd-dock-fill" style="width:${readPct}%;"></span>
-                            </div>
+                            <div class="acd-dock-segs" aria-hidden="true">${segsHTML}</div>
                         </div>
                         <div class="acd-dock-socials">
                             <span class="acd-dock-label">Suivre ${escapeHTML(collab.creator)}</span>
@@ -747,26 +824,24 @@ const ACADEMIE_STATUS = 'On';
                     </div>
                 </section>
 
-                <div class="acd-board-toolbar">
+                <div class="acd-board-toolbar ${mobileSearchOpen ? 'is-mob-open' : ''}" id="acd-board-toolbar">
                     <div class="acd-search-box">
                         <span class="acd-search-ico" aria-hidden="true">${ICONS.search}</span>
-                        <input type="search" id="acd-board-search" class="acd-search-input" value="${escapeHTML(searchQuery)}" placeholder="Rechercher un sujet, un agent, un terme (Shiyu, Nicole, Lumen...)" autocomplete="off">
-                        ${searchQuery ? `<button type="button" class="acd-search-clear" data-acd-clear-search aria-label="Effacer la recherche">${ICONS.cross}</button>` : ''}
+                        <input type="search" id="acd-board-search" class="acd-search-input" value="${escapeHTML(searchQuery)}" placeholder="Rechercher un cours, agent, terme..." enterkeyhint="search" autocomplete="off">
+                        <button type="button" class="acd-search-clear ${searchQuery ? '' : 'is-hidden'}" data-acd-clear-search aria-label="Effacer la recherche">${ICONS.cross}</button>
                     </div>
                     <div class="acd-toolbar-actions">
-                        <button type="button" class="acd-tool-pill ${onlyUnread ? 'is-active' : ''}" data-acd-toggle-unread aria-pressed="${onlyUnread ? 'true' : 'false'}">
-                            <span>Non lus</span>
-                        </button>
+                        ${readCount > 0 ? `
+                            <button type="button" class="acd-tool-pill ${onlyUnread ? 'is-active' : ''}" data-acd-toggle-unread aria-pressed="${onlyUnread ? 'true' : 'false'}">
+                                <span>Non lus (${unreadCount})</span>
+                            </button>` : ''}
                         <button type="button" class="acd-tool-pill" data-acd-toggle-sort title="Changer l'ordre d'affichage">
-                            <span>${sortMode === 'course' ? 'Parcours 01 → ' + String(allGuides.length).padStart(2, '0') : 'Plus récents'}</span>
+                            ${ICONS.sort}<span>${sortMode === 'course' ? 'Parcours 01 → ' + String(allGuides.length).padStart(2, '0') : 'Plus récents'}</span>
                         </button>
                     </div>
                 </div>
 
-                ${filtered.length
-                    ? `<section class="acd-cards-grid" aria-label="Liste des cours débutants">${cardsHTML}</section>`
-                    : emptyStateHTML}
-                ${upcomingSectionHTML}
+                <div id="acd-board-results">${buildBoardResultsHTML()}</div>
             </div>
         `;
 
@@ -1220,24 +1295,30 @@ const ACADEMIE_STATUS = 'On';
             <div class="acd-bridge-row ${isActive ? 'is-active' : 'is-broken'}">
                 <button type="button" class="acd-bridge-node ${isActive ? 'is-ok' : 'is-ko'}" data-acd-agent="${escapeHTML(block.left.key)}">
                     <img src="assets/Agents/${escapeHTML(block.left.key)}.webp" alt="${escapeHTML(lName)}" style="border-color:${agentColor(block.left.key)};" loading="lazy">
-                    <span class="acd-agent-chip-name">${escapeHTML(lName)}</span>
-                    <span class="acd-agent-chip-note">${escapeHTML(block.left.tag)}</span>
-                    <span class="acd-meta-chip">${escapeHTML(block.left.needs)}</span>
+                    <span class="acd-bridge-node-copy">
+                        <span class="acd-agent-chip-name">${escapeHTML(lName)}</span>
+                        <span class="acd-agent-chip-note">${escapeHTML(block.left.tag)}</span>
+                        <span class="acd-meta-chip">${escapeHTML(block.left.needs)}</span>
+                    </span>
                 </button>
                 <span class="acd-bridge-link ${isActive ? 'is-ok' : 'is-ko'}">${isActive ? escapeHTML(block.leftLink) : 'Aucun lien'}</span>
                 ${isActive ? `
                     <button type="button" class="acd-bridge-node is-center" data-acd-agent="${escapeHTML(block.center.key)}">
-                        <span class="acd-new-tag">${escapeHTML(block.center.role)}</span>
                         <img src="assets/Agents/${escapeHTML(block.center.key)}.webp" alt="${escapeHTML(cName)}" loading="lazy">
-                        <span class="acd-agent-chip-name">${escapeHTML(cName)}</span>
-                        <span class="acd-agent-chip-note">${escapeHTML(block.center.tag)}</span>
+                        <span class="acd-bridge-node-copy">
+                            <span class="acd-new-tag">${escapeHTML(block.center.role)}</span>
+                            <span class="acd-agent-chip-name">${escapeHTML(cName)}</span>
+                            <span class="acd-agent-chip-note">${escapeHTML(block.center.tag)}</span>
+                        </span>
                     </button>
                     <span class="acd-bridge-link is-ok">${escapeHTML(block.rightLink)}</span>` : ''}
                 <button type="button" class="acd-bridge-node ${isActive ? 'is-ok' : 'is-ko'}" data-acd-agent="${escapeHTML(block.right.key)}">
                     <img src="assets/Agents/${escapeHTML(block.right.key)}.webp" alt="${escapeHTML(rName)}" style="border-color:${agentColor(block.right.key)};" loading="lazy">
-                    <span class="acd-agent-chip-name">${escapeHTML(rName)}</span>
-                    <span class="acd-agent-chip-note">${escapeHTML(block.right.tag)}</span>
-                    <span class="acd-meta-chip">${escapeHTML(block.right.needs)}</span>
+                    <span class="acd-bridge-node-copy">
+                        <span class="acd-agent-chip-name">${escapeHTML(rName)}</span>
+                        <span class="acd-agent-chip-note">${escapeHTML(block.right.tag)}</span>
+                        <span class="acd-meta-chip">${escapeHTML(block.right.needs)}</span>
+                    </span>
                 </button>
             </div>
             <p class="acd-prose is-compact acd-bridge-caption">${renderRichText(isActive ? block.caption : `Seules, **${lName}** et **${rName}** n’ont ni spécialisation ni élément en commun (**0/2**). Cliquez sur « Avec ${cName} » pour activer le pont !`)}</p>
@@ -1259,7 +1340,7 @@ const ACADEMIE_STATUS = 'On';
             <div class="acd-ibox-head">
                 <div class="acd-seg-switch" role="tablist">
                     <button type="button" role="tab" aria-selected="${mode === 'detail'}" class="acd-seg-btn ${mode === 'detail' ? 'is-active' : ''}" data-acd-elem-mode="detail">Fiche détaillée</button>
-                    <button type="button" role="tab" aria-selected="${mode === 'table'}" class="acd-seg-btn ${mode === 'table' ? 'is-active' : ''}" data-acd-elem-mode="table">${ICONS.table}<span>Tableau comparatif</span></button>
+                    <button type="button" role="tab" aria-selected="${mode === 'table'}" class="acd-seg-btn ${mode === 'table' ? 'is-active' : ''}" data-acd-elem-mode="table">${ICONS.table}<span>Tableau</span></button>
                 </div>
                 ${mode === 'detail' ? `
                     <div class="acd-sim-nav">
@@ -1279,7 +1360,7 @@ const ACADEMIE_STATUS = 'On';
                         </span>
                     </td>
                     <td><strong>${escapeHTML(e.effectFr)}</strong><span class="acd-tbl-sub">${escapeHTML(e.effectEn)}</span></td>
-                    <td>${formatFr(e.summary)}</td>
+                    <td class="acd-tbl-desc">${formatFr(e.summary)}</td>
                 </tr>
             `).join('');
             return `
@@ -1331,7 +1412,7 @@ const ACADEMIE_STATUS = 'On';
                         </button>
                         ${el.timestamp ? `
                             <button type="button" class="acd-ts-btn" data-acd-video="${escapeHTML(guide.videoId)}" data-acd-ts="${Number(el.timestamp)}">
-                                ${ICONS.play}<span>Vidéo ${formatTimestamp(el.timestamp)}</span>
+                                ${ICONS.play}<span><span class="acd-ts-lbl">Vidéo </span>${formatTimestamp(el.timestamp)}</span>
                             </button>` : ''}
                     </div>
                 </div>
@@ -1357,16 +1438,19 @@ const ACADEMIE_STATUS = 'On';
             `<span class="acd-diff-bar ${i < diffLevel ? 'is-on' : ''}"></span>`
         ).join('');
 
-        const tabs = nodes.map((n, i) => `
+        const tabs = nodes.map((n, i) => {
+            const shortName = String(n.name || '').replace(/^Nœud\s+/i, '');
+            return `
             <button type="button" role="tab"
                 class="acd-shiyu-tab ${i === safeIdx ? 'is-active' : ''}"
                 aria-selected="${i === safeIdx ? 'true' : 'false'}"
                 data-acd-shiyu="${i}"
                 style="--nd-col:${escapeHTML(n.accent)};">
-                <span>${escapeHTML(n.name)}</span>
+                <span class="acd-lbl-desk">${escapeHTML(n.name)}</span>
+                <span class="acd-lbl-mob">${escapeHTML(shortName)}</span>
                 <span class="acd-shiyu-tab-sub">${escapeHTML(n.tag)}</span>
-            </button>
-        `).join('');
+            </button>`;
+        }).join('');
 
         return `
             <div class="acd-shiyu-tabs" role="tablist">${tabs}</div>
@@ -1382,7 +1466,7 @@ const ACADEMIE_STATUS = 'On';
                     </div>
                     ${nd.timestamp ? `
                         <button type="button" class="acd-ts-btn" data-acd-video="${escapeHTML(guide.videoId)}" data-acd-ts="${Number(nd.timestamp)}">
-                            ${ICONS.play}<span>Vidéo ${formatTimestamp(nd.timestamp)}</span>
+                            ${ICONS.play}<span><span class="acd-ts-lbl">Vidéo </span>${formatTimestamp(nd.timestamp)}</span>
                         </button>` : ''}
                 </div>
                 <div class="acd-shiyu-specs">
@@ -1395,7 +1479,7 @@ const ACADEMIE_STATUS = 'On';
             </div>`;
     }
 
-    // --- WIDGET 5 : SCORE & SLIDER CHRONO SHIYU (×5 → ×1) ---
+    // --- WIDGET 5 : SCORE & SLIDER CHRONO SHIYU (×5 → ×1 + PRÉRÉGLAGES 1-TAP) ---
     function computeShiyuMult(sec) {
         if (sec <= 25) return 5.0;
         if (sec >= 145) return 1.0;
@@ -1408,6 +1492,25 @@ const ACADEMIE_STATUS = 'On';
         if (mult >= 3.0) return '#fbbf24';
         if (mult >= 1.8) return '#f97316';
         return '#ef4444';
+    }
+
+    function applyShiyuSliderUI(box, sec) {
+        const mult = computeShiyuMult(sec);
+        const col = multColor(mult);
+        const pts = Math.round(5000 * mult);
+        const pct = Math.min(100, Math.round((pts / 25000) * 100));
+        box.style.setProperty('--m-col', col);
+        const slider = box.querySelector('[data-acd-shiyu-slider]');
+        if (slider) slider.value = String(sec);
+        const tEl = box.querySelector('.acd-chrono-time');
+        const mEl = box.querySelector('.acd-chrono-mult');
+        const cEl = box.querySelector('.acd-chrono-compare');
+        if (tEl) tEl.textContent = formatTimestamp(sec);
+        if (mEl) mEl.textContent = `×${mult.toFixed(1)}`;
+        if (cEl) cEl.innerHTML = `<span>Un Ultime lancé à <strong>${formatTimestamp(sec)}</strong> rapporte</span> <strong class="acd-chrono-pts">${pts.toLocaleString('fr-FR')} pts</strong> <span>(${pct}&nbsp;% du Rang S)</span>`;
+        box.querySelectorAll('[data-acd-shiyu-preset]').forEach(p => {
+            p.classList.toggle('is-active', parseInt(p.getAttribute('data-acd-shiyu-preset'), 10) === sec);
+        });
     }
 
     function renderShiyuScoreInner(block, secVal) {
@@ -1449,7 +1552,7 @@ const ACADEMIE_STATUS = 'On';
                 <div class="acd-chrono-top">
                     <div>
                         <div class="acd-strip-title" style="margin-bottom:2px;">Simulateur de chrono (Étage 5)</div>
-                        <span class="acd-chrono-sub">Glissez le curseur pour voir l’impact du multiplicateur sur un même Ultime</span>
+                        <span class="acd-chrono-sub">Glissez le curseur ou testez un instant ci-dessous</span>
                     </div>
                     <div class="acd-chrono-readout">
                         <span class="acd-chrono-time">${formatTimestamp(sec)}</span>
@@ -1457,6 +1560,11 @@ const ACADEMIE_STATUS = 'On';
                     </div>
                 </div>
                 <input type="range" class="acd-chrono-slider" data-acd-shiyu-slider min="0" max="150" step="5" value="${sec}" aria-label="Temps écoulé en combat (secondes)">
+                <div class="acd-chrono-presets">
+                    <button type="button" class="acd-chrono-preset ${sec === 10 ? 'is-active' : ''}" data-acd-shiyu-preset="10">0:10 • ×5.0</button>
+                    <button type="button" class="acd-chrono-preset ${sec === 60 ? 'is-active' : ''}" data-acd-shiyu-preset="60">1:00 • ×3.8</button>
+                    <button type="button" class="acd-chrono-preset ${sec === 145 ? 'is-active' : ''}" data-acd-shiyu-preset="145">2:25 • ×1.0</button>
+                </div>
                 <div class="acd-chrono-compare">
                     <span>Un Ultime lancé à <strong>${formatTimestamp(sec)}</strong> rapporte</span>
                     <strong class="acd-chrono-pts">${samplePts.toLocaleString('fr-FR')} pts</strong>
@@ -1543,6 +1651,7 @@ const ACADEMIE_STATUS = 'On';
         widgetState = {};
         seenChapters = new Set();
         updateBackLabel('Tableau');
+        syncMobileSearchBtn();
         toggleProgressBar(true);
         closeGlossary();
         closeMemo();
@@ -1550,7 +1659,6 @@ const ACADEMIE_STATUS = 'On';
         const sub = modalEl.querySelector('#acd-topbar-sub');
         if (sub) sub.textContent = `EP. ${guide.episode} • ${guide.categoryLabel.toUpperCase()}`;
 
-        // Sélecteur direct entre épisodes (passe en menu déroulant compact si > 5 cours)
         const tabsBar = modalEl.querySelector('#acd-tabs-bar');
         if (allGuides.length <= 5) {
             tabsBar.innerHTML = allGuides.map(g => {
@@ -1569,7 +1677,7 @@ const ACADEMIE_STATUS = 'On';
                 <button type="button" class="acd-tab-btn" ${nextGuide ? `data-acd-open="${escapeHTML(nextGuide.id)}"` : 'disabled'} aria-label="Épisode suivant">${ICONS.arrowRight}</button>
             `;
         }
-        syncTopbarSlider();
+        syncTopbarSlider(true);
 
         const chapters = guide.chapters || [];
         const totalReadMin = parseMinutes(guide.readTime);
@@ -1585,7 +1693,7 @@ const ACADEMIE_STATUS = 'On';
         const tocMobileHTML = chapters.map((ch, i) => `
             <button type="button" class="acd-toc-pill-m ${i === 0 ? 'is-active' : ''}" data-acd-jump="${escapeHTML(chapterDomId(ch.id))}">
                 <span class="acd-toc-m-num">${escapeHTML(ch.num)}</span>
-                <span>${formatFr(String(ch.title || '').replace(/\s*\(Interactif\)\s*/i, ''))}</span>
+                <span class="acd-toc-m-lbl">${formatFr(String(ch.title || '').replace(/\s*\(Interactif\)\s*/i, ''))}</span>
             </button>
         `).join('');
 
@@ -1605,7 +1713,7 @@ const ACADEMIE_STATUS = 'On';
                         </button>
                         ${ch.timestamp != null ? `
                             <button type="button" class="acd-ts-btn" data-acd-video="${escapeHTML(guide.videoId)}" data-acd-ts="${Number(ch.timestamp)}" title="Lancer la vidéo de Hiiuk à ${escapeHTML(ch.timestampLabel || formatTimestamp(ch.timestamp))}">
-                                ${ICONS.play}<span>Vidéo ${escapeHTML(ch.timestampLabel || formatTimestamp(ch.timestamp))}</span>
+                                ${ICONS.play}<span><span class="acd-ts-lbl">Vidéo </span>${escapeHTML(ch.timestampLabel || formatTimestamp(ch.timestamp))}</span>
                             </button>` : ''}
                     </div>
                 </div>
@@ -1660,11 +1768,12 @@ const ACADEMIE_STATUS = 'On';
                 <article class="acd-article-col">
                     <div class="acd-toc-mobile-wrap">
                         <div class="acd-toc-mobile" id="acd-toc-mobile">${tocMobileHTML}</div>
+                        <span class="acd-mob-eta" id="acd-mob-eta">~${totalReadMin}m</span>
                     </div>
 
                     <div class="acd-article-hero">
                         <div class="acd-article-hero-grid">
-                            <div>
+                            <div class="acd-article-hero-copy">
                                 <div class="acd-hero-meta-row">
                                     <span class="acd-cat-pill" style="--card-badge-bg:${escapeHTML(deriveBadgeBg(guide))};">
                                         <span class="acd-cat-dot">${escapeHTML(guide.episode)}</span>
@@ -1674,9 +1783,14 @@ const ACADEMIE_STATUS = 'On';
                                     ${prereqHTML}
                                 </div>
                                 <h2 class="acd-article-title">${formatFr(guide.title)}</h2>
+                                <div class="acd-mob-author-bar">
+                                    <img src="${escapeHTML(collab.logo)}" alt="${escapeHTML(collab.creator)}">
+                                    <span>Par <strong>${escapeHTML(collab.creator)}</strong> • ${escapeHTML(guide.date)}</span>
+                                    <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="acd-mob-yt-mini" aria-label="Ouvrir sur YouTube">${ICONS.youtube}<span>YouTube</span></a>
+                                </div>
                                 <p class="acd-article-intro">${renderRichText(guide.intro)}</p>
                                 <div class="acd-hero-actions">
-                                    <button type="button" class="acd-btn-primary" data-acd-video="${escapeHTML(guide.videoId)}" data-acd-ts="0">
+                                    <button type="button" class="acd-btn-primary acd-hero-vid-btn" data-acd-video="${escapeHTML(guide.videoId)}" data-acd-ts="0">
                                         ${ICONS.play}<span>Regarder la vidéo (${escapeHTML(guide.videoDuration)})</span>
                                     </button>
                                     <button type="button" class="acd-btn-secondary" data-acd-open-memo title="Résumé condensé à garder sous la main">
@@ -1689,7 +1803,7 @@ const ACADEMIE_STATUS = 'On';
                             </div>
 
                             <button type="button" class="acd-video-preview" data-acd-video="${escapeHTML(guide.videoId)}" data-acd-ts="0" aria-label="Lire la vidéo de Hiiuk">
-                                <img ${thumbAttrs(guide.videoId)} alt="${escapeHTML(guide.title)}">
+                                <img ${thumbAttrs(guide.videoId, true)} alt="${escapeHTML(guide.title)}">
                                 <span class="acd-video-play-overlay">
                                     <span class="acd-play-circle">${ICONS.playBig}</span>
                                 </span>
@@ -1707,7 +1821,7 @@ const ACADEMIE_STATUS = 'On';
                                 <strong>Une question sur ce cours&nbsp;?</strong>
                                 <span>Venez poser vos questions sur le serveur Discord de ${escapeHTML(collab.creator)}.</span>
                             </div>
-                            <a href="${escapeHTML(collab.socials.discord)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-dc">
+                            <a href="${escapeHTML(collab.socials.discord)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-dc acd-discord-cta">
                                 ${ICONS.discord}<span>Rejoindre le Discord</span>
                             </a>
                         </div>` : ''}
@@ -1748,7 +1862,9 @@ const ACADEMIE_STATUS = 'On';
         if (!scrollEl || !modalEl) return;
         const sec = modalEl.querySelector(`#${CSS.escape(chapterDomId(rawId))}`) || modalEl.querySelector(`#${CSS.escape(rawId)}`);
         if (!sec) return;
-        const topOffset = sec.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top + scrollEl.scrollTop - 20;
+        const stickyMob = modalEl.querySelector('.acd-toc-mobile-wrap');
+        const extraOffset = (stickyMob && window.innerWidth < 1080) ? stickyMob.offsetHeight + 12 : 20;
+        const topOffset = sec.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top + scrollEl.scrollTop - extraOffset;
         scrollEl.scrollTo({ top: Math.max(0, topOffset), behavior });
     }
 
@@ -1787,47 +1903,69 @@ const ACADEMIE_STATUS = 'On';
         ov.setAttribute('aria-hidden', 'true');
     }
 
-    // --- POPOVER GLOSSAIRE DÉBUTANT ---
+    // --- POPOVER / BOTTOM SHEET GLOSSAIRE DÉBUTANT ---
     function openGlossary(triggerBtn) {
         if (!glossaryPopEl || !triggerBtn) return;
         const key = triggerBtn.getAttribute('data-acd-gloss');
         const entry = getGlossaryEntry(key);
         if (!entry) return;
 
+        const isMobile = window.innerWidth < 640;
         glossaryPopEl.innerHTML = `
+            <div class="acd-gloss-handle" aria-hidden="true"></div>
             <div class="acd-gloss-head">
                 <strong>${escapeHTML(entry.term)}</strong>
                 <button type="button" class="acd-gloss-close" data-acd-close-gloss aria-label="Fermer">${ICONS.cross}</button>
             </div>
             <p>${formatFr(entry.def)}</p>
         `;
+        glossaryPopEl.classList.toggle('is-sheet', isMobile);
         glossaryPopEl.setAttribute('aria-hidden', 'false');
-        glossaryPopEl.classList.add('is-open');
 
-        const rect = triggerBtn.getBoundingClientRect();
-        const popW = Math.min(310, window.innerWidth - 24);
-        const left = Math.max(12, Math.min(rect.left, window.innerWidth - popW - 12));
-        const showBelow = rect.top < 150;
-        glossaryPopEl.style.width = `${popW}px`;
-        glossaryPopEl.style.left = `${left}px`;
-        glossaryPopEl.style.top = showBelow ? `${rect.bottom + 8}px` : `${Math.max(12, rect.top - glossaryPopEl.offsetHeight - 8)}px`;
+        if (isMobile) {
+            glossaryPopEl.style.width = '';
+            glossaryPopEl.style.left = '';
+            glossaryPopEl.style.top = '';
+            if (glossaryBackdropEl) {
+                glossaryBackdropEl.classList.add('is-open');
+                glossaryBackdropEl.setAttribute('aria-hidden', 'false');
+            }
+            glossaryPopEl.classList.add('is-open');
+        } else {
+            glossaryPopEl.classList.add('is-open');
+            const rect = triggerBtn.getBoundingClientRect();
+            const popW = Math.min(310, window.innerWidth - 24);
+            const left = Math.max(12, Math.min(rect.left, window.innerWidth - popW - 12));
+            const showBelow = rect.top < 150;
+            glossaryPopEl.style.width = `${popW}px`;
+            glossaryPopEl.style.left = `${left}px`;
+            glossaryPopEl.style.top = showBelow ? `${rect.bottom + 8}px` : `${Math.max(12, rect.top - glossaryPopEl.offsetHeight - 8)}px`;
+        }
     }
 
     function closeGlossary() {
-        if (!glossaryPopEl) return;
-        glossaryPopEl.classList.remove('is-open');
-        glossaryPopEl.setAttribute('aria-hidden', 'true');
+        if (glossaryPopEl) {
+            glossaryPopEl.classList.remove('is-open');
+            glossaryPopEl.setAttribute('aria-hidden', 'true');
+        }
+        if (glossaryBackdropEl) {
+            glossaryBackdropEl.classList.remove('is-open');
+            glossaryBackdropEl.setAttribute('aria-hidden', 'true');
+        }
     }
 
-    // --- PILULE FLOTTANTE "RETOUR À L'ACADÉMIE" APRÈS CLIC AGENT / RÔLE ---
+    // --- PILULE FLOTTANTE "RETOUR À L'ACADÉMIE" (AVEC BOUTON FERMER) ---
     function showReturnPill(ctx) {
         returnContext = ctx;
         if (!returnPillEl) {
-            returnPillEl = document.createElement('button');
-            returnPillEl.type = 'button';
+            returnPillEl = document.createElement('div');
             returnPillEl.id = 'acd-return-pill';
             returnPillEl.className = 'acd-return-pill';
-            returnPillEl.addEventListener('click', () => {
+            returnPillEl.addEventListener('click', (e) => {
+                if (e.target.closest('[data-acd-dismiss-return]')) {
+                    hideReturnPill();
+                    return;
+                }
                 const saved = returnContext;
                 hideReturnPill();
                 if (typeof window.closeModal === 'function') window.closeModal('agentDetailModal');
@@ -1843,7 +1981,12 @@ const ACADEMIE_STATUS = 'On';
             });
             document.body.appendChild(returnPillEl);
         }
-        returnPillEl.innerHTML = `${ICONS.back}<span>Retour Académie • EP. ${escapeHTML(ctx.episode || '01')}</span>`;
+        returnPillEl.innerHTML = `
+            <button type="button" class="acd-return-pill-main">
+                ${ICONS.back}<span>Retour Académie • EP. ${escapeHTML(ctx.episode || '01')}</span>
+            </button>
+            <button type="button" class="acd-return-pill-close" data-acd-dismiss-return aria-label="Masquer le bouton de retour">${ICONS.cross}</button>
+        `;
         requestAnimationFrame(() => returnPillEl.classList.add('is-visible'));
     }
 
@@ -1872,15 +2015,21 @@ const ACADEMIE_STATUS = 'On';
         const bar = modalEl.querySelector('#acd-progress-bar');
         if (bar) bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
 
+        // Masque le bouton retour en haut près du footer pour ne jamais gêner "Suivant"
         const topBtn = modalEl.querySelector('#acd-scroll-top-btn');
-        if (topBtn) topBtn.classList.toggle('is-visible', scrollEl.scrollTop > 420);
+        if (topBtn) {
+            const nearBottom = max > 0 && scrollEl.scrollTop >= max - 120;
+            topBtn.classList.toggle('is-visible', scrollEl.scrollTop > 420 && !nearBottom);
+        }
 
         const guide = findCurrentGuide();
-        const etaEl = modalEl.querySelector('#acd-toc-eta');
-        if (guide && etaEl) {
+        if (guide) {
             const totalMin = parseMinutes(guide.readTime);
             const rem = Math.max(1, Math.ceil(totalMin * (1 - ratio)));
-            etaEl.textContent = ratio >= 0.94 ? 'Terminé' : `~${rem} min`;
+            const etaEl = modalEl.querySelector('#acd-toc-eta');
+            const mobEtaEl = modalEl.querySelector('#acd-mob-eta');
+            if (etaEl) etaEl.textContent = ratio >= 0.94 ? 'Terminé' : `~${rem} min`;
+            if (mobEtaEl) mobEtaEl.textContent = ratio >= 0.94 ? '✓' : `~${rem}m`;
         }
 
         if (currentGuideId) {
@@ -1899,7 +2048,7 @@ const ACADEMIE_STATUS = 'On';
         } else {
             const containerTop = scrollEl.getBoundingClientRect().top;
             sections.forEach((sec, idx) => {
-                if (sec.getBoundingClientRect().top - containerTop <= 145) {
+                if (sec.getBoundingClientRect().top - containerTop <= 155) {
                     activeId = sec.id;
                     activeIdx = idx;
                 }
@@ -1921,7 +2070,7 @@ const ACADEMIE_STATUS = 'On';
                 const wasAct = btn.classList.contains('is-active');
                 btn.classList.toggle('is-active', isAct);
                 if (isAct && !wasAct) {
-                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
                 }
             });
         }
@@ -1932,16 +2081,18 @@ const ACADEMIE_STATUS = 'On';
         const feedback = () => {
             if (triggerBtn) {
                 const span = triggerBtn.querySelector('span');
+                triggerBtn.classList.add('is-copied');
                 if (span && !triggerBtn.dataset.prevTxt) {
                     triggerBtn.dataset.prevTxt = span.textContent;
                     span.textContent = 'Copié !';
-                    triggerBtn.classList.add('is-copied');
-                    setTimeout(() => {
-                        span.textContent = triggerBtn.dataset.prevTxt || 'Partager';
-                        delete triggerBtn.dataset.prevTxt;
-                        triggerBtn.classList.remove('is-copied');
-                    }, 1800);
                 }
+                setTimeout(() => {
+                    if (span && triggerBtn.dataset.prevTxt) {
+                        span.textContent = triggerBtn.dataset.prevTxt;
+                        delete triggerBtn.dataset.prevTxt;
+                    }
+                    triggerBtn.classList.remove('is-copied');
+                }, 1800);
             }
             const toast = document.getElementById('toastNotification');
             if (!toast) return;
@@ -1967,7 +2118,7 @@ const ACADEMIE_STATUS = 'On';
         }
     }
 
-    // --- NAVIGATION INTERNE & OUVERTURE / FERMETURE ---
+    // --- NAVIGATION INTERNE, SYNCHRO HISTORIQUE MOBILE & OUVERTURE / FERMETURE ---
     function findCurrentGuide() {
         if (!guidesData || !currentGuideId) return null;
         return (guidesData.guides || []).find(g => g.id === currentGuideId) || null;
@@ -2145,7 +2296,12 @@ const ACADEMIE_STATUS = 'On';
         root.innerHTML = renderer(block, guide, nextIdx, wKey);
 
         const activeBtn = root.querySelector(`[${attrName}="${nextIdx}"]`);
-        if (activeBtn) activeBtn.focus();
+        if (activeBtn) {
+            activeBtn.focus({ preventScroll: true });
+            if (window.innerWidth < 768) {
+                try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+            }
+        }
     }
 
     function rerenderWidgetRoot(root, renderer) {
@@ -2166,7 +2322,7 @@ const ACADEMIE_STATUS = 'On';
                 closeGlossary();
             }
 
-            if (e.target.closest('[data-acd-close-gloss]')) { closeGlossary(); return; }
+            if (e.target.closest('[data-acd-close-gloss]') || e.target.id === 'acd-gloss-backdrop') { closeGlossary(); return; }
             if (e.target.closest('[data-acd-close-memo]') || e.target.id === 'acd-memo-overlay') { closeMemo(); return; }
 
             const glossBtn = e.target.closest('.acd-gloss-term');
@@ -2181,6 +2337,24 @@ const ACADEMIE_STATUS = 'On';
             if (e.target.closest('[data-acd-brand-home]')) {
                 if (currentView === 'reader') returnToBoard(false);
                 else if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            // Bouton loupe mobile (déplie/replie la barre recherche + filtres)
+            if (e.target.closest('[data-acd-toggle-mob-search]')) {
+                mobileSearchOpen = !mobileSearchOpen;
+                const tb = modalEl.querySelector('#acd-board-toolbar');
+                if (tb) tb.classList.toggle('is-mob-open', mobileSearchOpen);
+                syncMobileSearchBtn();
+                if (mobileSearchOpen) {
+                    const inp = modalEl.querySelector('#acd-board-search');
+                    if (inp) {
+                        requestAnimationFrame(() => {
+                            try { tb?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_e) {}
+                            inp.focus();
+                        });
+                    }
+                }
                 return;
             }
 
@@ -2200,20 +2374,61 @@ const ACADEMIE_STATUS = 'On';
             const catBtn = e.target.closest('[data-acd-cat]');
             if (catBtn) {
                 currentCategory = catBtn.getAttribute('data-acd-cat') || 'all';
-                renderBoard(false);
+                modalEl.querySelectorAll('[data-acd-cat]').forEach(b =>
+                    b.classList.toggle('is-active', b.getAttribute('data-acd-cat') === currentCategory)
+                );
+                syncTopbarSlider(true);
+                refreshBoardResultsOnly();
                 return;
             }
 
-            if (e.target.closest('[data-acd-clear-search]')) { searchQuery = ''; renderBoard(false); return; }
-            if (e.target.closest('[data-acd-toggle-unread]')) { onlyUnread = !onlyUnread; renderBoard(false); return; }
-            if (e.target.closest('[data-acd-toggle-sort]')) { sortMode = sortMode === 'course' ? 'recent' : 'course'; renderBoard(false); return; }
-            if (e.target.closest('[data-acd-reset-filters]')) {
-                currentCategory = 'all'; searchQuery = ''; onlyUnread = false;
-                renderBoard(false);
+            if (e.target.closest('[data-acd-clear-search]')) {
+                searchQuery = '';
+                const inp = modalEl.querySelector('#acd-board-search');
+                if (inp) { inp.value = ''; inp.focus(); }
+                refreshBoardResultsOnly();
                 return;
             }
-            if (e.target.closest('[data-acd-reset-progress]')) {
+            if (e.target.closest('[data-acd-toggle-unread]')) {
+                onlyUnread = !onlyUnread;
+                refreshBoardResultsOnly();
+                return;
+            }
+            if (e.target.closest('[data-acd-toggle-sort]')) {
+                sortMode = sortMode === 'course' ? 'recent' : 'course';
+                refreshBoardResultsOnly();
+                return;
+            }
+            if (e.target.closest('[data-acd-reset-filters]')) {
+                currentCategory = 'all'; searchQuery = ''; onlyUnread = false;
+                const inp = modalEl.querySelector('#acd-board-search');
+                if (inp) inp.value = '';
+                modalEl.querySelectorAll('[data-acd-cat]').forEach(b =>
+                    b.classList.toggle('is-active', b.getAttribute('data-acd-cat') === 'all')
+                );
+                syncTopbarSlider(true);
+                refreshBoardResultsOnly();
+                return;
+            }
+
+            // Reset progression sécurisé en 2 taps (évite l'effacement accidentel au doigt)
+            const resetProgBtn = e.target.closest('[data-acd-reset-progress]');
+            if (resetProgBtn) {
+                if (!resetProgBtn.classList.contains('is-confirm')) {
+                    resetProgBtn.classList.add('is-confirm');
+                    resetProgBtn.innerHTML = '<span>Confirmer&nbsp;?</span>';
+                    clearTimeout(resetConfirmTimer);
+                    resetConfirmTimer = setTimeout(() => {
+                        if (resetProgBtn.isConnected) {
+                            resetProgBtn.classList.remove('is-confirm');
+                            resetProgBtn.innerHTML = ICONS.reset;
+                        }
+                    }, 3000);
+                    return;
+                }
+                clearTimeout(resetConfirmTimer);
                 readSet.clear(); progMap = {};
+                onlyUnread = false;
                 saveSet(READ_STORAGE_KEY, readSet);
                 saveMap(PROG_STORAGE_KEY, progMap);
                 renderBoard(false);
@@ -2398,6 +2613,19 @@ const ACADEMIE_STATUS = 'On';
             const shiyuBtn = e.target.closest('[data-acd-shiyu]');
             if (shiyuBtn) { updateWidget(shiyuBtn, 'data-acd-shiyu', renderShiyuNodesInner); return; }
 
+            const shiyuPreset = e.target.closest('[data-acd-shiyu-preset]');
+            if (shiyuPreset) {
+                const root = shiyuPreset.closest('[data-acd-widget]');
+                const box = shiyuPreset.closest('.acd-chrono-sim');
+                const sec = parseInt(shiyuPreset.getAttribute('data-acd-shiyu-preset'), 10) || 0;
+                if (root && box) {
+                    const wKey = `${root.getAttribute('data-acd-ch')}-${root.getAttribute('data-acd-blk')}`;
+                    shiyuSliderSec[wKey] = sec;
+                    applyShiyuSliderUI(box, sec);
+                }
+                return;
+            }
+
             const quizOpt = e.target.closest('[data-acd-quiz-q]');
             if (quizOpt) {
                 const root = quizOpt.closest('[data-acd-widget]');
@@ -2419,37 +2647,21 @@ const ACADEMIE_STATUS = 'On';
             }
         });
 
-        // Recherche en direct + slider Shiyu
+        // Recherche fluide sans détruire l'input + slider Shiyu
         modalEl.addEventListener('input', (e) => {
             if (e.target.id === 'acd-board-search') {
                 searchQuery = e.target.value;
-                const pos = e.target.selectionStart;
-                renderBoard(false);
-                const inp = modalEl.querySelector('#acd-board-search');
-                if (inp) {
-                    inp.focus();
-                    try { inp.setSelectionRange(pos, pos); } catch (_err) {}
-                }
+                refreshBoardResultsOnly();
                 return;
             }
             if (e.target.matches('[data-acd-shiyu-slider]')) {
                 const root = e.target.closest('[data-acd-widget]');
-                const wKey = `${root.getAttribute('data-acd-ch')}-${root.getAttribute('data-acd-blk')}`;
-                const sec = parseInt(e.target.value, 10) || 0;
-                shiyuSliderSec[wKey] = sec;
-                const mult = computeShiyuMult(sec);
-                const col = multColor(mult);
-                const pts = Math.round(5000 * mult);
-                const pct = Math.min(100, Math.round((pts / 25000) * 100));
                 const box = e.target.closest('.acd-chrono-sim');
-                if (box) {
-                    box.style.setProperty('--m-col', col);
-                    const tEl = box.querySelector('.acd-chrono-time');
-                    const mEl = box.querySelector('.acd-chrono-mult');
-                    const cEl = box.querySelector('.acd-chrono-compare');
-                    if (tEl) tEl.textContent = formatTimestamp(sec);
-                    if (mEl) mEl.textContent = `×${mult.toFixed(1)}`;
-                    if (cEl) cEl.innerHTML = `<span>Un Ultime lancé à <strong>${formatTimestamp(sec)}</strong> rapporte</span> <strong class="acd-chrono-pts">${pts.toLocaleString('fr-FR')} pts</strong> <span>(${pct}&nbsp;% du Rang S)</span>`;
+                const sec = parseInt(e.target.value, 10) || 0;
+                if (root && box) {
+                    const wKey = `${root.getAttribute('data-acd-ch')}-${root.getAttribute('data-acd-blk')}`;
+                    shiyuSliderSec[wKey] = sec;
+                    applyShiyuSliderUI(box, sec);
                 }
             }
         });
@@ -2462,7 +2674,7 @@ const ACADEMIE_STATUS = 'On';
         });
 
         scrollEl.addEventListener('scroll', () => {
-            closeGlossary();
+            if (!glossaryPopEl?.classList.contains('is-sheet')) closeGlossary();
             if (scrollTicking || currentView !== 'reader') return;
             scrollTicking = true;
             requestAnimationFrame(() => {
@@ -2473,7 +2685,7 @@ const ACADEMIE_STATUS = 'On';
 
         window.addEventListener('resize', () => {
             if (modalEl && modalEl.classList.contains('visible')) {
-                syncTopbarSlider();
+                syncTopbarSlider(false);
                 closeGlossary();
             }
         }, { passive: true });
@@ -2523,7 +2735,7 @@ const ACADEMIE_STATUS = 'On';
             }
         });
 
-        // Bouton Retour navigateur / mobile
+        // Bouton Retour navigateur / mobile (protégé contre la course mobileFilterModal)
         window.addEventListener('popstate', (e) => {
             if (isSyncingHistory || !modalEl || !modalEl.classList.contains('visible')) return;
             const st = e.state || {};
