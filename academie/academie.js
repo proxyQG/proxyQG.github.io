@@ -29,7 +29,7 @@ const ACADEMIE_STATUS = 'On';
     // Couleurs d'éléments par agent (contours de portraits harmonisés avec ProxyQG)
     const AGENT_COLORS = {
         Sunbringer: '#38bdf8', Robin: '#f23c8a', Claret: '#3182eb', Roxy: '#4da2f8',
-        Dialyn: '#e8a838', Nicole: '#f23c8a', Miyabi: '#00d5be', 'Nangong Yu': '#f23c8a',
+        Dialyn: '#e8a838', Nicole: '#f23c8a', Miyabi: '#7c8cff', 'Nangong Yu': '#f23c8a',
         Yuzuha: '#e8a838', Yixuan: '#c88e34', Lucia: '#f23c8a', Yanagi: '#3182eb',
         Seed: '#3182eb', 'Orphie and Magus': '#f05432', Astra: '#f23c8a', Sunna: '#e8a838',
         Zhao: '#00d5be', Rina: '#3182eb', Caesar: '#e8a838', 'Ye Shunguang': '#e8a838',
@@ -1102,18 +1102,33 @@ const ACADEMIE_STATUS = 'On';
 
             case 'shiyuPath':
                 return `
-                <div class="acd-visual-schema">
-                    <div class="acd-path-steps">
-                        <span class="acd-path-pill">1. Carte</span>
-                        <span class="acd-flow-arrow" aria-hidden="true">→</span>
-                        <span class="acd-path-pill">2. Avant-poste Scott</span>
-                        <span class="acd-flow-arrow" aria-hidden="true">→</span>
-                        <span class="acd-path-pill is-accent">3. Défense de Shiyu</span>
+                <div class="acd-visual-schema acd-shiyu-path-card">
+                    <div class="acd-path-block">
+                        <div class="acd-path-kicker">Accès en jeu</div>
+                        <ol class="acd-path-steps">
+                            <li class="acd-path-step">
+                                <span class="acd-path-num">01</span>
+                                <span class="acd-path-txt">Carte</span>
+                            </li>
+                            <li class="acd-path-sep" aria-hidden="true">${ICONS.arrowRight}</li>
+                            <li class="acd-path-step">
+                                <span class="acd-path-num">02</span>
+                                <span class="acd-path-txt">Avant-poste Scott</span>
+                            </li>
+                            <li class="acd-path-sep" aria-hidden="true">${ICONS.arrowRight}</li>
+                            <li class="acd-path-step is-accent">
+                                <span class="acd-path-num">03</span>
+                                <span class="acd-path-txt">Défense de Shiyu</span>
+                            </li>
+                        </ol>
                     </div>
-                    <div class="acd-rewards-row">
-                        <span class="acd-reward-chip">Polychromes</span>
-                        <span class="acd-reward-chip">Denny</span>
-                        <span class="acd-reward-chip">Matériaux d'amélioration</span>
+                    <div class="acd-rewards-block">
+                        <div class="acd-path-kicker">Récompenses à la clé</div>
+                        <div class="acd-rewards-row">
+                            <span class="acd-reward-chip">${ICONS.star}<span>Polychromes</span></span>
+                            <span class="acd-reward-chip">${ICONS.sparkles}<span>Denny</span></span>
+                            <span class="acd-reward-chip">${ICONS.layers}<span>Matériaux</span></span>
+                        </div>
                     </div>
                 </div>`;
 
@@ -2168,13 +2183,14 @@ const ACADEMIE_STATUS = 'On';
         }
     }
 
-    async function openAcademieModal(initialGuideId = null) {
+    async function openAcademieModal(initialGuideId = null, isAutoOpen = false) {
         ensureDOM();
         hideReturnPill();
 
         const myToken = ++historySyncToken;
         const wasVisible = modalEl.classList.contains('visible');
-        const waitBack = !wasVisible && (Boolean(window.history.state) || window.innerWidth < 768);
+        const noUserGesture = isAutoOpen || (navigator.userActivation ? !navigator.userActivation.hasBeenActive : false);
+        const waitBack = !wasVisible && !noUserGesture && (Boolean(window.history.state) || window.innerWidth < 768);
 
         if (!wasVisible) {
             lastFocusedEl = document.activeElement;
@@ -2188,13 +2204,18 @@ const ACADEMIE_STATUS = 'On';
             renderMaintenance();
             requestAnimationFrame(() => modalEl.classList.add('visible'));
             if (!wasVisible) {
-                isSyncingHistory = true;
-                if (waitBack) await waitForPendingBack();
-                if (myToken === historySyncToken && !window.history.state?.academieModal) {
-                    window.history.pushState({ academieModal: true, academieView: 'maintenance' }, '', window.location.href);
-                    historyDepth = 1;
+                if (noUserGesture) {
+                    window.history.replaceState({ academieModal: true, academieView: 'maintenance' }, '', window.location.href);
+                    historyDepth = 0;
+                } else {
+                    isSyncingHistory = true;
+                    if (waitBack) await waitForPendingBack();
+                    if (myToken === historySyncToken && !window.history.state?.academieModal) {
+                        window.history.pushState({ academieModal: true, academieView: 'maintenance' }, '', window.location.href);
+                        historyDepth = 1;
+                    }
+                    isSyncingHistory = false;
                 }
-                isSyncingHistory = false;
             }
             return;
         }
@@ -2224,19 +2245,27 @@ const ACADEMIE_STATUS = 'On';
 
         if (validInitial) {
             if (!wasVisible) {
-                window.history.replaceState({ academieModal: true, academieView: 'board' }, '', '/?academie');
-                window.history.pushState(
-                    { academieModal: true, academieView: 'reader', guideId: initialGuideId, chapterId: hashCh },
-                    '',
-                    `/?academie=${encodeURIComponent(initialGuideId)}${hashCh ? '#' + encodeURIComponent(hashCh) : ''}`
-                );
-                historyDepth = 2;
+                const readerUrl = `/?academie=${encodeURIComponent(initialGuideId)}${hashCh ? '#' + encodeURIComponent(hashCh) : ''}`;
+                const readerState = { academieModal: true, academieView: 'reader', guideId: initialGuideId, chapterId: hashCh };
+                if (noUserGesture) {
+                    window.history.replaceState(readerState, '', readerUrl);
+                    historyDepth = 0;
+                } else {
+                    window.history.replaceState({ academieModal: true, academieView: 'board' }, '', '/?academie');
+                    window.history.pushState(readerState, '', readerUrl);
+                    historyDepth = 2;
+                }
             }
             renderReader(initialGuideId, hashCh);
         } else {
             if (!wasVisible && !window.history.state?.academieModal) {
-                window.history.pushState({ academieModal: true, academieView: 'board' }, '', '/?academie');
-                historyDepth = 1;
+                if (noUserGesture) {
+                    window.history.replaceState({ academieModal: true, academieView: 'board' }, '', '/?academie');
+                    historyDepth = 0;
+                } else {
+                    window.history.pushState({ academieModal: true, academieView: 'board' }, '', '/?academie');
+                    historyDepth = 1;
+                }
             }
             renderBoard(true);
         }
