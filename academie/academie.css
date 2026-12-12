@@ -3511,9 +3511,7 @@
 }
 
 .acd-schema-enemy,
-.acd-lumen-row,
-.acd-path-steps,
-.acd-rewards-row {
+.acd-lumen-row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -3641,34 +3639,138 @@
     color: #9ca3af;
 }
 
-.acd-path-pill {
-    padding: 7px 12px;
-    border-radius: var(--acd-r-sm);
-    background: #131625;
-    border: 1px solid #2b3048;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 11px;
-    color: #e4e4e7;
+/* Parcours Shiyu + Récompenses (zéro flèche orpheline PC & mobile) */
+.acd-shiyu-path-card {
+    gap: 14px;
 }
 
-.acd-path-pill.is-accent {
-    background: color-mix(in srgb, var(--reader-accent, #d7f70c) 18%, #131625);
-    border-color: var(--reader-accent, var(--acd-lime));
+.acd-path-kicker {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: #71717a;
+    margin-bottom: 9px;
+}
+
+.acd-path-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+@media (min-width: 640px) {
+    .acd-path-steps {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+.acd-path-step {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border-radius: var(--acd-r-sm);
+    background: #121523;
+    border: 1px solid #262b42;
+    min-width: 0;
+}
+
+.acd-path-step.is-accent {
+    background: color-mix(in srgb, var(--reader-accent, #d7f70c) 14%, #121523);
+    border-color: color-mix(in srgb, var(--reader-accent, #d7f70c) 65%, transparent);
+}
+
+.acd-path-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 22px;
+    border-radius: 6px;
+    background: #1c2135;
+    color: #a1a1aa;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 10px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.acd-path-step.is-accent .acd-path-num {
+    background: var(--reader-accent, var(--acd-lime));
+    color: #05060a;
+}
+
+.acd-path-txt {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 11.5px;
+    color: #e4e4e7;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.acd-path-step.is-accent .acd-path-txt {
     color: var(--reader-accent, var(--acd-lime));
 }
 
+.acd-path-sep {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #525870;
+    align-self: center;
+    flex-shrink: 0;
+    transform: rotate(90deg);
+}
+
+@media (min-width: 640px) {
+    .acd-path-sep {
+        transform: none;
+    }
+}
+
+.acd-rewards-block {
+    padding-top: 13px;
+    border-top: 1px solid #1e2234;
+}
+
+.acd-rewards-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
 .acd-reward-chip {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(215, 247, 12, 0.1);
-    border: 1px solid rgba(215, 247, 12, 0.32);
-    color: #e5ff66;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: var(--acd-r-sm);
+    background: #101320;
+    border: 1px solid #242940;
+    color: #e4e4e7;
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
     font-size: 10px;
+    text-align: center;
 }
 
+.acd-reward-chip svg {
+    color: var(--reader-accent, var(--acd-lime));
+    flex-shrink: 0;
+}
 /* Encyclopédie 7 Éléments */
 .acd-elem-tabs {
     display: flex;
