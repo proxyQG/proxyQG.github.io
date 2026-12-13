@@ -153,7 +153,6 @@
               "text": "Ouvrez **Compétences → Passif principal**, puis descendez tout en bas : chaque agent possède une **Capacité supplémentaire** qui s'active uniquement si sa condition est remplie dans l'escouade. Sur l'écran d'équipe (en haut à droite), le compteur **3/3** et la petite icône souriante confirment que toutes les synergies fonctionnent."
             },
             {
-              {
               "type": "synergySim",
               "title": "Simulateur pas à pas : bâtir une équipe autour de Dame de l'Aurore",
               "subtitle": "Suivez les 4 étapes de la vidéo puis testez vos propres trios dans « Test libre »",
