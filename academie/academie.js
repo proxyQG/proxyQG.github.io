@@ -519,15 +519,7 @@ const ACADEMIE_STATUS = 'On';
     }
 
     // --- RENDU : TABLEAU D'INFORMATIONS (SÉPARATION STRUCTURE / RÉSULTATS) ---
-    function getGuideWidgetLabel(g) {
-        const types = new Set();
-        (g.chapters || []).forEach(ch => (ch.blocks || []).forEach(b => types.add(b.type)));
-        if (types.has('synergySim')) return 'Simulateur 3/3';
-        if (types.has('elementLab')) return 'Labo 7 éléments';
-        if (types.has('shiyuScoreWidget')) return 'Simulateur ×5';
-        return null;
-    }
-
+    
     function extractGuideSearchText(g) {
         const parts = [g.title, g.shortDesc, g.categoryLabel, g.difficulty, ...(g.keywords || [])];
         (g.chapters || []).forEach(ch => {
@@ -572,7 +564,6 @@ const ACADEMIE_STATUS = 'On';
             const showNew = !isRead && !isInProgress && g.isNew && !seenSet.has(g.id);
             const href = `/?academie=${encodeURIComponent(g.id)}`;
             const chapCount = (g.chapters || []).length;
-            const widgetLbl = getGuideWidgetLabel(g);
             const delayIdx = Math.min(i, 5);
             const kwHTML = (g.keywords || []).slice(0, 3).map(k =>
                 `<span class="acd-kw-item">${escapeHTML(k)}</span>`
@@ -615,7 +606,6 @@ const ACADEMIE_STATUS = 'On';
                         <span class="acd-dur-item" title="Durée de la vidéo YouTube">${ICONS.play}<span>Vidéo ${escapeHTML(g.videoDuration)}</span></span>
                         <span class="acd-dur-dot" aria-hidden="true">•</span>
                         <span class="acd-dur-item" title="Temps de lecture estimé">${ICONS.book}<span>Lecture ${escapeHTML(g.readTime)}</span></span>
-                        ${widgetLbl ? `<span class="acd-dur-item is-tool">${ICONS.sparkles}<span>${escapeHTML(widgetLbl)}</span></span>` : ''}
                     </div>
                     <h3 class="acd-card-title">${formatFr(g.title)}</h3>
                     <p class="acd-card-desc">${formatFr(g.shortDesc)}</p>
