@@ -180,9 +180,8 @@ const ACADEMIE_STATUS = 'On';
     function deriveBadgeBg(guide) {
         if (guide.badgeColor) return guide.badgeColor;
         const c = guide.accent || '#38bdf8';
-        return `linear-gradient(90deg, ${c} 0%, color-mix(in srgb, ${c} 75%, #ffffff) 100%)`;
+        return `linear-gradient(95deg, ${c} 0%, color-mix(in srgb, ${c} 90%, #ffffff) 100%)`;
     }
-
     function ytThumb(videoId) {
         return `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/maxresdefault.jpg`;
     }
@@ -568,20 +567,26 @@ const ACADEMIE_STATUS = 'On';
             const isRead = readSet.has(g.id);
             const prog = progMap[g.id] || {};
             const savedPct = isRead ? 100 : Math.min(99, Math.max(0, Number(prog.pct) || 0));
-            const isStartHere = readCount === 0 && g.episode === '01';
+            const isInProgress = !isRead && savedPct > 5;
+            const isStartHere = readCount === 0 && !isInProgress && g.episode === '01';
+            const showNew = !isRead && !isInProgress && g.isNew && !seenSet.has(g.id);
             const href = `/?academie=${encodeURIComponent(g.id)}`;
             const chapCount = (g.chapters || []).length;
             const widgetLbl = getGuideWidgetLabel(g);
             const delayIdx = Math.min(i, 5);
             const kwHTML = (g.keywords || []).slice(0, 3).map(k =>
-                `<span class="acd-kw-chip">${escapeHTML(k)}</span>`
+                `<span class="acd-kw-item">${escapeHTML(k)}</span>`
             ).join('');
 
-            // Un seul badge d'état à droite (zéro collision sur 360px)
+            // Un seul badge d'état cohérent à droite (Lu > En cours > Débuter > Nouveau)
             let rightBadge = '';
             if (isRead) rightBadge = `<span class="acd-read-chip">${ICONS.check}<span>Lu</span></span>`;
+            else if (isInProgress) rightBadge = `<span class="acd-inprog-chip">En cours • ${savedPct}&nbsp;%</span>`;
             else if (isStartHere) rightBadge = '<span class="acd-start-tag">Débuter</span>';
-            else if (g.isNew) rightBadge = '<span class="acd-new-tag">Nouveau</span>';
+            else if (showNew) rightBadge = '<span class="acd-new-tag">Nouveau</span>';
+
+            const ctaText = isRead ? 'Revoir' : (isInProgress ? 'Reprendre' : 'Lire');
+            const ctaCls = isInProgress ? 'is-resume' : (isRead ? 'is-revisit' : '');
 
             return `
             <a href="${href}"
@@ -598,23 +603,21 @@ const ACADEMIE_STATUS = 'On';
                 </div>
                 <div class="acd-card-media">
                     <img class="acd-card-thumb"
-                         ${thumbAttrs(g.videoId, i === 0)}
+                         ${thumbAttrs(g.videoId, i < 3)}
                          alt="${escapeHTML(g.title)}">
-                    ${savedPct > 5 && !isRead ? `
-                        <div class="acd-card-resume-bar" title="Lu à ${savedPct} %">
-                            <span style="width:${savedPct}%;"></span>
+                    ${(isRead || isInProgress) ? `
+                        <div class="acd-card-resume-bar ${isRead ? 'is-complete' : ''}" title="${isRead ? 'Cours terminé' : `Lu à ${savedPct} %`}">
+                            <span style="width:${isRead ? 100 : savedPct}%;"></span>
                         </div>` : ''}
                 </div>
                 <div class="acd-card-body">
                     <div class="acd-card-info-strip">
                         <span class="acd-dur-item" title="Durée de la vidéo YouTube">${ICONS.play}<span>Vidéo ${escapeHTML(g.videoDuration)}</span></span>
-                        <span class="acd-dur-item" title="Temps de lecture estimé">${ICONS.book}<span>${escapeHTML(g.readTime)}</span></span>
+                        <span class="acd-dur-dot" aria-hidden="true">•</span>
+                        <span class="acd-dur-item" title="Temps de lecture estimé">${ICONS.book}<span>Lecture ${escapeHTML(g.readTime)}</span></span>
                         ${widgetLbl ? `<span class="acd-dur-item is-tool">${ICONS.sparkles}<span>${escapeHTML(widgetLbl)}</span></span>` : ''}
                     </div>
-                    <div class="acd-card-title-row">
-                        <span class="acd-bang-ico" aria-hidden="true">!</span>
-                        <h3 class="acd-card-title">${formatFr(g.title)}</h3>
-                    </div>
+                    <h3 class="acd-card-title">${formatFr(g.title)}</h3>
                     <p class="acd-card-desc">${formatFr(g.shortDesc)}</p>
                     ${kwHTML ? `<div class="acd-kw-row">${kwHTML}</div>` : ''}
                     <div class="acd-card-footer">
@@ -623,8 +626,8 @@ const ACADEMIE_STATUS = 'On';
                             <span class="acd-meta-chip ${difficultyClass(g.difficulty)}">${escapeHTML(g.difficulty)}</span>
                             <span class="acd-meta-chip">${chapCount} chap.</span>
                         </div>
-                        <span class="acd-card-cta">
-                            <span>${savedPct > 10 && !isRead ? 'Reprendre' : 'Lire'}</span>
+                        <span class="acd-card-cta ${ctaCls}">
+                            <span>${ctaText}</span>
                             ${ICONS.arrowRight}
                         </span>
                     </div>
