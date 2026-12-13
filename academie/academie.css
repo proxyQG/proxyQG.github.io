@@ -1260,15 +1260,6 @@
     line-height: 1;
 }
 
-.acd-dur-item.is-tool {
-    margin-left: auto;
-    color: var(--card-accent, var(--acd-lime));
-}
-
-.acd-dur-item.is-tool svg {
-    color: var(--card-accent, var(--acd-lime));
-}
-
 .acd-card-title {
     margin: 0 0 8px 0;
     font-family: 'Montserrat', sans-serif;
@@ -5419,10 +5410,6 @@
         margin-bottom: 9px;
         font-size: 9.5px;
         gap: 5px 7px;
-    }
-
-    .acd-dur-item.is-tool {
-        margin-left: 0;
     }
 
     .acd-card-title {
