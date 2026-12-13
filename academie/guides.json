@@ -153,51 +153,52 @@
               "text": "Ouvrez **Compétences → Passif principal**, puis descendez tout en bas : chaque agent possède une **Capacité supplémentaire** qui s'active uniquement si sa condition est remplie dans l'escouade. Sur l'écran d'équipe (en haut à droite), le compteur **3/3** et la petite icône souriante confirment que toutes les synergies fonctionnent."
             },
             {
+              {
               "type": "synergySim",
               "title": "Simulateur pas à pas : bâtir une équipe autour de Dame de l'Aurore",
               "subtitle": "Suivez les 4 étapes de la vidéo puis testez vos propres trios dans « Test libre »",
               "steps": [
                 {
-                  "label": "Étape 1 : Base 2/2",
-                  "score": "2 / 2",
+                  "label": "1. Base (2/3)",
+                  "score": "2 / 3",
                   "valid": true,
-                  "summary": "**Dame de l'Aurore** (Forge) demande Confusion, Défense ou Forge. **Robin** (Défense) demande Forge ou Confusion. Les deux s'activent mutuellement !",
+                  "summary": "**Dame de l'Aurore** (Forge) demande Confusion, Défense ou Forge. **Robin** (Défense) demande Forge ou Confusion. Les deux s'activent déjà mutuellement : il ne reste plus qu'un 3e agent à choisir !",
                   "members": [
-                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Demande : Confusion / Défense / Forge" },
-                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Demande : Forge / Confusion" }
+                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Veut : Confusion, Défense ou Forge" },
+                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Veut : Forge ou Confusion" }
                   ]
                 },
                 {
-                  "label": "Étape 2 : Erreur 2/3",
+                  "label": "2. Erreur (2/3)",
                   "score": "2 / 3",
                   "valid": false,
                   "summary": "Si on ajoute **Dialyn** (Confusion), ça bloque ! Dialyn exige un allié Attaque ou Rupture : sa capacité supplémentaire reste éteinte.",
                   "members": [
-                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Activée par Robin & Dialyn" },
-                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Activée par Dame de l'Aurore" },
-                    { "key": "Dialyn", "role": "Confusion", "active": false, "cond": "Demande : Attaque ou Rupture" }
+                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Veut : Confusion, Défense ou Forge" },
+                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Veut : Forge ou Confusion" },
+                    { "key": "Dialyn", "role": "Confusion", "active": false, "cond": "Veut : Attaque ou Rupture" }
                   ]
                 },
                 {
-                  "label": "Étape 3 : Double Forge",
+                  "label": "3. Double Forge",
                   "score": "3 / 3",
                   "valid": true,
                   "summary": "En remplaçant Dialyn par **Claret** (Forge), les 3 conditions matchent parfaitement. Cette composition *Double Forge* est l'une des plus fortes du jeu.",
                   "members": [
-                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Activée (Forge + Défense)" },
-                    { "key": "Claret", "role": "Forge", "active": true, "cond": "Demande : Confusion / Forge / Électrique" },
-                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Activée (Forge)" }
+                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Veut : Confusion, Défense ou Forge" },
+                    { "key": "Claret", "role": "Forge", "active": true, "cond": "Veut : Confusion, Forge ou Électrique" },
+                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Veut : Forge ou Confusion" }
                   ]
                 },
                 {
-                  "label": "Étape 4 : Classique (Roxy)",
+                  "label": "4. Classique (Roxy)",
                   "score": "3 / 3",
                   "valid": true,
                   "summary": "Sans Claret, **Roxy** (Confusion) s'active avec Attaque, Rupture ou Forge. On retrouve l'archétype classique : **1 DPS + 1 Confusion + 1 Support**.",
                   "members": [
-                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "DPS principal" },
-                    { "key": "Roxy", "role": "Confusion", "active": true, "cond": "Demande : Attaque / Rupture / Forge" },
-                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Support Forge" }
+                    { "key": "Sunbringer", "role": "Forge", "active": true, "cond": "Veut : Confusion, Défense ou Forge" },
+                    { "key": "Roxy", "role": "Confusion", "active": true, "cond": "Veut : Attaque, Rupture ou Forge" },
+                    { "key": "Robin", "role": "Défense", "active": true, "cond": "Veut : Forge ou Confusion" }
                   ]
                 }
               ]
