@@ -37,20 +37,37 @@ const ACADEMIE_STATUS = 'On';
         Phoenix: '#f05432', Kafka: '#3182eb', Cecilia: '#4da2f8', Hugie: '#00d5be'
     };
 
-    // Bac à sable "Test libre" du Simulateur de synergie 3/3 (Ép. 01)
+    // Métadonnées d'icône et de famille de couleur par spécialisation
+    const ROLE_META = {
+        Attack:    { icon: 'Attack',  tone: 'is-dps' },
+        Attaque:   { icon: 'Attack',  tone: 'is-dps' },
+        Anomaly:   { icon: 'Anomaly', tone: 'is-dps' },
+        Anomalie:  { icon: 'Anomaly', tone: 'is-dps' },
+        Armorer:   { icon: 'Armorer', tone: 'is-dps' },
+        Forge:     { icon: 'Armorer', tone: 'is-dps' },
+        Rupture:   { icon: 'Rupture', tone: 'is-dps' },
+        Stun:      { icon: 'Stun',    tone: 'is-stun' },
+        Confusion: { icon: 'Stun',    tone: 'is-stun' },
+        Support:   { icon: 'Support', tone: 'is-sup' },
+        Soutien:   { icon: 'Support', tone: 'is-sup' },
+        Defense:   { icon: 'Defense', tone: 'is-sup' },
+        'Défense': { icon: 'Defense', tone: 'is-sup' }
+    };
+
+    // Bac à sable "Test libre" du Simulateur de synergie 3/3 (12 agents couvrant les 7 spécialisations)
     const SANDBOX_AGENTS = {
-        Sunbringer:   { role: 'Armorer', roleFr: 'Forge',     element: 'Fire',     condText: 'Confusion, Défense ou Forge',           check: (o) => o.some(a => ['Stun', 'Defense', 'Armorer'].includes(a.role)) },
-        Robin:        { role: 'Defense', roleFr: 'Défense',   element: 'Ether',    condText: 'Forge ou Confusion',                    check: (o) => o.some(a => ['Armorer', 'Stun'].includes(a.role)) },
-        Claret:       { role: 'Armorer', roleFr: 'Forge',     element: 'Electric', condText: 'Confusion, Forge ou Électrique',        check: (o) => o.some(a => ['Stun', 'Armorer'].includes(a.role) || a.element === 'Electric') },
-        Roxy:         { role: 'Stun',    roleFr: 'Confusion', element: 'Wind',     condText: 'Attaque, Rupture ou Forge',             check: (o) => o.some(a => ['Attack', 'Rupture', 'Armorer'].includes(a.role)) },
-        Dialyn:       { role: 'Stun',    roleFr: 'Confusion', element: 'Physical', condText: 'Attaque ou Rupture',                    check: (o) => o.some(a => ['Attack', 'Rupture'].includes(a.role)) },
-        Nicole:       { role: 'Support', roleFr: 'Soutien',   element: 'Ether',    condText: 'Même élément (Éther) ou Lièvres rusés', check: (o) => o.some(a => a.element === 'Ether') },
-        Miyabi:       { role: 'Anomaly', roleFr: 'Anomalie',  element: 'Ice',      condText: 'Soutien, Anomalie ou Section 6',        check: (o) => o.some(a => ['Support', 'Anomaly'].includes(a.role)) },
-        Yuzuha:       { role: 'Support', roleFr: 'Soutien',   element: 'Physical', condText: 'Anomalie ou Physique',                  check: (o) => o.some(a => a.role === 'Anomaly' || a.element === 'Physical') },
-        'Nangong Yu': { role: 'Stun',    roleFr: 'Confusion', element: 'Ether',    condText: 'Anomalie ou Éther',                     check: (o) => o.some(a => a.role === 'Anomaly' || a.element === 'Ether') },
-        Yanagi:       { role: 'Anomaly', roleFr: 'Anomalie',  element: 'Electric', condText: 'Anomalie, Électrique ou Section 6',     check: (o) => o.some(a => a.role === 'Anomaly' || a.element === 'Electric') },
-        Yixuan:       { role: 'Rupture', roleFr: 'Rupture',   element: 'Ether',    condText: 'Confusion, Soutien ou Défense',         check: (o) => o.some(a => ['Stun', 'Support', 'Defense'].includes(a.role)) },
-        Lucia:        { role: 'Support', roleFr: 'Soutien',   element: 'Ether',    condText: 'Rupture ou Confusion',                  check: (o) => o.some(a => ['Rupture', 'Stun'].includes(a.role)) }
+        Sunbringer:         { role: 'Armorer', roleFr: 'Forge',     element: 'Fire',     elemIcon: 'Genesis_Flare.webp', faction: 'None',  condText: 'Confusion, Défense ou Forge',    check: (o) => o.some(a => ['Stun', 'Defense', 'Armorer'].includes(a.role)) },
+        Claret:             { role: 'Armorer', roleFr: 'Forge',     element: 'Electric', elemIcon: 'electrique.webp',    faction: 'None',  condText: 'Confusion, Forge ou Électrique', check: (o) => o.some(a => ['Stun', 'Armorer'].includes(a.role) || a.element === 'Electric') },
+        Seed:               { role: 'Attack',  roleFr: 'Attaque',   element: 'Electric', elemIcon: 'electrique.webp',    faction: 'Obol',  condText: 'Attaque ou Escouade Obol',       check: (o) => o.some(a => a.role === 'Attack' || a.faction === 'Obol') },
+        'Orphie and Magus': { role: 'Attack',  roleFr: 'Attaque',   element: 'Fire',     elemIcon: 'feu.webp',           faction: 'Obol',  condText: 'Soutien, Confusion ou Obol',     check: (o) => o.some(a => ['Support', 'Stun'].includes(a.role) || a.faction === 'Obol') },
+        Miyabi:             { role: 'Anomaly', roleFr: 'Anomalie',  element: 'Ice',      elemIcon: 'Frost.webp',         faction: 'Sec6',  condText: 'Soutien ou Anomalie',            check: (o) => o.some(a => ['Support', 'Anomaly'].includes(a.role)) },
+        Yixuan:             { role: 'Rupture', roleFr: 'Rupture',   element: 'Ether',    elemIcon: 'Auric_Ink.webp',     faction: 'Yunk',  condText: 'Confusion, Soutien ou Défense',  check: (o) => o.some(a => ['Stun', 'Support', 'Defense'].includes(a.role)) },
+        Roxy:               { role: 'Stun',    roleFr: 'Confusion', element: 'Wind',     elemIcon: 'Vent.webp',          faction: 'None',  condText: 'Attaque, Rupture ou Forge',      check: (o) => o.some(a => ['Attack', 'Rupture', 'Armorer'].includes(a.role)) },
+        Dialyn:             { role: 'Stun',    roleFr: 'Confusion', element: 'Physical', elemIcon: 'physique.webp',      faction: 'None',  condText: 'Attaque ou Rupture',             check: (o) => o.some(a => ['Attack', 'Rupture'].includes(a.role)) },
+        Robin:              { role: 'Defense', roleFr: 'Défense',   element: 'Ether',    elemIcon: 'Ether.webp',         faction: 'None',  condText: 'Forge ou Confusion',             check: (o) => o.some(a => ['Armorer', 'Stun'].includes(a.role)) },
+        Lucia:              { role: 'Support', roleFr: 'Soutien',   element: 'Ether',    elemIcon: 'Ether.webp',         faction: 'None',  condText: 'Rupture ou Confusion',           check: (o) => o.some(a => ['Rupture', 'Stun'].includes(a.role)) },
+        Yuzuha:             { role: 'Support', roleFr: 'Soutien',   element: 'Physical', elemIcon: 'physique.webp',      faction: 'None',  condText: 'Anomalie ou Physique',           check: (o) => o.some(a => a.role === 'Anomaly' || a.element === 'Physical') },
+        Nicole:             { role: 'Support', roleFr: 'Soutien',   element: 'Ether',    elemIcon: 'Ether.webp',         faction: 'Hares', condText: 'Allié Éther',                    check: (o) => o.some(a => a.element === 'Ether') }
     };
 
     // Glossaire débutant intégré (termes balisés via {{terme}} dans guides.json)
@@ -296,6 +313,7 @@ const ACADEMIE_STATUS = 'On';
         arrowLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
         arrowRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
         arrowUp: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',
+        external: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>',
         sort: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>',
         check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
         cross: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
@@ -1150,13 +1168,24 @@ const ACADEMIE_STATUS = 'On';
     }
 
     // --- WIDGET 1 : SIMULATEUR DE SYNERGIE 3/3 (+ TEST LIBRE) ---
+    function renderRoleTagHTML(roleLabel) {
+        const meta = ROLE_META[roleLabel] || { icon: 'Attack', tone: 'is-dps' };
+        return `<span class="acd-sim-role-tag ${meta.tone}"><img src="assets/Rôles/${meta.icon}.webp" alt="" loading="lazy"><span>${escapeHTML(roleLabel)}</span></span>`;
+    }
+
+    function renderSimPipsHTML(states) {
+        return `<div class="acd-sim-pips" aria-hidden="true">${[0, 1, 2].map(i => {
+            const st = states[i] || 'empty';
+            return `<span class="acd-sim-pip is-${st}"></span>`;
+        }).join('')}</div>`;
+    }
+
     function renderSynergySimInner(block, activeIdx) {
         const steps = block.steps || [];
-        const totalTabs = steps.length + 1;
-        const safeIdx = Math.max(0, Math.min(activeIdx, totalTabs - 1));
+        const safeIdx = Math.max(0, Math.min(activeIdx, steps.length));
         const isSandbox = safeIdx === steps.length;
-        const prevIdx = (safeIdx - 1 + totalTabs) % totalTabs;
-        const nextIdx = (safeIdx + 1) % totalTabs;
+        const canPrev = !isSandbox && safeIdx > 0;
+        const canNext = !isSandbox && safeIdx < steps.length - 1;
 
         const tabs = [
             ...steps.map((s, i) => `
@@ -1164,7 +1193,7 @@ const ACADEMIE_STATUS = 'On';
                     ${escapeHTML(s.label)}
                 </button>`),
             `<button type="button" role="tab" aria-selected="${isSandbox ? 'true' : 'false'}" class="acd-sim-tab is-sandbox ${isSandbox ? 'is-active' : ''}" data-acd-sim="${steps.length}">
-                ${ICONS.sparkles}<span>Test libre</span>
+                <span>Test libre</span>
             </button>`
         ].join('');
 
@@ -1172,40 +1201,64 @@ const ACADEMIE_STATUS = 'On';
         if (!isSandbox) {
             const st = steps[safeIdx];
             const membersList = st.members || [];
-            const membersCards = membersList.map((m, idx) => {
+            const isPartial = st.valid && membersList.length < 3;
+            const badgeTone = st.valid ? (isPartial ? 'is-partial' : 'is-ok') : 'is-ko';
+            const badgeText = st.statusLabel || (isPartial
+                ? `Base valide • ${membersList.length} / 3 (1 place libre)`
+                : (st.valid ? `Synergie complète • ${st.score}` : `Synergie incomplète • ${st.score}`));
+
+            const pipStates = [0, 1, 2].map(i => {
+                const m = membersList[i];
+                return m ? (m.active ? 'ok' : 'ko') : 'empty';
+            });
+
+            const membersCards = membersList.map((m) => {
                 const nm = displayAgentName(m.key);
                 const cleanCond = String(m.cond || '').replace(/\s*[✓✗]\s*$/, '');
                 const col = agentColor(m.key);
-                const linkConn = idx < membersList.length - 1
-                    ? `<span class="acd-sim-link ${m.active && membersList[idx + 1].active ? 'is-ok' : 'is-ko'}" aria-hidden="true">${m.active && membersList[idx + 1].active ? ICONS.check : ICONS.cross}</span>`
-                    : '';
                 return `
-                <button type="button" class="acd-sim-member ${m.active ? 'is-ok' : 'is-ko'}" data-acd-agent="${escapeHTML(m.key)}" title="Ouvrir le guide de ${escapeHTML(nm)}">
-                    <img src="assets/Agents/${escapeHTML(m.key)}.webp" alt="${escapeHTML(nm)}" style="border-color:${col};" loading="lazy">
-                    <span class="acd-sim-member-info">
-                        <span class="acd-sim-member-name">${escapeHTML(nm)}</span>
-                        <span class="acd-sim-member-role">${escapeHTML(m.role)}</span>
+                <div class="acd-sim-member ${m.active ? 'is-ok' : 'is-ko'}">
+                    <div class="acd-sim-member-top">
+                        <img class="acd-sim-avatar" src="assets/Agents/${escapeHTML(m.key)}.webp" alt="${escapeHTML(nm)}" style="border-color:${col};" loading="lazy">
+                        <div class="acd-sim-member-id">
+                            <span class="acd-sim-member-name">${escapeHTML(nm)}</span>
+                            ${renderRoleTagHTML(m.role)}
+                        </div>
+                        <button type="button" class="acd-sim-card-act" data-acd-agent="${escapeHTML(m.key)}" title="Voir le build de ${escapeHTML(nm)}" aria-label="Voir le build de ${escapeHTML(nm)}">
+                            ${ICONS.external}
+                        </button>
+                    </div>
+                    <div class="acd-sim-member-foot">
                         <span class="acd-sim-member-cond">${formatFr(cleanCond)}</span>
-                    </span>
-                    <span class="acd-sim-member-status" aria-hidden="true">${m.active ? ICONS.check : ICONS.cross}</span>
-                </button>${linkConn}`;
+                        <span class="acd-sim-state-pill ${m.active ? 'is-ok' : 'is-ko'}">
+                            ${m.active ? ICONS.check : ICONS.cross}
+                            <span>${m.active ? 'Active' : 'Bloquée'}</span>
+                        </span>
+                    </div>
+                </div>`;
             }).join('');
 
+            const nextStepIdx = Math.min(safeIdx + 1, steps.length);
             const emptySlot = membersList.length < 3
-                ? `<div class="acd-sim-empty-slot"><span>Emplacement 3</span><small>Libre</small></div>`
+                ? `<button type="button" class="acd-sim-empty-slot is-interactive" data-acd-sim="${nextStepIdx}">
+                       <span>Emplacement 3 • Libre</span>
+                       <small>Tester un 3e agent →</small>
+                   </button>`
                 : '';
 
             stageHTML = `
                 <div class="acd-sim-stage is-anim" role="tabpanel">
                     <div class="acd-sim-status-bar">
-                        <span class="acd-sim-badge ${st.valid ? 'is-ok' : 'is-ko'}">
+                        <span class="acd-sim-badge ${badgeTone}">
                             ${st.valid ? ICONS.check : ICONS.cross}
-                            <span>${st.valid ? 'Synergie active' : 'Synergie incomplète'}</span>
-                            <span>• ${escapeHTML(st.score)}</span>
+                            <span>${escapeHTML(badgeText)}</span>
                         </span>
+                        <div class="acd-sim-status-right">
+                            ${renderSimPipsHTML(pipStates)}
+                        </div>
                     </div>
                     <div class="acd-sim-members-row">${membersCards}${emptySlot}</div>
-                    <p class="acd-prose is-compact" style="margin-top:12px;">${renderRichText(st.summary)}</p>
+                    <p class="acd-sim-summary ${badgeTone}">${renderRichText(st.summary)}</p>
                 </div>`;
         } else {
             const chosenKeys = sandboxSelection.filter(Boolean);
@@ -1215,53 +1268,97 @@ const ACADEMIE_STATUS = 'On';
                 return others.length > 0 && me.check(others);
             }).length;
             const totalChosen = chosenObjs.length;
-            const allValid = totalChosen >= 2 && activeCount === totalChosen;
+            const isFull = totalChosen >= 3;
+            const isNeutral = totalChosen < 2;
+            const allValid = !isNeutral && activeCount === totalChosen;
+            const badgeTone = isNeutral ? 'is-neutral' : (allValid ? (totalChosen < 3 ? 'is-partial' : 'is-ok') : 'is-ko');
+            const badgeText = isNeutral
+                ? (totalChosen === 0 ? 'Choisissez 2 ou 3 agents ci-dessous' : 'Ajoutez au moins 1 allié (1 / 3)')
+                : (allValid
+                    ? (totalChosen === 3 ? 'Synergie complète • 3 / 3' : 'Base valide • 2 / 3 (1 place libre)')
+                    : `Synergie incomplète • ${activeCount} / ${totalChosen}`);
+
+            const pipStates = sandboxSelection.map(k => {
+                if (!k) return 'empty';
+                const info = SANDBOX_AGENTS[k];
+                const others = chosenObjs.filter(o => o.key !== k);
+                return (others.length > 0 && info.check(others)) ? 'ok' : 'ko';
+            });
 
             const slotsHTML = sandboxSelection.map((k, slotIdx) => {
                 if (!k) {
-                    return `<div class="acd-sim-empty-slot"><span>Emplacement ${slotIdx + 1}</span><small>Choisissez un agent</small></div>`;
+                    return `<div class="acd-sim-empty-slot"><span>Emplacement ${slotIdx + 1}</span><small>Sélectionnez ci-dessous</small></div>`;
                 }
                 const info = SANDBOX_AGENTS[k];
                 const others = chosenObjs.filter(o => o.key !== k);
                 const ok = others.length > 0 && info.check(others);
                 const nm = displayAgentName(k);
                 return `
-                <button type="button" class="acd-sim-member ${ok ? 'is-ok' : 'is-ko'}" data-acd-sb-remove="${slotIdx}" title="Retirer ${escapeHTML(nm)}">
-                    <img src="assets/Agents/${escapeHTML(k)}.webp" alt="${escapeHTML(nm)}" style="border-color:${agentColor(k)};">
-                    <span class="acd-sim-member-info">
-                        <span class="acd-sim-member-name">${escapeHTML(nm)}</span>
-                        <span class="acd-sim-member-role">${escapeHTML(info.roleFr)}</span>
-                        <span class="acd-sim-member-cond">${escapeHTML(info.condText)}</span>
-                    </span>
-                    <span class="acd-sim-member-status" aria-hidden="true">${ok ? ICONS.check : ICONS.cross}</span>
-                </button>`;
+                <div class="acd-sim-member ${isNeutral ? 'is-neutral' : (ok ? 'is-ok' : 'is-ko')}">
+                    <div class="acd-sim-member-top">
+                        <img class="acd-sim-avatar" src="assets/Agents/${escapeHTML(k)}.webp" alt="${escapeHTML(nm)}" style="border-color:${agentColor(k)};">
+                        <div class="acd-sim-member-id">
+                            <span class="acd-sim-member-name">${escapeHTML(nm)}</span>
+                            ${renderRoleTagHTML(info.roleFr)}
+                        </div>
+                        <button type="button" class="acd-sim-card-act is-remove" data-acd-sb-remove="${slotIdx}" title="Retirer ${escapeHTML(nm)}" aria-label="Retirer ${escapeHTML(nm)}">
+                            ${ICONS.cross}
+                        </button>
+                    </div>
+                    <div class="acd-sim-member-foot">
+                        <span class="acd-sim-member-cond">Veut : ${escapeHTML(info.condText)}</span>
+                        <span class="acd-sim-state-pill ${isNeutral ? 'is-neutral' : (ok ? 'is-ok' : 'is-ko')}">
+                            ${isNeutral ? 'En attente' : `${ok ? ICONS.check : ICONS.cross}<span>${ok ? 'Active' : 'Bloquée'}</span>`}
+                        </span>
+                    </div>
+                </div>`;
             }).join('');
 
             const poolHTML = Object.keys(SANDBOX_AGENTS).map(k => {
+                const info = SANDBOX_AGENTS[k];
+                const roleMeta = ROLE_META[info.role] || { icon: 'Attack', tone: 'is-dps' };
                 const isPicked = sandboxSelection.includes(k);
+                const isLocked = isFull && !isPicked;
                 const nm = displayAgentName(k);
                 return `
-                <button type="button" class="acd-sb-pick ${isPicked ? 'is-picked' : ''}" data-acd-sb-pick="${escapeHTML(k)}" aria-pressed="${isPicked ? 'true' : 'false'}">
-                    <img src="assets/Agents/${escapeHTML(k)}.webp" alt="">
-                    <span>${escapeHTML(nm)}</span>
+                <button type="button" class="acd-sb-pick ${isPicked ? 'is-picked' : ''} ${isLocked ? 'is-locked' : ''}" data-acd-sb-pick="${escapeHTML(k)}" aria-pressed="${isPicked ? 'true' : 'false'}" ${isLocked ? 'disabled' : ''}>
+                    <img class="acd-sb-avatar" src="assets/Agents/${escapeHTML(k)}.webp" alt="" style="border-color:${agentColor(k)}88;">
+                    <span class="acd-sb-meta">
+                        <span class="acd-sb-name">${escapeHTML(nm)}</span>
+                        <span class="acd-sb-sub">
+                            <img src="assets/Rôles/${roleMeta.icon}.webp" alt="">
+                            <span>${escapeHTML(info.roleFr)}</span>
+                            <img class="acd-sb-elem" src="assets/Icone/${escapeHTML(info.elemIcon)}" alt="">
+                        </span>
+                    </span>
                 </button>`;
             }).join('');
 
             stageHTML = `
                 <div class="acd-sim-stage is-anim" role="tabpanel">
                     <div class="acd-sim-status-bar">
-                        <span class="acd-sim-badge ${allValid ? 'is-ok' : 'is-ko'}">
-                            ${allValid ? ICONS.check : ICONS.cross}
-                            <span>${allValid ? 'Synergie complète' : (totalChosen < 2 ? 'Choisissez au moins 2 agents' : 'Synergie incomplète')}</span>
-                            <span>• ${activeCount} / ${totalChosen}</span>
+                        <span class="acd-sim-badge ${badgeTone}">
+                            ${isNeutral ? '' : (allValid ? ICONS.check : ICONS.cross)}
+                            <span>${escapeHTML(badgeText)}</span>
                         </span>
-                        <button type="button" class="acd-mini-reset-btn" data-acd-sb-clear>${ICONS.reset}<span>Vider</span></button>
+                        <div class="acd-sim-status-right">
+                            ${renderSimPipsHTML(pipStates)}
+                            ${totalChosen > 0 ? `<button type="button" class="acd-mini-reset-btn" data-acd-sb-clear>${ICONS.reset}<span>Vider</span></button>` : ''}
+                        </div>
                     </div>
                     <div class="acd-sim-members-row">${slotsHTML}</div>
-                    <div class="acd-sb-pool-title">Cliquez pour ajouter ou retirer un agent (max 3) :</div>
+                    <div class="acd-sb-pool-title">${isFull ? 'Équipe complète (3/3) — retirez un agent pour en tester un autre :' : 'Cliquez sur un agent pour composer votre équipe (max 3) :'}</div>
                     <div class="acd-sb-pool">${poolHTML}</div>
                 </div>`;
         }
+
+        const headerNavHTML = isSandbox
+            ? `<button type="button" class="acd-mini-reset-btn" data-acd-sim="0">${ICONS.arrowLeft}<span>Voir les 4 étapes</span></button>`
+            : `<div class="acd-sim-nav">
+                   <span class="acd-sim-counter">${String(safeIdx + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}</span>
+                   <button type="button" class="acd-sim-nav-btn" data-acd-sim="${safeIdx - 1}" ${canPrev ? '' : 'disabled'} aria-label="Étape précédente">${ICONS.arrowLeft}</button>
+                   <button type="button" class="acd-sim-nav-btn" data-acd-sim="${safeIdx + 1}" ${canNext ? '' : 'disabled'} aria-label="Étape suivante">${ICONS.arrowRight}</button>
+               </div>`;
 
         return `
             <div class="acd-ibox-head">
@@ -1269,11 +1366,7 @@ const ACADEMIE_STATUS = 'On';
                     <h4 class="acd-ibox-title">${formatFr(block.title)}</h4>
                     <p class="acd-ibox-sub">${formatFr(block.subtitle || '')}</p>
                 </div>
-                <div class="acd-sim-nav">
-                    <span class="acd-sim-counter">${String(safeIdx + 1).padStart(2, '0')} / ${String(totalTabs).padStart(2, '0')}</span>
-                    <button type="button" class="acd-sim-nav-btn" data-acd-sim="${prevIdx}" aria-label="Étape précédente">${ICONS.arrowLeft}</button>
-                    <button type="button" class="acd-sim-nav-btn" data-acd-sim="${nextIdx}" aria-label="Étape suivante">${ICONS.arrowRight}</button>
-                </div>
+                ${headerNavHTML}
             </div>
             <div class="acd-sim-tabs" role="tablist">${tabs}</div>
             ${stageHTML}`;
@@ -2560,8 +2653,8 @@ const ACADEMIE_STATUS = 'On';
                 if (existingIdx !== -1) sandboxSelection[existingIdx] = null;
                 else {
                     const freeIdx = sandboxSelection.indexOf(null);
-                    if (freeIdx !== -1) sandboxSelection[freeIdx] = key;
-                    else sandboxSelection[2] = key;
+                    if (freeIdx === -1) return;
+                    sandboxSelection[freeIdx] = key;
                 }
                 rerenderWidgetRoot(sbPick.closest('[data-acd-widget]'), (blk, _g, idx) => renderSynergySimInner(blk, idx));
                 return;
