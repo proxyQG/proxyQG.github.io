@@ -565,9 +565,6 @@ const ACADEMIE_STATUS = 'On';
             const href = `/?academie=${encodeURIComponent(g.id)}`;
             const chapCount = (g.chapters || []).length;
             const delayIdx = Math.min(i, 5);
-            const kwHTML = (g.keywords || []).slice(0, 3).map(k =>
-                `<span class="acd-kw-item">${escapeHTML(k)}</span>`
-            ).join('');
 
             // Un seul badge d'état cohérent à droite (Lu > En cours > Débuter > Nouveau)
             let rightBadge = '';
@@ -609,7 +606,6 @@ const ACADEMIE_STATUS = 'On';
                     </div>
                     <h3 class="acd-card-title">${formatFr(g.title)}</h3>
                     <p class="acd-card-desc">${formatFr(g.shortDesc)}</p>
-                    ${kwHTML ? `<div class="acd-kw-row">${kwHTML}</div>` : ''}
                     <div class="acd-card-footer">
                         <div class="acd-card-meta-chips">
                             ${!sharedPatch && g.patch ? `<span class="acd-meta-chip">v${escapeHTML(g.patch)}</span>` : ''}
