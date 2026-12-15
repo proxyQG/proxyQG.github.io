@@ -1523,20 +1523,24 @@
             canvas.height = totalH;
             const ctx = canvas.getContext('2d');
 
-            // Fond sombre ZZZ + texture grille discrète
-            const bgGrad = ctx.createLinearGradient(0, 0, W, totalH);
-            bgGrad.addColorStop(0, '#0b0c12');
-            bgGrad.addColorStop(1, '#060609');
-            ctx.fillStyle = bgGrad;
+            // Fond charbon ZZZ + fines diagonales industrielles (-55deg)
+            ctx.fillStyle = '#08080a';
             ctx.fillRect(0, 0, W, totalH);
 
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
-            ctx.lineWidth = 1;
-            for (let gx = 0; gx < W; gx += 36) {
-                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, totalH); ctx.stroke();
-            }
-            for (let gy = 0; gy < totalH; gy += 36) {
-                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+            const topGlow = ctx.createRadialGradient(W * 0.5, 0, 0, W * 0.5, 0, W * 0.7);
+            topGlow.addColorStop(0, 'rgba(255, 255, 255, 0.03)');
+            topGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = topGlow;
+            ctx.fillRect(0, 0, W, totalH);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.018)';
+            ctx.lineWidth = 2;
+            const diagDx = totalH * 0.7;
+            for (let sx = -diagDx; sx < W + 20; sx += 17) {
+                ctx.beginPath();
+                ctx.moveTo(sx, totalH);
+                ctx.lineTo(sx + diagDx, 0);
+                ctx.stroke();
             }
 
             // Liseré néon sous l'en-tête
