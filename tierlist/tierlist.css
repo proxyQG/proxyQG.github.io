@@ -16,9 +16,8 @@
     inset: 0;
     z-index: 255;
     background:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(215, 247, 12, 0.08) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 45% at 100% 100%, rgba(56, 189, 248, 0.06) 0%, transparent 65%),
-        #060609;
+        radial-gradient(ellipse 85% 60% at 50% 0%, rgba(255, 255, 255, 0.028) 0%, transparent 65%),
+        #08080a;
     color: #f4f4f5;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     display: flex;
@@ -60,10 +59,14 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-        repeating-linear-gradient(-45deg, rgba(215, 247, 12, 0.012) 0px, rgba(215, 247, 12, 0.012) 2px, transparent 2px, transparent 12px);
-    background-size: 36px 36px, 36px 36px, 24px 24px;
+        repeating-linear-gradient(
+            -55deg,
+            rgba(255, 255, 255, 0.018) 0px,
+            rgba(255, 255, 255, 0.018) 2px,
+            transparent 2px,
+            transparent 14px
+        ),
+        radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.48) 100%);
     pointer-events: none;
     z-index: 0;
 }
@@ -1278,7 +1281,7 @@
         grid-template-columns: 156px repeat(4, minmax(0, 1fr));
         gap: 0;
         padding: 6px 0;
-        background: rgba(6, 6, 9, 0.94);
+        background: rgba(8, 8, 10, 0.95);
         backdrop-filter: blur(10px);
     }
     .ztl-matrix-head::after {
@@ -1288,7 +1291,7 @@
         right: 0;
         bottom: -16px;
         height: 16px;
-        background: linear-gradient(to bottom, rgba(6, 6, 9, 0.85), transparent);
+        background: linear-gradient(to bottom, rgba(8, 8, 10, 0.88), transparent);
         pointer-events: none;
     }
     .ztl-matrix-head.is-single-col {
