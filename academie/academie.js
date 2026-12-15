@@ -15,17 +15,17 @@ const ACADEMIE_STATUS = 'On';
     const FALLBACK_COLLAB = {
         creator: 'Hiiuk',
         seriesTitle: 'Bien débuter sur Zenless Zone Zero',
-        tagline: 'La série vidéo officielle de Hiiuk transformée en cours interactifs sur ProxyQG',
+        tagline: 'La série vidéo de Hiiuk transformée en cours interactifs.',
         logo: 'assets/Icone/hiiuk-logo.webp',
         socials: {
             youtube: 'https://www.youtube.com/@Hiiuk01',
             playlist: 'https://youtube.com/playlist?list=PLXEKpL4OHypI&si=f8tOCtgVqRcVJxhL',
             discord: 'https://discordapp.com/invite/Nk98Huc',
             twitch: 'https://www.twitch.tv/hiiuk',
-            twitter: 'https://x.com/Hiiuk_Officiel'
+            twitter: 'https://x.com/Hiiuk_Officiel',
+            patreon: 'https://www.patreon.com/Hiiuk'
         }
     };
-
     // Couleurs d'éléments par agent (contours de portraits harmonisés avec ProxyQG)
     const AGENT_COLORS = {
         Sunbringer: '#38bdf8', Robin: '#f23c8a', Claret: '#3182eb', Roxy: '#4da2f8',
@@ -308,6 +308,7 @@ const ACADEMIE_STATUS = 'On';
         youtube: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
         discord: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.2a18.2 18.2 0 0 0-5.6 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9.1-.2 13.6.2 18a20 20 0 0 0 6.1 3l1.3-2.1a13 13 0 0 1-2-.9l.5-.4a14.2 14.2 0 0 0 11.8 0l.5.4a13 13 0 0 1-2 .9L17.7 21a20 20 0 0 0 6.1-3c.5-5.1-.8-9.6-3.5-13.6zM8 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg>',
         twitch: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M4.3 2L2 6.3V20h5v2.5L9.5 20H13l6.5-6.5V2H4.3zm13.2 10.6L14.8 15H11l-2.3 2.3V15H5.5V4h12v8.6zM15 6.8h-1.8v4.8H15V6.8zm-4.2 0H9v4.8h1.8V6.8z"/></svg>',
+        patreon: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M14.82 2.41C18.78 2.41 22 5.65 22 9.62c0 3.96-3.22 7.18-7.18 7.18-3.95 0-7.17-3.22-7.17-7.18 0-3.97 3.22-7.21 7.17-7.21zM2 21.6h3.5V2.41H2V21.6z"/></svg>',
         x: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.2 2.2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9L1 2.2h7l4.8 6.4 5.4-6.4zm-1.2 17.8h1.9L7.1 4.1H5.1L17 20z"/></svg>',
         clock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
         arrowLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -335,10 +336,11 @@ const ACADEMIE_STATUS = 'On';
     function buildSocialButtons(socials, compact = false) {
         if (!socials) return '';
         const list = [
-            socials.youtube ? `<a href="${escapeHTML(socials.youtube)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-yt ${compact ? 'is-icon-only' : ''}" title="Chaîne YouTube de Hiiuk" aria-label="YouTube de Hiiuk">${ICONS.youtube}${compact ? '' : '<span>YouTube</span>'}</a>` : '',
-            socials.discord ? `<a href="${escapeHTML(socials.discord)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-dc ${compact ? 'is-icon-only' : ''}" title="Serveur Discord de Hiiuk" aria-label="Discord de Hiiuk">${ICONS.discord}${compact ? '' : '<span>Discord</span>'}</a>` : '',
-            socials.twitch  ? `<a href="${escapeHTML(socials.twitch)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-tw ${compact ? 'is-icon-only' : ''}" title="Twitch de Hiiuk" aria-label="Twitch de Hiiuk">${ICONS.twitch}${compact ? '' : '<span>Twitch</span>'}</a>` : '',
-            socials.twitter ? `<a href="${escapeHTML(socials.twitter)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-x is-icon-only" title="X (Twitter) de Hiiuk" aria-label="X (Twitter) de Hiiuk">${ICONS.x}</a>` : ''
+            socials.youtube ? `<a href="${escapeHTML(socials.youtube)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-yt ${compact ? 'is-icon-only' : ''}" title="Chaîne YouTube de Hiiuk (nouvel onglet)" aria-label="Chaîne YouTube de Hiiuk">${ICONS.youtube}${compact ? '' : '<span>YouTube</span>'}</a>` : '',
+            socials.discord ? `<a href="${escapeHTML(socials.discord)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-dc ${compact ? 'is-icon-only' : ''}" title="Serveur Discord de Hiiuk (nouvel onglet)" aria-label="Discord de Hiiuk">${ICONS.discord}${compact ? '' : '<span>Discord</span>'}</a>` : '',
+            socials.twitch  ? `<a href="${escapeHTML(socials.twitch)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-tw ${compact ? 'is-icon-only' : ''}" title="Twitch de Hiiuk (nouvel onglet)" aria-label="Twitch de Hiiuk">${ICONS.twitch}${compact ? '' : '<span>Twitch</span>'}</a>` : '',
+            socials.patreon ? `<a href="${escapeHTML(socials.patreon)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-pt ${compact ? 'is-icon-only' : ''}" title="Patreon de Hiiuk (nouvel onglet)" aria-label="Patreon de Hiiuk">${ICONS.patreon}${compact ? '' : '<span>Patreon</span>'}</a>` : '',
+            socials.twitter ? `<a href="${escapeHTML(socials.twitter)}" target="_blank" rel="noopener noreferrer" class="acd-social-btn is-x ${compact ? 'is-icon-only' : ''}" title="X (Twitter) de Hiiuk (nouvel onglet)" aria-label="X (Twitter) de Hiiuk">${ICONS.x}${compact ? '' : '<span>X</span>'}</a>` : ''
         ];
         return `<div class="acd-socials ${compact ? 'is-compact' : ''}">${list.join('')}</div>`;
     }
@@ -710,6 +712,9 @@ const ACADEMIE_STATUS = 'On';
                 : 'Plus récents';
         }
 
+        const heroEl = modalEl.querySelector('.acd-hero-strip');
+        if (heroEl) heroEl.classList.toggle('is-filtering', Boolean(searchQuery.trim()));
+
         syncMobileSearchBtn();
     }
 
@@ -753,27 +758,57 @@ const ACADEMIE_STATUS = 'On';
 
         const readCount = allGuides.filter(g => readSet.has(g.id)).length;
         const unreadCount = Math.max(0, allGuides.length - readCount);
-        const readPct = allGuides.length ? Math.round((readCount / allGuides.length) * 100) : 0;
-        const nextUnread = allGuides.find(g => !readSet.has(g.id)) || allGuides[0] || null;
-        const uniquePatches = [...new Set(allGuides.map(g => g.patch).filter(Boolean))];
-        const sharedPatch = uniquePatches.length === 1 ? uniquePatches[0] : null;
+        const allDone = allGuides.length > 0 && readCount === allGuides.length;
+        const inProgressGuide = allGuides.find(g => !readSet.has(g.id) && (Number(progMap[g.id]?.pct) || 0) > 5) || null;
+        const hasAnyProgress = readCount > 0 || Boolean(inProgressGuide);
+        const targetGuide = inProgressGuide || allGuides.find(g => !readSet.has(g.id)) || allGuides[0] || null;
+        const totalMin = allGuides.reduce((sum, g) => sum + parseMinutes(g.readTime), 0);
+        const latestPatch = allGuides
+            .map(g => g.patch)
+            .filter(Boolean)
+            .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0] || null;
 
-        const ctaLabel = !nextUnread
-            ? ''
-            : (readCount === 0
-                ? `Commencer l'Ép. ${nextUnread.episode}`
-                : (readCount < allGuides.length
-                    ? `Continuer : Ép. ${nextUnread.episode}`
-                    : `Revoir l'Ép. ${allGuides[0].episode}`));
+        let ctaMain = '';
+        let ctaCtx = '';
+        if (targetGuide) {
+            if (inProgressGuide) {
+                const p = Math.min(99, Math.max(1, Number(progMap[inProgressGuide.id]?.pct) || 0));
+                ctaMain = `Reprendre Ép. ${inProgressGuide.episode}`;
+                ctaCtx = `• ${inProgressGuide.categoryLabel} (${p}\u00A0%)`;
+            } else if (allDone) {
+                ctaMain = `Revoir l'Ép. ${allGuides[0].episode}`;
+                ctaCtx = '• Parcours terminé';
+            } else if (readCount === 0) {
+                ctaMain = `Commencer l'Ép. ${targetGuide.episode}`;
+                ctaCtx = `• ${targetGuide.categoryLabel}`;
+            } else {
+                ctaMain = `Continuer Ép. ${targetGuide.episode}`;
+                ctaCtx = `• ${targetGuide.categoryLabel}`;
+            }
+        }
 
         const heroTitleHTML = formatFr(collab.seriesTitle).replace(
             /(Zenless Zone Zero)/i,
             '<span class="acd-hero-title-accent">$1</span>'
         );
 
-        const segsHTML = allGuides.map(g =>
-            `<span class="acd-dock-seg ${readSet.has(g.id) ? 'is-done' : ''}"></span>`
-        ).join('');
+        const segsHTML = allGuides.map(g => {
+            const isRead = readSet.has(g.id);
+            const pct = isRead ? 100 : Math.min(99, Math.max(0, Number(progMap[g.id]?.pct) || 0));
+            const isInProg = !isRead && pct > 5;
+            const stateTxt = isRead ? 'Terminé' : (isInProg ? `En cours • ${pct} %` : 'À découvrir');
+            const fillStyle = isRead
+                ? 'width:100%;'
+                : (isInProg ? `width:${pct}%;background:${escapeHTML(g.accent || '#38bdf8')};` : 'width:0%;');
+            return `
+                <button type="button"
+                    class="acd-dock-seg ${isRead ? 'is-done' : (isInProg ? 'is-inprog' : '')}"
+                    data-acd-open="${escapeHTML(g.id)}"
+                    title="Ép. ${escapeHTML(g.episode)} — ${escapeHTML(g.title)} (${stateTxt})"
+                    aria-label="Épisode ${escapeHTML(g.episode)} : ${escapeHTML(g.title)}, ${stateTxt}">
+                    <span class="acd-dock-seg-fill" style="${fillStyle}"></span>
+                </button>`;
+        }).join('');
 
         const hasActiveToolbar = Boolean(searchQuery.trim() || onlyUnread || sortMode !== 'course');
         if (hasActiveToolbar) mobileSearchOpen = true;
@@ -782,47 +817,49 @@ const ACADEMIE_STATUS = 'On';
         const stage = modalEl.querySelector('#acd-stage');
         stage.innerHTML = `
             <div class="acd-view-wrap ${animate ? 'is-anim' : ''}">
-                <section class="acd-hero-strip ${readCount > 0 ? 'is-compact' : ''}">
+                <section class="acd-hero-strip ${readCount > 0 ? 'is-compact' : ''} ${searchQuery.trim() ? 'is-filtering' : ''}" aria-labelledby="acd-hero-title">
                     <div class="acd-hero-left">
-                        <div class="acd-hero-emblem">
-                            <img src="${escapeHTML(collab.logo)}" alt="${escapeHTML(collab.creator)}">
+                        <div class="acd-hero-head">
+                            <div class="acd-hero-emblem">
+                                <img src="${escapeHTML(collab.logo)}" alt="${escapeHTML(collab.creator)}" width="52" height="52">
+                            </div>
+                            <div class="acd-hero-head-text">
+                                <div class="acd-hero-kicker">
+                                    <span class="acd-hero-summary-tag">${allGuides.length}&nbsp;cours • ~${totalMin}&nbsp;min • Quiz &amp; simulateurs</span>
+                                    ${latestPatch ? `<span class="acd-hero-patch">Patch ${escapeHTML(latestPatch)}</span>` : ''}
+                                </div>
+                                <h2 class="acd-hero-title" id="acd-hero-title">${heroTitleHTML}</h2>
+                            </div>
                         </div>
-                        <div class="acd-hero-copy">
-                            <div class="acd-hero-kicker">
-                                <span class="acd-hero-collab-tag">
-                                    <span class="acd-hero-dot" aria-hidden="true"></span>
-                                    <span>ProxyQG × ${escapeHTML(collab.creator)}</span>
-                                </span>
-                                ${sharedPatch ? `<span class="acd-hero-patch">Patch ${escapeHTML(sharedPatch)}</span>` : ''}
-                            </div>
-                            <h2 class="acd-hero-title">${heroTitleHTML}</h2>
-                            ${collab.tagline ? `<p class="acd-hero-desc"><span class="acd-lbl-desk">${formatFr(collab.tagline)}</span><span class="acd-lbl-mob">Les cours vidéo de ${escapeHTML(collab.creator)} en fiches interactives.</span></p>` : ''}
-                            <div class="acd-hero-cta-row">
-                                ${nextUnread ? `
-                                    <button type="button" class="acd-btn-primary is-lime acd-hero-cta" data-acd-open="${escapeHTML(nextUnread.id)}">
-                                        <span>${escapeHTML(ctaLabel)}</span>${ICONS.arrowRight}
-                                    </button>` : ''}
-                                <button type="button" class="acd-btn-secondary acd-hero-share" data-acd-share-board title="Copier le lien de l'Académie" aria-label="Partager l'Académie">
-                                    ${ICONS.share}<span class="acd-share-lbl">Partager</span>
-                                </button>
-                            </div>
+                        ${collab.tagline ? `<p class="acd-hero-desc">${formatFr(collab.tagline)}</p>` : ''}
+                        <div class="acd-hero-cta-row">
+                            ${targetGuide ? `
+                                <button type="button" class="acd-btn-primary is-lime acd-hero-cta" data-acd-open="${escapeHTML(targetGuide.id)}">
+                                    <span class="acd-hero-cta-txt">
+                                        <strong>${escapeHTML(ctaMain)}</strong>
+                                        ${ctaCtx ? `<span class="acd-hero-cta-ctx">${escapeHTML(ctaCtx)}</span>` : ''}
+                                    </span>
+                                    ${ICONS.arrowRight}
+                                </button>` : ''}
+                            <button type="button" class="acd-btn-secondary acd-hero-share" data-acd-share-board title="Copier le lien de l'Académie" aria-label="Partager l'Académie">
+                                ${ICONS.share}<span class="acd-share-lbl">Partager</span>
+                            </button>
                         </div>
                     </div>
 
                     <div class="acd-hero-dock">
                         <div class="acd-dock-prog">
                             <div class="acd-dock-prog-head">
-                                <span class="acd-dock-label">Ta progression</span>
-                                <div class="acd-dock-prog-nums">
-                                    <strong>${readCount} / ${allGuides.length}</strong>
-                                    <span class="acd-dock-pct">${readPct}&nbsp;%</span>
-                                    ${readCount > 0 ? `
-                                        <button type="button" class="acd-icon-ghost-btn is-xs" data-acd-reset-progress title="Réinitialiser ma progression" aria-label="Réinitialiser ma progression">
-                                            ${ICONS.reset}
-                                        </button>` : ''}
+                                <div class="acd-dock-prog-title">
+                                    <span class="acd-dock-label">Ta progression</span>
+                                    <strong class="acd-dock-count ${allDone ? 'is-done' : ''}">${readCount} / ${allGuides.length}${allDone ? ' • Terminé' : ''}</strong>
                                 </div>
+                                ${hasAnyProgress ? `
+                                    <button type="button" class="acd-icon-ghost-btn is-xs" data-acd-reset-progress title="Réinitialiser la progression" aria-label="Réinitialiser la progression">
+                                        ${ICONS.reset}
+                                    </button>` : ''}
                             </div>
-                            <div class="acd-dock-segs" aria-hidden="true">${segsHTML}</div>
+                            <div class="acd-dock-segs" role="group" aria-label="Progression : ${readCount} sur ${allGuides.length} cours terminés">${segsHTML}</div>
                         </div>
                         <div class="acd-dock-socials">
                             <span class="acd-dock-label">Suivre ${escapeHTML(collab.creator)}</span>
