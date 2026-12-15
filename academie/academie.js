@@ -358,28 +358,30 @@ const ACADEMIE_STATUS = 'On';
         modalEl.innerHTML = `
             <div class="acd-bg-grid" aria-hidden="true"></div>
             <header class="acd-topbar">
-                <div class="acd-topbar-left">
-                    <button type="button" class="acd-back-btn" data-acd-back aria-label="Fermer l'Académie" title="Retour (Échap)">
-                        ${ICONS.back}
-                        <span class="acd-back-label" id="acd-back-label">Fermer</span>
-                    </button>
-                    <button type="button" class="acd-collab-pill" data-acd-brand-home title="Retour au tableau des cours">
-                        <span class="acd-collab-logos">
-                            <span class="acd-logo-chip"><img src="assets/Icone/logo-topbar.webp" alt="ProxyQG"></span>
-                            <span class="acd-collab-x" aria-hidden="true">×</span>
-                            <span class="acd-logo-chip is-hiiuk"><img id="acd-topbar-hiiuk-logo" src="assets/Icone/hiiuk-logo.webp" alt="Hiiuk"></span>
-                        </span>
-                        <span class="acd-collab-titles">
-                            <span class="acd-collab-main">ACADÉMIE <em>PROXY</em></span>
-                            <span class="acd-collab-sub" id="acd-topbar-sub">COLLAB • PROXYQG × HIIUK</span>
-                        </span>
-                    </button>
-                    <button type="button" class="acd-mob-search-btn" id="acd-mob-search-btn" data-acd-toggle-mob-search aria-label="Rechercher ou filtrer les cours" aria-expanded="false" title="Rechercher un cours">
-                        ${ICONS.search}
-                        <span class="acd-mob-search-dot" aria-hidden="true"></span>
-                    </button>
+                <div class="acd-topbar-inner">
+                    <div class="acd-topbar-left">
+                        <button type="button" class="acd-back-btn" data-acd-back aria-label="Fermer l'Académie" title="Retour (Échap)">
+                            ${ICONS.back}
+                            <span class="acd-back-label" id="acd-back-label">Fermer</span>
+                        </button>
+                        <button type="button" class="acd-collab-pill" data-acd-brand-home title="Retour au tableau des cours">
+                            <span class="acd-collab-logos">
+                                <span class="acd-logo-chip"><img src="assets/Icone/logo-topbar.webp" alt="ProxyQG"></span>
+                                <span class="acd-collab-x" aria-hidden="true">×</span>
+                                <span class="acd-logo-chip is-hiiuk"><img id="acd-topbar-hiiuk-logo" src="assets/Icone/hiiuk-logo.webp" alt="Hiiuk"></span>
+                            </span>
+                            <span class="acd-collab-titles">
+                                <span class="acd-collab-main">ACADÉMIE <em>PROXY</em></span>
+                                <span class="acd-collab-sub" id="acd-topbar-sub">COLLAB • PROXYQG × HIIUK</span>
+                            </span>
+                        </button>
+                        <button type="button" class="acd-mob-search-btn" id="acd-mob-search-btn" data-acd-toggle-mob-search aria-label="Rechercher ou filtrer les cours" aria-expanded="false" title="Rechercher un cours">
+                            ${ICONS.search}
+                            <span class="acd-mob-search-dot" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <nav class="acd-tabs-bar" id="acd-tabs-bar" aria-label="Navigation Académie"></nav>
                 </div>
-                <nav class="acd-tabs-bar" id="acd-tabs-bar" aria-label="Navigation Académie"></nav>
                 <div class="acd-read-progress-track" id="acd-progress-track">
                     <div class="acd-read-progress-bar" id="acd-progress-bar"></div>
                 </div>
