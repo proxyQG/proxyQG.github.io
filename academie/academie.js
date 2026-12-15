@@ -1226,15 +1226,10 @@ const ACADEMIE_STATUS = 'On';
         const canPrev = !isSandbox && safeIdx > 0;
         const canNext = !isSandbox && safeIdx < steps.length - 1;
 
-        const tabs = [
-            ...steps.map((s, i) => `
-                <button type="button" role="tab" aria-selected="${i === safeIdx ? 'true' : 'false'}" class="acd-sim-tab ${i === safeIdx ? 'is-active' : ''}" data-acd-sim="${i}">
-                    ${escapeHTML(s.label)}
-                </button>`),
-            `<button type="button" role="tab" aria-selected="${isSandbox ? 'true' : 'false'}" class="acd-sim-tab is-sandbox ${isSandbox ? 'is-active' : ''}" data-acd-sim="${steps.length}">
-                <span>Test libre</span>
-            </button>`
-        ].join('');
+        const tabs = steps.map((s, i) => `
+            <button type="button" role="tab" aria-selected="${i === safeIdx ? 'true' : 'false'}" class="acd-sim-tab ${i === safeIdx ? 'is-active' : ''}" data-acd-sim="${i}">
+                ${escapeHTML(s.label)}
+            </button>`).join('');
 
         let stageHTML = '';
         if (!isSandbox) {
@@ -1391,13 +1386,18 @@ const ACADEMIE_STATUS = 'On';
                 </div>`;
         }
 
-        const headerNavHTML = isSandbox
-            ? `<button type="button" class="acd-mini-reset-btn" data-acd-sim="0">${ICONS.arrowLeft}<span>Voir les 4 étapes</span></button>`
+        const stepNavHTML = isSandbox
+            ? `<button type="button" class="acd-mini-reset-btn" data-acd-sim="0">${ICONS.arrowLeft}<span>4 étapes</span></button>`
             : `<div class="acd-sim-nav">
                    <span class="acd-sim-counter">${String(safeIdx + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}</span>
                    <button type="button" class="acd-sim-nav-btn" data-acd-sim="${safeIdx - 1}" ${canPrev ? '' : 'disabled'} aria-label="Étape précédente">${ICONS.arrowLeft}</button>
                    <button type="button" class="acd-sim-nav-btn" data-acd-sim="${safeIdx + 1}" ${canNext ? '' : 'disabled'} aria-label="Étape suivante">${ICONS.arrowRight}</button>
                </div>`;
+
+        const sandboxBtnHTML = `
+            <button type="button" aria-pressed="${isSandbox ? 'true' : 'false'}" class="acd-sim-tab is-sandbox ${isSandbox ? 'is-active' : ''}" data-acd-sim="${steps.length}">
+                <span>Test libre</span>
+            </button>`;
 
         return `
             <div class="acd-ibox-head">
@@ -1405,7 +1405,10 @@ const ACADEMIE_STATUS = 'On';
                     <h4 class="acd-ibox-title">${formatFr(block.title)}</h4>
                     <p class="acd-ibox-sub">${formatFr(block.subtitle || '')}</p>
                 </div>
-                ${headerNavHTML}
+                <div class="acd-sim-controls">
+                    ${stepNavHTML}
+                    ${sandboxBtnHTML}
+                </div>
             </div>
             <div class="acd-sim-tabs" role="tablist">${tabs}</div>
             ${stageHTML}`;
