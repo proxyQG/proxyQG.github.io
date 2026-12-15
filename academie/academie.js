@@ -791,16 +791,16 @@ const ACADEMIE_STATUS = 'On';
             if (inProgressGuide) {
                 const p = Math.min(99, Math.max(1, Number(progMap[inProgressGuide.id]?.pct) || 0));
                 ctaMain = `Reprendre Ép. ${inProgressGuide.episode}`;
-                ctaCtx = `• ${inProgressGuide.categoryLabel} (${p}\u00A0%)`;
+                ctaCtx = `— ${inProgressGuide.categoryLabel} (${p}\u00A0%)`;
             } else if (allDone) {
                 ctaMain = `Revoir l'Ép. ${allGuides[0].episode}`;
-                ctaCtx = '• Parcours terminé';
+                ctaCtx = '— Parcours terminé';
             } else if (readCount === 0) {
                 ctaMain = `Commencer l'Ép. ${targetGuide.episode}`;
-                ctaCtx = `• ${targetGuide.categoryLabel}`;
+                ctaCtx = `— ${targetGuide.categoryLabel}`;
             } else {
                 ctaMain = `Continuer Ép. ${targetGuide.episode}`;
-                ctaCtx = `• ${targetGuide.categoryLabel}`;
+                ctaCtx = `— ${targetGuide.categoryLabel}`;
             }
         }
 
