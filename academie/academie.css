@@ -33,7 +33,7 @@
    ========================================================================== */
 
 #zzz-academie-modal {
-    --acd-bg: #07080d;
+    --acd-bg: #08080a;
     --acd-surface: #0c0e16;
     --acd-surface-2: #121522;
     --acd-border: #232638;
@@ -51,9 +51,7 @@
     display: flex;
     flex-direction: column;
     background-color: var(--acd-bg);
-    background-image:
-        radial-gradient(circle at 14% 0%, rgba(59, 130, 246, 0.13) 0%, transparent 44%),
-        radial-gradient(circle at 86% 100%, rgba(215, 247, 12, 0.08) 0%, transparent 46%);
+    background-image: radial-gradient(ellipse 85% 65% at 50% 0%, rgba(255, 255, 255, 0.028) 0%, transparent 65%);
     color: #f4f4f5;
     font-family: 'Inter', sans-serif;
     overflow: hidden;
@@ -96,7 +94,7 @@
     outline-offset: 2px;
 }
 
-/* Trame géométrique Inter-Nœud propre */
+/* Trame industrielle ZZZ charbon (-55deg + vignettage) */
 .acd-bg-grid {
     position: absolute;
     inset: 0;
@@ -104,14 +102,13 @@
     z-index: 0;
     background-image:
         repeating-linear-gradient(
-            -45deg,
-            rgba(255, 255, 255, 0.014) 0px,
-            rgba(255, 255, 255, 0.014) 3px,
-            transparent 3px,
-            transparent 16px
+            -55deg,
+            rgba(255, 255, 255, 0.018) 0px,
+            rgba(255, 255, 255, 0.018) 2px,
+            transparent 2px,
+            transparent 14px
         ),
-        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-    background-size: auto, 28px 28px;
+        radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.45) 100%);
 }
 
 /* ==========================================================================
