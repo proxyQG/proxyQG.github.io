@@ -864,10 +864,18 @@ const ACADEMIE_STATUS = 'On';
 
             case 'callout': {
                 const tone = ['lime', 'amber', 'info'].includes(block.tone) ? block.tone : 'lime';
+                const formulaHTML = Array.isArray(block.formula) && block.formula.length
+                    ? `<div class="acd-formula-row">${block.formula.map((f, idx, arr) => `
+                        <span class="acd-formula-pill" style="--fm-col:${escapeHTML(f.color || '#38bdf8')};">
+                            ${f.icon ? `<img src="assets/Rôles/${escapeHTML(f.icon)}.webp" alt="" loading="lazy">` : ''}
+                            <span>${escapeHTML(f.label)}</span>
+                        </span>${idx < arr.length - 1 ? '<span class="acd-formula-plus" aria-hidden="true">+</span>' : ''}`).join('')}</div>`
+                    : '';
                 return `
                 <div class="acd-callout is-${tone}">
                     ${block.label ? `<div class="acd-callout-label">${escapeHTML(block.label)}</div>` : ''}
                     ${block.title ? `<div class="acd-callout-title">${formatFr(block.title)}</div>` : ''}
+                    ${formulaHTML}
                     <p class="acd-callout-text">${renderRichText(block.text)}</p>
                 </div>`;
             }
@@ -954,21 +962,40 @@ const ACADEMIE_STATUS = 'On';
             }
 
             case 'roleGroups': {
-                const groupsHTML = (block.groups || []).map(g => `
+                const groupsHTML = (block.groups || []).map((g, idx) => {
+                    const cleanTitle = String(g.title || '').replace(/^\d+\.\s*/, '');
+                    const m = cleanTitle.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+                    const mainTitle = m ? m[1].trim() : cleanTitle;
+                    const subTitle = m ? m[2].trim() : '';
+                    const roles = g.roles || [];
+                    const countLbl = `${roles.length} ${roles.length > 1 ? 'spés' : 'spé'}`;
+
+                    return `
                     <div class="acd-role-group" style="--rg-accent:${escapeHTML(g.accent || '#d7f70c')};">
-                        <h4>${formatFr(g.title)}</h4>
-                        <p>${renderRichText(g.desc)}</p>
-                        ${g.details ? `<ul class="acd-role-details">${g.details.map(d => `<li>${renderRichText(d)}</li>`).join('')}</ul>` : ''}
-                        <div class="acd-role-pills">
-                            ${(g.roles || []).map(r => `
-                                <button type="button" class="acd-role-pill" data-acd-role-filter="${escapeHTML(r.key)}" title="${escapeHTML(r.hint || `Voir les agents ${r.label} sur ProxyQG`)}">
-                                    <img src="assets/Rôles/${escapeHTML(r.key)}.webp" alt="" loading="lazy">
-                                    <span>${escapeHTML(r.label)}</span>
-                                </button>
-                            `).join('')}
+                        <div class="acd-role-head">
+                            <span class="acd-role-num">0${idx + 1}</span>
+                            <div class="acd-role-titles">
+                                <h4>${formatFr(mainTitle)}</h4>
+                                ${subTitle ? `<span class="acd-role-sub">${formatFr(subTitle)}</span>` : ''}
+                            </div>
+                            <span class="acd-role-count">${countLbl}</span>
                         </div>
-                    </div>
-                `).join('');
+                        <p class="acd-role-desc">${renderRichText(g.desc)}</p>
+                        ${g.details ? `<ul class="acd-role-details">${g.details.map(d => `<li>${renderRichText(d)}</li>`).join('')}</ul>` : ''}
+                        <div class="acd-role-pills-wrap">
+                            <span class="acd-role-pills-kicker">Filtrer sur ProxyQG</span>
+                            <div class="acd-role-pills ${roles.length === 1 ? 'is-single' : ''}">
+                                ${roles.map(r => `
+                                    <button type="button" class="acd-role-pill" data-acd-role-filter="${escapeHTML(r.key)}" title="${escapeHTML(r.hint || `Voir les agents ${r.label} sur ProxyQG`)}">
+                                        <img src="assets/Rôles/${escapeHTML(r.key)}.webp" alt="" loading="lazy">
+                                        <span>${escapeHTML(r.label)}</span>
+                                        <span class="acd-role-pill-arr" aria-hidden="true">${ICONS.external}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
                 return `<div class="acd-role-groups">${groupsHTML}</div>`;
             }
 
@@ -1168,9 +1195,21 @@ const ACADEMIE_STATUS = 'On';
     }
 
     // --- WIDGET 1 : SIMULATEUR DE SYNERGIE 3/3 (+ TEST LIBRE) ---
-    function renderRoleTagHTML(roleLabel) {
+    function renderRoleTagHTML(roleLabel, agentKey = null) {
         const meta = ROLE_META[roleLabel] || { icon: 'Attack', tone: 'is-dps' };
-        return `<span class="acd-sim-role-tag ${meta.tone}"><img src="assets/Rôles/${meta.icon}.webp" alt="" loading="lazy"><span>${escapeHTML(roleLabel)}</span></span>`;
+        const elemIcon = agentKey && SANDBOX_AGENTS[agentKey]?.elemIcon;
+        return `
+            <span class="acd-sim-role-row">
+                <span class="acd-sim-role-tag ${meta.tone}"><img src="assets/Rôles/${meta.icon}.webp" alt="" loading="lazy"><span>${escapeHTML(roleLabel)}</span></span>
+                ${elemIcon ? `<img class="acd-sim-elem-ico" src="assets/Icone/${escapeHTML(elemIcon)}" alt="" loading="lazy">` : ''}
+            </span>`;
+    }
+
+    function formatSimCondHTML(raw) {
+        const clean = String(raw || '').replace(/\s*[✓✗]\s*$/, '').trim();
+        const m = clean.match(/^(Veut|Demande)\s*:\s*(.+)$/i);
+        if (!m) return formatFr(clean);
+        return `<span class="acd-cond-lbl">${escapeHTML(m[1])}&nbsp;:</span> <span>${formatFr(m[2])}</span>`;
     }
 
     function renderSimPipsHTML(states) {
@@ -1222,14 +1261,14 @@ const ACADEMIE_STATUS = 'On';
                         <img class="acd-sim-avatar" src="assets/Agents/${escapeHTML(m.key)}.webp" alt="${escapeHTML(nm)}" style="border-color:${col};" loading="lazy">
                         <div class="acd-sim-member-id">
                             <span class="acd-sim-member-name">${escapeHTML(nm)}</span>
-                            ${renderRoleTagHTML(m.role)}
+                            ${renderRoleTagHTML(m.role, m.key)}
                         </div>
                         <button type="button" class="acd-sim-card-act" data-acd-agent="${escapeHTML(m.key)}" title="Voir le build de ${escapeHTML(nm)}" aria-label="Voir le build de ${escapeHTML(nm)}">
                             ${ICONS.external}
                         </button>
                     </div>
                     <div class="acd-sim-member-foot">
-                        <span class="acd-sim-member-cond">${formatFr(cleanCond)}</span>
+                        <span class="acd-sim-member-cond">${formatSimCondHTML(cleanCond)}</span>
                         <span class="acd-sim-state-pill ${m.active ? 'is-ok' : 'is-ko'}">
                             ${m.active ? ICONS.check : ICONS.cross}
                             <span>${m.active ? 'Active' : 'Bloquée'}</span>
@@ -1299,14 +1338,14 @@ const ACADEMIE_STATUS = 'On';
                         <img class="acd-sim-avatar" src="assets/Agents/${escapeHTML(k)}.webp" alt="${escapeHTML(nm)}" style="border-color:${agentColor(k)};">
                         <div class="acd-sim-member-id">
                             <span class="acd-sim-member-name">${escapeHTML(nm)}</span>
-                            ${renderRoleTagHTML(info.roleFr)}
+                            ${renderRoleTagHTML(info.roleFr, k)}
                         </div>
                         <button type="button" class="acd-sim-card-act is-remove" data-acd-sb-remove="${slotIdx}" title="Retirer ${escapeHTML(nm)}" aria-label="Retirer ${escapeHTML(nm)}">
                             ${ICONS.cross}
                         </button>
                     </div>
                     <div class="acd-sim-member-foot">
-                        <span class="acd-sim-member-cond">Veut : ${escapeHTML(info.condText)}</span>
+                        <span class="acd-sim-member-cond">${formatSimCondHTML(`Veut : ${info.condText}`)}</span>
                         <span class="acd-sim-state-pill ${isNeutral ? 'is-neutral' : (ok ? 'is-ok' : 'is-ko')}">
                             ${isNeutral ? 'En attente' : `${ok ? ICONS.check : ICONS.cross}<span>${ok ? 'Active' : 'Bloquée'}</span>`}
                         </span>
