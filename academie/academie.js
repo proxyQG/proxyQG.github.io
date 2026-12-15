@@ -2390,7 +2390,7 @@ const ACADEMIE_STATUS = 'On';
         }
     }
 
-    // --- MISE À JOUR CIBLÉE DES WIDGETS (SANS PERTE DE FOCUS) ---
+    // --- MISE À JOUR CIBLÉE DES WIDGETS (SANS SAUT DE BARRE SUR MOBILE) ---
     function updateWidget(btn, attrName, renderer) {
         const root = btn.closest('[data-acd-widget]');
         const guide = findCurrentGuide();
@@ -2402,15 +2402,30 @@ const ACADEMIE_STATUS = 'On';
         const block = guide.chapters?.[chIdx]?.blocks?.[blkIdx];
         if (!block) return;
 
+        const wasTabClick = btn.getAttribute('role') === 'tab';
+        const prevRail = root.querySelector('.acd-sim-tabs, .acd-elem-tabs');
+        const prevScrollLeft = prevRail ? prevRail.scrollLeft : 0;
+
         const wKey = `${chIdx}-${blkIdx}`;
         widgetState[wKey] = nextIdx;
         root.innerHTML = renderer(block, guide, nextIdx, wKey);
 
-        const activeBtn = root.querySelector(`[${attrName}="${nextIdx}"]`);
+        const newRail = root.querySelector('.acd-sim-tabs, .acd-elem-tabs');
+        if (newRail) newRail.scrollLeft = prevScrollLeft;
+
+        const activeBtn = root.querySelector(`[role="tab"][${attrName}="${nextIdx}"]`) || root.querySelector(`[${attrName}="${nextIdx}"]`);
         if (activeBtn) {
-            activeBtn.focus({ preventScroll: true });
-            if (window.innerWidth < 768) {
-                try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+            if (window.matchMedia('(hover: hover)').matches) {
+                activeBtn.focus({ preventScroll: true });
+            }
+            if (!wasTabClick && newRail && newRail.contains(activeBtn)) {
+                const railRect = newRail.getBoundingClientRect();
+                const btnRect = activeBtn.getBoundingClientRect();
+                if (btnRect.left < railRect.left) {
+                    newRail.scrollLeft += (btnRect.left - railRect.left) - 8;
+                } else if (btnRect.right > railRect.right) {
+                    newRail.scrollLeft += (btnRect.right - railRect.right) + 8;
+                }
             }
         }
     }
@@ -2422,8 +2437,15 @@ const ACADEMIE_STATUS = 'On';
         const blkIdx = parseInt(root.getAttribute('data-acd-blk'), 10);
         const block = guide.chapters?.[chIdx]?.blocks?.[blkIdx];
         if (!block) return;
+
+        const prevRail = root.querySelector('.acd-sim-tabs, .acd-elem-tabs');
+        const prevScrollLeft = prevRail ? prevRail.scrollLeft : 0;
+
         const wKey = `${chIdx}-${blkIdx}`;
         root.innerHTML = renderer(block, guide, widgetState[wKey] || 0, wKey);
+
+        const newRail = root.querySelector('.acd-sim-tabs, .acd-elem-tabs');
+        if (newRail) newRail.scrollLeft = prevScrollLeft;
     }
 
     // --- ÉVÉNEMENTS DÉLÉGUÉS ---
