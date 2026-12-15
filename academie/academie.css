@@ -2157,9 +2157,9 @@
 .acd-prose {
     margin: 0;
     font-size: 14.5px;
-    line-height: 1.72;
+    line-height: 1.7;
     color: #cbd5e1;
-    max-width: 72ch;
+    max-width: none;
 }
 
 .acd-prose.is-compact {
@@ -2349,6 +2349,44 @@
     font-size: 13px;
     line-height: 1.62;
     color: #cbd5e1;
+}
+
+.acd-formula-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 7px 0 10px 0;
+}
+
+.acd-formula-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: var(--acd-r-sm);
+    background: color-mix(in srgb, var(--fm-col, #38bdf8) 15%, #0a0d16);
+    border: 1px solid color-mix(in srgb, var(--fm-col, #38bdf8) 52%, transparent);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.acd-formula-pill img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.acd-formula-plus {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    color: #64748b;
 }
 
 /* Objectifs & L'essentiel à retenir */
@@ -2614,88 +2652,218 @@
     transition: color 0.2s ease, transform 0.2s ease;
 }
 
-/* Les 3 grands rôles (Ep. 01) */
+/* Les 3 grands rôles (Ep. 01 — filet supérieur + puces colorées + boutons 2 colonnes) */
 .acd-role-groups {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+}
+
+@media (min-width: 820px) {
+    .acd-role-groups {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 .acd-role-group {
     position: relative;
     overflow: hidden;
     border-radius: var(--acd-r-md);
-    padding: 15px 15px 15px 18px;
-    background: #10131e;
-    border: 1px solid #25293d;
+    padding: 16px;
+    background:
+        radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--rg-accent, #d7f70c) 12%, transparent) 0%, transparent 58%),
+        #0f121d;
+    border: 1px solid color-mix(in srgb, var(--rg-accent, #d7f70c) 26%, #25293d);
     display: flex;
     flex-direction: column;
+    gap: 11px;
 }
 
 .acd-role-group::before {
     content: "";
     position: absolute;
     top: 0;
-    bottom: 0;
     left: 0;
-    width: 3px;
+    right: 0;
+    height: 2.5px;
     background: var(--rg-accent, #d7f70c);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--rg-accent, #d7f70c) 50%, transparent);
 }
 
-.acd-role-group h4 {
-    margin: 0 0 6px 0;
+.acd-role-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.acd-role-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--rg-accent, #d7f70c) 18%, #090b12);
+    border: 1px solid color-mix(in srgb, var(--rg-accent, #d7f70c) 48%, transparent);
+    color: var(--rg-accent, #ffffff);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 11px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.acd-role-titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.acd-role-titles h4 {
+    margin: 0;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-size: 13px;
     text-transform: uppercase;
-    color: var(--rg-accent, #ffffff);
+    color: #ffffff;
+    line-height: 1.2;
 }
 
-.acd-role-group p {
-    margin: 0 0 10px 0;
+.acd-role-sub {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rg-accent, #cbd5e1);
+    margin-top: 2px;
+}
+
+.acd-role-count {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #272c42;
+    color: #cbd5e1;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.acd-role-desc {
+    margin: 0;
     font-size: 12.5px;
-    line-height: 1.5;
+    line-height: 1.52;
     color: #cbd5e1;
 }
 
 .acd-role-details {
-    margin: 0 0 12px 0;
-    padding-left: 16px;
-    font-size: 11.5px;
-    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    line-height: 1.52;
     color: #9ca3af;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 7px;
+}
+
+.acd-role-details li {
+    position: relative;
+    padding-left: 14px;
+}
+
+.acd-role-details li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--rg-accent, #d7f70c);
+    opacity: 0.9;
+}
+
+.acd-role-details strong {
+    color: #e4e4e7;
+    font-weight: 700;
+}
+
+.acd-role-pills-wrap {
+    margin-top: auto;
+    padding-top: 11px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.acd-role-pills-kicker {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #71717a;
 }
 
 .acd-role-pills {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-    margin-top: auto;
+}
+
+.acd-role-pills.is-single {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .acd-role-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
+    gap: 7px;
+    min-height: 36px;
+    padding: 6px 9px;
     border-radius: var(--acd-r-sm);
-    background: #090b11;
-    border: 1px solid #262a40;
+    background: #090b12;
+    border: 1px solid #262b42;
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
     font-size: 10.5px;
     color: #f4f4f5;
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+    min-width: 0;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
 }
 
 .acd-role-pill img {
     width: 15px;
     height: 15px;
     object-fit: contain;
+    flex-shrink: 0;
+}
+
+.acd-role-pill > span:nth-child(2) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.acd-role-pill-arr {
+    margin-left: auto;
+    color: #525870;
+    display: inline-flex;
+    flex-shrink: 0;
+    transition: color 0.18s ease, transform 0.18s ease;
 }
 
 /* Conteneur générique de widget interactif */
@@ -2798,8 +2966,15 @@
 }
 
 .acd-sim-tab.is-sandbox:not(.is-active) {
-    border-color: color-mix(in srgb, var(--reader-accent, #38bdf8) 45%, #272c42);
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--reader-accent, #38bdf8) 55%, #272c42);
     color: color-mix(in srgb, var(--reader-accent, #38bdf8) 85%, #ffffff);
+}
+
+@media (min-width: 720px) {
+    .acd-sim-tab.is-sandbox {
+        margin-left: auto;
+    }
 }
 
 .acd-sim-stage {
@@ -2960,6 +3135,19 @@
     text-overflow: ellipsis;
 }
 
+.acd-sim-role-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.acd-sim-elem-ico {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
 .acd-sim-role-tag {
     display: inline-flex;
     align-items: center;
@@ -3008,9 +3196,14 @@
 
 .acd-sim-member-cond {
     font-size: 11px;
-    color: #cbd5e1;
-    line-height: 1.35;
+    color: #e4e4e7;
+    line-height: 1.38;
     min-width: 0;
+}
+
+.acd-cond-lbl {
+    color: #71717a;
+    font-weight: 600;
 }
 
 .acd-sim-state-pill {
@@ -3068,19 +3261,15 @@
 }
 
 .acd-sim-summary {
-    margin: 14px 0 0 0;
-    padding: 11px 14px;
-    border-radius: var(--acd-r-sm);
-    background: #0e111d;
-    border: 1px solid #20253a;
-    border-left: 3px solid var(--reader-accent, #38bdf8);
+    margin: 13px 0 0 0;
+    padding: 11px 4px 0 4px;
+    border-top: 1px solid #1d2134;
     font-size: 13px;
     line-height: 1.6;
     color: #cbd5e1;
 }
 
-.acd-sim-summary.is-ok { border-left-color: #22c55e; }
-.acd-sim-summary.is-ko { border-left-color: #ef4444; }
+.acd-sim-summary.is-ko { color: #fecaca; }
 .acd-sim-summary strong { color: #ffffff; font-weight: 800; }
 
 .acd-mini-reset-btn {
@@ -5208,7 +5397,16 @@
     .acd-boosted-card:hover .acd-chip-arrow,
     .acd-cross-link:hover .acd-chip-arrow { color: var(--acd-lime); transform: translateX(2px); }
 
-    .acd-role-pill:hover { border-color: var(--rg-accent, var(--acd-lime)); color: var(--rg-accent, var(--acd-lime)); transform: translateY(-1px); }
+    .acd-role-pill:hover {
+        border-color: var(--rg-accent, var(--acd-lime));
+        background: color-mix(in srgb, var(--rg-accent, #d7f70c) 12%, #0d101b);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+    .acd-role-pill:hover .acd-role-pill-arr {
+        color: var(--rg-accent, var(--acd-lime));
+        transform: translate(1px, -1px);
+    }
     .acd-sim-nav-btn:hover:not(:disabled) { border-color: var(--reader-accent, var(--acd-lime)); background: color-mix(in srgb, var(--reader-accent, #d7f70c) 15%, transparent); color: var(--reader-accent, var(--acd-lime)); }
     .acd-sim-tab:hover { color: #ffffff; border-color: #3f4668; }
     .acd-sim-card-act:hover { border-color: var(--reader-accent, var(--acd-lime)); color: var(--reader-accent, var(--acd-lime)); background: #1c2238; }
@@ -5640,9 +5838,41 @@
         display: none;
     }
 
+    .acd-prose {
+        font-size: 13.5px;
+        line-height: 1.64;
+    }
+
+    .acd-role-group {
+        padding: 14px;
+        gap: 9px;
+    }
+
+    .acd-role-pill {
+        min-height: 40px;
+    }
+
+    .acd-callout {
+        padding: 13px 14px 13px 16px;
+    }
+
+    .acd-formula-pill {
+        font-size: 10px;
+        padding: 5px 9px;
+    }
+
     .acd-interactive-box,
     .acd-bridge-box {
         padding: 14px 12px;
+    }
+
+    .acd-sim-member {
+        padding: 11px;
+    }
+
+    .acd-sim-member-foot {
+        flex-wrap: wrap;
+        gap: 6px;
     }
 
     /* Rails horizontaux tactiles pour les onglets de widgets */
