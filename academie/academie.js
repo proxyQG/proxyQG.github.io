@@ -554,6 +554,25 @@ const ACADEMIE_STATUS = 'On';
         return normalizeSearch(parts.join(' '));
     }
 
+    function getFilteredGuides() {
+        const allGuides = guidesData?.guides || [];
+        const q = normalizeSearch(searchQuery.trim());
+        let filtered = allGuides.filter(g => {
+            if (currentCategory !== 'all' && g.category !== currentCategory) return false;
+            if (onlyUnread && readSet.has(g.id)) return false;
+            if (q && !extractGuideSearchText(g).includes(q)) return false;
+            return true;
+        });
+        if (sortMode === 'recent') filtered = [...filtered].reverse();
+        return filtered;
+    }
+
+    function formatResultsCountLabel(count) {
+        const isFiltered = Boolean(searchQuery.trim() || onlyUnread || currentCategory !== 'all');
+        if (isFiltered) return `${count} ${count > 1 ? 'résultats' : 'résultat'}`;
+        return `${count} cours`;
+    }
+
     function buildBoardResultsHTML() {
         const collab = guidesData.collab || FALLBACK_COLLAB;
         const allGuides = guidesData.guides || [];
@@ -562,14 +581,7 @@ const ACADEMIE_STATUS = 'On';
         const sharedPatch = uniquePatches.length === 1 ? uniquePatches[0] : null;
 
         const q = normalizeSearch(searchQuery.trim());
-        let filtered = allGuides.filter(g => {
-            if (currentCategory !== 'all' && g.category !== currentCategory) return false;
-            if (onlyUnread && readSet.has(g.id)) return false;
-            if (q && !extractGuideSearchText(g).includes(q)) return false;
-            return true;
-        });
-
-        if (sortMode === 'recent') filtered = [...filtered].reverse();
+        const filtered = getFilteredGuides();
 
         const upcoming = (guidesData.upcoming || []).filter(u =>
             !q && !onlyUnread && (currentCategory === 'all' || u.category === currentCategory)
@@ -712,6 +724,9 @@ const ACADEMIE_STATUS = 'On';
                 : 'Plus récents';
         }
 
+        const countEl = modalEl.querySelector('#acd-results-count');
+        if (countEl) countEl.textContent = formatResultsCountLabel(getFilteredGuides().length);
+
         const heroEl = modalEl.querySelector('.acd-hero-strip');
         if (heroEl) heroEl.classList.toggle('is-filtering', Boolean(searchQuery.trim()));
 
@@ -825,7 +840,7 @@ const ACADEMIE_STATUS = 'On';
                             </div>
                             <div class="acd-hero-head-text">
                                 <div class="acd-hero-kicker">
-                                    <span class="acd-hero-summary-tag">${allGuides.length}&nbsp;cours • ~${totalMin}&nbsp;min • Quiz &amp; simulateurs</span>
+                                    <span class="acd-hero-summary-tag">${allGuides.length}&nbsp;cours • ~${totalMin}&nbsp;min<span class="acd-lbl-desk"> • Quiz &amp; simulateurs</span></span>
                                     ${latestPatch ? `<span class="acd-hero-patch">Patch ${escapeHTML(latestPatch)}</span>` : ''}
                                 </div>
                                 <h2 class="acd-hero-title" id="acd-hero-title">${heroTitleHTML}</h2>
@@ -850,14 +865,14 @@ const ACADEMIE_STATUS = 'On';
                     <div class="acd-hero-dock">
                         <div class="acd-dock-prog">
                             <div class="acd-dock-prog-head">
-                                <div class="acd-dock-prog-title">
-                                    <span class="acd-dock-label">Ta progression</span>
+                                <span class="acd-dock-label">Ta progression</span>
+                                <div class="acd-dock-prog-right">
                                     <strong class="acd-dock-count ${allDone ? 'is-done' : ''}">${readCount} / ${allGuides.length}${allDone ? ' • Terminé' : ''}</strong>
+                                    ${hasAnyProgress ? `
+                                        <button type="button" class="acd-icon-ghost-btn is-xs" data-acd-reset-progress title="Réinitialiser la progression" aria-label="Réinitialiser la progression">
+                                            ${ICONS.reset}
+                                        </button>` : ''}
                                 </div>
-                                ${hasAnyProgress ? `
-                                    <button type="button" class="acd-icon-ghost-btn is-xs" data-acd-reset-progress title="Réinitialiser la progression" aria-label="Réinitialiser la progression">
-                                        ${ICONS.reset}
-                                    </button>` : ''}
                             </div>
                             <div class="acd-dock-segs" role="group" aria-label="Progression : ${readCount} sur ${allGuides.length} cours terminés">${segsHTML}</div>
                         </div>
@@ -875,6 +890,7 @@ const ACADEMIE_STATUS = 'On';
                         <button type="button" class="acd-search-clear ${searchQuery ? '' : 'is-hidden'}" data-acd-clear-search aria-label="Effacer la recherche">${ICONS.cross}</button>
                     </div>
                     <div class="acd-toolbar-actions">
+                        <span class="acd-results-count" id="acd-results-count" aria-live="polite">${formatResultsCountLabel(getFilteredGuides().length)}</span>
                         ${readCount > 0 ? `
                             <button type="button" class="acd-tool-pill ${onlyUnread ? 'is-active' : ''}" data-acd-toggle-unread aria-pressed="${onlyUnread ? 'true' : 'false'}">
                                 <span>Non lus (${unreadCount})</span>
