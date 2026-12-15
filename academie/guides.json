@@ -60,10 +60,14 @@
             },
             {
               "type": "callout",
-              "tone": "lime",
-              "label": "Conseil de Hiiuk",
-              "title": "Construisez votre box autour des Chasseurs du Néant",
-              "text": "Les {{void hunter|Chasseurs du Néant}} sont les personnages les plus puissants du jeu. En avoir au moins un dans votre {{box|box}} vous offre immédiatement un pilier solide pour bâtir votre première équipe."
+              "tone": "info",
+              "label": "Formule universelle",
+              "formula": [
+                { "label": "1 DPS", "icon": "Attack", "color": "#f05432" },
+                { "label": "1 Confusion", "icon": "Stun", "color": "#eab308" },
+                { "label": "1 Support", "icon": "Support", "color": "#38bdf8" }
+              ],
+              "text": "Si vous débutez et que vous voulez une valeur sûre qui fonctionne partout, restez sur ce trio. Les équipes sans Confusion (comme Double Forge ou Double Anomalie) sont des variantes très fortes mais plus spécifiques."
             },
             {
               "type": "agentStrip",
