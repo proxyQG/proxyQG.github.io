@@ -2,7 +2,7 @@
   "collab": {
     "creator": "Hiiuk",
     "seriesTitle": "Bien débuter sur Zenless Zone Zero",
-    "tagline": "La série vidéo officielle de Hiiuk transformée en cours interactifs sur ProxyQG",
+    "tagline": "La série vidéo de Hiiuk transformée en cours interactifs.",
     "logo": "assets/Icone/hiiuk-logo.webp",
     "socials": {
       "youtube": "https://www.youtube.com/@Hiiuk01",
@@ -60,14 +60,10 @@
             },
             {
               "type": "callout",
-              "tone": "info",
-              "label": "Formule universelle",
-              "formula": [
-                { "label": "1 DPS", "icon": "Attack", "color": "#f05432" },
-                { "label": "1 Confusion", "icon": "Stun", "color": "#eab308" },
-                { "label": "1 Support", "icon": "Support", "color": "#38bdf8" }
-              ],
-              "text": "Si vous débutez et que vous voulez une valeur sûre qui fonctionne partout, restez sur ce trio. Les équipes sans Confusion (comme Double Forge ou Double Anomalie) sont des variantes très fortes mais plus spécifiques."
+              "tone": "lime",
+              "label": "Conseil de Hiiuk",
+              "title": "Construisez votre box autour des Chasseurs du Néant",
+              "text": "Les {{void hunter|Chasseurs du Néant}} sont les personnages les plus puissants du jeu. En avoir au moins un dans votre {{box|box}} vous offre immédiatement un pilier solide pour bâtir votre première équipe."
             },
             {
               "type": "agentStrip",
@@ -210,7 +206,11 @@
               "type": "callout",
               "tone": "info",
               "label": "Formule universelle",
-              "title": "1 DPS + 1 Confusion + 1 Support",
+              "formula": [
+                { "label": "1 DPS", "icon": "Attack", "color": "#f05432" },
+                { "label": "1 Confusion", "icon": "Stun", "color": "#eab308" },
+                { "label": "1 Support", "icon": "Support", "color": "#38bdf8" }
+              ],
               "text": "Si vous débutez et que vous voulez une valeur sûre qui fonctionne partout, restez sur ce trio. Les équipes sans Confusion (comme Double Forge ou Double Anomalie) sont des variantes très fortes mais plus spécifiques."
             }
           ]
