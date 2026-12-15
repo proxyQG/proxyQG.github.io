@@ -2965,16 +2965,22 @@
     box-shadow: 0 0 14px color-mix(in srgb, var(--reader-accent, #d7f70c) 38%, transparent);
 }
 
+.acd-sim-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.acd-sim-tab.is-sandbox {
+    min-height: 34px;
+    padding: 0 13px;
+}
+
 .acd-sim-tab.is-sandbox:not(.is-active) {
     border-style: dashed;
     border-color: color-mix(in srgb, var(--reader-accent, #38bdf8) 55%, #272c42);
     color: color-mix(in srgb, var(--reader-accent, #38bdf8) 85%, #ffffff);
-}
-
-@media (min-width: 720px) {
-    .acd-sim-tab.is-sandbox {
-        margin-left: auto;
-    }
 }
 
 .acd-sim-stage {
@@ -5875,15 +5881,34 @@
         gap: 6px;
     }
 
+    /* Barre de contrôle simulateur pleine largeur : flèches à gauche, Test libre toujours visible à droite */
+    .acd-sim-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .acd-sim-tab.is-sandbox {
+        min-height: 38px;
+    }
+
+    .acd-sim-badge {
+        font-size: 9.5px;
+        padding: 4px 10px;
+    }
+
+    .acd-sim-pip {
+        width: 14px;
+    }
+
     /* Rails horizontaux tactiles pour les onglets de widgets */
     .acd-sim-tabs,
     .acd-elem-tabs {
         flex-wrap: nowrap;
         overflow-x: auto;
         scrollbar-width: none;
-        padding-bottom: 4px;
-        -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
-        mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
+        padding: 0 18px 4px 0;
+        -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent 100%);
+        mask-image: linear-gradient(90deg, #000 92%, transparent 100%);
     }
 
     .acd-sim-tabs::-webkit-scrollbar,
