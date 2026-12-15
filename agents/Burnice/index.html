@@ -1005,14 +1005,14 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-academie-css';
                         l.rel = 'stylesheet';
-                        l.href = 'academie/academie.css?v=15';
+                        l.href = 'academie/academie.css?v=16';
                         l.onload = res;
                         l.onerror = res;
                         document.head.appendChild(l);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'academie/academie.js?v=16';
+                    s.src = 'academie/academie.js?v=17';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); acdPromise = null; reject(err); };
                     document.body.appendChild(s);
