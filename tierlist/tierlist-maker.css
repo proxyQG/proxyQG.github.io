@@ -10,9 +10,8 @@
     inset: 0;
     z-index: 295;
     background:
-        radial-gradient(ellipse 75% 45% at 50% -10%, rgba(56, 189, 248, 0.1) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 45% at 100% 100%, rgba(215, 247, 12, 0.06) 0%, transparent 65%),
-        #060609;
+        radial-gradient(ellipse 85% 60% at 50% 0%, rgba(255, 255, 255, 0.028) 0%, transparent 65%),
+        #08080a;
     color: #f4f4f5;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     display: flex;
@@ -49,10 +48,14 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-        repeating-linear-gradient(-45deg, rgba(56, 189, 248, 0.012) 0px, rgba(56, 189, 248, 0.012) 2px, transparent 2px, transparent 12px);
-    background-size: 36px 36px, 36px 36px, 24px 24px;
+        repeating-linear-gradient(
+            -55deg,
+            rgba(255, 255, 255, 0.018) 0px,
+            rgba(255, 255, 255, 0.018) 2px,
+            transparent 2px,
+            transparent 14px
+        ),
+        radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.48) 100%);
     pointer-events: none;
     z-index: 0;
 }
