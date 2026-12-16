@@ -495,9 +495,17 @@ main { transition: opacity 0.3s ease; }
 }
 
 @media (max-width: 639px) {
+    .agent-nameplate {
+        padding-left: 0.25rem !important;
+        padding-right: 0.25rem !important;
+    }
+    .agent-nameplate > div {
+        padding-left: 0.125rem !important;
+        padding-right: 0.125rem !important;
+    }
     .agent-nameplate span {
-        font-size: 0.72rem !important;
-        letter-spacing: 0.02em !important;
+        font-size: 0.65rem !important;
+        letter-spacing: 0.01em !important;
     }
 }
 
