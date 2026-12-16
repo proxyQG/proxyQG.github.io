@@ -1250,6 +1250,12 @@ function renderAgents(isInitial = false) {
     const isVersionModeAll = State.mode === 'versions' && State.filters.version === 'All';
     const normSearch = normalizeSearchStr(State.search);
 
+    if (!isInitial && DOM.grid) {
+        DOM.grid.classList.remove('grid-filter-anim');
+        void DOM.grid.offsetWidth;
+        DOM.grid.classList.add('grid-filter-anim');
+    }
+
     // 1. Filtrer en temps réel en combinant Élément + Rôle + Version (Zéro Reflow)
     DOM.agentCards.forEach((card) => {
         const agent = card.agent;
@@ -2352,7 +2358,6 @@ if (installBtn) {
 async function initPatchCountdown() {
     let timerData = null;
     try {
-        // cache: 'no-cache' garantit la récupération immédiate après chaque mise à jour GitHub Actions
         const res = await fetch('./js/data/patch_timer.json', { cache: 'no-cache' });
         if (res.ok) timerData = await res.json();
     } catch (e) {}
@@ -2363,12 +2368,117 @@ async function initPatchCountdown() {
     const subs = document.querySelectorAll('.patch-timer-sub');
     const clocks = document.querySelectorAll('.patch-timer-clock');
     const badges = document.querySelectorAll('.patch-timer-badge');
+    const progFills = document.querySelectorAll('.patch-timer-progress-fill');
+
+    const anchorEl = document.getElementById('patchTimerAnchor');
     const desktopBox = document.getElementById('patchTimerDesktop');
+    const desktopPopover = document.getElementById('patchTimerPopover');
     const mobileBox = document.getElementById('patchTimerMobile');
+    const mobileToggle = document.getElementById('patchTimerMobileToggle');
+    const mobileDetails = document.getElementById('patchTimerMobileDetails');
 
     let lastLabelTxt = '';
     let lastSubTxt = '';
-    let lastTooltipTxt = '';
+    let lastPopoverSig = '';
+    let hoverCloseTimer = null;
+
+    const setDesktopPopover = (open) => {
+        if (!desktopBox || !desktopPopover) return;
+        desktopPopover.classList.toggle('is-open', open);
+        desktopPopover.setAttribute('aria-hidden', open ? 'false' : 'true');
+        desktopBox.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    const setMobileDetails = (open) => {
+        if (!mobileBox || !mobileToggle || !mobileDetails) return;
+        mobileBox.classList.toggle('is-open', open);
+        mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        mobileDetails.setAttribute('aria-hidden', open ? 'false' : 'true');
+    };
+
+    if (anchorEl && desktopBox && desktopPopover) {
+        anchorEl.addEventListener('mouseenter', () => {
+            if (!window.matchMedia('(hover: hover)').matches) return;
+            clearTimeout(hoverCloseTimer);
+            setDesktopPopover(true);
+        });
+        anchorEl.addEventListener('mouseleave', () => {
+            if (!window.matchMedia('(hover: hover)').matches) return;
+            hoverCloseTimer = setTimeout(() => setDesktopPopover(false), 140);
+        });
+        desktopBox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setDesktopPopover(!desktopPopover.classList.contains('is-open'));
+        });
+        desktopPopover.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-pt-agent]');
+            if (!btn) return;
+            const agentName = btn.getAttribute('data-pt-agent');
+            setDesktopPopover(false);
+            if (agentName) window.openAgentDetail(agentName);
+        });
+    }
+
+    if (mobileToggle && mobileDetails) {
+        mobileToggle.addEventListener('click', () => {
+            setMobileDetails(!mobileBox.classList.contains('is-open'));
+        });
+        mobileDetails.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-pt-agent]');
+            if (!btn) return;
+            const agentName = btn.getAttribute('data-pt-agent');
+            setMobileDetails(false);
+            if (agentName) window.openAgentDetail(agentName);
+        });
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+        if (anchorEl && !anchorEl.contains(e.target)) setDesktopPopover(false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            setDesktopPopover(false);
+            setMobileDetails(false);
+        }
+    });
+
+    const formatClockHTML = (days, hours, mins, secs, dUnit) => {
+        const hh = String(hours).padStart(2, '0');
+        const mm = String(mins).padStart(2, '0');
+        const ss = String(secs).padStart(2, '0');
+        const dayPart = days > 0 ? `<span class="pt-part"><span class="pt-num">${days}</span><span class="pt-unit">${dUnit}</span></span>` : '';
+        return `${dayPart}<span class="pt-part"><span class="pt-num">${hh}</span><span class="pt-unit">H</span></span><span class="pt-part"><span class="pt-num">${mm}</span><span class="pt-unit">M</span></span><span class="pt-part pt-sec"><span class="pt-num">${ss}</span><span class="pt-unit">S</span></span>`;
+    };
+
+    const buildPopoverHTML = ({ patch, phase, startFormatted, endFormatted, progressInt, isUpcoming, featuredAgents, isEn }) => {
+        const pctLabel = isUpcoming
+            ? (isEn ? 'Upcoming' : 'À venir')
+            : (isEn ? `${progressInt}% elapsed` : `${progressInt} % écoulé`);
+
+        const agentsHTML = featuredAgents.length > 0 ? `
+            <div class="pt-pop-kicker">${isEn ? 'Featured Agents' : 'Bannières en cours'}</div>
+            <div class="pt-pop-agents ${featuredAgents.length === 1 ? 'is-single' : ''}">
+                ${featuredAgents.map(a => {
+                    const disp = tAgentName(a.name);
+                    const col = colorMap[a.element] || '#d7f70c';
+                    return `
+                    <button type="button" class="pt-pop-agent" data-pt-agent="${a.name.replace(/"/g, '&quot;')}" style="--ag-col:${col};">
+                        <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${disp}" loading="lazy" decoding="async">
+                        <span>${disp}</span>
+                    </button>`;
+                }).join('')}
+            </div>` : '';
+
+        return `
+            <div class="pt-pop-head">
+                <span class="pt-pop-title">Patch ${patch} • Phase ${phase}</span>
+                <span class="pt-pop-pct">${pctLabel}</span>
+            </div>
+            <div class="pt-pop-dates">${startFormatted} – ${endFormatted}</div>
+            <div class="pt-pop-track"><span style="width:${progressInt}%;"></span></div>
+            ${agentsHTML}
+        `;
+    };
 
     const updateTimer = (forceText = false) => {
         if (!forceText && (document.hidden || document.body.classList.contains('modal-open'))) return;
@@ -2381,11 +2491,10 @@ async function initPatchCountdown() {
         if (Number.isNaN(startMs)) startMs = endMs - 20 * 86400000;
 
         const now = Date.now();
-        let patch = timerData.patch || '3.3';
+        let patch = timerData.patch || '3.4';
         let phase = parseInt(timerData.phase || '1', 10);
         let rolledOver = false;
 
-        // Si la date de fin est dépassée avant le passage du robot GitHub, bascule proprement sur la phase suivante
         while (now >= endMs) {
             rolledOver = true;
             startMs = endMs;
@@ -2407,14 +2516,33 @@ async function initPatchCountdown() {
         const mins = Math.floor((diffSec % 3600) / 60);
         const secs = diffSec % 60;
 
+        const totalSpan = Math.max(1, endMs - startMs);
+        const progressPct = isUpcoming ? 0 : Math.min(100, Math.max(2, ((now - startMs) / totalSpan) * 100));
+        const progressInt = Math.round(progressPct);
+
+        const urgency = (!isUpcoming && diffSec <= 86400)
+            ? 'critical'
+            : ((!isUpcoming && diffSec <= 259200) ? 'soon' : 'normal');
+        const urgentPulse = (!isUpcoming && diffSec <= 172800) ? '1' : '0';
+
+        if (desktopBox) {
+            desktopBox.setAttribute('data-urgency', urgency);
+            desktopBox.setAttribute('data-urgent-pulse', urgentPulse);
+        }
+        if (mobileBox) {
+            mobileBox.setAttribute('data-urgency', urgency);
+            mobileBox.setAttribute('data-urgent-pulse', urgentPulse);
+        }
+        progFills.forEach(el => { el.style.width = `${progressPct.toFixed(1)}%`; });
+
         const dUnit = isEn ? 'D' : 'J';
         const phaseTxt = `PATCH ${patch} • P${phase}`;
         const subTxt = isUpcoming
-            ? (isEn ? `PATCH ${patch} IN:` : `PATCH ${patch} DANS :`)
+            ? (isEn ? `PATCH ${patch} IN` : `PATCH ${patch} DANS`)
             : (phase === 1
-                ? (isEn ? 'P2 IN:' : 'P2 DANS :')
-                : (isEn ? 'NEXT PATCH:' : 'PATCH SUIV. :'));
-        const clockTxt = `${days}${dUnit} ${String(hours).padStart(2, '0')}H ${String(mins).padStart(2, '0')}M ${String(secs).padStart(2, '0')}S`;
+                ? (isEn ? 'P2 IN' : 'P2 DANS')
+                : (isEn ? 'NEXT PATCH' : 'PATCH SUIV.'));
+        const clockHTML = formatClockHTML(days, hours, mins, secs, dUnit);
 
         if (forceText || phaseTxt !== lastLabelTxt) {
             badges.forEach(el => { el.textContent = `${patch} • P${phase}`; });
@@ -2425,22 +2553,28 @@ async function initPatchCountdown() {
             subs.forEach(el => { el.textContent = subTxt; });
             lastSubTxt = subTxt;
         }
-        clocks.forEach(el => { el.textContent = clockTxt; });
+        clocks.forEach(el => { el.innerHTML = clockHTML; });
 
-        // Formatage dynamique et bilingue de l'infobulle au survol (sans jamais afficher une ancienne bannière expirée)
         const locale = isEn ? 'en-US' : 'fr-FR';
         const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' };
         const startFormatted = new Date(startMs).toLocaleDateString(locale, dateOpts);
         const endFormatted = new Date(endMs).toLocaleDateString(locale, dateOpts);
-        const feat = (!rolledOver && Array.isArray(timerData.featured) && timerData.featured.length)
-            ? ` (${timerData.featured.join(' / ')})`
-            : '';
-        const tooltipTitle = `Patch ${patch} Phase ${phase}${feat} : ${startFormatted} – ${endFormatted}`;
 
-        if (forceText || tooltipTitle !== lastTooltipTxt) {
-            if (desktopBox) desktopBox.title = tooltipTitle;
-            if (mobileBox) mobileBox.title = tooltipTitle;
-            lastTooltipTxt = tooltipTitle;
+        const featuredAgents = (!rolledOver && Array.isArray(timerData.featured))
+            ? timerData.featured
+                .map(name => agentsData.find(a => a.name.toLowerCase() === String(name).toLowerCase()))
+                .filter(Boolean)
+            : [];
+
+        const popSig = `${currentLang}|${patch}|${phase}|${progressInt}|${featuredAgents.map(a => a.name).join(',')}`;
+        if (forceText || popSig !== lastPopoverSig) {
+            const popHTML = buildPopoverHTML({
+                patch, phase, startFormatted, endFormatted,
+                progressInt, isUpcoming, featuredAgents, isEn
+            });
+            if (desktopPopover) desktopPopover.innerHTML = popHTML;
+            if (mobileDetails) mobileDetails.innerHTML = popHTML;
+            lastPopoverSig = popSig;
         }
     };
 
