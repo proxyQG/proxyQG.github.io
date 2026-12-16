@@ -952,7 +952,7 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
                 </div>
                 <div class="flex flex-col justify-center min-w-0 flex-1">
                     <span class="text-[11px] font-black text-zinc-300 group-hover:text-white transition-colors uppercase leading-snug line-clamp-2">${displayName}</span>
-                    ${subName ? `<span class="block text-[8px] text-zinc-500 mt-0.5 tracking-wider uppercase truncate">${subName}</span>` : ''}
+                    ${subName ? `<span class="block text-[8px] text-zinc-400 mt-0.5 tracking-wider uppercase truncate">${subName}</span>` : ''}
                 </div>
                 <svg class="w-4 h-4 text-zinc-600 group-hover:text-[#d7f70c] group-hover:translate-x-0.5 transition-all shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
             </div>
