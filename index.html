@@ -108,7 +108,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css" rel="stylesheet">
-    <link href="css/styles.css?v=8" rel="stylesheet">
+    <link href="css/styles.css?v=9" rel="stylesheet">
     <link href="css/tooltip.css" rel="stylesheet" media="print" onload="this.media='all'">
     <link href="css/disc-tooltip.css" rel="stylesheet" media="print" onload="this.media='all'">
 
@@ -412,7 +412,7 @@
                     <input type="text" id="searchInputMobile" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#151515] border-2 border-zinc-800 rounded-xl py-3.5 pl-3.5 pr-9 text-white text-sm focus:outline-none focus:border-yellow-400 focus:bg-[#1a1a1a] transition-all shadow-inner placeholder-zinc-600">
                     <button id="clearSearchBtnMobile" aria-label="Effacer la recherche" class="absolute right-2.5 text-zinc-500 hover:text-yellow-400 transition-colors hidden p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
                 </div>
-                <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="relative shrink-0 bg-[#151515] border-2 border-[#d7f70c]/50 hover:border-[#d7f70c] rounded-xl px-3 flex items-center justify-center text-[#d7f70c] transition-all active:scale-95 shadow-inner">
+                <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="relative shrink-0 bg-[#151515] border-2 border-zinc-800 hover:border-[#d7f70c] rounded-xl px-3 flex items-center justify-center text-[#d7f70c] transition-all active:scale-95 shadow-inner">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
                         <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
@@ -422,12 +422,10 @@
                 </button>
                 <button id="mobileFilterBtn" aria-label="Menu, filtres et outils" title="Menu, filtres et outils" class="relative shrink-0 bg-[#151515] border-2 border-zinc-800 rounded-xl px-3 flex items-center justify-center text-zinc-400 hover:text-yellow-400 hover:border-yellow-400 transition-colors shadow-inner">
                     <span id="mobileFilterActiveDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#d7f70c] shadow-[0_0_8px_#d7f70c] ring-2 ring-[#050505]"></span>
-                    <svg class="w-5 h-5 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="3" y1="5.5" x2="7.5" y2="5.5"/><line x1="12.5" y1="5.5" x2="21" y2="5.5"/><circle cx="10" cy="5.5" r="2"/>
-                        <line x1="3" y1="11.5" x2="13.5" y2="11.5"/><line x1="18.5" y1="11.5" x2="21" y2="11.5"/><circle cx="16" cy="11.5" r="2"/>
-                        <rect x="3" y="16.5" width="4.6" height="4.6" rx="1.2" fill="currentColor" stroke="none"/>
-                        <rect x="9.7" y="16.5" width="4.6" height="4.6" rx="1.2" fill="currentColor" stroke="none"/>
-                        <rect x="16.4" y="16.5" width="4.6" height="4.6" rx="1.2" fill="currentColor" stroke="none"/>
+                    <svg class="w-5 h-5 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                        <line x1="4" y1="6.5" x2="20" y2="6.5"/>
+                        <line x1="4" y1="12" x2="20" y2="12"/>
+                        <line x1="4" y1="17.5" x2="20" y2="17.5"/>
                     </svg>
                 </button>
                 <!-- Flou retiré sur le menu déroulant mobile -->
