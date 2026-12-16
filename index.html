@@ -201,15 +201,12 @@
                 <!-- Dock Tactique unifié (Recherche Signal | Tier List | Académie) -->
                 <nav class="hdr-nav-dock" aria-label="Outils ProxyQG">
                     <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="hdr-dock-btn is-signal">
-                        <span class="hdr-dock-ico-wrap">
-                            <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
-                                <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
-                                <circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                                <circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                            </svg>
-                            <span class="gacha-quest-dot-global hdr-signal-dot" style="display:none;"></span>
-                        </span>
+                        <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
+                            <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
+                            <circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
+                            <circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
+                        </svg>
                         <span data-i18n-extra="signalSearch" class="hdr-dock-label">Recherche Signal</span>
                     </button>
                     <span class="hdr-dock-sep" aria-hidden="true"></span>
@@ -409,7 +406,6 @@
                         <circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
                         <circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
                     </svg>
-                    <span class="gacha-quest-dot-global absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444] ring-2 ring-[#050505]" style="display:none;"></span>
                 </button>
                 <button id="mobileFilterBtn" aria-label="Menu, filtres et outils" title="Menu, filtres et outils" class="relative shrink-0 bg-[#151515] border-2 border-zinc-800 rounded-xl px-3 flex items-center justify-center text-zinc-400 hover:text-yellow-400 hover:border-yellow-400 transition-colors shadow-inner">
                     <span id="mobileFilterActiveDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#d7f70c] shadow-[0_0_8px_#d7f70c] ring-2 ring-[#050505]"></span>
@@ -570,7 +566,7 @@
                         <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="14" rx="2.5"/><polyline points="17 2.5 12 6.5 7 2.5"/><circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/></svg>
                         <span data-i18n-extra="signalSearch">Recherche Signal</span>
                     </div>
-                    <span class="gacha-quest-dot-global w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" style="display:none;"></span>
+                    <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
                 </button>
 
                 <button type="button" onclick="window.closeModal('mobileFilterModal'); window.openTierListModal();" class="relative w-full mb-2.5 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#141822] to-[#101218] border border-[#38bdf8]/50 text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between shadow-lg transition-all">
@@ -793,10 +789,7 @@
             try {
                 const raw = localStorage.getItem(KEY) || localStorage.getItem(BACKUP_KEY);
                 const t = todayStr();
-                if (!raw && !cb) {
-                    document.querySelectorAll('.gacha-quest-dot-global').forEach(el => { el.style.display = 'block'; });
-                    return;
-                }
+                if (!raw && !cb) return;
                 const st = raw ? JSON.parse(raw) : createFreshGachaState(t);
                 let dirty = !raw;
                 if (!st.daily || st.daily.date !== t) {
@@ -815,15 +808,6 @@
                     localStorage.setItem(KEY, serialized);
                     if (serialized.length < 1500000) localStorage.setItem(BACKUP_KEY, serialized);
                 }
-                const d = st.daily;
-                const ready = !d.freePackClaimed
-                    || !d.claimed?.q1
-                    || (d.guidesOpened.length >= 3 && !d.claimed?.q2)
-                    || (d.itemsInspected.length >= 2 && !d.claimed?.q3)
-                    || ((d.pullsToday || 0) >= 1 && !d.claimed?.q4)
-                    || (d.guidesOpened.length >= 6 && !d.claimed?.q5)
-                    || ((d.pullsToday || 0) >= 10 && !d.claimed?.q6);
-                document.querySelectorAll('.gacha-quest-dot-global').forEach(el => { el.style.display = ready ? 'block' : 'none'; });
             } catch (e) {}
         }
 
