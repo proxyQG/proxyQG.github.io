@@ -1672,18 +1672,3 @@ body.modal-open .hdr-pt-pulse {
         transition: none !important;
     }
 }
-
-/* Mobile : mini-dock et tiroir Filtres */
-.hdr-nav-dock.mob-dock { display: flex; width: 100%; margin-bottom: 14px; }
-.mob-dock .hdr-dock-btn { flex: 1; min-width: 0; padding: 0 4px; gap: 6px; }
-.mob-dock .hdr-dock-label { display: inline; }
-.mob-drawer-stack { display: flex; flex-direction: column; gap: 10px; }
-.mob-drawer-stack > * { margin-bottom: 0; flex-shrink: 0; }
-
-@media (max-width: 767px) {
-    #searchInputMobile { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-    div:has(> div > #searchInputMobile) { margin-bottom: 10px; }
-}
-@media (min-width: 768px) {
-    .hdr-nav-dock.mob-dock { display: none; }
-}
