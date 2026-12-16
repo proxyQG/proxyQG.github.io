@@ -874,27 +874,6 @@ main { transition: opacity 0.3s ease; }
     display: none;
 }
 
-.hdr-dock-ico-wrap {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.hdr-signal-dot {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    background-color: #ef4444;
-    box-shadow: 0 0 7px #ef4444;
-    border: 1.5px solid #0a0b10;
-    pointer-events: none;
-}
-
 /* Zone Droite : Patch Timer compact + PWA + Langue */
 .hdr-right-zone {
     display: flex;
