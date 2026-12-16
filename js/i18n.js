@@ -3,7 +3,7 @@ export const ui = {
     fr: {
         searchPlaceholder: "Agent, disque, moteur...",
         endOfZone: "Fin de la zone",
-        filtersTitle: "MENU & FILTRES",
+        filtersTitle: "FILTRES",
         noSignal: "Signal Perdu",
         signalAnalyzing: "En cours d'analyse",
         encryptedArchive: "Les archives de New Eridu pour <span class=\"text-zinc-400 font-bold\">{name}</span> sont actuellement cryptées.",
@@ -14,7 +14,7 @@ export const ui = {
         all: "Tous",
         allVersions: "Toutes les versions",
         favorites: "Mes Favoris",
-        custom: "Outils & Favoris",
+        custom: "Factions & Favoris",
         activeFaction: "Faction active",
         allFactions: "Toutes les factions",
         return: "Retour",
@@ -31,23 +31,25 @@ export const ui = {
         agentsFound: "Agents",
         resetFilters: "Réinitialiser",
         zfaeTitle: "Voir mes builds",
-        zfaeSub: "UID en jeu • FAE"
+        zfaeSub: "UID en jeu • FAE",
+        academie: "Académie",
+        signalShort: "Signal"
     },
     en: {
         searchPlaceholder: "Agent, disc, W-Engine...",
         endOfZone: "End of zone",
-        filtersTitle: "MENU & FILTERS",
+        filtersTitle: "FILTERS",
         noSignal: "Signal Lost",
         signalAnalyzing: "Analyzing",
         encryptedArchive: "New Eridu archives for <span class=\"text-zinc-400 font-bold\">{name}</span> are currently encrypted.",
         emptyStateDesc: "No agent matches these criteria.",
         elements: "Elements",
         roles: "Roles",
-        versions: "Updates",
+        versions: "Versions",
         all: "All",
         allVersions: "All versions",
         favorites: "My Favorites",
-        custom: "Tools & Favorites",
+        custom: "Factions & Favorites",
         activeFaction: "Active faction",
         allFactions: "All factions",
         return: "Back",
@@ -64,7 +66,9 @@ export const ui = {
         agentsFound: "Agents",
         resetFilters: "Reset",
         zfaeTitle: "View my builds",
-        zfaeSub: "In-game UID • FAE"
+        zfaeSub: "In-game UID • FAE",
+        academie: "Academy",
+        signalShort: "Signal"
     }
 };
 
