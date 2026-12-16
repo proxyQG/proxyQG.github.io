@@ -312,12 +312,6 @@
         const questsReady = hasClaimableQuestsOrAch(st);
         const shopReady = hasClaimableShopFreePack(st);
         const badgesReady = !!(window.ZZZBuilds && typeof window.ZZZBuilds.hasClaimableBadges === 'function' && window.ZZZBuilds.hasClaimableBadges(st));
-        const anyGlobal = questsReady || shopReady || badgesReady;
-
-        // Pastille sur les boutons du site (PC & mobile)
-        document.querySelectorAll('.gacha-quest-dot-global').forEach(el => {
-            el.style.display = anyGlobal ? 'block' : 'none';
-        });
 
         // Pastille uniquement sur l'onglet Quêtes & Succès
         const qDot = document.getElementById('gacha-dot-quests');
