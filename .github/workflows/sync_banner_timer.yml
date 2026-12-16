@@ -91,7 +91,7 @@ jobs:
               ph_num = int(m.group(2)) if m.group(2) else 1
               end_y = m.group(6)
               start_y = m.group(4) or end_y
-              s_dt = parse_dt(f"{m.group(3)}, {start_y}", 3 if ph_num == 1 else 14)
+              s_dt = parse_dt(f"{m.group(3)}, {start_y}", 3 if ph_num == 1 else 11)
               e_dt = parse_dt(f"{m.group(5)}, {end_y}", 14)
               if s_dt and e_dt:
                   entries.append((p_num, ph_num, s_dt, e_dt))
@@ -116,7 +116,7 @@ jobs:
               for m2 in re.finditer(pattern, clean_str(upcoming_zone), re.I):
                   if m2.group(1) == patch_num and m2.group(2) == "2":
                       sy = m2.group(4) or m2.group(6)
-                      dt2 = parse_dt(f"{m2.group(3)}, {sy}", 14)
+                      dt2 = parse_dt(f"{m2.group(3)}, {sy}", 11)
                       if dt2 and dt2 > start_dt:
                           p2_starts.append(dt2)
               if p2_starts:
