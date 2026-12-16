@@ -125,14 +125,16 @@ jobs:
           start_iso = start_dt.strftime("%Y-%m-%dT%H:00:00Z")
           end_iso = end_dt.strftime("%Y-%m-%dT%H:00:00Z")
 
+          char_chunk = re.split(r'CURRENT\s+(?:WEAPON|W-ENGINE)\s+BANNERS|(?:WEAPON|W-ENGINE)\s+BANNERS', chunk, maxsplit=1, flags=re.I)[0]
+
           featured = []
-          for f_match in re.finditer(r'FEATURED\s+RATE\s+UP\s*(?:</[^>]+>\s*)*<[^>]+>([^<]+)<', chunk, re.I):
+          for f_match in re.finditer(r'FEATURED\s+RATE\s+UP\s*(?:</[^>]+>\s*)*<[^>]+>([^<]+)<', char_chunk, re.I):
               name = html_lib.unescape(f_match.group(1)).strip()
               if name and name not in featured:
                   featured.append(name)
 
           if not featured:
-              for name in re.findall(r'aria-label="Open\s+([^"]+)"', chunk):
+              for name in re.findall(r'aria-label="Open\s+([^"]+)"', char_chunk):
                   clean_name = html_lib.unescape(name).strip()
                   if clean_name and clean_name not in featured:
                       featured.append(clean_name)
@@ -157,9 +159,9 @@ jobs:
               idx_html = index_path.read_text(encoding="utf-8")
               now_utc = datetime.now(timezone.utc)
               if now_utc < start_dt:
-                  sub_text = f"PATCH {patch_num} DANS :"
+                  sub_text = f"PATCH {patch_num} DANS"
               else:
-                  sub_text = "P2 DANS :" if str(phase_num) == "1" else "PATCH SUIV. :"
+                  sub_text = "P2 DANS" if str(phase_num) == "1" else "PATCH SUIV."
               idx_html = re.sub(
                   r'(<span class="patch-timer-badge[^>]*>)[^<]+(</span>)',
                   rf'\g<1>{patch_num} • P{phase_num}\2',
