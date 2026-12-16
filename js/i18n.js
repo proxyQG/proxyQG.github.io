@@ -10,7 +10,7 @@ export const ui = {
         emptyStateDesc: "Aucun agent ne correspond à ces critères.",
         elements: "Éléments",
         roles: "Rôles",
-        versions: "Mises à jour",
+        versions: "Versions",
         all: "Tous",
         allVersions: "Toutes les versions",
         favorites: "Mes Favoris",
