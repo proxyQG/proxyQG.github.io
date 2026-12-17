@@ -317,6 +317,17 @@ body.modal-open .zzz-new-glyph {
     .blur-3xl {
         filter: blur(20px) !important;
     }
+
+    /* 5. Supprime le clignotement compositeur lié au backdrop-blur lors du fondu de fermeture */
+    #agentDetailModal .backdrop-blur-xl {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    /* 6. Supprime le flash bleu/gris natif au tap sur les cartes */
+    .agent-card-container a {
+        -webkit-tap-highlight-color: transparent;
+    }
 }
 
 @keyframes msSlideFade {
@@ -795,10 +806,14 @@ main { transition: opacity 0.3s ease; }
     transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.hdr-search-input::placeholder {
-    color: #71717a;
+.hdr-search-input::placeholder,
+#searchInputMobile::placeholder {
+    color: #9ca3af;
 }
 
+#searchInputMobile:focus {
+    border-color: #d7f70c;
+}
 .hdr-search-input:focus {
     border-color: #d7f70c;
     background: #12131c;
