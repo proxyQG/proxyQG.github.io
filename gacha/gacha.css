@@ -1097,12 +1097,15 @@
 .gacha-col-name {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: 10.5px;
+    font-size: 10px;
+    line-height: 1.2;
     text-transform: uppercase;
     color: #f4f4f5;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
+    word-break: break-word;
 }
 
 .gacha-col-sub {
@@ -1219,11 +1222,12 @@
 .gacha-results-wrap {
     max-width: 980px;
     width: 100%;
+    max-height: calc(100dvh - 24px);
     margin: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     padding: 2px 0;
 }
 
@@ -1234,25 +1238,38 @@
     }
 }
 
+.gacha-results-scroll {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    justify-content: center;
+    padding: 2px;
+}
+
 .gacha-results-title {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: clamp(15px, 3.8vw, 34px);
+    font-size: clamp(16px, 4vw, 34px);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #e4e4e7;
     text-shadow: 2px 3px 0 #000;
     margin: 0;
     text-align: center;
+    flex-shrink: 0;
 }
 
 .gacha-results-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 5px;
+    gap: 8px;
     width: 100%;
     max-width: 420px;
+    align-content: start;
 }
 
 @media (min-width: 680px) {
@@ -1265,8 +1282,8 @@
 
 .gacha-result-card {
     position: relative;
-    aspect-ratio: 2.35 / 1;
-    border-radius: 10px;
+    aspect-ratio: 1 / 1.08;
+    border-radius: 13px;
     overflow: hidden;
     background: #16161d;
     border: 2px solid #38bdf8;
@@ -1278,7 +1295,6 @@
 
 @media (min-width: 680px) {
     .gacha-result-card {
-        aspect-ratio: 1 / 1.05;
         border-radius: 14px;
         border-width: 2.5px;
     }
@@ -1287,6 +1303,49 @@
 .gacha-result-card.rank-S { background: linear-gradient(145deg, #451a03 0%, #78350f 55%, #d97706 100%); border-color: #fde047; box-shadow: 0 0 20px rgba(245, 158, 11, 0.55); }
 .gacha-result-card.rank-A { background: linear-gradient(145deg, #2e1065 0%, #581c87 60%, #7e22ce 100%); border-color: #c084fc; box-shadow: 0 0 14px rgba(168, 85, 247, 0.4); }
 .gacha-result-card.rank-B { background: linear-gradient(145deg, #0f172a 0%, #1e293b 65%, #1d4ed8 100%); border-color: #38bdf8; }
+
+.gacha-res-top-badge {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    z-index: 10;
+    font-family: 'Montserrat', monospace;
+    font-size: 8.5px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 5px;
+    line-height: 1.15;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.gacha-res-top-badge.is-pack { background: #38bdf8; color: #050507; }
+.gacha-res-top-badge.is-new  { background: #d7f70c; color: #050507; }
+.gacha-res-top-badge.is-res  {
+    background: rgba(0, 0, 0, 0.84);
+    color: #e4e4e7;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 9px;
+}
+
+.gacha-res-rank-tag {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 10;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.rank-S .gacha-res-rank-tag { color: #facc15; border-color: rgba(250, 204, 21, 0.55); }
+.rank-A .gacha-res-rank-tag { color: #e879f9; border-color: rgba(232, 121, 249, 0.55); }
+.rank-B .gacha-res-rank-tag { color: #38bdf8; border-color: rgba(56, 189, 248, 0.55); }
 
 .gacha-res-img {
     position: absolute;
@@ -1297,48 +1356,41 @@
 
 .gacha-res-img.is-agent {
     object-fit: cover;
-    object-position: 50% 18%;
+    object-position: top center;
 }
 
 .gacha-res-img.is-equip {
     object-fit: contain;
-    padding: 4px 4px 16px;
-}
-
-@media (min-width: 680px) {
-    .gacha-res-img.is-agent {
-        object-position: top center;
-    }
-    .gacha-res-img.is-equip {
-        padding: 16px;
-    }
+    padding: 24px 12px 38px;
 }
 
 .gacha-res-bottom {
     position: absolute;
     inset: auto 0 0 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.55) 65%, transparent 100%);
-    padding: 12px 6px 4px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.78) 65%, transparent 100%);
+    padding: 16px 7px 6px;
     display: flex;
     align-items: flex-end;
-    justify-content: space-between;
     z-index: 5;
 }
 
 .gacha-res-name {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: 9px;
+    font-size: 9.5px;
+    line-height: 1.2;
     text-transform: uppercase;
     color: #fff;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
+    word-break: break-word;
 }
 
 @media (min-width: 680px) {
     .gacha-res-bottom {
-        padding: 18px 8px 6px;
+        padding: 18px 8px 7px;
     }
     .gacha-res-name {
         font-size: 10px;
@@ -1356,6 +1408,7 @@
     padding: 8px 10px;
     width: 100%;
     max-width: 420px;
+    flex-shrink: 0;
 }
 
 .gacha-results-curr-group {
@@ -1364,8 +1417,63 @@
     align-items: center;
     justify-content: center;
     gap: 14px;
-    padding-bottom: 2px;
+    padding-bottom: 5px;
     border-bottom: 1px solid #23232e;
+}
+
+.gacha-res-curr {
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.gacha-res-curr img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.gacha-res-curr.is-res  { color: #38bdf8; }
+.gacha-res-curr.is-poly { color: #d7f70c; }
+.gacha-res-curr.is-tape { color: #f4f4f5; }
+
+.gacha-again-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.gacha-again-cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(5, 5, 8, 0.85);
+    border: 1px solid #353746;
+    font-family: monospace;
+    font-style: normal;
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #f4f4f5;
+}
+
+.gacha-again-cost img {
+    width: 13px;
+    height: 13px;
+    object-fit: contain;
+}
+
+.gacha-again-cost.is-low {
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #f87171;
 }
 
 @media (min-width: 680px) {
@@ -2182,11 +2290,17 @@
         font-size: 10.5px;
     }
 }
+.gacha-res-ico {
+    object-fit: contain;
+    display: inline-block;
+    vertical-align: -0.18em;
+    flex-shrink: 0;
+}
+
 .gacha-shop-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
+    display: inline-block;
+    text-align: center;
+    line-height: 1.25;
 }
 /* ========================================================
    14. REFONTE PAGE INVOCATIONS (2 CANAUX ZZZ • PLEIN CADRE)
