@@ -17,11 +17,21 @@
     const ACH_CONFIG = {
         a1: { baseT: [10, 30, 60, 100, 150, 200],      stepT: 50,  baseR: [320, 480, 640, 800, 1000, 1200], stepR: 600, val: (st) => st.totalPulls || 0 },
         a2: { baseT: [1, 3, 6, 10, 15, 20],            stepT: 5,   baseR: [400, 600, 800, 1000, 1200, 1600], stepR: 800, val: (st) => st.totalSPulls || 0 },
-        a3: { baseT: [3, 8, 15, 25, 40, 60],           stepT: 20,  baseR: [300, 500, 640, 800, 1000, 1200], stepR: 640, val: (st) => Object.values(st.inventory || {}).filter(i => i.type === 'agent').reduce((acc, i) => acc + (i.count || 0), 0) },
-        a4: { baseT: [10, 25, 50, 80, 120, 170],       stepT: 50,  baseR: [300, 450, 600, 800, 1000, 1200], stepR: 500, val: (st) => Object.values(st.inventory || {}).filter(i => i.type !== 'agent').reduce((acc, i) => acc + (i.count || 0), 0) },
+        a3: { baseT: [3, 8, 15, 25, 40, 60],           stepT: 20,  baseR: [300, 500, 640, 800, 1000, 1200], stepR: 640, val: (st) => st.totalAgentsObtained || 0 },
+        a4: { baseT: [10, 25, 50, 80, 120, 170],       stepT: 50,  baseR: [300, 450, 600, 800, 1000, 1200], stepR: 500, val: (st) => st.totalGearObtained || 0 },
         a5: { baseT: [5, 12, 20, 30, 45, 60],          stepT: 15,  baseR: [300, 400, 500, 600, 800, 1000],  stepR: 500, val: (st) => st.totalGuidesRead || 0 },
         a6: { baseT: [40, 120, 240, 400, 600, 850],    stepT: 250, baseR: [300, 450, 600, 800, 1000, 1200], stepR: 600, val: (st) => st.totalDupesRes || 0 }
     };
+
+    function getAchPrevTarget(key, tierIdx) {
+        const cfg = ACH_CONFIG[key];
+        const idx = Math.max(0, tierIdx || 0);
+        if (idx === 0) return 0;
+        const len = cfg.baseT.length;
+        return (idx - 1) < len
+            ? cfg.baseT[idx - 1]
+            : cfg.baseT[len - 1] + (idx - len) * cfg.stepT;
+    }
 
     function getAchTierData(key, tierIdx, st) {
         const cfg = ACH_CONFIG[key];
@@ -30,11 +40,7 @@
         const target = idx < len
             ? cfg.baseT[idx]
             : cfg.baseT[len - 1] + (idx - len + 1) * cfg.stepT;
-        const prevTarget = idx === 0
-            ? 0
-            : (idx - 1 < len
-                ? cfg.baseT[idx - 1]
-                : cfg.baseT[len - 1] + (idx - len) * cfg.stepT);
+        const prevTarget = getAchPrevTarget(key, idx);
         const reward = idx < len
             ? cfg.baseR[idx]
             : cfg.stepR;
@@ -66,7 +72,7 @@
     async function ensureDictLoaded() {
         if (DICT) return;
         try {
-            const mod = await import('./gacha-i18n.js?v=15');
+            const mod = await import('./gacha-i18n.js?v=16');
             DICT = mod.GACHA_I18N;
         } catch (e) {
             console.error('Erreur chargement gacha-i18n.js :', e);
@@ -219,9 +225,13 @@
 
         let invSCount = 0;
         let invACount = 0;
+        let invAgentsTotal = 0;
+        let invGearTotal = 0;
         const fallbackRecent = [];
         Object.entries(state.inventory).forEach(([id, it]) => {
             const c = it.count || 0;
+            if (it.type === 'agent') invAgentsTotal += c;
+            else invGearTotal += c;
             if (it.rank === 'S') {
                 invSCount += c;
                 fallbackRecent.unshift({ id, type: it.type, rank: 'S', rawKey: it.rawKey, nameFr: it.nameFr || it.name, nameEn: it.nameEn || it.name, img: it.img });
@@ -234,6 +244,8 @@
         state.totalSPulls = Math.max(state.totalSPulls || 0, invSCount);
         state.totalAPulls = Math.max(state.totalAPulls || 0, invACount);
         state.totalDupesRes = Math.max(state.totalDupesRes || 0, state.residual || 0);
+        state.totalAgentsObtained = Math.max(safeInt(state.totalAgentsObtained, 0), invAgentsTotal, getAchPrevTarget('a3', state.achievements?.a3 || 0));
+        state.totalGearObtained = Math.max(safeInt(state.totalGearObtained, 0), invGearTotal, getAchPrevTarget('a4', state.achievements?.a4 || 0));
         if (state.recentDrops.length === 0 && fallbackRecent.length > 0) {
             state.recentDrops = fallbackRecent.slice(0, 14);
         }
@@ -860,6 +872,11 @@
             rawKey: chosen.rawKey,
             img: chosen.img
         };
+        if (chosen.type === 'agent') {
+            GState.totalAgentsObtained = (GState.totalAgentsObtained || 0) + qtyAdded;
+        } else {
+            GState.totalGearObtained = (GState.totalGearObtained || 0) + qtyAdded;
+        }
 
         if (chosen.rank === 'S' || chosen.rank === 'A') {
             GState.recentDrops.unshift({
@@ -1310,8 +1327,8 @@
 
                     <!-- RACCOURCIS COMPACTS EN HAUT DU CADRE (MOBILE < 960px) -->
                     <div class="gacha-v2-mob-utils">
-                        <button type="button" class="gacha-v2-util-chip ${GState.quickPull ? 'is-on' : ''}" data-toggle-quick="1" title="${t.quickPull || 'Tirage rapide'}">
-                            <span class="gacha-qt-dot" aria-hidden="true"></span>
+                        <button type="button" class="gacha-v2-util-chip ${GState.quickPull ? 'is-on' : ''}" data-toggle-quick="1" aria-pressed="${GState.quickPull ? 'true' : 'false'}" title="${t.quickPull || 'Tirage rapide'}">
+                            <span class="gacha-sw-track gacha-qt-sw" aria-hidden="true"><span class="gacha-sw-thumb"></span></span>
                             <span>${t.quickPullShort || 'Rapide'}</span>
                         </button>
                         <div class="gacha-v2-mob-utils-right">
@@ -1411,8 +1428,8 @@
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                             <span>${t.detailsBtn || 'Détails'}</span>
                         </button>
-                        <button type="button" class="gacha-foot-util-btn gacha-quick-toggle ${GState.quickPull ? 'is-on' : ''}" data-toggle-quick="1">
-                            <span class="gacha-qt-dot" aria-hidden="true"></span>
+                        <button type="button" class="gacha-foot-util-btn gacha-quick-toggle ${GState.quickPull ? 'is-on' : ''}" data-toggle-quick="1" aria-pressed="${GState.quickPull ? 'true' : 'false'}">
+                            <span class="gacha-sw-track gacha-qt-sw" aria-hidden="true"><span class="gacha-sw-thumb"></span></span>
                             <span>${t.quickPull || 'Tirage rapide'}</span>
                         </button>
                     </div>
@@ -2100,10 +2117,12 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                                                 <img src="${ASSETS.polychrome}" ${iconFallback('poly')}>
                                                 <span>+${q.reward}</span>
                                             </div>
-                                            <button type="button" data-claim-daily="${q.id}" data-reward="${q.reward}" ${!canClaim ? 'disabled' : ''}
-                                                class="gacha-claim-btn ${canClaim ? 'can-claim' : ''}">
-                                                ${q.claimed ? t.claimed : (canClaim ? t.claim : t.inProgress)}
-                                            </button>
+                                            ${q.claimed
+                                                ? `<span class="gacha-quest-done-tag">✓ ${t.claimed.replace(/\s*✓/g, '')}</span>`
+                                                : `<button type="button" data-claim-daily="${q.id}" data-reward="${q.reward}" ${!canClaim ? 'disabled' : ''}
+                                                    class="gacha-claim-btn ${canClaim ? 'can-claim' : ''}">
+                                                    ${canClaim ? t.claim : t.inProgress}
+                                                   </button>`}
                                         </div>
                                     </div>
                                     <div class="gacha-quest-bar-track">
@@ -2125,7 +2144,8 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                             ${sortedAch.map(a => {
                                 const canClaim = a.progress >= a.max;
                                 const span = Math.max(1, a.max - a.prevMax);
-                                const pct = canClaim ? 100 : Math.min(100, Math.max(0, Math.round(((a.progress - a.prevMax) / span) * 100)));
+                                const stepCur = canClaim ? span : Math.min(span, Math.max(0, a.progress - a.prevMax));
+                                const pct = canClaim ? 100 : Math.min(100, Math.round((stepCur / span) * 100));
                                 return `
                                 <div class="gacha-quest-card ${canClaim ? 'ready' : ''}">
                                     <div class="gacha-quest-body">
@@ -2135,7 +2155,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                                                 <div class="gacha-quest-top">
                                                     <span class="gacha-quest-name">${a.title}</span>
                                                     <span class="gacha-quest-prog" style="color:#38bdf8;">${t.tierLabel.replace('{n}', a.tier)}</span>
-                                                    <span class="gacha-quest-prog ${canClaim ? 'done' : ''}">${a.progress} / ${a.max}</span>
+                                                    <span class="gacha-quest-prog ${canClaim ? 'done' : ''}">${stepCur} / ${span}</span>
                                                 </div>
                                                 <p class="gacha-quest-desc">${a.desc}</p>
                                             </div>
@@ -2936,6 +2956,11 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     <div class="gacha-col-stat-box is-primary-stat is-clickable ${colFilterType === 'all' ? 'is-active-filter' : ''}" data-col-stat="all">
                         <div class="gacha-col-stat-top"><span>${t.totalUnlocked}</span><strong>${unlockedAll}/${totalAll}</strong></div>
                         <div class="gacha-col-bar-track"><div class="gacha-col-bar-fill" style="width:${Math.round(unlockedAll / totalAll * 100)}%"></div></div>
+                        <div class="gacha-col-mob-breakdown">
+                            <span>${t.filterAgents} <strong style="color:#d7f70c;">${unlockedAgents}/${agentsCat.length}</strong></span>
+                            <span>${t.filterEngines} <strong style="color:#c084fc;">${unlockedEngines}/${enginesCat.length}</strong></span>
+                            <span>${t.filterDiscs} <strong style="color:#38bdf8;">${unlockedDiscs}/${discsCat.length}</strong></span>
+                        </div>
                     </div>
                     <div class="gacha-col-stat-box is-sub-stat is-clickable ${colFilterType === 'agent' ? 'is-active-filter' : ''}" data-col-stat="agent">
                         <div class="gacha-col-stat-top"><span>${t.filterAgents}</span><strong>${unlockedAgents}/${agentsCat.length}</strong></div>
@@ -3712,6 +3737,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                         if (GState.inventory[oldB.id].count <= 0) {
                             delete GState.inventory[oldB.id];
                         }
+                        GState.totalGearObtained = Math.max(0, (GState.totalGearObtained || 0) - 1);
                     }
                     const chosenDisc = pickRandom(discPool);
                     GState.residual += 6;
@@ -3847,6 +3873,9 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         const missingTapes = Math.max(0, pullCount - GState.tapes);
         const neededPoly = missingTapes * 160;
         const canAffordAgain = GState.polychromes >= neededPoly;
+        const againLabel = missingTapes === 0
+            ? (t.pullAgain || 'Relancer')
+            : (results.length === 10 ? t.pullAgain10 : t.pullAgain1);
         let againCostHTML = '';
         if (missingTapes === 0) {
             againCostHTML = `<span class="gacha-again-cost"><img src="${ASSETS.tape}" alt="" ${iconFallback('tape')}>×${pullCount}</span>`;
@@ -3878,7 +3907,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     </div>
                     ${!fromShop ? `
                     <button type="button" id="gacha-again-btn" class="gacha-res-btn gacha-again-btn">
-                        <span>${results.length === 10 ? t.pullAgain10 : t.pullAgain1}</span>
+                        <span>${againLabel}</span>
                         ${againCostHTML}
                     </button>` : ''}
                     <button type="button" id="gacha-confirm-results" class="gacha-res-btn primary" style="${fromShop ? 'grid-column:span 2;' : ''}">
