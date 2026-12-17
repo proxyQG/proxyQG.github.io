@@ -2948,12 +2948,10 @@
         padding: 5px 12px 5px 6px;
     }
 }
-/* Alignement propre des icônes residual.webp dans les boutons */
+/* Alignement propre des icônes residual.webp dans les boutons (sans espace avant parenthèse) */
 .zzz-ico-inline {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
+    display: inline;
+    line-height: 1.25;
     max-width: 100%;
 }
 
