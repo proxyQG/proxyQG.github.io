@@ -14,14 +14,14 @@ export const GACHA_I18N = {
         tabsMobile: {
             search: "Invoc.",
             quests: "Quêtes",
-            shop: "Shop",
-            collection: "Archives"
+            shop: "Magasin",
+            collection: "Collect."
         },
         banner: {
-            chAgentTag: "CHANNEL",
+            chAgentTag: "CANAL",
             chAgentTitle: "Exclusif",
-            chEngineTag: "CHANNEL",
-            chEngineTitle: "Moteurs-amplis",
+            chEngineTag: "CANAL",
+            chEngineTitle: "Moteurs",
             agentBannerTitle: "Canal Exclusif",
             engineBannerTitle: "Canal Moteurs",
             agentBannerSub: "Taux augmenté (50/50) pour l'Agent de rang S ciblé • 1 Pack Disques garanti / ×10",
@@ -109,7 +109,7 @@ export const GACHA_I18N = {
             tabAch: "Hauts Faits",
             achHeader: "Hauts Faits Inter-Nœud (Paliers ∞)",
             achSub: "Objectifs permanents à paliers infinis.",
-            resetLabel: "Reset : 00h00",
+            resetLabel: "Réinit. : 00h00",
             claimAll: "Tout récupérer ({n})",
             claim: "Récupérer",
             claimed: "Terminé ✓",
@@ -138,7 +138,7 @@ export const GACHA_I18N = {
             a5Title: "Encyclopédie Vivante",
             a5Desc: "Consulter {target} guides d'agents uniques cumulés (max 10/jour).",
             a6Title: "Résonance Maximale",
-            a6Desc: "Obtenir {target} Signaux résiduels (✦) cumulés."
+            a6Desc: "Obtenir {target} Signaux résiduels cumulés."
         },
         shop: {
             title: "Magasin de Signaux (Échange)",
@@ -156,9 +156,9 @@ export const GACHA_I18N = {
             buy1: "Acheter ×1 (160)",
             buyMaxPoly: "Acheter ×{n} ({cost})",
             buy10: "Acheter ×10 (1600)",
-            card2Badge: "Signal Résiduel (✦)",
+            card2Badge: "Signal Résiduel",
             card2Title: "Bande maîtresse Bonus",
-            card2Desc: "Convertissez vos Signaux résiduels (✦) gagnés à chaque tirage (+40 par S, +8 par A, +2 par B).",
+            card2Desc: "Convertissez vos Signaux résiduels gagnés à chaque tirage (+40 par S, +8 par A, +2 par B).",
             card2Cost: "20 Signaux résiduels",
             buyResidual1: "Échanger ×1 (20 ✦)",
             buyResidualMax: "Tout échanger (×{n})",
@@ -279,13 +279,13 @@ export const GACHA_I18N = {
             search: "Summons",
             quests: "Quests",
             shop: "Shop",
-            collection: "Vault"
+            collection: "Collect."
         },
         banner: {
             chAgentTag: "CHANNEL",
             chAgentTitle: "Exclusive",
             chEngineTag: "CHANNEL",
-            chEngineTitle: "W-Engine",
+            chEngineTitle: "W-Engines",
             agentBannerTitle: "Exclusive Channel",
             engineBannerTitle: "W-Engine Channel",
             agentBannerSub: "Rate-Up (50/50) for your targeted S-Rank Agent • 1 Disc Pack guaranteed / ×10",
@@ -394,7 +394,7 @@ export const GACHA_I18N = {
             a5Title: "Living Encyclopedia",
             a5Desc: "Read {target} cumulative unique Agent guides (max 10/day).",
             a6Title: "Maximum Resonance",
-            a6Desc: "Accumulate {target} Residual Signals (✦) from pulls."
+            a6Desc: "Accumulate {target} Residual Signals from pulls."
         },
         shop: {
             title: "Signal Shop (Exchange)",
@@ -412,9 +412,9 @@ export const GACHA_I18N = {
             buy1: "Buy ×1 (160)",
             buyMaxPoly: "Buy ×{n} ({cost})",
             buy10: "Buy ×10 (1600)",
-            card2Badge: "Residual Signal (✦)",
+            card2Badge: "Residual Signal",
             card2Title: "Bonus Master Tape",
-            card2Desc: "Convert Residual Signals (✦) earned from pulls (+40 per S, +8 per A, +2 per B).",
+            card2Desc: "Convert Residual Signals earned from pulls (+40 per S, +8 per A, +2 per B).",
             card2Cost: "20 Residual Signals",
             buyResidual1: "Exchange ×1 (20 ✦)",
             buyResidualMax: "Exchange All (×{n})",
