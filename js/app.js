@@ -1495,9 +1495,15 @@ window.preloadSplash = function(agentName, isPriority = false, includeGuideAsset
 };
 // -------------------------------------------------------------------------
 
+const modalCloseTimers = new Map();
+
 window.openModal = function(id) {
     const m = document.getElementById(id);
     if (!m) return;
+    if (modalCloseTimers.has(id)) {
+        clearTimeout(modalCloseTimers.get(id));
+        modalCloseTimers.delete(id);
+    }
     // Si l'utilisateur ouvre la modale des factions, on peuple les cartes à la volée
     if (id === 'factionModal' && typeof window.renderModalFactions === 'function') {
         window.renderModalFactions(true);
@@ -1512,7 +1518,7 @@ window.openModal = function(id) {
             window.history.pushState({ modalId: id }, '', window.location.href);
         }
     }
-    m.classList.remove('hidden'); void m.offsetWidth; m.classList.add('opacity-100');
+    m.classList.remove('hidden', 'pointer-events-none'); void m.offsetWidth; m.classList.add('opacity-100');
 };
 
 function updateBackToAgentButton() {
@@ -1546,7 +1552,11 @@ window.goBackToPreviousAgent = function() {
 
 window.closeModal = function(id, updateUrl = true) {
     const m = document.getElementById(id);
-    if (!m) return;
+    if (!m || m.classList.contains('hidden') || !m.classList.contains('opacity-100')) return;
+    if (modalCloseTimers.has(id)) {
+        clearTimeout(modalCloseTimers.get(id));
+        modalCloseTimers.delete(id);
+    }
     if (id === 'agentDetailModal') {
         openAgentToken++; // annule les ouvertures encore en attente (splash / guide)
         if (typeof window.hideTooltip === 'function') window.hideTooltip(true);
@@ -1576,15 +1586,23 @@ window.closeModal = function(id, updateUrl = true) {
         window.__ignoreNextPopstate = true;
         window.history.back();
     }
+    m.classList.add('pointer-events-none');
     m.classList.remove('opacity-100');
-    setTimeout(() => {
+    const timerId = setTimeout(() => {
+        modalCloseTimers.delete(id);
         if (!m.classList.contains('opacity-100')) {
             m.classList.add('hidden');
+            m.classList.remove('pointer-events-none');
             if (id === 'agentDetailModal') {
                 const splash = document.getElementById('agentSplashImage');
                 if (splash) {
                     splash.style.transitionDuration = '0ms';
                     splash.style.opacity = '0';
+                }
+                const guideEl = document.getElementById('agentGuideContainer');
+                if (guideEl) {
+                    guideEl.style.transition = 'none';
+                    guideEl.style.opacity = '0';
                 }
             }
         }
@@ -1595,6 +1613,7 @@ window.closeModal = function(id, updateUrl = true) {
             if (typeof window.refreshPatchTimerLang === 'function') window.refreshPatchTimerLang();
         }
     }, 300);
+    modalCloseTimers.set(id, timerId);
 };
 
 window.handleAgentLinkClick = function(e, agentName, fromTeammate = false) {
@@ -1662,9 +1681,15 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     }
     if (giantName) giantName.textContent = tAgentName(agentName);
 
-    // Retire le texte SEO brut avant d'afficher la modale (zéro flash blanc à l'écran)
-    if (guideContainer && guideContainer.querySelector('[data-seo-prerender]')) {
-        guideContainer.innerHTML = '';
+    // Retire le texte SEO brut et masque l'ancien guide avant de rendre la modale visible
+    if (guideContainer) {
+        if (guideContainer.querySelector('[data-seo-prerender]')) {
+            guideContainer.innerHTML = '';
+        }
+        if (!isDirectInitialLoad) {
+            guideContainer.style.transition = 'none';
+            guideContainer.style.opacity = '0';
+        }
     }
 
     // 1. Ouvre la modale uniquement si elle était fermée (instantané sur accès direct pour le LCP/Speed Index)
