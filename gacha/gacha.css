@@ -1249,9 +1249,10 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     display: block;
-    padding: 2px;
+    padding: 4px 6px 12px;
 }
 
 .gacha-results-title {
