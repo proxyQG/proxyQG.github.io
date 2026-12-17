@@ -4005,10 +4005,10 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=24';
+            link.href = 'gacha/gacha-builds.css?v=25';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=34').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=35').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
