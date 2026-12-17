@@ -9,7 +9,7 @@
                 noAgentsDesc: "Effectuez des Recherches de Signal dans l'onglet Invocations pour recruter votre premier Agent !",
                 filterBtn: "Filtrer",
                 dismantleBtn: "Démanteler",
-                customDiscBtn: "Magasin de musique",
+                customDiscBtn: "Graver des disques",
                 compareBtn: "Comparer",
                 collapseBtn: "Réduire",
                 recommendedBtn: "Recommandé",
@@ -45,7 +45,7 @@
                 filterAllSets: "Tous les Sets",
                 allPartitions: "Toutes Partitions (I–VI)",
                 slotOnly: "Partition [{s}] uniquement",
-                emptyDiscList: "Aucun disque sur cette partition. Cliquez sur « Magasin de musique » en haut à droite pour en graver.",
+                emptyDiscList: "Aucun disque sur cette partition. Cliquez sur « Graver des disques » en haut à droite pour en graver.",
                 emptyEngineList: "Aucun Moteur-Ampli possédé.",
                 bardicTag: "BARDIC NEEDLE • MAGASIN DE MUSIQUE",
                 bardicTitle: "Graver des Disques de Poussée",
@@ -72,7 +72,7 @@
                 prevAgentTitle: "Agent précédent",
                 nextAgentTitle: "Agent suivant",
                 mobWheelHint: "Touchez un disque ou le moteur pour modifier",
-                mobStoreShort: "Disques",
+                mobStoreShort: "Graver",
                 mobStatsShort: "Stats",
                 mobEquipShort: "Roue",
                 mobEngineTitle: "Moteur-Ampli",
@@ -120,7 +120,7 @@
                 noAgentsDesc: "Perform Signal Searches in the Summons tab to recruit your first Agent!",
                 filterBtn: "Filter",
                 dismantleBtn: "Dismantle",
-                customDiscBtn: "Music Store",
+                customDiscBtn: "Tune Discs",
                 compareBtn: "Compare",
                 collapseBtn: "Collapse",
                 recommendedBtn: "Recommended",
@@ -156,7 +156,7 @@
                 filterAllSets: "All Sets",
                 allPartitions: "All Partitions (I–VI)",
                 slotOnly: "Partition [{s}] Only",
-                emptyDiscList: "No Drive Discs in this partition. Click 'Music Store' at the top right to tune discs.",
+                emptyDiscList: "No Drive Discs in this partition. Click 'Tune Discs' at the top right to tune discs.",
                 emptyEngineList: "No W-Engines owned.",
                 bardicTag: "BARDIC NEEDLE • MUSIC STORE",
                 bardicTitle: "Tune S-Rank Drive Discs",
@@ -183,7 +183,7 @@
                 prevAgentTitle: "Previous Agent",
                 nextAgentTitle: "Next Agent",
                 mobWheelHint: "Tap a disc or W-Engine to edit",
-                mobStoreShort: "Discs",
+                mobStoreShort: "Tune",
                 mobStatsShort: "Stats",
                 mobEquipShort: "Wheel",
                 mobEngineTitle: "W-Engine",
@@ -1413,6 +1413,9 @@
                 const cnt = st.inventory[itemObj.id]?.count || 1;
                 const owners = getEngineOwnersList(st, itemObj.rawKey);
                 const avatarOwner = owners.includes(agent.rawKey) ? agent.rawKey : owners[0];
+                const ownerObj = avatarOwner ? pool.allCatalog.find(i => i.type === 'agent' && i.rawKey === avatarOwner) : null;
+                const ownerLabel = ownerObj ? bridge.itemName(ownerObj) : avatarOwner;
+                const extraOwners = owners.length > 1 ? ` +${owners.length - 1}` : '';
                 const ocTier = Math.min(5, Math.max(1, cnt));
                 const engInfo = parseEngineInfo(rawJson, itemObj, isLangEn, ocTier - 1);
                 const effectTitle = engInfo.effectTitle || bridge.itemName(itemObj);
@@ -1427,7 +1430,7 @@
                                 <span class="zzz-rank-circle r-${itemObj.rank}">${itemObj.rank}</span>
                                 <span>${isLangEn ? 'Lv.' : 'Niv.'} 60/60 • ★${ocTier}</span>
                             </div>
-                            ${avatarOwner ? `<img src="assets/Agents/${avatarOwner}.webp" title="${owners.join(', ')}" style="width:28px;height:28px;border-radius:999px;border:2px solid #fff;background:#000;">` : ''}
+                            ${avatarOwner ? `<span class="zzz-insp-owner-pill" title="${owners.join(', ')}"><img src="assets/Agents/${avatarOwner}.webp" alt=""><span>${ownerLabel}${extraOwners}</span></span>` : ''}
                         </div>
 
                         <div class="zzz-stat-bar" style="width:fit-content;gap:14px;padding:4px 14px;">
@@ -1467,6 +1470,8 @@
             const desc2P = formatCleanDesc((isLangEn ? (rawDiscJson.twoPiece?.en || rawDiscJson.desc2?.en) : (rawDiscJson.twoPiece?.fr || rawDiscJson.desc2?.fr)) || (isLangEn ? '2-piece stat bonus.' : 'Bonus de statistique 2 pièces.'));
             const desc4P = formatCleanDesc((isLangEn ? (rawDiscJson.fourPiece?.en || rawDiscJson.desc4?.en) : (rawDiscJson.fourPiece?.fr || rawDiscJson.desc4?.fr)) || (isLangEn ? '4-piece combat passive effect.' : 'Effet passif 4 pièces en combat.'));
             const ownerKey = getDiscOwner(st, itemObj.uid);
+            const ownerObj = ownerKey ? pool.allCatalog.find(i => i.type === 'agent' && i.rawKey === ownerKey) : null;
+            const ownerLabel = ownerObj ? bridge.itemName(ownerObj) : ownerKey;
 
             return `
                 <div class="zzz-inspector-pane">
@@ -1478,7 +1483,7 @@
                             <span class="zzz-rank-circle">S</span>
                             <span>${isLangEn ? 'Lv.' : 'Niv.'} ${itemObj.level}/15</span>
                         </div>
-                        ${ownerKey ? `<img src="assets/Agents/${ownerKey}.webp" title="${ownerKey}" style="width:28px;height:28px;border-radius:999px;border:2px solid #fff;background:#000;">` : ''}
+                        ${ownerKey ? `<span class="zzz-insp-owner-pill"><img src="assets/Agents/${ownerKey}.webp" alt=""><span>${ownerLabel}</span></span>` : ''}
                     </div>
 
                     <span class="zzz-insp-sec-lbl">${t.mainStatLabel}</span>
@@ -2133,7 +2138,7 @@
                                     <span>${t.equipAllBtn}</span>
                                 </button>
                                 <button type="button" class="zzz-mob-dock-btn is-bardic" id="zzz-mob-open-bardic">
-                                    <span>${t.mobStoreShort || t.customDiscBtn}${freeDiscsTotal > 0 ? ` (${freeDiscsTotal > 99 ? '99+' : freeDiscsTotal})` : ''}</span>
+                                    <span>${t.mobStoreShort || t.customDiscBtn}${freeDiscsTotal > 0 ? ` (${freeDiscsTotal})` : ''}</span>
                                 </button>
                                 <button type="button" class="zzz-mob-dock-btn is-rec" id="zzz-mob-open-rec">
                                     <span>${t.recommendedBtn}</span>
@@ -2152,8 +2157,8 @@
                                 </button>
                                 <button type="button" class="zzz-action-pill ${batchTrashConfirmArmed ? 'confirm-danger' : ''}" id="zzz-mob-batch-lv0" ${allMobLv0Discs.length === 0 ? 'disabled' : ''}>
                                     <span class="zzz-ico-inline">${batchTrashConfirmArmed
-                                        ? `${t.confirmUnequipBtn} (×${allMobLv0Discs.length} • +${allMobLv0Gain} ${rIco(13)})`
-                                        : `${isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0'}${allMobLv0Discs.length > 0 ? ` (×${allMobLv0Discs.length})` : ''}`}</span>
+                                        ? `${t.confirmUnequipBtn} (×${allMobLv0Discs.length} • +${allMobLv0Gain}&nbsp;${rIco(13)})`
+                                        : `${isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0'}${allMobLv0Discs.length > 0 ? ` (×${allMobLv0Discs.length} • +${allMobLv0Gain}&nbsp;${rIco(13)})` : ''}`}</span>
                                 </button>
                             </div>` : ''}
                         </div>
@@ -3947,7 +3952,7 @@
                                     </div>
                                     <div class="zb-bardic-top-curr">
                                         <span class="gacha-reset-pill" style="display:inline-flex;align-items:center;gap:5px;color:#38bdf8;">${bridge.resIconHTML ? bridge.resIconHTML(15) : '✦'} ${st.residual}</span>
-                                        <span class="gacha-reset-pill" style="color:#d7f70c;">Poly : ${st.polychromes}</span>
+                                        <span class="gacha-reset-pill" style="display:inline-flex;align-items:center;gap:5px;color:#d7f70c;"><img src="assets/Gacha/polychrome.webp" alt="Polychromes" style="width:15px;height:15px;object-fit:contain;"> ${st.polychromes}</span>
                                     </div>
                                 </div>
                             </div>
@@ -3966,13 +3971,10 @@
                                         const hiddenBySearch = normSetQ && !normText(bridge.itemName(s)).includes(normSetQ) && !normText(s.rawKey).includes(normSetQ);
                                         return `
                                         <div class="zb-set-card ${s.rawKey === bardicSetKey ? 'active' : ''}" data-bset="${s.rawKey}" style="${freeStock <= 0 ? 'opacity:0.55;' : ''}${hiddenBySearch ? 'display:none;' : ''}">
-                                            ${s.rawKey === bardicSetKey ? `<span class="zb-up-burst">100%<br>UP</span>` : ''}
                                             <img src="${s.img}" alt="${bridge.itemName(s)}">
                                             <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
-                                                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                                                    <span style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:10px;color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                                        ${bridge.itemName(s)}
-                                                    </span>
+                                                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:5px;">
+                                                    <span class="zb-set-card-name">${bridge.itemName(s)}</span>
                                                     ${is4P ? `<span class="zb-guide-chip">${isEn ? '4pc' : '4P'}</span>` : (is2P ? `<span class="zb-guide-chip">${isEn ? '2pc' : '2P'}</span>` : '')}
                                                 </div>
                                                 <span style="font-family:monospace;font-size:9.5px;color:${freeStock > 0 ? '#4ade80' : '#71717a'};">
@@ -4007,6 +4009,12 @@
                                         <div><strong style="color:#fff;">${isEn ? '2pc:' : '2P :'}</strong> ${desc2P || (isEn ? '2-piece stat bonus.' : 'Bonus de statistique 2 pièces.')}</div>
                                         <div style="margin-top:2px;"><strong style="color:#d7f70c;">${isEn ? '4pc:' : '4P :'}</strong> ${desc4P || (isEn ? '4-piece combat passive effect.' : 'Effet passif 4 pièces en combat.')}</div>
                                     </div>
+
+                                    ${activeAgent ? `
+                                    <div class="zb-bardic-legend">
+                                        <span class="zb-legend-chip" aria-hidden="true"></span>
+                                        <span>${isEn ? `Gold outline: recommended for ${bridge.itemName(activeAgent)}` : `Contour doré : recommandé pour ${bridge.itemName(activeAgent)}`}</span>
+                                    </div>` : ''}
 
                                     <div class="zb-bardic-wheel-zone">
                                         <div class="zb-mini-wheel" aria-label="Partition">
@@ -4083,6 +4091,7 @@
                                     }).join('')}
                                 </div>
 
+                                <div class="zb-bardic-cta-sticky">
                                 ${stockForCurrentSet <= 0 ? `
                                 <div style="text-align:center;padding:10px;background:#14141d;border:1px solid #2b2b38;border-radius:12px;font-size:11px;font-weight:800;color:#a1a1aa;">
                                     ${isEn
@@ -4102,12 +4111,13 @@
                                 </div>` : `
                                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                                     <button type="button" class="gacha-shop-btn primary-yellow" id="btn-craft-custom-res" ${st.residual < customResCost ? 'disabled' : ''}>
-                                        <span class="zzz-ico-inline">${isEn ? `Custom Tune (${customResCost} ${rIco(13)})` : `Graver Sur-Mesure (${customResCost} ${rIco(13)})`}</span>
+                                        <span class="zzz-ico-inline">${isEn ? `Custom Tune (${customResCost}&nbsp;${rIco(13)})` : `Graver Sur-Mesure (${customResCost}&nbsp;${rIco(13)})`}</span>
                                     </button>
                                     <button type="button" class="gacha-shop-btn primary-cyan" id="btn-craft-custom-poly" ${st.polychromes < customPolyCost ? 'disabled' : ''}>
-                                        ${isEn ? `Custom Tune (${customPolyCost} Poly)` : `Graver Sur-Mesure (${customPolyCost} Poly)`}
+                                        <span class="zzz-ico-inline">${isEn ? `Custom Tune (${customPolyCost}&nbsp;<img class="gacha-res-ico" src="assets/Gacha/polychrome.webp" alt="Poly" style="width:13px;height:13px;">)` : `Graver Sur-Mesure (${customPolyCost}&nbsp;<img class="gacha-res-ico" src="assets/Gacha/polychrome.webp" alt="Poly" style="width:13px;height:13px;">)`}</span>
                                     </button>
                                 </div>`)}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -4290,7 +4300,7 @@
             });
             badges.push({
                 id: 'series_god_roll', cat: 'mastery', svg: BADGE_SVGS.miracle,
-                title: isEn ? 'Statistical Miracle (+4 / +5 Roll)' : 'Miracle Statistique (+4 / +5 Roll)',
+                title: isEn ? 'Statistical Miracle (+4 / +5 Roll)' : 'Miracle Statistique (+4 / +5)',
                 desc: isEn ? 'Hit at least +4 upgrades on a single Drive Disc substat.' : 'Obtenir au moins +4 améliorations sur une seule sous-statistique de Disque S.',
                 cur: hasGodRoll ? 1 : 0, max: 1, reward: 1200
             });
