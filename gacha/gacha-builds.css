@@ -5145,3 +5145,396 @@
         transition: none !important;
     }
 }
+/* ========================================================
+   12. ROUE MÉCANIQUE 6 LOBES & LAYOUT MOBILE COMPACT (BARDIC NEEDLE)
+======================================================== */
+.zb-bn-mob-setbar,
+.zb-bn-mob-desc-btn {
+    display: none;
+}
+
+.zb-bn-left-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+}
+
+.zb-bn-title-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* --- MOBILE (< 860px) : SÉLECTEUR DE SET COMPACT + EFFETS REPLIABLES --- */
+@media (max-width: 859px) {
+    .zb-bn-mob-setbar {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 7px 9px 7px 7px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, rgba(215, 247, 12, 0.13) 0%, #131520 68%);
+        border: 1.5px solid rgba(215, 247, 12, 0.62);
+        color: #fff;
+        cursor: pointer;
+        text-align: left;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .zb-bn-mob-setbar .zb-bn-set-vinyl.is-mini {
+        width: 34px;
+        height: 34px;
+        border-color: #d7f70c;
+        animation: zbVinylSpin 10s linear infinite;
+    }
+    .zb-bn-mob-setmeta {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .zb-bn-mob-setname {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        color: #fff;
+    }
+    .zb-bn-mob-setname > span:first-child {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .zb-bn-mob-setcta {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 9px;
+        border-radius: 9px;
+        background: #d7f70c;
+        color: #050507;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-style: italic;
+        font-size: 10px;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+    .zb-bn-mob-setcta svg {
+        transition: transform 0.2s ease;
+    }
+    .zb-bn-mob-setbar.is-open .zb-bn-mob-setcta svg {
+        transform: rotate(180deg);
+    }
+
+    .zb-bn-left:not(.is-mob-open) .zb-bn-left-drawer {
+        display: none;
+    }
+    .zb-bn-left.is-mob-open .zb-bn-left-drawer {
+        background: #0c0d14;
+        border: 1px solid #282b3c;
+        border-radius: 13px;
+        padding: 8px;
+        animation: zbDropReveal 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .zb-bn-v2 .zb-set-grid-scroll {
+        height: 215px;
+        min-height: 215px;
+        max-height: 215px;
+    }
+
+    /* Platine compacte & effets 2P/4P repliés par défaut sur mobile */
+    .zb-bn-deck {
+        padding: 9px 10px;
+        gap: 10px;
+    }
+    .zb-bn-turntable {
+        width: 72px;
+        height: 72px;
+        border-radius: 12px;
+    }
+    .zb-bn-mob-desc-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 24px;
+        padding: 0 9px;
+        border-radius: 999px;
+        border: 1px solid #323548;
+        background: #151722;
+        color: #d4d4d8;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 800;
+        font-size: 9.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .zb-bn-mob-desc-btn svg {
+        transition: transform 0.2s ease;
+    }
+    .zb-bn-mob-desc-btn.is-open {
+        border-color: #d7f70c;
+        color: #d7f70c;
+    }
+    .zb-bn-mob-desc-btn.is-open svg {
+        transform: rotate(180deg);
+    }
+    .zb-bn-desc-box:not(.is-mob-shown) {
+        display: none;
+    }
+    .zb-bn-console-scroll {
+        padding: 10px;
+        gap: 9px;
+    }
+}
+
+/* --- ROUE MÉCANIQUE 6 LOBES BARDIC NEEDLE --- */
+.zb-bn-wheel-rig {
+    --bn-accent: #d7f70c;
+    --bn-accent-glow: rgba(215, 247, 12, 0.45);
+    position: relative;
+    width: 192px;
+    height: 192px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.85));
+    isolation: isolate;
+}
+
+.zb-bn-wheel-rig.is-main-locked {
+    --bn-accent: #009dff;
+    --bn-accent-glow: rgba(0, 157, 255, 0.55);
+}
+
+@media (max-width: 520px) {
+    .zb-bn-wheel-rig {
+        width: 184px;
+        height: 184px;
+    }
+}
+
+.zb-bn-wheel-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.zb-mw-trace {
+    stroke: #242736;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke 0.24s ease, stroke-width 0.24s ease;
+}
+
+.zb-mw-trace.is-active {
+    stroke: var(--bn-accent);
+    stroke-width: 2.8;
+    filter: drop-shadow(0 0 4px var(--bn-accent));
+}
+
+/* Anneau orbital en mode ALÉA ou pendant le pressage */
+.zb-mw-scan-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 56%;
+    height: 56%;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    border-top-color: var(--bn-accent);
+    border-right-color: rgba(56, 189, 248, 0.5);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.22s ease;
+}
+
+.zb-bn-wheel-rig.is-random .zb-mw-scan-ring {
+    opacity: 0.9;
+    animation: zbWheelOrbit 2.8s linear infinite;
+}
+
+.zb-bn-wheel-rig.is-pressing .zb-mw-scan-ring {
+    opacity: 1;
+    border-top-color: #d7f70c;
+    border-right-color: #38bdf8;
+    animation: zbWheelOrbit 0.35s linear infinite;
+}
+
+@keyframes zbWheelOrbit {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Faisceau laser rotatif pointant vers le slot actif */
+.zb-mw-beam {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--bn-angle, -30deg));
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+}
+
+.zb-bn-wheel-rig.is-targeted .zb-mw-beam {
+    opacity: 1;
+}
+
+.zb-mw-beam-line {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 3px;
+    height: 33%;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: linear-gradient(to top, transparent 10%, var(--bn-accent) 100%);
+    box-shadow: 0 0 10px var(--bn-accent-glow);
+}
+
+.zb-mw-beam-tip {
+    position: absolute;
+    left: 50%;
+    top: 17%;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+    background: #ffffff;
+    box-shadow: 0 0 8px 2px var(--bn-accent);
+}
+
+/* Boutons des 6 partitions alignés sur les 6 lobes du SVG */
+.zb-mw-slot {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #232635 0%, #101119 85%);
+    border: 2px solid #35384b;
+    color: #b4b4c2;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 4px 10px rgba(0, 0, 0, 0.8);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.18s ease;
+}
+
+.zb-mw-slot.pos-1 { top: 20.1%; left: 32.73%; }
+.zb-mw-slot.pos-2 { top: 50%;   left: 15.45%; }
+.zb-mw-slot.pos-3 { top: 79.9%; left: 32.73%; }
+.zb-mw-slot.pos-4 { top: 79.9%; left: 67.27%; }
+.zb-mw-slot.pos-5 { top: 50%;   left: 84.55%; }
+.zb-mw-slot.pos-6 { top: 20.1%; left: 67.27%; }
+
+/* Légère signature bleutée sur les partitions 4–6 (stats principales variables) */
+.zb-mw-slot.is-var {
+    border-color: rgba(56, 189, 248, 0.42);
+    color: #e0f2fe;
+}
+
+.zb-mw-slot:hover {
+    border-color: var(--bn-accent);
+    color: #fff;
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
+.zb-mw-slot.active {
+    background: var(--bn-accent);
+    border-color: #ffffff;
+    color: #050507;
+    transform: translate(-50%, -50%) scale(1.1);
+    box-shadow: 0 0 0 2.5px #090a0f, 0 0 18px var(--bn-accent-glow);
+    z-index: 7;
+}
+
+.zb-bn-wheel-rig.is-main-locked .zb-mw-slot.active {
+    color: #ffffff;
+}
+
+/* Micro-point orange sur les emplacements vides de l'agent actif */
+.zb-mw-miss-dot {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #f97316;
+    border: 1.5px solid #090a0f;
+    box-shadow: 0 0 6px rgba(249, 115, 22, 0.85);
+    pointer-events: none;
+}
+
+/* Moyeu central ALÉA (remplace la croix ✕) */
+.zb-mw-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    background: radial-gradient(circle at 38% 30%, #232635 0%, #0d0e15 85%);
+    border: 2px solid #383b4f;
+    color: #a1a1aa;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    z-index: 6;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 4px 12px rgba(0, 0, 0, 0.85);
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+.zb-mw-center span {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+
+.zb-mw-center:hover {
+    border-color: #d7f70c;
+    color: #fff;
+    transform: translate(-50%, -50%) scale(1.05);
+}
+
+.zb-mw-center.active {
+    background: linear-gradient(135deg, #e5ff29 0%, #d7f70c 65%, #bddb00 100%);
+    border-color: #ffffff;
+    color: #050507;
+    box-shadow: 0 0 0 2.5px #090a0f, 0 0 18px rgba(215, 247, 12, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zb-mw-scan-ring,
+    .zb-mw-beam,
+    .zb-bn-mob-setbar .zb-bn-set-vinyl.is-mini {
+        animation: none !important;
+        transition: none !important;
+    }
+}
