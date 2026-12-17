@@ -683,7 +683,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     text-align: center;
     gap: 10px;
     box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
@@ -736,7 +736,7 @@
     align-items: center;
     justify-content: center;
     height: 82px;
-    margin: 2px 0;
+    margin: 0;
 }
 
 .gacha-shop-trio-item {
@@ -793,12 +793,15 @@
     color: #a1a1aa;
     line-height: 1.45;
     margin: 0;
+    flex: 1;
 }
 
 .gacha-shop-cost-wrap {
     width: 100%;
+    min-height: 40px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: 5px;
     align-items: center;
 }
@@ -1244,8 +1247,7 @@
     min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    display: flex;
-    justify-content: center;
+    display: block;
     padding: 2px;
 }
 
@@ -1265,10 +1267,11 @@
 
 .gacha-results-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     width: 100%;
     max-width: 420px;
+    margin: 0 auto;
     align-content: start;
 }
 
@@ -1399,8 +1402,8 @@
 
 .gacha-results-bar {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
     gap: 8px;
     background: rgba(14, 14, 20, 0.96);
     border: 1.5px solid #2e2e38;
@@ -1442,33 +1445,39 @@
 .gacha-res-curr.is-tape { color: #f4f4f5; }
 
 .gacha-again-btn {
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding-left: 10px;
-    padding-right: 10px;
+    gap: 3px;
+    padding: 6px 8px;
+    line-height: 1.1;
 }
 
 .gacha-again-cost {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    padding: 2px 6px;
+    justify-content: center;
+    gap: 4px;
+    padding: 2px 8px;
     border-radius: 999px;
     background: rgba(5, 5, 8, 0.85);
     border: 1px solid #353746;
     font-family: monospace;
     font-style: normal;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 900;
+    line-height: 1.2;
     color: #f4f4f5;
+    max-width: 100%;
+    flex-shrink: 0;
 }
 
 .gacha-again-cost img {
     width: 13px;
     height: 13px;
     object-fit: contain;
+    flex-shrink: 0;
 }
 
 .gacha-again-cost.is-low {
@@ -1479,6 +1488,7 @@
 @media (min-width: 680px) {
     .gacha-results-bar {
         display: flex;
+        align-items: center;
         justify-content: center;
         flex-wrap: wrap;
         gap: 12px;
@@ -1490,6 +1500,14 @@
     .gacha-results-curr-group {
         border-bottom: none;
         padding-bottom: 0;
+    }
+    .gacha-again-btn {
+        flex-direction: row;
+        gap: 7px;
+        padding: 8px 14px;
+    }
+    .gacha-again-cost {
+        font-size: 10.5px;
     }
 }
 
@@ -2103,7 +2121,9 @@
         font-size: 13.5px;
     }
     .gacha-shop-item-desc {
-        display: none;
+        display: block;
+        font-size: 10.5px;
+        line-height: 1.38;
     }
 }
 
@@ -2218,20 +2238,20 @@
     background: linear-gradient(170deg, #0b2d22 0%, #111718 42%, #0d0d12 100%);
 }
 
-/* Bandeau de prix blanc/argent style étiquette officielle ZZZ */
+/* Étiquette de coût sombre cohérente (non cliquable) */
 .gacha-shop-cost-lbl.has-ico {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    background: linear-gradient(180deg, #f4f4f5 0%, #d4d4d8 100%);
-    color: #09090d;
-    border: 1.5px solid #ffffff;
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-family: 'Montserrat', monospace;
-    font-weight: 900;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+    gap: 5px;
+    background: #09090c;
+    color: #e4e4e7;
+    border: 1px solid #2b2d3a;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-family: monospace;
+    font-weight: 800;
+    box-shadow: none;
 }
 /* Centrage exact de la barre d'onglets sur PC + sécurité petits mobiles */
 @media (min-width: 1200px) {
@@ -2307,13 +2327,13 @@
 ======================================================== */
 #gacha-view-mount.is-search-stage {
     padding: 12px 12px 18px;
+    display: flex;
+    flex-direction: column;
 }
 
 @media (min-width: 960px) {
     #gacha-view-mount.is-search-stage {
         padding: 14px 24px 18px;
-        display: flex;
-        flex-direction: column;
     }
 }
 
@@ -2321,7 +2341,7 @@
     max-width: 1480px;
     width: 100%;
     margin: 0 auto;
-    flex: 1;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -3806,7 +3826,8 @@ button.gacha-hero-nameplate:active {
     }
 
     .gacha-v2-hero {
-        min-height: clamp(345px, 47dvh, 445px);
+        flex: 1;
+        min-height: clamp(360px, 52dvh, 540px);
     }
 
     .gacha-v2-mob-utils {
@@ -3855,7 +3876,14 @@ button.gacha-hero-nameplate:active {
 
     .gacha-v2-stage .gacha-hero-splash {
         height: 86%;
-        bottom: 46px;
+        bottom: 52px;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 97%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 97%);
+    }
+
+    .gacha-v2-stage .gacha-hero-splash.is-portrait-fallback {
+        -webkit-mask-image: none;
+        mask-image: none;
     }
 
     .gacha-v2-stage .gacha-hero-engine-stage {
@@ -3896,10 +3924,11 @@ button.gacha-hero-nameplate:active {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         font-family: monospace;
-        font-size: 11px;
+        font-size: clamp(9.5px, 2.7vw, 11px);
         font-weight: 800;
+        white-space: nowrap;
     }
 
     .gacha-v2-mp-s {
@@ -4832,4 +4861,72 @@ button.gacha-hero-nameplate:active {
     min-width: 92px;
     padding: 9px 10px;
     font-size: 11px;
+}
+/* ========================================================
+   24. COLLECTION MOBILE : FILTRES REPLIABLES COMPACTS
+======================================================== */
+.gacha-col-search-line {
+    display: contents;
+}
+
+.gacha-col-mob-ftoggle {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .gacha-col-search-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+    }
+    .gacha-col-search-line .gacha-search-field {
+        flex: 1 1 0%;
+        min-width: 0;
+    }
+    .gacha-col-mob-ftoggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 36px;
+        padding: 0 11px;
+        border-radius: 10px;
+        border: 1.5px solid #2c2d3a;
+        background: #13141c;
+        color: #e4e4e7;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        flex-shrink: 0;
+        white-space: nowrap;
+        transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .gacha-col-mob-ftoggle.active,
+    .gacha-col-mob-ftoggle.has-active {
+        border-color: #d7f70c;
+        background: rgba(215, 247, 12, 0.12);
+        color: #d7f70c;
+    }
+    .gacha-col-mob-ftoggle.has-active .gacha-fav-count-pill {
+        background: #d7f70c;
+        border-color: #e9ff59;
+        color: #09090d;
+    }
+    .gacha-col-toolbar {
+        padding: 8px;
+    }
+    .gacha-col-toolbar:not(.is-mob-open) .gacha-col-foldable {
+        display: none !important;
+    }
+}
+
+@media (max-width: 479px) {
+    .gacha-col-mob-ftoggle {
+        height: 33px;
+        padding: 0 9px;
+        font-size: 10px;
+    }
 }
