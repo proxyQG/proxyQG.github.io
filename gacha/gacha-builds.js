@@ -57,7 +57,7 @@
                 badgesSub: "Complétez les escouades de New Eridu et les défis d'accordage de disques pour gagner des Polychromes.",
                 badgesUnlockedCount: "Badges : {u} / {t}",
                 filterAllBadges: "Tous ({n})",
-                filterMastery: "Maîtrise & Disques",
+                filterMastery: "Maîtrise",
                 filterSquads: "Escouades",
                 claimBadge: "Récupérer",
                 claimedBadge: "Obtenu",
@@ -72,7 +72,7 @@
                 prevAgentTitle: "Agent précédent",
                 nextAgentTitle: "Agent suivant",
                 mobWheelHint: "Touchez un disque ou le moteur pour modifier",
-                mobStoreShort: "Magasin",
+                mobStoreShort: "Disques",
                 mobStatsShort: "Stats",
                 mobEquipShort: "Roue",
                 mobEngineTitle: "Moteur-Ampli",
@@ -168,7 +168,7 @@
                 badgesSub: "Complete New Eridu squads and Drive Disc tuning challenges to earn Polychrome rewards.",
                 badgesUnlockedCount: "Badges: {u} / {t}",
                 filterAllBadges: "All ({n})",
-                filterMastery: "Mastery & Discs",
+                filterMastery: "Mastery",
                 filterSquads: "Squads",
                 claimBadge: "Claim",
                 claimedBadge: "Claimed",
@@ -183,7 +183,7 @@
                 prevAgentTitle: "Previous Agent",
                 nextAgentTitle: "Next Agent",
                 mobWheelHint: "Tap a disc or W-Engine to edit",
-                mobStoreShort: "Store",
+                mobStoreShort: "Discs",
                 mobStatsShort: "Stats",
                 mobEquipShort: "Wheel",
                 mobEngineTitle: "W-Engine",
@@ -1368,7 +1368,7 @@
                             <span class="zb-roster-name">${bridge.itemName(agent)}</span>
                             <span class="zb-roster-sub">
                                 <span class="zb-sub-desk">${agent.rank} • ${isEn ? 'Lv.' : 'Niv.'} 60 • ${mTag}</span>
-                                <span class="zb-sub-mob"><strong style="color:${gradeCol};">${calc.grade}</strong> • ${eqDiscs}/6 • ${mTag}</span>
+                                <span class="zb-sub-mob">${isEn ? 'Grade' : 'Note'} <strong style="color:${gradeCol};">${calc.grade}</strong> • ${eqDiscs}/6 • ${mTag}</span>
                             </span>
                         </div>
                     </div>
@@ -1705,7 +1705,7 @@
                 <div class="zzz-wheel-disc pos-${s} ${isAct ? 'active-ring' : ''}" data-wheel-pick="${s}">
                     ${d && sObj
                         ? `<img src="${sObj.img}" alt="Slot ${s}">
-                           <div class="zzz-wheel-lvl-tag"><span class="mini-s">S</span><span>${isLangEn ? 'Lv.' : 'Niv.'} ${d.level} /15</span></div>`
+                           <div class="zzz-wheel-lvl-tag"><span class="mini-s">S</span><span>${isLangEn ? 'Lv.' : 'Niv.'} ${d.level}/15</span></div>`
                         : `<span class="zzz-wheel-empty-num">${s}</span>`
                     }
                 </div>`;
@@ -2097,10 +2097,6 @@
                             <div class="zzz-wheel-stage">
                                 <div class="zzz-driver-chassis">
                                     <svg class="zzz-driver-svg" viewBox="0 0 400 400" aria-hidden="true">
-                                        <defs>
-                                            <path id="zzzWEngineTopArc" d="M 136,162 A 74,74 0 0,1 264,162"/>
-                                            <path id="zzzWEngineBotArc" d="M 264,238 A 74,74 0 0,1 136,238"/>
-                                        </defs>
                                         <polygon points="131,80.5 269,80.5 338,200 269,319.5 131,319.5 62,200" fill="#18191f" stroke="#2f313e" stroke-width="64" stroke-linejoin="round"/>
                                         <g fill="#2f313e">
                                             <circle cx="131" cy="80.5" r="56"/><circle cx="62" cy="200" r="56"/><circle cx="131" cy="319.5" r="56"/>
@@ -2113,12 +2109,6 @@
                                         </g>
                                         <circle cx="200" cy="200" r="85" fill="#111217" stroke="#2c2e39" stroke-width="3"/>
                                         <circle cx="200" cy="200" r="76" fill="none" stroke="#07080a" stroke-width="2"/>
-                                        <text fill="#2f313d" font-family="Montserrat,sans-serif" font-weight="900" font-size="10" letter-spacing="3.2">
-                                            <textPath href="#zzzWEngineTopArc" startOffset="50%" text-anchor="middle">W-ENGINE</textPath>
-                                        </text>
-                                        <text fill="#282a34" font-family="Montserrat,sans-serif" font-weight="900" font-size="9.5" letter-spacing="3">
-                                            <textPath href="#zzzWEngineBotArc" startOffset="50%" text-anchor="middle">W-ENGINE</textPath>
-                                        </text>
                                         <rect x="184" y="61" width="32" height="6" rx="3" fill="#09090d" stroke="#2f313d" stroke-width="1.5"/>
                                         <polygon points="195,293 205,293 200,299" fill="#ea580c"/>
                                     </svg>
@@ -2126,7 +2116,7 @@
                                     <div class="zzz-wheel-wengine ${isEngineMode ? 'active-ring' : ''}" id="zzz-wheel-center-engine">
                                         ${eqEngineForWheel
                                             ? `<img src="${eqEngineForWheel.img}" alt="">
-                                               <div class="zzz-wheel-lvl-tag"><span class="mini-s">${eqEngineForWheel.rank}</span><span>${isLangEn ? 'Lv.' : 'Niv.'} 60 /60</span></div>`
+                                               <div class="zzz-wheel-lvl-tag"><span class="mini-s">${eqEngineForWheel.rank}</span><span>${isLangEn ? 'Lv.' : 'Niv.'} 60/60</span></div>`
                                             : `<span class="zzz-wheel-empty-num">+</span>`
                                         }
                                     </div>
@@ -4321,11 +4311,19 @@
             Object.entries(factionMap).forEach(([facName, members]) => {
                 const ownedCount = members.filter(m => (inv[m.id]?.count || 0) > 0).length;
                 const displayFac = (typeof window.translateFactionName === 'function' ? window.translateFactionName(facName) : facName) || facName;
+                const endDot = displayFac.endsWith('.') ? '' : '.';
+                const squadDesc = isEn
+                    ? (members.length === 1
+                        ? `Recruit the Agent from ${displayFac}${endDot}`
+                        : `Recruit all ${members.length} Agents from ${displayFac}${endDot}`)
+                    : (members.length === 1
+                        ? `Recruter l'Agent de la faction ${displayFac}${endDot}`
+                        : `Recruter les ${members.length} Agents de la faction ${displayFac}${endDot}`);
                 badges.push({
                     id: `fac_${facName}`, cat: 'squads',
                     icon: `assets/Faction/${facName}.webp`, svg: BADGE_SVGS.squadReady,
                     title: displayFac,
-                    desc: isEn ? `Recruit all ${members.length} Agents from ${displayFac}.` : `Recruter les ${members.length} Agents de l'escouade ${displayFac}.`,
+                    desc: squadDesc,
                     cur: ownedCount, max: members.length, reward: 800, members
                 });
             });
@@ -4394,31 +4392,36 @@
                             ` : '';
 
                             return `
+                            return `
                             <div class="zb-badge-card ${canClaim ? 'unlocked' : (isClaimed ? 'claimed' : '')}">
-                                <div style="display:flex;align-items:center;gap:12px;">
-                                    <div style="width:48px;height:48px;border-radius:14px;background:#09090d;border:1.5px solid #2b2b36;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <div class="zb-badge-head">
+                                    <div class="zb-badge-icon-box">
                                         ${b.icon ? `<img src="${b.icon}" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none'">` : b.svg}
                                     </div>
                                     <div style="min-width:0;flex:1;">
-                                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                                            <strong style="font-family:'Montserrat',sans-serif;font-size:12px;color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</strong>
+                                        <div class="zb-badge-title-row">
+                                            <strong class="zb-badge-title">${b.title}</strong>
                                             <span class="gacha-quest-prog ${isDone ? 'done' : ''}">${b.cur}/${b.max}</span>
                                         </div>
-                                        <p style="font-size:11px;color:#a1a1aa;margin:4px 0 0;">${b.desc}</p>
+                                        <p class="zb-badge-desc">${b.desc}</p>
                                     </div>
                                 </div>
 
                                 ${membersHTML}
 
-                                <div class="gacha-quest-bar-track">
-                                    <div class="gacha-quest-bar-fill" style="width:${pct}%;background:${isClaimed ? '#22c55e' : (canClaim ? '#d7f70c' : '#38bdf8')};"></div>
-                                </div>
+                                <div class="zb-badge-footer">
+                                    <div class="gacha-quest-bar-track">
+                                        <div class="gacha-quest-bar-fill" style="width:${pct}%;background:${isClaimed ? '#22c55e' : (canClaim ? '#d7f70c' : '#38bdf8')};"></div>
+                                    </div>
 
-                                <div style="display:flex;align-items:center;justify-content:space-between;">
-                                    <span style="font-family:monospace;font-size:12px;font-weight:900;color:#d7f70c;">+${b.reward} Polychromes</span>
-                                    <button type="button" class="gacha-claim-btn ${canClaim ? 'can-claim' : ''}" data-claim-badge="${b.id}" data-breward="${b.reward}" ${!canClaim ? 'disabled' : ''}>
-                                        ${isClaimed ? t.claimedBadge : (canClaim ? t.claimBadge : t.inProgress)}
-                                    </button>
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                        <span style="font-family:monospace;font-size:12px;font-weight:900;color:#d7f70c;">+${b.reward} Polychromes</span>
+                                        ${isClaimed
+                                            ? `<span class="zb-badge-claimed-tag">✓ ${t.claimedBadge}</span>`
+                                            : `<button type="button" class="gacha-claim-btn ${canClaim ? 'can-claim' : ''}" data-claim-badge="${b.id}" data-breward="${b.reward}" ${!canClaim ? 'disabled' : ''}>
+                                                ${canClaim ? t.claimBadge : t.inProgress}
+                                               </button>`}
+                                    </div>
                                 </div>
                             </div>`;
                         }).join('')}
