@@ -31,7 +31,8 @@ export const ui = {
         agentsFound: "Agents",
         resetFilters: "Réinitialiser",
         zfaeTitle: "Voir mes builds",
-        zfaeSub: "UID en jeu • FAE"
+        zfaeSub: "UID en jeu • FAE",
+        academie: "Académie"
     },
     en: {
         searchPlaceholder: "Agent, disc, W-Engine...",
@@ -64,7 +65,8 @@ export const ui = {
         agentsFound: "Agents",
         resetFilters: "Reset",
         zfaeTitle: "View my builds",
-        zfaeSub: "In-game UID • FAE"
+        zfaeSub: "In-game UID • FAE",
+        academie: "Academy"
     }
 };
 
