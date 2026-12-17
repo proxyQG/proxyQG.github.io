@@ -30,11 +30,16 @@
         const target = idx < len
             ? cfg.baseT[idx]
             : cfg.baseT[len - 1] + (idx - len + 1) * cfg.stepT;
+        const prevTarget = idx === 0
+            ? 0
+            : (idx - 1 < len
+                ? cfg.baseT[idx - 1]
+                : cfg.baseT[len - 1] + (idx - len) * cfg.stepT);
         const reward = idx < len
             ? cfg.baseR[idx]
             : cfg.stepR;
         const currentVal = cfg.val(st);
-        return { tier: idx + 1, target, reward, currentVal };
+        return { tier: idx + 1, prevTarget, target, reward, currentVal };
     }
 
     let DICT = null;
@@ -53,6 +58,7 @@
     let colSortMode = 'default';
     let colSearchQuery = '';
     let colShowLocked = false;
+    let colMobFiltersOpen = false;
     let skipRequested = false;
     let questMobTab = 'daily';
     let localStorageQuotaWarned = false;
@@ -60,7 +66,7 @@
     async function ensureDictLoaded() {
         if (DICT) return;
         try {
-            const mod = await import('./gacha-i18n.js?v=14');
+            const mod = await import('./gacha-i18n.js?v=15');
             DICT = mod.GACHA_I18N;
         } catch (e) {
             console.error('Erreur chargement gacha-i18n.js :', e);
@@ -1311,7 +1317,7 @@
                         <div class="gacha-v2-mob-utils-right">
                             <button type="button" class="gacha-v2-util-chip" data-open-telemetry="1" aria-label="${t.historyBtn || 'Historique & Stats'}">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-                                <span>${GState.totalPulls}</span>
+                                <span>${GState.totalPulls} ${isEn ? 'pulls' : 'tirages'}</span>
                             </button>
                             <button type="button" class="gacha-v2-util-chip is-ico" data-open-rates="1" aria-label="${t.detailsBtn || 'Détails'}">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -1372,8 +1378,8 @@
                     <!-- PIED INTÉGRÉ MOBILE : MICRO-BARRE PITY SANS COLLISION -->
                     <div class="gacha-v2-mob-pity">
                         <div class="gacha-v2-mp-row">
-                            <span class="gacha-v2-mp-s"><strong>S</strong> ${sShown}/${pityCfg.hard} <em class="${GState.guaranteedFeatured ? 'is-guar' : ''}">${rateText}</em></span>
-                            <span class="gacha-v2-mp-a"><strong>A</strong> ${fmtPullsMob(aLeft)}</span>
+                            <span class="gacha-v2-mp-s">Pity <strong>S</strong> ${sShown}/${pityCfg.hard} <em class="${GState.guaranteedFeatured ? 'is-guar' : ''}">${rateText}</em></span>
+                            <span class="gacha-v2-mp-a">${isEn ? 'A-Rank' : 'Rang A'} : <strong>${fmtPullsMob(aLeft)}</strong></span>
                         </div>
                         <div class="gacha-pity-bar-track" style="height:4px;">
                             <div class="gacha-pity-bar-fill" style="width:${sPct}%;background:${inSoftPity ? '#ef4444' : '#facc15'};"></div>
@@ -1396,10 +1402,6 @@
                 <!-- BARRE D'ACTION INFÉRIEURE -->
                 <div class="gacha-zzz-footer">
                     <div class="gacha-zzz-footer-left">
-                        <button type="button" class="gacha-foot-util-btn ${!canAfford1 ? 'is-shop-hint' : ''}" id="btn-goto-shop">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                            <span>${t.shopBtn || 'Magasin'}</span>
-                        </button>
                         <button type="button" class="gacha-foot-util-btn" data-open-telemetry="1">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
                             <span>${t.historyBtn || 'Historique & Stats'}</span>
@@ -1476,11 +1478,6 @@
             });
         });
 
-        document.getElementById('btn-goto-shop')?.addEventListener('click', () => {
-            activeTab = 'shop';
-            modalEl.querySelectorAll('[data-gtab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-gtab') === 'shop'));
-            renderCurrentTab(true);
-        });
 
         document.getElementById('btn-inspect-featured')?.addEventListener('click', () => {
             openItemFromGacha(activeTarget.type, activeTarget.rawKey);
@@ -2010,6 +2007,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 title: t[`a${num}Title`],
                 desc: (t[`a${num}Desc`] || '').replace('{target}', info.target),
                 progress: Math.min(info.target, info.currentVal),
+                prevMax: info.prevTarget,
                 max: info.target,
                 reward: info.reward
             };
@@ -2026,7 +2024,9 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const aReady = a.progress >= a.max ? 1 : 0;
             const bReady = b.progress >= b.max ? 1 : 0;
             if (aReady !== bReady) return bReady - aReady;
-            return (b.progress / (b.max || 1)) - (a.progress / (a.max || 1));
+            const aRel = Math.max(0, a.progress - a.prevMax) / Math.max(1, a.max - a.prevMax);
+            const bRel = Math.max(0, b.progress - b.prevMax) / Math.max(1, b.max - b.prevMax);
+            return bRel - aRel;
         });
 
         const dailyEarnedPoly = dailyList.filter(q => q.claimed).reduce((acc, q) => acc + q.reward, 0);
@@ -2124,7 +2124,8 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                         <div class="gacha-quest-list">
                             ${sortedAch.map(a => {
                                 const canClaim = a.progress >= a.max;
-                                const pct = Math.min(100, Math.round((a.progress / a.max) * 100));
+                                const span = Math.max(1, a.max - a.prevMax);
+                                const pct = canClaim ? 100 : Math.min(100, Math.max(0, Math.round(((a.progress - a.prevMax) / span) * 100)));
                                 return `
                                 <div class="gacha-quest-card ${canClaim ? 'ready' : ''}">
                                     <div class="gacha-quest-body">
@@ -2279,7 +2280,9 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                         </div>
                         <h3 class="gacha-shop-item-title">${t.freeTitle}</h3>
                         <p class="gacha-shop-item-desc">${withResIco(t.freeDesc)}</p>
-                        <span class="gacha-shop-cost-lbl">${t.freeCost}</span>
+                        <div class="gacha-shop-cost-wrap">
+                            <span class="gacha-shop-cost-lbl">${t.freeCost}</span>
+                        </div>
                         <div class="gacha-shop-btn-single">
                             <button type="button" id="buy-free-pack" class="gacha-shop-btn primary-cyan" ${freeClaimed ? 'disabled' : ''}>
                                 ${freeClaimed ? t.freeClaimed : t.freeClaim}
@@ -2294,7 +2297,9 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                         </div>
                         <h3 class="gacha-shop-item-title">${t.card1Title}</h3>
                         <p class="gacha-shop-item-desc">${t.card1Desc}</p>
-                        <span class="gacha-shop-cost-lbl">${t.card1Cost}</span>
+                        <div class="gacha-shop-cost-wrap">
+                            <span class="gacha-shop-cost-lbl">${t.card1Cost}</span>
+                        </div>
                         <div class="gacha-shop-btn-row">
                             <button type="button" id="buy-tape-1" class="gacha-shop-btn primary-yellow" ${GState.polychromes < 160 ? 'disabled' : ''}>${t.buy1}</button>
                             <button type="button" id="buy-tape-multi" class="gacha-shop-btn secondary-yellow" ${maxPolyTapes < 2 ? 'disabled' : ''}>
@@ -2308,12 +2313,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                         <div class="gacha-shop-icon-wrap">
                             <img src="${ASSETS.tape}" ${iconFallback('tape')}>
                         </div>
-                        <h3 class="gacha-shop-item-title">${t.card2Title}</h3>
+                        <h3 class="gacha-shop-item-title">${totalGain > 0 ? (t.cardRecycleTitle || t.card2Title) : t.card2Title}</h3>
                         <p class="gacha-shop-item-desc">${totalGain > 0 ? t.cardRecycleDesc : t.card2Desc}</p>
-                        <span class="gacha-shop-cost-lbl has-ico">
-                            ${resIconHTML(16)}
-                            <span>${totalGain > 0 ? t.cardRecycleReady.replace('{count}', totalExcess).replace('{gain}', totalGain) : t.card2Cost}</span>
-                        </span>
+                        <div class="gacha-shop-cost-wrap">
+                            <span class="gacha-shop-cost-lbl has-ico">
+                                ${resIconHTML(15)}
+                                <span>${totalGain > 0 ? t.cardRecycleReady.replace('{count}', totalExcess).replace('{gain}', totalGain) : t.card2Cost}</span>
+                            </span>
+                        </div>
                         <div class="gacha-shop-btn-row">
                             <button type="button" id="buy-res-1" class="gacha-shop-btn primary-purple" ${curRes < 20 ? 'disabled' : ''}>
                                 ${withResIco(t.buyResidual1)}
@@ -2944,21 +2951,28 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     </div>
                 </div>
 
-                <div class="gacha-toolbar gacha-col-toolbar">
-                    <div class="gacha-tb-row">
-                        <div class="gacha-search-field">
-                            ${GACHA_SEARCH_SVG}
-                            <input type="text" class="gacha-col-search" id="col-search-input" placeholder="${t.searchPlaceholder}" value="${colSearchQuery.replace(/"/g, '&quot;')}">
-                            <button type="button" class="gacha-sf-clear ${colSearchQuery.length > 0 ? 'visible' : ''}" id="col-clear-search" aria-label="Clear">✕</button>
+                <div class="gacha-toolbar gacha-col-toolbar ${colMobFiltersOpen ? 'is-mob-open' : ''}" id="col-toolbar">
+                    <div class="gacha-tb-row gacha-col-main-row">
+                        <div class="gacha-col-search-line">
+                            <div class="gacha-search-field">
+                                ${GACHA_SEARCH_SVG}
+                                <input type="text" class="gacha-col-search" id="col-search-input" placeholder="${t.searchPlaceholder}" value="${colSearchQuery.replace(/"/g, '&quot;')}">
+                                <button type="button" class="gacha-sf-clear ${colSearchQuery.length > 0 ? 'visible' : ''}" id="col-clear-search" aria-label="Clear">✕</button>
+                            </div>
+                            <button type="button" class="gacha-col-mob-ftoggle ${colMobFiltersOpen ? 'active' : ''}" id="col-mob-filter-toggle" aria-expanded="${colMobFiltersOpen ? 'true' : 'false'}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
+                                <span>${t.filtersBtn || (isEn ? 'Filters' : 'Filtres')}</span>
+                                <span class="gacha-fav-count-pill" id="col-mob-fcount" style="display:none;">0</span>
+                            </button>
                         </div>
 
-                        <button type="button" class="gacha-fav-filter-btn ${colFavOnly ? 'active' : ''}" id="col-fav-btn">
+                        <button type="button" class="gacha-fav-filter-btn gacha-col-foldable ${colFavOnly ? 'active' : ''}" id="col-fav-btn">
                             ${GACHA_HEART_SVG}
                             <span>${isEn ? 'Favorites' : 'Favoris'}</span>
                             <span class="gacha-fav-count-pill" id="col-fav-count">${countFavsInScope()}</span>
                         </button>
 
-                        <div class="gacha-select-wrap">
+                        <div class="gacha-select-wrap gacha-col-foldable">
                             <select class="gacha-tb-select ${colSortMode !== 'default' ? 'is-filtered' : ''}" id="col-sort-select" aria-label="Sort">
                                 <option value="default" ${colSortMode === 'default' ? 'selected' : ''}>${isEn ? 'Sort: Default' : 'Tri : Par défaut'}</option>
                                 <option value="recent" ${colSortMode === 'recent' ? 'selected' : ''}>${isEn ? 'Sort: Newest' : 'Tri : Récents'}</option>
@@ -2969,14 +2983,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                             ${GACHA_CARET_SVG}
                         </div>
 
-                        <button type="button" class="gacha-switch-pill ${colShowLocked ? 'active' : ''}" id="col-locked-toggle" aria-pressed="${colShowLocked ? 'true' : 'false'}">
+                        <button type="button" class="gacha-switch-pill gacha-col-foldable ${colShowLocked ? 'active' : ''}" id="col-locked-toggle" aria-pressed="${colShowLocked ? 'true' : 'false'}">
                             <span class="gacha-sw-track" aria-hidden="true"><span class="gacha-sw-thumb"></span></span>
                             <span>${isEn ? 'Unowned' : 'Non obtenus'}</span>
                             <span class="gacha-fav-count-pill" id="col-locked-count">${countLockedInScope()}</span>
                         </button>
                     </div>
 
-                    <div class="gacha-tb-row is-filters">
+                    <div class="gacha-tb-row is-filters gacha-col-foldable">
                         <div class="gacha-tb-pills">
                             <div class="gacha-seg-group">
                                 <button type="button" class="gacha-tb-pill ${colFilterType === 'all' ? 'active' : ''}" data-cfilter="all">${t.filterAll}</button>
@@ -3084,19 +3098,25 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 b.classList.toggle('active', b.getAttribute('data-rfilter') === colFilterRank);
             });
 
-            const hasFilter = !!(
-                colFilterType !== 'all'
-                || colFilterRank !== 'all'
-                || colFilterElem !== 'all'
-                || colFilterRole !== 'all'
-                || colFavOnly
-                || colShowLocked
-                || colSortMode !== 'default'
-                || colSearchQuery.trim()
-            );
+            const activeFoldCount =
+                (colFilterType !== 'all' ? 1 : 0)
+                + (colFilterRank !== 'all' ? 1 : 0)
+                + (colFilterElem !== 'all' ? 1 : 0)
+                + (colFilterRole !== 'all' ? 1 : 0)
+                + (colFavOnly ? 1 : 0)
+                + (colShowLocked ? 1 : 0)
+                + (colSortMode !== 'default' ? 1 : 0);
+            const hasFilter = activeFoldCount > 0 || !!colSearchQuery.trim();
             document.getElementById('col-reset-btn')?.classList.toggle('visible', hasFilter);
-        }
 
+            const mobToggle = document.getElementById('col-mob-filter-toggle');
+            const mobBadge = document.getElementById('col-mob-fcount');
+            if (mobToggle) mobToggle.classList.toggle('has-active', activeFoldCount > 0);
+            if (mobBadge) {
+                mobBadge.textContent = String(activeFoldCount);
+                mobBadge.style.display = activeFoldCount > 0 ? 'inline-flex' : 'none';
+            }
+        }
         function resetAllCollectionFilters() {
             colFilterType = 'all';
             colFilterRank = 'all';
@@ -3335,6 +3355,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             colSearchQuery = '';
             if (searchInp) { searchInp.value = ''; searchInp.focus(); }
             renderCollectionGridOnly();
+        });
+
+        document.getElementById('col-mob-filter-toggle')?.addEventListener('click', (e) => {
+            colMobFiltersOpen = !colMobFiltersOpen;
+            const tb = document.getElementById('col-toolbar');
+            tb?.classList.toggle('is-mob-open', colMobFiltersOpen);
+            e.currentTarget.classList.toggle('active', colMobFiltersOpen);
+            e.currentTarget.setAttribute('aria-expanded', colMobFiltersOpen ? 'true' : 'false');
         });
 
         renderContextualSelects();
