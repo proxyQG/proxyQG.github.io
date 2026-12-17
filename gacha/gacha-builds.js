@@ -1394,7 +1394,7 @@
                 </div>
                 ${setsHTML}
                 <div class="zb-hud-chip">
-                    <span style="color:#a1a1aa;font-size:10px;text-transform:uppercase;">Sub-stats</span>
+                    <span style="color:#a1a1aa;font-size:10px;text-transform:uppercase;">${isEn ? 'Sub-stats' : 'Sous-stats'}</span>
                     <span style="font-family:monospace;color:#facc15;">${calc.effectiveSubRolls}</span>
                 </div>
             </div>`;
@@ -2023,7 +2023,7 @@
                                 ${!isEngineMode ? `
                                 <div class="zzz-key-action">
                                     <span class="zzz-key-tag">T</span>
-                                    <button type="button" class="zzz-round-icon-btn ${selectedObj?.locked ? 'locked-active' : ''}" id="zzz-btn-lock-one" ${!selectedObj ? 'disabled' : ''} title="Lock">
+                                    <button type="button" class="zzz-round-icon-btn ${selectedObj?.locked ? 'locked-active' : ''}" id="zzz-btn-lock-one" ${!selectedObj ? 'disabled' : ''} title="${isLangEn ? 'Lock' : 'Verrouiller'}">
                                         ${UI_SVGS.lock}
                                     </button>
                                 </div>` : ''}
@@ -2268,7 +2268,7 @@
                                     </div>
                                 </div>
                                 <div class="zzz-mob-insp-tools">
-                                    <button type="button" class="zzz-round-icon-btn ${selectedObj.locked ? 'locked-active' : ''}" id="zzz-mob-lock-one" title="Lock">${UI_SVGS.lock}</button>
+                                    <button type="button" class="zzz-round-icon-btn ${selectedObj.locked ? 'locked-active' : ''}" id="zzz-mob-lock-one" title="${isLangEn ? 'Lock' : 'Verrouiller'}">${UI_SVGS.lock}</button>
                                     <button type="button" class="zzz-round-icon-btn" id="zzz-mob-trash-one" ${!canTrashSelected ? 'disabled' : ''} title="${t.dismantleBtn}">${UI_SVGS.trash}</button>
                                     <button type="button" class="zzz-round-icon-btn ${mobileEffectExpanded ? 'locked-active' : ''}" id="zzz-mob-toggle-effect" title="${t.mobEffectToggle}">${UI_SVGS.infoCircle}</button>
                                 </div>
