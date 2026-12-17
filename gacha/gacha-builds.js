@@ -3880,6 +3880,17 @@
             let lastRolledSubKey = '';
             let isPressing = false;
             let pressTimer = null;
+            let mobSetPickerOpen = false;
+            let mobDescOpen = false;
+
+            const SLOT_ANGLES = { 1: -30, 2: -90, 3: -150, 4: 150, 5: 90, 6: 30 };
+            let curWheelAngle = SLOT_ANGLES[bardicSlot] ?? -30;
+            let prevWheelAngle = curWheelAngle;
+
+            function nextShortestAngle(fromDeg, toDeg) {
+                const diff = (((toDeg - fromDeg) % 360) + 540) % 360 - 180;
+                return fromDeg + diff;
+            }
 
             const polyIconHTML = (sz = 14) => `<img class="gacha-res-ico" src="assets/Gacha/polychrome.webp" alt="Polychromes" style="width:${sz}px;height:${sz}px;">`;
 
@@ -4001,6 +4012,13 @@
                 }
                 const fourLinerChance = selectedSubStats.length === 4 ? '100 %' : '20 %';
                 const studioModeClass = isFreeRoll ? 'mode-free' : (isMainTargeted ? 'mode-custom-main' : 'mode-custom-sub');
+                const activeAb = selectedAgentKey ? bs.agentBuilds?.[selectedAgentKey] : null;
+                const curSetIs4P = prof.sets4.includes(bardicSetKey);
+                const curSetIs2P = prof.sets2.includes(bardicSetKey);
+                const wheelSlotCoords = {
+                    1: [72, 44.2], 2: [34, 110], 3: [72, 175.8],
+                    4: [148, 175.8], 5: [186, 110], 6: [148, 44.2]
+                };
 
                 // Vérifie si le Préréglage Guide est pertinent pour cet agent
                 const validGuideSubs = (prof.subPrio || []).filter(k => SUBSTAT_POOL.some(sp => sp.key === k));
@@ -4116,8 +4134,28 @@
                         </div>
 
                         <div class="zb-bardic-layout zb-bn-layout">
-                            <!-- COLONNE GAUCHE : BIBLIOTHÈQUE DE VINYLES -->
-                            <div class="zb-bardic-left-col zb-bn-left">
+                            <!-- COLONNE GAUCHE : BIBLIOTHÈQUE DE VINYLES (REPLIABLE SUR MOBILE) -->
+                            <div class="zb-bardic-left-col zb-bn-left ${mobSetPickerOpen ? 'is-mob-open' : ''}">
+                                <button type="button" class="zb-bn-mob-setbar ${mobSetPickerOpen ? 'is-open' : ''}" id="bardic-mob-set-toggle" aria-expanded="${mobSetPickerOpen ? 'true' : 'false'}">
+                                    <span class="zb-bn-set-vinyl is-mini">
+                                        <img src="${currentSet ? currentSet.img : ''}" alt="">
+                                    </span>
+                                    <span class="zb-bn-mob-setmeta">
+                                        <span class="zb-bn-mob-setname">
+                                            <span>${currentSet ? bridge.itemName(currentSet) : bardicSetKey}</span>
+                                            ${curSetIs4P ? `<span class="zb-guide-chip is-4p">${isEn ? '4pc' : '4P'}</span>` : (curSetIs2P ? `<span class="zb-guide-chip">${isEn ? '2pc' : '2P'}</span>` : '')}
+                                        </span>
+                                        <span class="zb-bn-set-stock ${stockForCurrentSet > 0 ? 'has-stock' : ''}">
+                                            ${stockForCurrentSet > 0 ? `${stockForCurrentSet} ${isEn ? 'to tune' : 'à graver'}` : (isEn ? 'Out of stock' : 'Stock épuisé')}
+                                        </span>
+                                    </span>
+                                    <span class="zb-bn-mob-setcta">
+                                        <span>${mobSetPickerOpen ? (isEn ? 'Close' : 'Fermer') : (isEn ? 'Switch' : 'Changer')}</span>
+                                        ${UI_SVGS.chevDown}
+                                    </span>
+                                </button>
+
+                                <div class="zb-bn-left-drawer">
                                 <div class="zb-bn-search-box">
                                     <svg class="zb-bn-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                                     <input type="text" id="bardic-set-search" class="gacha-col-search zb-bn-search-inp" placeholder="${t.searchSetPlaceholder}" value="${setSearch.replace(/"/g, '&quot;')}">
@@ -4160,6 +4198,7 @@
                                             </div>
                                         </div>`;
                                     }).join('') : `<div class="zb-bn-empty-sets">${isEn ? 'No Drive Disc set matches this filter.' : 'Aucun set de disques ne correspond.'}</div>`}
+                                </div>
                                 </div>
                             </div>
 
@@ -4204,8 +4243,14 @@
                                                     ${isFreeRoll ? (isEn ? 'FREE PRESSING' : 'GRAVURE GRATUITE') : (isEn ? 'CUSTOM PRESSING' : 'SUR-MESURE')}
                                                 </span>
                                             </div>
-                                            <h3 class="zb-bn-set-title">${currentSet ? bridge.itemName(currentSet) : bardicSetKey}</h3>
-                                            <div class="zb-bn-desc-box">
+                                            <div class="zb-bn-title-line">
+                                                <h3 class="zb-bn-set-title">${currentSet ? bridge.itemName(currentSet) : bardicSetKey}</h3>
+                                                <button type="button" class="zb-bn-mob-desc-btn ${mobDescOpen ? 'is-open' : ''}" id="bardic-mob-desc-toggle" aria-expanded="${mobDescOpen ? 'true' : 'false'}">
+                                                    <span>${isEn ? 'Effects' : 'Effets'}</span>
+                                                    ${UI_SVGS.chevDown}
+                                                </button>
+                                            </div>
+                                            <div class="zb-bn-desc-box ${mobDescOpen ? 'is-mob-shown' : ''}">
                                                 <div><strong style="color:#fff;">${isEn ? '2pc:' : '2P :'}</strong> ${desc2P || (isEn ? '2-piece stat bonus.' : 'Bonus de statistique 2 pièces.')}</div>
                                                 <div style="margin-top:3px;"><strong style="color:#d7f70c;">${isEn ? '4pc:' : '4P :'}</strong> ${desc4P || (isEn ? '4-piece combat passive effect.' : 'Effet passif 4 pièces en combat.')}</div>
                                             </div>
@@ -4233,11 +4278,56 @@
 
                                     <!-- SÉLECTEUR DE PARTITION + STAT PRINCIPALE + PROBABILITÉS -->
                                     <div class="zb-bardic-wheel-zone zb-bn-wheel-panel">
-                                        <div class="zb-mini-wheel" aria-label="Partition">
-                                            ${[1, 2, 3, 4, 5, 6].map(n => `
-                                                <button type="button" class="zb-mini-slot pos-${n} ${bardicSlot === n ? 'active' : ''}" data-bslot="${n}" title="Partition [${n}]">${n}</button>
-                                            `).join('')}
-                                            <button type="button" class="zb-mini-center ${bardicSlot === 0 ? 'active' : ''}" data-bslot="0" title="${t.randomPartition}">✕</button>
+                                        <div class="zb-bn-wheel-rig ${bardicSlot === 0 ? 'is-random' : 'is-targeted'} ${isMainTargeted ? 'is-main-locked' : ''}" id="zb-bn-wheel-rig" aria-label="Partition">
+                                            <svg class="zb-bn-wheel-svg" viewBox="0 0 220 220" aria-hidden="true">
+                                                <polygon points="72,44.2 148,44.2 186,110 148,175.8 72,175.8 34,110" fill="#13151e" stroke="#2d3042" stroke-width="36" stroke-linejoin="round"/>
+                                                <g fill="#2d3042">
+                                                    <circle cx="72" cy="44.2" r="31"/><circle cx="34" cy="110" r="31"/><circle cx="72" cy="175.8" r="31"/>
+                                                    <circle cx="148" cy="175.8" r="31"/><circle cx="186" cy="110" r="31"/><circle cx="148" cy="44.2" r="31"/>
+                                                </g>
+                                                <polygon points="72,44.2 148,44.2 186,110 148,175.8 72,175.8 34,110" fill="#13151e" stroke="#13151e" stroke-width="32" stroke-linejoin="round"/>
+                                                <g fill="#0c0d14" stroke="#202230" stroke-width="1.4">
+                                                    <circle cx="72" cy="44.2" r="28"/><circle cx="34" cy="110" r="28"/><circle cx="72" cy="175.8" r="28"/>
+                                                    <circle cx="148" cy="175.8" r="28"/><circle cx="186" cy="110" r="28"/><circle cx="148" cy="44.2" r="28"/>
+                                                </g>
+                                                <circle cx="110" cy="110" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.2" stroke-dasharray="3 5"/>
+                                                ${[1, 2, 3, 4, 5, 6].map(n => {
+                                                    const [x, y] = wheelSlotCoords[n];
+                                                    return `<line class="zb-mw-trace ${bardicSlot === n ? 'is-active' : ''}" x1="110" y1="110" x2="${x}" y2="${y}"/>`;
+                                                }).join('')}
+                                                <circle cx="110" cy="110" r="37" fill="#0b0c12" stroke="#2b2e40" stroke-width="2"/>
+                                                <circle cx="110" cy="110" r="31" fill="none" stroke="#181a24" stroke-width="1.4"/>
+                                            </svg>
+
+                                            <div class="zb-mw-scan-ring" aria-hidden="true"></div>
+                                            <div class="zb-mw-beam" id="zb-mw-beam" style="--bn-angle:${prevWheelAngle}deg;" aria-hidden="true">
+                                                <span class="zb-mw-beam-line"></span>
+                                                <span class="zb-mw-beam-tip"></span>
+                                            </div>
+
+                                            ${[1, 2, 3, 4, 5, 6].map(n => {
+                                                const isMissing = !!(activeAgent && (!activeAb || !activeAb.discs?.[n]));
+                                                const isVar = n >= 4;
+                                                const tipTxt = isMissing
+                                                    ? (isEn ? `Partition [${n}] • Empty on ${activeAgentName}` : `Partition [${n}] • Vide sur ${activeAgentName}`)
+                                                    : (isVar
+                                                        ? (isEn ? `Partition [${n}] • Variable Main Stat` : `Partition [${n}] • Stat principale variable`)
+                                                        : `Partition [${n}]`);
+                                                return `
+                                                <button type="button" class="zb-mw-slot pos-${n} ${bardicSlot === n ? 'active' : ''} ${isVar ? 'is-var' : 'is-fix'} ${isMissing ? 'is-missing' : ''}" data-bslot="${n}" title="${tipTxt}">
+                                                    <span>${n}</span>
+                                                    ${isMissing ? `<i class="zb-mw-miss-dot" aria-hidden="true"></i>` : ''}
+                                                </button>`;
+                                            }).join('')}
+
+                                            <button type="button" class="zb-mw-center ${bardicSlot === 0 ? 'active' : ''}" data-bslot="0" title="${t.randomPartition}">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                                                    <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                                                    <line x1="4" y1="4" x2="9" y2="9"/>
+                                                </svg>
+                                                <span>${isEn ? 'RAND' : 'ALÉA'}</span>
+                                            </button>
                                         </div>
 
                                         <div class="zb-bardic-slot-meta">
@@ -4347,11 +4437,31 @@
                 const newDialog = overlay.querySelector('.zb-bardic-dialog');
                 if (newDialog && window.innerWidth < 860) newDialog.scrollTop = prevDialogScroll;
 
+                const beamEl = document.getElementById('zb-mw-beam');
+                if (beamEl && bardicSlot >= 1 && prevWheelAngle !== curWheelAngle) {
+                    requestAnimationFrame(() => {
+                        beamEl.style.setProperty('--bn-angle', `${curWheelAngle}deg`);
+                        prevWheelAngle = curWheelAngle;
+                    });
+                } else {
+                    prevWheelAngle = curWheelAngle;
+                }
+
                 if (scrollTrayIntoView) {
                     requestAnimationFrame(() => {
                         document.getElementById('zb-bn-tray')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     });
                 }
+
+                document.getElementById('bardic-mob-set-toggle')?.addEventListener('click', () => {
+                    mobSetPickerOpen = !mobSetPickerOpen;
+                    renderBardic();
+                });
+
+                document.getElementById('bardic-mob-desc-toggle')?.addEventListener('click', () => {
+                    mobDescOpen = !mobDescOpen;
+                    renderBardic();
+                });
 
                 document.getElementById('close-bardic-modal')?.addEventListener('click', () => {
                     clearTimeout(pressTimer);
@@ -4421,6 +4531,7 @@
                     el.addEventListener('click', () => {
                         if (isPressing) return;
                         bardicSetKey = el.getAttribute('data-bset');
+                        mobSetPickerOpen = false;
                         freshBatchIds.clear();
                         renderBardic();
                     });
@@ -4429,7 +4540,12 @@
                 overlay.querySelectorAll('[data-bslot]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         if (isPressing) return;
-                        bardicSlot = parseInt(btn.getAttribute('data-bslot'), 10) || 0;
+                        const nextSlot = parseInt(btn.getAttribute('data-bslot'), 10) || 0;
+                        if (nextSlot >= 1) {
+                            prevWheelAngle = curWheelAngle;
+                            curWheelAngle = nextShortestAngle(curWheelAngle, SLOT_ANGLES[nextSlot]);
+                        }
+                        bardicSlot = nextSlot;
                         selectedMainStat = '';
                         freshBatchIds.clear();
                         renderBardic();
@@ -4506,8 +4622,10 @@
                     isPressing = true;
                     const deck = document.getElementById('zb-bn-deck');
                     const tt = document.getElementById('zb-bn-turntable');
+                    const wRig = document.getElementById('zb-bn-wheel-rig');
                     deck?.classList.add('is-pressing');
                     tt?.classList.add('is-pressing');
+                    wRig?.classList.add('is-pressing');
                     overlay.querySelectorAll('.zb-bn-forge-btn').forEach(b => { b.disabled = true; });
 
                     clearTimeout(pressTimer);
