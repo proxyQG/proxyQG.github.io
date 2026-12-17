@@ -137,7 +137,7 @@ export const GACHA_I18N = {
             a4Desc: "Obtenir {target} Moteurs-Ampli ou Disques cumulés.",
             a5Title: "Encyclopédie Vivante",
             a5Desc: "Consulter {target} guides d'agents uniques cumulés (max 10/jour).",
-            a6Title: "Résonance Maximale",
+            a6Title: "Collecteur de Signaux",
             a6Desc: "Obtenir {target} Signaux résiduels cumulés."
         },
         shop: {
@@ -163,6 +163,7 @@ export const GACHA_I18N = {
             buyResidual1: "Échanger ×1 (20 ✦)",
             buyResidualMax: "Tout échanger (×{n})",
             cardRecycleBadge: "Recyclage Surnombres",
+            cardRecycleTitle: "Bande Bonus & Recyclage",
             cardRecycleDesc: "Convertit automatiquement les exemplaires excédentaires au-delà de M6 (Agents) et ★5 (Équipements) en Signaux résiduels.",
             cardRecycleReady: "{count} surplus → +{gain}",
             btnRecycle: "Convertir (+{gain} ✦)",
@@ -207,6 +208,7 @@ export const GACHA_I18N = {
             filterDiscs: "Disques",
             rankAll: "Tous Rangs",
             searchPlaceholder: "Rechercher dans la collection...",
+            filtersBtn: "Filtres",
             lockedLabel: "Verrouillé",
             emptyFilter: "Aucun élément ne correspond à ces critères.",
             typeAgent: "Agent",
@@ -393,7 +395,7 @@ export const GACHA_I18N = {
             a4Desc: "Obtain {target} cumulative W-Engines or Drive Discs.",
             a5Title: "Living Encyclopedia",
             a5Desc: "Read {target} cumulative unique Agent guides (max 10/day).",
-            a6Title: "Maximum Resonance",
+            a6Title: "Signal Collector",
             a6Desc: "Accumulate {target} Residual Signals from pulls."
         },
         shop: {
@@ -419,6 +421,7 @@ export const GACHA_I18N = {
             buyResidual1: "Exchange ×1 (20 ✦)",
             buyResidualMax: "Exchange All (×{n})",
             cardRecycleBadge: "Surplus Recycling",
+            cardRecycleTitle: "Bonus Tape & Recycling",
             cardRecycleDesc: "Automatically converts excess copies beyond M6 (Agents) and ★5 (Equipment) into Residual Signals.",
             cardRecycleReady: "{count} surplus → +{gain}",
             btnRecycle: "Convert (+{gain} ✦)",
@@ -463,6 +466,7 @@ export const GACHA_I18N = {
             filterDiscs: "Drive Discs",
             rankAll: "All Ranks",
             searchPlaceholder: "Search collection...",
+            filtersBtn: "Filters",
             lockedLabel: "Locked",
             emptyFilter: "No items match these criteria.",
             typeAgent: "Agent",
