@@ -3851,7 +3851,7 @@
         }
 
         // ========================================================
-        // 8. MAGASIN DE MUSIQUE (STUDIO BARDIC NEEDLE)
+        // 8. STUDIO DE GRAVURE BARDIC NEEDLE V2 (PLATINE + TELEMETRIE + RACK LIVE)
         // ========================================================
         function openBardicNeedleModal(mount, initialMainStat = '') {
             const bridge = window.ZZZGachaBridge;
@@ -3869,11 +3869,27 @@
             }
 
             let setSearch = '';
+            let setFilterTab = 'all'; // 'all' | 'guide' | 'stock'
             let selectedMainStat = (initialMainStat && bardicSlot >= 4 && PARTITION_WEIGHTS[bardicSlot]?.[initialMainStat])
                 ? initialMainStat
                 : '';
             let selectedSubStats = [];
             let lastCraftedList = [];
+            let freshBatchIds = new Set();
+            let lastRolledUid = '';
+            let lastRolledSubKey = '';
+            let isPressing = false;
+            let pressTimer = null;
+
+            const polyIconHTML = (sz = 14) => `<img class="gacha-res-ico" src="assets/Gacha/polychrome.webp" alt="Polychromes" style="width:${sz}px;height:${sz}px;">`;
+
+            function getSlotWeightsNormalized(slot) {
+                const raw = PARTITION_WEIGHTS[slot] || {};
+                const total = Object.values(raw).reduce((acc, w) => acc + w, 0) || 1;
+                const out = {};
+                Object.entries(raw).forEach(([k, w]) => { out[k] = (w / total) * 100; });
+                return out;
+            }
 
             function generateCustomSRankDisc(setKey, partitionSlot, forcedMain = null, forcedSubs = []) {
                 const slot = Number(partitionSlot) || (Math.floor(Math.random() * 6) + 1);
@@ -3904,24 +3920,48 @@
                 };
             }
 
-            function renderBardic() {
+            function getDiscQualityTag(disc, prof, isEn) {
+                if (!disc || !selectedAgentKey) return null;
+                const mainOk = disc.slot <= 3 || (prof.mainBySlot[disc.slot] || []).length === 0 || (prof.mainBySlot[disc.slot] || []).includes(disc.mainStat);
+                const usefulCount = (disc.substats || []).filter(s => prof.subPrio.includes(s.key)).length;
+                if (mainOk && usefulCount >= 3) return { cls: 'is-god', txt: isEn ? '★ OPTIMAL' : '★ OPTIMAL' };
+                if (mainOk && usefulCount >= 2) return { cls: 'is-good', txt: isEn ? '★ SOLID' : '★ BON' };
+                return null;
+            }
+
+            function renderBardic(scrollTrayIntoView = false) {
                 const prevSetListScroll = overlay.querySelector('.zb-set-grid-scroll')?.scrollTop || 0;
+                const prevConsoleScroll = overlay.querySelector('.zb-bn-console-scroll')?.scrollTop || 0;
+                const prevDialogScroll = overlay.querySelector('.zb-bardic-dialog')?.scrollTop || 0;
+
                 const t = B();
                 const isEn = (bridge.getLang?.() || 'fr') === 'en';
                 const rIco = (sz = 13) => (bridge.resIconHTML ? bridge.resIconHTML(sz) : '✦');
                 const prof = getGuideProfile(selectedAgentKey);
                 const activeAgent = pool.allCatalog.find(i => i.type === 'agent' && i.rawKey === selectedAgentKey);
+                const activeAgentName = activeAgent ? bridge.itemName(activeAgent) : '';
+
+                const guideSetKeys = new Set([...prof.sets4, ...prof.sets2]);
+                const totalFreeStock = getFreeGachaDiscCount(st);
 
                 const sortedSets = [...allSets].sort((a, b) => {
-                    const aStock = getFreeGachaDiscCount(st, a.rawKey);
-                    const bStock = getFreeGachaDiscCount(st, b.rawKey);
-                    if ((aStock > 0) !== (bStock > 0)) return bStock > 0 ? 1 : -1;
                     const aRec = prof.sets4.includes(a.rawKey) ? 2 : (prof.sets2.includes(a.rawKey) ? 1 : 0);
                     const bRec = prof.sets4.includes(b.rawKey) ? 2 : (prof.sets2.includes(b.rawKey) ? 1 : 0);
+                    const aStock = getFreeGachaDiscCount(st, a.rawKey);
+                    const bStock = getFreeGachaDiscCount(st, b.rawKey);
+                    if (setFilterTab === 'guide' && aRec !== bRec) return bRec - aRec;
+                    if ((aStock > 0) !== (bStock > 0)) return bStock > 0 ? 1 : -1;
                     if (aRec !== bRec) return bRec - aRec;
                     return bStock - aStock;
                 });
+
                 const normSetQ = normText(setSearch.trim());
+                const visibleSets = sortedSets.filter(s => {
+                    if (setFilterTab === 'guide' && !guideSetKeys.has(s.rawKey)) return false;
+                    if (setFilterTab === 'stock' && getFreeGachaDiscCount(st, s.rawKey) <= 0) return false;
+                    if (normSetQ && !normText(bridge.itemName(s)).includes(normSetQ) && !normText(s.rawKey).includes(normSetQ)) return false;
+                    return true;
+                });
 
                 const currentSet = allSets.find(s => s.rawKey === bardicSetKey) || allSets[0];
                 const rawDiscJson = EXT_DATA.discs[bardicSetKey] || {};
@@ -3930,6 +3970,7 @@
 
                 const stockForCurrentSet = getFreeGachaDiscCount(st, bardicSetKey);
                 const variableMainKeys = bardicSlot >= 4 ? Object.keys(PARTITION_WEIGHTS[bardicSlot]) : [];
+                const slotPctMap = bardicSlot >= 4 ? getSlotWeightsNormalized(bardicSlot) : {};
 
                 const fixedMainForSlot = bardicSlot === 1 ? 'PV (flat)' : (bardicSlot === 2 ? 'ATQ (flat)' : (bardicSlot === 3 ? 'DÉF (flat)' : selectedMainStat));
                 selectedSubStats = selectedSubStats.filter(k => k !== fixedMainForSlot);
@@ -3940,118 +3981,308 @@
                 const isFreeRoll = customResCost === 0;
                 const bulkFreeCount = Math.min(5, stockForCurrentSet);
 
+                // Télémétrie RNG en direct
+                let mainOddsLabel = '';
+                let mainOddsVal = '';
+                if (bardicSlot === 0) {
+                    mainOddsLabel = isEn ? 'Partition' : 'Partition';
+                    mainOddsVal = isEn ? 'Random (16.7%)' : 'Aléa. (16,7 %)';
+                } else if (bardicSlot <= 3) {
+                    mainOddsLabel = isEn ? 'Main Stat' : 'Stat princ.';
+                    mainOddsVal = `${tStat(fixedMainForSlot)} • 100 %`;
+                } else if (isMainTargeted) {
+                    mainOddsLabel = isEn ? 'Main Stat' : 'Stat princ.';
+                    mainOddsVal = `${tStat(selectedMainStat)} • 100 %`;
+                } else {
+                    const recMains = (prof.mainBySlot[bardicSlot] || []).filter(k => slotPctMap[k]);
+                    const guideOdds = recMains.reduce((acc, k) => acc + (slotPctMap[k] || 0), 0);
+                    mainOddsLabel = isEn ? 'Guide Main Odds' : 'Chance stat Guide';
+                    mainOddsVal = recMains.length > 0 ? `${fmtDec(guideOdds, 1, isEn)} %` : (isEn ? 'Random' : 'Aléatoire');
+                }
+                const fourLinerChance = selectedSubStats.length === 4 ? '100 %' : '20 %';
+                const studioModeClass = isFreeRoll ? 'mode-free' : (isMainTargeted ? 'mode-custom-main' : 'mode-custom-sub');
+
+                // Vérifie si le Préréglage Guide est pertinent pour cet agent
+                const validGuideSubs = (prof.subPrio || []).filter(k => SUBSTAT_POOL.some(sp => sp.key === k));
+                const canApplyGuidePreset = !!(activeAgent && (validGuideSubs.length > 0 || (bardicSlot >= 4 && (prof.mainBySlot[bardicSlot] || []).length > 0)));
+
+                // Garde uniquement les disques encore existants dans l'inventaire
+                lastCraftedList = lastCraftedList.filter(d => bs.craftedDiscs.some(x => x.uid === d.uid));
+
+                const trayHTML = lastCraftedList.length > 0 ? `
+                    <div class="zb-bn-tray" id="zb-bn-tray">
+                        <div class="zb-bn-tray-head">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="zb-bn-tray-dot" aria-hidden="true"></span>
+                                <span class="zb-bn-tray-title">${isEn ? `Pressed Discs (${lastCraftedList.length})` : `Disques gravés (${lastCraftedList.length})`}</span>
+                            </div>
+                            <button type="button" class="zb-bn-mini-link" id="bardic-clear-tray">${isEn ? 'Hide tray' : 'Masquer'}</button>
+                        </div>
+                        <div class="zb-bn-tray-grid">
+                            ${lastCraftedList.map((d, idx) => {
+                                const dSetObj = allSets.find(s => s.rawKey === d.setKey);
+                                const ownerKey = getDiscOwner(st, d.uid);
+                                const isEqNow = !!(activeAgent && ownerKey === activeAgent.rawKey);
+                                const isFresh = freshBatchIds.has(d.uid);
+                                const qTag = getDiscQualityTag(d, prof, isEn);
+                                const isRecMain = d.slot >= 4 && (prof.mainBySlot[d.slot] || []).includes(d.mainStat);
+                                const stepsRem = Math.ceil((15 - d.level) / 3);
+                                const maxCost = stepsRem * 4;
+                                const canEnh1 = d.level < 15 && st.residual >= 4;
+                                const canEnhMax = stepsRem >= 2 && st.residual >= maxCost;
+                                const canTrash = !d.locked && !ownerKey;
+                                const trashGain = calcDiscDismantleGain(d);
+
+                                return `
+                                <div class="zb-bn-drop-card ${isFresh ? 'is-fresh' : ''} ${d.isFourLiner ? 'is-4liner' : ''} ${qTag ? qTag.cls : ''}" style="--stagger:${idx};">
+                                    <div class="zb-bn-dc-top">
+                                        <div class="zb-bn-dc-art">
+                                            ${dSetObj ? `<img src="${dSetObj.img}" alt="">` : ''}
+                                            <span class="zb-bn-dc-slot">${d.slot}</span>
+                                        </div>
+                                        <div class="zb-bn-dc-info">
+                                            <div class="zb-bn-dc-badges">
+                                                <span class="zb-bn-dc-lvl">${isEn ? 'Lv.' : 'Niv.'} ${d.level}/15</span>
+                                                <span class="zb-bn-dc-liner ${d.isFourLiner ? 'is-four' : ''}">${d.isFourLiner ? '4-LINER' : '3-LINER'}</span>
+                                                ${qTag ? `<span class="zb-bn-dc-qtag ${qTag.cls}">${qTag.txt}</span>` : ''}
+                                            </div>
+                                            <div class="zb-bn-dc-main ${isRecMain ? 'is-rec' : ''}">
+                                                <span>${tStat(d.mainStat)}</span>
+                                                <strong>${formatMainStatValue(d.mainStat, d.level)}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="zb-bn-dc-subs">
+                                        ${(d.substats || []).map(sub => {
+                                            const isUseful = prof.subPrio.includes(sub.key);
+                                            const justRolled = d.uid === lastRolledUid && sub.key === lastRolledSubKey;
+                                            return `
+                                            <div class="zb-bn-dc-sub ${isUseful ? 'is-useful' : ''} ${justRolled ? 'just-rolled' : ''}">
+                                                <span class="zb-bn-dc-sub-k">${tStat(sub.key)}${sub.upgrades > 0 ? `<em class="up">+${sub.upgrades}</em>` : ''}</span>
+                                                <strong>${formatSubstatValue(sub)}</strong>
+                                            </div>`;
+                                        }).join('')}
+                                    </div>
+
+                                    <div class="zb-bn-dc-actions">
+                                        ${activeAgent ? `
+                                        <button type="button" class="zb-bn-act-btn ${isEqNow ? 'is-equipped' : 'is-equip'}" data-quick-equip="${d.uid}" data-qslot="${d.slot}" ${isEqNow ? 'disabled' : ''}>
+                                            ${isEqNow ? `✓ ${t.equippedTag}` : t.equipNow}
+                                        </button>` : ''}
+                                        <button type="button" class="zb-bn-act-btn is-enh" data-quick-enh="${d.uid}" ${!canEnh1 ? 'disabled' : ''}>
+                                            ${d.level >= 15 ? 'MAX' : `+3 (4&nbsp;${rIco(11)})`}
+                                        </button>
+                                        ${stepsRem >= 2 ? `
+                                        <button type="button" class="zb-bn-act-btn is-max" data-quick-max="${d.uid}" ${!canEnhMax ? 'disabled' : ''}>
+                                            +15 (${maxCost}&nbsp;${rIco(11)})
+                                        </button>` : ''}
+                                        <button type="button" class="zb-bn-act-ico ${d.locked ? 'is-locked' : ''}" data-quick-lock="${d.uid}" title="${isEn ? 'Lock' : 'Verrouiller'}">
+                                            ${UI_SVGS.lock}
+                                        </button>
+                                        <button type="button" class="zb-bn-act-ico is-trash" data-quick-trash="${d.uid}" ${!canTrash ? 'disabled' : ''} title="${t.dismantleBtn} (+${trashGain})">
+                                            ${UI_SVGS.trash}
+                                        </button>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>` : '';
+
                 overlay.classList.add('active');
                 overlay.innerHTML = `
-                    <div class="gacha-dialog-box zb-bardic-dialog">
-                        <div class="gacha-dialog-head">
+                    <div class="gacha-dialog-box zb-bardic-dialog zb-bn-v2 ${studioModeClass}">
+                        <div class="gacha-dialog-head zb-bn-header">
                             <div class="gacha-dialog-head-info">
                                 <div class="zb-bardic-top" style="align-items:center;">
                                     <div>
-                                        <span class="gacha-patch-tag">${t.bardicTag}</span>
+                                        <span class="zb-bn-brand-tag"><i class="zb-bn-led" aria-hidden="true"></i>${t.bardicTag}</span>
                                         <h2 class="gacha-panel-title zb-bardic-main-title">${t.bardicTitle}</h2>
                                     </div>
                                     <div class="zb-bardic-top-curr">
-                                        <span class="gacha-reset-pill" style="display:inline-flex;align-items:center;gap:5px;color:#38bdf8;">${bridge.resIconHTML ? bridge.resIconHTML(15) : '✦'} ${st.residual}</span>
-                                        <span class="gacha-reset-pill" style="display:inline-flex;align-items:center;gap:5px;color:#d7f70c;"><img src="assets/Gacha/polychrome.webp" alt="Polychromes" style="width:15px;height:15px;object-fit:contain;"> ${st.polychromes}</span>
+                                        <span class="gacha-reset-pill zb-bn-curr-pill" style="color:#4ade80;" title="${isEn ? 'Total discs to tune' : 'Total de disques à graver'}">
+                                            ${UI_SVGS.discTune} ${totalFreeStock}
+                                        </span>
+                                        <span class="gacha-reset-pill zb-bn-curr-pill" style="color:#38bdf8;">
+                                            ${bridge.resIconHTML ? bridge.resIconHTML(15) : '✦'} ${st.residual}
+                                        </span>
+                                        <span class="gacha-reset-pill zb-bn-curr-pill" style="color:#d7f70c;">
+                                            ${polyIconHTML(15)} ${st.polychromes}
+                                        </span>
                                     </div>
                                 </div>
                             </div>
                             <button type="button" class="gacha-dialog-close" id="close-bardic-modal" aria-label="${t.close}" title="${t.close}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
                         </div>
 
-                        <div class="zb-bardic-layout">
-                            <div class="zb-bardic-left-col">
-                                <input type="text" id="bardic-set-search" class="gacha-col-search" placeholder="${t.searchSetPlaceholder}" value="${setSearch.replace(/"/g, '&quot;')}" style="width:100%;">
-                                <div class="zb-set-grid-scroll">
-                                    ${sortedSets.map(s => {
+                        <div class="zb-bardic-layout zb-bn-layout">
+                            <!-- COLONNE GAUCHE : BIBLIOTHÈQUE DE VINYLES -->
+                            <div class="zb-bardic-left-col zb-bn-left">
+                                <div class="zb-bn-search-box">
+                                    <svg class="zb-bn-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                                    <input type="text" id="bardic-set-search" class="gacha-col-search zb-bn-search-inp" placeholder="${t.searchSetPlaceholder}" value="${setSearch.replace(/"/g, '&quot;')}">
+                                    <button type="button" class="zb-bn-search-clear ${setSearch ? 'visible' : ''}" id="bardic-search-clear" aria-label="Effacer">✕</button>
+                                </div>
+
+                                <div class="zb-bn-filter-tabs">
+                                    <button type="button" class="zb-bn-ftab ${setFilterTab === 'all' ? 'active' : ''}" data-bftab="all">
+                                        ${isEn ? `All (${allSets.length})` : `Tous (${allSets.length})`}
+                                    </button>
+                                    ${guideSetKeys.size > 0 ? `
+                                    <button type="button" class="zb-bn-ftab ${setFilterTab === 'guide' ? 'active' : ''}" data-bftab="guide">
+                                        ★ ${isEn ? 'Guide' : 'Guide'} (${guideSetKeys.size})
+                                    </button>` : ''}
+                                    <button type="button" class="zb-bn-ftab ${setFilterTab === 'stock' ? 'active' : ''}" data-bftab="stock">
+                                        ${isEn ? 'In Stock' : 'En stock'}
+                                    </button>
+                                </div>
+
+                                <div class="zb-set-grid-scroll custom-scrollbar">
+                                    ${visibleSets.length > 0 ? visibleSets.map(s => {
                                         const freeStock = getFreeGachaDiscCount(st, s.rawKey);
                                         const countCrafted = bs.craftedDiscs.filter(d => d.setKey === s.rawKey).length;
                                         const is4P = prof.sets4.includes(s.rawKey);
                                         const is2P = prof.sets2.includes(s.rawKey);
-                                        const hiddenBySearch = normSetQ && !normText(bridge.itemName(s)).includes(normSetQ) && !normText(s.rawKey).includes(normSetQ);
+                                        const isAct = s.rawKey === bardicSetKey;
                                         return `
-                                        <div class="zb-set-card ${s.rawKey === bardicSetKey ? 'active' : ''}" data-bset="${s.rawKey}" style="${freeStock <= 0 ? 'opacity:0.55;' : ''}${hiddenBySearch ? 'display:none;' : ''}">
-                                            <img src="${s.img}" alt="${bridge.itemName(s)}">
-                                            <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
-                                                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:5px;">
+                                        <div class="zb-set-card zb-bn-set-item ${isAct ? 'active' : ''} ${freeStock <= 0 ? 'is-empty' : ''}" data-bset="${s.rawKey}">
+                                            <div class="zb-bn-set-vinyl">
+                                                <img src="${s.img}" alt="${bridge.itemName(s)}" loading="lazy">
+                                            </div>
+                                            <div class="zb-bn-set-meta">
+                                                <div class="zb-bn-set-row">
                                                     <span class="zb-set-card-name">${bridge.itemName(s)}</span>
-                                                    ${is4P ? `<span class="zb-guide-chip">${isEn ? '4pc' : '4P'}</span>` : (is2P ? `<span class="zb-guide-chip">${isEn ? '2pc' : '2P'}</span>` : '')}
+                                                    ${is4P ? `<span class="zb-guide-chip is-4p">${isEn ? '4pc' : '4P'}</span>` : (is2P ? `<span class="zb-guide-chip">${isEn ? '2pc' : '2P'}</span>` : '')}
                                                 </div>
-                                                <span style="font-family:monospace;font-size:9.5px;color:${freeStock > 0 ? '#4ade80' : '#71717a'};">
-                                                    ${freeStock > 0 ? `${freeStock} ${isEn ? 'to tune' : 'à graver'}` : `0 stock (×${countCrafted})`}
+                                                <span class="zb-bn-set-stock ${freeStock > 0 ? 'has-stock' : ''}">
+                                                    ${freeStock > 0 ? `${freeStock} ${isEn ? 'to tune' : 'à graver'}` : `0 stock • ×${countCrafted}`}
                                                 </span>
                                             </div>
                                         </div>`;
-                                    }).join('')}
+                                    }).join('') : `<div class="zb-bn-empty-sets">${isEn ? 'No Drive Disc set matches this filter.' : 'Aucun set de disques ne correspond.'}</div>`}
                                 </div>
                             </div>
 
-                            <div class="zb-bardic-right-col">
-                                <div style="display:flex;flex-direction:column;gap:8px;">
-                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                                        <div style="display:flex;align-items:center;gap:10px;">
-                                            <img src="${currentSet ? currentSet.img : ''}" style="width:40px;height:40px;border-radius:999px;flex-shrink:0;">
-                                            <div>
-                                                <span style="font-size:9.5px;font-weight:900;color:${stockForCurrentSet > 0 ? '#4ade80' : '#f43f5e'};text-transform:uppercase;">
-                                                    ${isEn
-                                                        ? `Available stock: ${stockForCurrentSet} disc(s)`
-                                                        : `Stock disponible : ${stockForCurrentSet} disque(s)`}
-                                                </span>
-                                                <h3 style="margin:0;font-family:'Montserrat',sans-serif;font-weight:900;font-size:15px;color:#fff;text-transform:uppercase;">
-                                                    ${currentSet ? bridge.itemName(currentSet) : bardicSetKey}
-                                                </h3>
+                            <!-- COLONNE DROITE : CONSOLE DE PRESSAGE BARDIC NEEDLE -->
+                            <div class="zb-bardic-right-col zb-bn-right">
+                                <div class="zb-bn-console-scroll custom-scrollbar">
+                                    <!-- PLATINE VINYLE ANIMÉE + IDENTITÉ SET -->
+                                    <div class="zb-bn-deck" id="zb-bn-deck">
+                                        <div class="zb-bn-deck-glow" aria-hidden="true"></div>
+                                        <div class="zb-bn-turntable" id="zb-bn-turntable" aria-hidden="true">
+                                            <span class="zb-bn-tt-screw tl"></span>
+                                            <span class="zb-bn-tt-screw tr"></span>
+                                            <span class="zb-bn-tt-screw bl"></span>
+                                            <span class="zb-bn-tt-screw br"></span>
+                                            <div class="zb-bn-shockwave"></div>
+                                            <div class="zb-bn-platter">
+                                                <div class="zb-bn-grooves"></div>
+                                                <div class="zb-bn-sheen"></div>
+                                                <div class="zb-bn-label">
+                                                    <img src="${currentSet ? currentSet.img : ''}" alt="">
+                                                </div>
+                                                <div class="zb-bn-spindle"></div>
+                                            </div>
+                                            <div class="zb-bn-arm">
+                                                <span class="zb-bn-arm-pivot"></span>
+                                                <span class="zb-bn-arm-rod"></span>
+                                                <span class="zb-bn-arm-head"><i class="zb-bn-laser"></i></span>
+                                            </div>
+                                            <div class="zb-bn-eq">
+                                                <i style="--b:0"></i><i style="--b:1"></i><i style="--b:2"></i><i style="--b:3"></i><i style="--b:4"></i><i style="--b:5"></i><i style="--b:6"></i>
                                             </div>
                                         </div>
-                                        ${!isFreeRoll ? `<button type="button" class="gacha-details-btn" id="bardic-reset-custom">${isEn ? 'Reset' : 'Réinitialiser'}</button>` : ''}
+
+                                        <div class="zb-bn-deck-info">
+                                            <div class="zb-bn-deck-badges">
+                                                <span class="zb-bn-stock-pill ${stockForCurrentSet > 0 ? 'ok' : 'low'}">
+                                                    ${stockForCurrentSet > 0
+                                                        ? (isEn ? `${stockForCurrentSet} in stock` : `${stockForCurrentSet} en stock`)
+                                                        : (isEn ? 'Out of stock' : 'Stock épuisé')}
+                                                </span>
+                                                <span class="zb-bn-mode-pill ${isFreeRoll ? 'is-free' : 'is-custom'}">
+                                                    ${isFreeRoll ? (isEn ? 'FREE PRESSING' : 'GRAVURE GRATUITE') : (isEn ? 'CUSTOM PRESSING' : 'SUR-MESURE')}
+                                                </span>
+                                            </div>
+                                            <h3 class="zb-bn-set-title">${currentSet ? bridge.itemName(currentSet) : bardicSetKey}</h3>
+                                            <div class="zb-bn-desc-box">
+                                                <div><strong style="color:#fff;">${isEn ? '2pc:' : '2P :'}</strong> ${desc2P || (isEn ? '2-piece stat bonus.' : 'Bonus de statistique 2 pièces.')}</div>
+                                                <div style="margin-top:3px;"><strong style="color:#d7f70c;">${isEn ? '4pc:' : '4P :'}</strong> ${desc4P || (isEn ? '4-piece combat passive effect.' : 'Effet passif 4 pièces en combat.')}</div>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <div style="font-size:10px;color:#a1a1aa;line-height:1.35;background:#08080c;padding:7px 10px;border-radius:10px;border:1px solid #1f202b;">
-                                        <div><strong style="color:#fff;">${isEn ? '2pc:' : '2P :'}</strong> ${desc2P || (isEn ? '2-piece stat bonus.' : 'Bonus de statistique 2 pièces.')}</div>
-                                        <div style="margin-top:2px;"><strong style="color:#d7f70c;">${isEn ? '4pc:' : '4P :'}</strong> ${desc4P || (isEn ? '4-piece combat passive effect.' : 'Effet passif 4 pièces en combat.')}</div>
+                                    <!-- BARRE GUIDE + TÉLÉMÉTRIE RNG + ACTIONS PRÉRÉGLAGE -->
+                                    <div class="zb-bn-control-strip">
+                                        ${activeAgent ? `
+                                        <div class="zb-bardic-legend">
+                                            <span class="zb-legend-chip" aria-hidden="true"></span>
+                                            <span>${isEn ? `Gold outline: ${activeAgentName}'s guide` : `Contour doré : guide de ${activeAgentName}`}</span>
+                                        </div>` : '<div></div>'}
+                                        <div class="zb-bn-ctrl-btns">
+                                            ${canApplyGuidePreset ? `
+                                            <button type="button" class="zb-bn-preset-btn" id="bardic-preset-guide">
+                                                ★ ${isEn ? 'Guide Preset' : 'Préréglage Guide'}
+                                            </button>` : ''}
+                                            ${!isFreeRoll ? `
+                                            <button type="button" class="zb-bn-reset-btn" id="bardic-reset-custom">
+                                                ↺ ${isEn ? 'Reset' : 'Réinit.'}
+                                            </button>` : ''}
+                                        </div>
                                     </div>
 
-                                    ${activeAgent ? `
-                                    <div class="zb-bardic-legend">
-                                        <span class="zb-legend-chip" aria-hidden="true"></span>
-                                        <span>${isEn ? `Gold outline: recommended for ${bridge.itemName(activeAgent)}` : `Contour doré : recommandé pour ${bridge.itemName(activeAgent)}`}</span>
-                                    </div>` : ''}
-
-                                    <div class="zb-bardic-wheel-zone">
+                                    <!-- SÉLECTEUR DE PARTITION + STAT PRINCIPALE + PROBABILITÉS -->
+                                    <div class="zb-bardic-wheel-zone zb-bn-wheel-panel">
                                         <div class="zb-mini-wheel" aria-label="Partition">
                                             ${[1, 2, 3, 4, 5, 6].map(n => `
-                                                <button type="button" class="zb-mini-slot pos-${n} ${bardicSlot === n ? 'active' : ''}" data-bslot="${n}" title="[${n}]">${n}</button>
+                                                <button type="button" class="zb-mini-slot pos-${n} ${bardicSlot === n ? 'active' : ''}" data-bslot="${n}" title="Partition [${n}]">${n}</button>
                                             `).join('')}
                                             <button type="button" class="zb-mini-center ${bardicSlot === 0 ? 'active' : ''}" data-bslot="0" title="${t.randomPartition}">✕</button>
                                         </div>
+
                                         <div class="zb-bardic-slot-meta">
-                                            <span class="zb-bardic-slot-pill">
-                                                ${bardicSlot === 0 ? t.randomPartition : `${isEn ? 'Partition' : 'Partition'} [${bardicSlot}]`}
-                                            </span>
+                                            <div class="zb-bn-telemetry-row">
+                                                <span class="zb-bardic-slot-pill">
+                                                    ${bardicSlot === 0 ? t.randomPartition : `Partition [${bardicSlot}]`}
+                                                </span>
+                                                <span class="zb-bn-telem-chip">
+                                                    <span>${mainOddsLabel}</span>
+                                                    <strong>${mainOddsVal}</strong>
+                                                </span>
+                                                <span class="zb-bn-telem-chip ${selectedSubStats.length === 4 ? 'is-max' : ''}">
+                                                    <span>4-Liner</span>
+                                                    <strong>${fourLinerChance}</strong>
+                                                </span>
+                                            </div>
+
                                             ${variableMainKeys.length > 0 ? `
-                                                <span class="zzz-ico-inline" style="font-size:10px;font-weight:800;color:#a1a1aa;justify-content:flex-start;">${isEn ? `Main Stat (+15 ${rIco(12)} if selected):` : `Stat principale (+15 ${rIco(12)} si choisie) :`}</span>
+                                                <span class="zzz-ico-inline zb-bn-sec-lbl">${isEn ? `Main Stat (+15&nbsp;${rIco(12)} if targeted):` : `Stat principale (+15&nbsp;${rIco(12)} si ciblée) :`}</span>
                                                 <div class="zb-bardic-pill-grid">
                                                     ${variableMainKeys.map(k => {
                                                         const isAct = selectedMainStat === k;
                                                         const isRecMain = (prof.mainBySlot[bardicSlot] || []).includes(k);
+                                                        const pctStr = `${fmtDec(slotPctMap[k] || 0, 1, isEn)}%`;
                                                         return `
-                                                        <button type="button" class="zb-stat-pick-pill ${isAct ? 'is-main-active' : ''} ${isRecMain && !isAct ? 'is-guide' : ''}" data-bmain="${k}">
-                                                            <span>${tStat(k)}</span>
+                                                        <button type="button" class="zb-stat-pick-pill zb-bn-stat-pill ${isAct ? 'is-main-active' : ''} ${isRecMain && !isAct ? 'is-guide' : ''}" data-bmain="${k}">
+                                                            <span class="zb-sp-lbl">${tStat(k)}</span>
+                                                            <span class="zb-sp-rate">${isAct ? '100%' : pctStr}</span>
                                                         </button>`;
                                                     }).join('')}
                                                 </div>
                                             ` : `
-                                                <span style="font-size:10.5px;color:#8e8e99;line-height:1.4;">
+                                                <div class="zb-bn-fixed-hint">
                                                     ${bardicSlot === 0
-                                                        ? (isEn ? 'Tap 1–6 on the wheel to target a partition, or ✕ for random.' : 'Cliquez sur 1–6 sur la roue pour cibler une partition, ou ✕ pour aléatoire.')
-                                                        : `${isEn ? 'Fixed Main Stat:' : 'Stat principale fixe :'} <strong style="color:#fff;">${tStat(fixedMainForSlot)}</strong>`}
-                                                </span>
+                                                        ? (isEn ? 'Select a partition (1–6) on the wheel to target a slot and unlock Main Stat targeting, or keep ✕ for random.' : 'Touchez une partition (1–6) sur la roue pour cibler un emplacement et débloquer le choix de stat principale, ou gardez ✕ en aléatoire.')
+                                                        : `${isEn ? 'Fixed Main Stat on this partition:' : 'Stat principale fixe sur cette partition :'} <strong>${tStat(fixedMainForSlot)}</strong> (${formatMainStatValue(fixedMainForSlot, 15)} ${isEn ? 'at Lv.15' : 'au Niv. 15'}).`}
+                                                </div>
                                             `}
                                         </div>
                                     </div>
 
-                                    <div style="display:flex;flex-direction:column;gap:5px;">
-                                        <div style="display:flex;align-items:center;justify-content:space-between;">
-                                            <span class="zzz-ico-inline" style="font-size:10px;font-weight:800;color:#a1a1aa;justify-content:flex-start;">${isEn ? `Guaranteed Sub-Stats (+10 ${rIco(12)} each, max 4):` : `Stats secondaires (+10 ${rIco(12)} chacune, max 4) :`}</span>
+                                    <!-- SÉLECTEUR DE STATS SECONDAIRES -->
+                                    <div class="zb-bn-subs-panel">
+                                        <div class="zb-bn-subs-head">
+                                            <span class="zzz-ico-inline zb-bn-sec-lbl">${isEn ? `Guaranteed Sub-Stats (+10&nbsp;${rIco(12)} each, max 4):` : `Stats secondaires garanties (+10&nbsp;${rIco(12)} chacune, max 4) :`}</span>
                                             <span class="gacha-quest-prog ${selectedSubStats.length > 0 ? 'done' : ''}">${selectedSubStats.length} / 4</span>
                                         </div>
                                         <div class="zb-bardic-pill-grid">
@@ -4060,63 +4291,49 @@
                                                 const isConflict = s.key === fixedMainForSlot;
                                                 const isGuideSub = prof.subPrio.includes(s.key);
                                                 return `
-                                                <button type="button" class="zb-stat-pick-pill ${isPicked ? 'is-sub-active' : ''} ${isGuideSub && !isPicked && !isConflict ? 'is-guide' : ''} ${isConflict ? 'is-conflict' : ''}"
+                                                <button type="button" class="zb-stat-pick-pill zb-bn-stat-pill ${isPicked ? 'is-sub-active' : ''} ${isGuideSub && !isPicked && !isConflict ? 'is-guide' : ''} ${isConflict ? 'is-conflict' : ''}"
                                                         data-bsubstat="${s.key}" ${isConflict ? 'disabled' : ''}>
-                                                    <span>${tStat(s.key)}</span>
-                                                    ${isConflict ? `<span class="zb-ban-ico" aria-hidden="true">⊘</span>` : ''}
+                                                    <span class="zb-sp-lbl">${tStat(s.key)}</span>
+                                                    ${isConflict ? `<span class="zb-ban-ico" aria-hidden="true">⊘</span>` : (isPicked ? `<span class="zb-sp-check">✓</span>` : '')}
                                                 </button>`;
                                             }).join('')}
                                         </div>
                                     </div>
+
+                                    <!-- RACK DE SORTIE INTERACTIF -->
+                                    ${trayHTML}
                                 </div>
 
-                                <div style="display:flex;flex-direction:column;gap:5px;max-height:115px;overflow-y:auto;">
-                                    ${lastCraftedList.map(d => {
-                                        const isEqNow = !!(activeAgent && getDiscOwner(st, d.uid) === activeAgent.rawKey);
-                                        return `
-                                        <div style="background:#141520;border:1.5px solid #d7f70c;border-radius:12px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                                            <div style="min-width:0;flex:1;">
-                                                <div style="font-size:10px;font-weight:900;color:#d7f70c;">
-                                                    [${d.slot}] ${tStat(d.mainStat)} (${formatMainStatValue(d.mainStat, d.level)}) • ${d.isFourLiner ? '4-Liner' : '3-Liner'}
-                                                </div>
-                                                <div style="font-size:9.5px;color:#d4d4d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                                    ${d.substats.map(s => `${tStat(s.key)} +${formatSubstatValue(s)}`).join(' | ')}
-                                                </div>
-                                            </div>
-                                            ${activeAgent ? `
-                                            <button type="button" class="gacha-claim-btn ${isEqNow ? '' : 'can-claim'}" data-quick-equip="${d.uid}" data-qslot="${d.slot}" ${isEqNow ? 'disabled' : ''} style="padding:5px 9px;font-size:9.5px;">
-                                                ${isEqNow ? t.equippedTag : t.equipNow}
-                                            </button>` : ''}
-                                        </div>`;
-                                    }).join('')}
-                                </div>
-
-                                <div class="zb-bardic-cta-sticky">
-                                ${stockForCurrentSet <= 0 ? `
-                                <div style="text-align:center;padding:10px;background:#14141d;border:1px solid #2b2b38;border-radius:12px;font-size:11px;font-weight:800;color:#a1a1aa;">
-                                    ${isEn
-                                        ? 'No disc stock for this set. Perform Signal Searches in the Summons tab to earn more!'
-                                        : "Aucun disque en stock pour ce set. Faites des tirages dans l'onglet Invocations pour en obtenir !"}
-                                </div>` : (isFreeRoll ? `
-                                <div style="display:grid;grid-template-columns:${bulkFreeCount > 1 ? '1fr 1fr' : '1fr'};gap:8px;">
-                                    <button type="button" class="gacha-shop-btn primary-emerald" id="btn-craft-free-1">
-                                        ${isEn
-                                            ? `Tune ×1 (Free • ${stockForCurrentSet} left)`
-                                            : `Graver ×1 (Gratuit • ${stockForCurrentSet} dispo)`}
-                                    </button>
-                                    ${bulkFreeCount > 1 ? `
-                                    <button type="button" class="gacha-shop-btn primary-yellow" id="btn-craft-free-bulk">
-                                        ${isEn ? `Tune ×${bulkFreeCount} (Free)` : `Graver ×${bulkFreeCount} (Gratuit)`}
-                                    </button>` : ''}
-                                </div>` : `
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                                    <button type="button" class="gacha-shop-btn primary-yellow" id="btn-craft-custom-res" ${st.residual < customResCost ? 'disabled' : ''}>
-                                        <span class="zzz-ico-inline">${isEn ? `Custom Tune (${customResCost}&nbsp;${rIco(13)})` : `Graver Sur-Mesure (${customResCost}&nbsp;${rIco(13)})`}</span>
-                                    </button>
-                                    <button type="button" class="gacha-shop-btn primary-cyan" id="btn-craft-custom-poly" ${st.polychromes < customPolyCost ? 'disabled' : ''}>
-                                        <span class="zzz-ico-inline">${isEn ? `Custom Tune (${customPolyCost}&nbsp;<img class="gacha-res-ico" src="assets/Gacha/polychrome.webp" alt="Poly" style="width:13px;height:13px;">)` : `Graver Sur-Mesure (${customPolyCost}&nbsp;<img class="gacha-res-ico" src="assets/Gacha/polychrome.webp" alt="Poly" style="width:13px;height:13px;">)`}</span>
-                                    </button>
-                                </div>`)}
+                                <!-- BARRE D'ACTION DE GRAVURE ÉPINGLÉE EN BAS -->
+                                <div class="zb-bardic-cta-sticky zb-bn-footer">
+                                    ${stockForCurrentSet <= 0 ? `
+                                    <div class="zb-bn-empty-cta">
+                                        <span>${isEn ? 'No stock left for this set.' : 'Aucun disque en stock pour ce set.'}</span>
+                                        <button type="button" class="zb-bn-goto-summons" id="btn-bardic-goto-summons">
+                                            ${isEn ? 'Go to Summons →' : 'Aller aux Invocations →'}
+                                        </button>
+                                    </div>` : (isFreeRoll ? `
+                                    <div class="zb-bn-cta-grid ${bulkFreeCount > 1 ? 'cols-2' : 'cols-1'}">
+                                        <button type="button" class="zb-bn-forge-btn is-free-one" id="btn-craft-free-1" ${isPressing ? 'disabled' : ''}>
+                                            <span class="zb-bn-forge-main">${isEn ? 'TUNE ×1' : 'GRAVER ×1'}</span>
+                                            <span class="zb-bn-forge-sub">${isEn ? `Free • ${stockForCurrentSet} left` : `Gratuit • ${stockForCurrentSet} dispo`}</span>
+                                        </button>
+                                        ${bulkFreeCount > 1 ? `
+                                        <button type="button" class="zb-bn-forge-btn is-free-bulk" id="btn-craft-free-bulk" ${isPressing ? 'disabled' : ''}>
+                                            <span class="zb-bn-forge-main">${isEn ? `TUNE ×${bulkFreeCount}` : `GRAVER ×${bulkFreeCount}`}</span>
+                                            <span class="zb-bn-forge-sub">${isEn ? 'Free batch' : 'Lot gratuit'}</span>
+                                        </button>` : ''}
+                                    </div>` : `
+                                    <div class="zb-bn-cta-grid cols-2">
+                                        <button type="button" class="zb-bn-forge-btn is-custom-res" id="btn-craft-custom-res" ${isPressing || st.residual < customResCost ? 'disabled' : ''}>
+                                            <span class="zb-bn-forge-main">${isEn ? 'CUSTOM TUNE' : 'GRAVER SUR-MESURE'}</span>
+                                            <span class="zb-bn-forge-sub">${customResCost}&nbsp;${rIco(13)}</span>
+                                        </button>
+                                        <button type="button" class="zb-bn-forge-btn is-custom-poly" id="btn-craft-custom-poly" ${isPressing || st.polychromes < customPolyCost ? 'disabled' : ''}>
+                                            <span class="zb-bn-forge-main">${isEn ? 'CUSTOM TUNE' : 'GRAVER SUR-MESURE'}</span>
+                                            <span class="zb-bn-forge-sub">${customPolyCost}&nbsp;${polyIconHTML(13)}</span>
+                                        </button>
+                                    </div>`)}
                                 </div>
                             </div>
                         </div>
@@ -4125,10 +4342,29 @@
 
                 const newSetList = overlay.querySelector('.zb-set-grid-scroll');
                 if (newSetList) newSetList.scrollTop = prevSetListScroll;
+                const newConsole = overlay.querySelector('.zb-bn-console-scroll');
+                if (newConsole) newConsole.scrollTop = prevConsoleScroll;
+                const newDialog = overlay.querySelector('.zb-bardic-dialog');
+                if (newDialog && window.innerWidth < 860) newDialog.scrollTop = prevDialogScroll;
 
-                document.getElementById('close-bardic-modal').addEventListener('click', () => {
+                if (scrollTrayIntoView) {
+                    requestAnimationFrame(() => {
+                        document.getElementById('zb-bn-tray')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    });
+                }
+
+                document.getElementById('close-bardic-modal')?.addEventListener('click', () => {
+                    clearTimeout(pressTimer);
+                    isPressing = false;
                     overlay.classList.remove('active');
                     renderBuildsTab(mount);
+                });
+
+                document.getElementById('btn-bardic-goto-summons')?.addEventListener('click', () => {
+                    clearTimeout(pressTimer);
+                    isPressing = false;
+                    overlay.classList.remove('active');
+                    document.querySelector('#zzz-gacha-modal [data-gtab="search"]')?.click();
                 });
 
                 document.getElementById('bardic-reset-custom')?.addEventListener('click', () => {
@@ -4137,10 +4373,29 @@
                     renderBardic();
                 });
 
+                document.getElementById('bardic-preset-guide')?.addEventListener('click', () => {
+                    if (bardicSlot >= 4) {
+                        const recMain = (prof.mainBySlot[bardicSlot] || []).find(k => PARTITION_WEIGHTS[bardicSlot]?.[k]);
+                        if (recMain) selectedMainStat = recMain;
+                    }
+                    const effMain = bardicSlot === 1 ? 'PV (flat)' : (bardicSlot === 2 ? 'ATQ (flat)' : (bardicSlot === 3 ? 'DÉF (flat)' : selectedMainStat));
+                    selectedSubStats = validGuideSubs.filter(k => k !== effMain).slice(0, 4);
+                    bridge.showToast?.(isEn ? `Guide preset applied (${activeAgentName})` : `Préréglage Guide appliqué (${activeAgentName})`);
+                    renderBardic();
+                });
+
+                document.getElementById('bardic-clear-tray')?.addEventListener('click', () => {
+                    lastCraftedList = [];
+                    freshBatchIds.clear();
+                    renderBardic();
+                });
+
                 const sInp = document.getElementById('bardic-set-search');
+                const sClear = document.getElementById('bardic-search-clear');
                 if (sInp) {
                     sInp.addEventListener('input', (e) => {
                         setSearch = e.target.value;
+                        sClear?.classList.toggle('visible', setSearch.length > 0);
                         const q = normText(setSearch.trim());
                         overlay.querySelectorAll('[data-bset]').forEach(card => {
                             const key = card.getAttribute('data-bset') || '';
@@ -4149,79 +4404,130 @@
                         });
                     });
                 }
+                sClear?.addEventListener('click', () => {
+                    setSearch = '';
+                    renderBardic();
+                    document.getElementById('bardic-set-search')?.focus();
+                });
+
+                overlay.querySelectorAll('[data-bftab]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        setFilterTab = btn.getAttribute('data-bftab') || 'all';
+                        renderBardic();
+                    });
+                });
 
                 overlay.querySelectorAll('[data-bset]').forEach(el => {
                     el.addEventListener('click', () => {
+                        if (isPressing) return;
                         bardicSetKey = el.getAttribute('data-bset');
+                        freshBatchIds.clear();
                         renderBardic();
                     });
                 });
 
                 overlay.querySelectorAll('[data-bslot]').forEach(btn => {
                     btn.addEventListener('click', () => {
+                        if (isPressing) return;
                         bardicSlot = parseInt(btn.getAttribute('data-bslot'), 10) || 0;
                         selectedMainStat = '';
+                        freshBatchIds.clear();
                         renderBardic();
                     });
                 });
 
                 overlay.querySelectorAll('[data-bmain]').forEach(btn => {
                     btn.addEventListener('click', () => {
+                        if (isPressing) return;
                         const k = btn.getAttribute('data-bmain');
                         selectedMainStat = (selectedMainStat === k) ? '' : k;
+                        freshBatchIds.clear();
                         renderBardic();
                     });
                 });
 
                 overlay.querySelectorAll('[data-bsubstat]').forEach(btn => {
                     btn.addEventListener('click', () => {
+                        if (isPressing) return;
                         const k = btn.getAttribute('data-bsubstat');
                         const idx = selectedSubStats.indexOf(k);
-                        if (idx !== -1) {
-                            selectedSubStats.splice(idx, 1);
-                        } else if (selectedSubStats.length < 4) {
-                            selectedSubStats.push(k);
-                        }
+                        if (idx !== -1) selectedSubStats.splice(idx, 1);
+                        else if (selectedSubStats.length < 4) selectedSubStats.push(k);
+                        freshBatchIds.clear();
                         renderBardic();
                     });
                 });
 
-                function executeCraft(count, payMode = 'free') {
+                function finalizeCraft(count, payMode) {
                     const avail = getFreeGachaDiscCount(st, bardicSetKey);
-                    if (avail < count) return;
+                    if (avail < count) { isPressing = false; return; }
 
                     if (payMode === 'res') {
-                        if (st.residual < customResCost * count) return;
+                        if (st.residual < customResCost * count) { isPressing = false; return; }
                         st.residual -= customResCost * count;
                     } else if (payMode === 'poly') {
-                        if (st.polychromes < customPolyCost * count) return;
+                        if (st.polychromes < customPolyCost * count) { isPressing = false; return; }
                         st.polychromes -= customPolyCost * count;
                     }
 
                     bs.usedGachaDiscs[bardicSetKey] = (bs.usedGachaDiscs[bardicSetKey] || 0) + count;
-
                     const forceMain = isMainTargeted ? selectedMainStat : null;
-                    lastCraftedList = [];
+                    const created = [];
+                    freshBatchIds = new Set();
+                    lastRolledUid = '';
+                    lastRolledSubKey = '';
+
                     for (let i = 0; i < count; i++) {
                         const d = generateCustomSRankDisc(bardicSetKey, bardicSlot, forceMain, selectedSubStats);
                         bs.craftedDiscs.unshift(d);
-                        lastCraftedList.push(d);
+                        created.push(d);
+                        freshBatchIds.add(d.uid);
                         selectedItemId = d.uid;
                     }
+                    lastCraftedList = [...created, ...lastCraftedList].slice(0, 6);
+                    isPressing = false;
                     bridge.saveState(st);
-                    renderBardic();
+                    renderBardic(true);
                 }
 
-                document.getElementById('btn-craft-free-1')?.addEventListener('click', () => executeCraft(1, 'free'));
-                document.getElementById('btn-craft-free-bulk')?.addEventListener('click', () => executeCraft(bulkFreeCount, 'free'));
-                document.getElementById('btn-craft-custom-res')?.addEventListener('click', () => executeCraft(1, 'res'));
-                document.getElementById('btn-craft-custom-poly')?.addEventListener('click', () => executeCraft(1, 'poly'));
+                function triggerCraftWithAnim(count, payMode = 'free') {
+                    if (isPressing) return;
+                    const avail = getFreeGachaDiscCount(st, bardicSetKey);
+                    if (avail < count) return;
+                    if (payMode === 'res' && st.residual < customResCost * count) return;
+                    if (payMode === 'poly' && st.polychromes < customPolyCost * count) return;
 
+                    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    if (reduceMotion) {
+                        finalizeCraft(count, payMode);
+                        return;
+                    }
+
+                    isPressing = true;
+                    const deck = document.getElementById('zb-bn-deck');
+                    const tt = document.getElementById('zb-bn-turntable');
+                    deck?.classList.add('is-pressing');
+                    tt?.classList.add('is-pressing');
+                    overlay.querySelectorAll('.zb-bn-forge-btn').forEach(b => { b.disabled = true; });
+
+                    clearTimeout(pressTimer);
+                    pressTimer = setTimeout(() => {
+                        finalizeCraft(count, payMode);
+                    }, 360);
+                }
+
+                document.getElementById('btn-craft-free-1')?.addEventListener('click', () => triggerCraftWithAnim(1, 'free'));
+                document.getElementById('btn-craft-free-bulk')?.addEventListener('click', () => triggerCraftWithAnim(bulkFreeCount, 'free'));
+                document.getElementById('btn-craft-custom-res')?.addEventListener('click', () => triggerCraftWithAnim(1, 'res'));
+                document.getElementById('btn-craft-custom-poly')?.addEventListener('click', () => triggerCraftWithAnim(1, 'poly'));
+
+                // Actions directes sur les disques du Rack de Sortie
                 overlay.querySelectorAll('[data-quick-equip]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const uid = btn.getAttribute('data-quick-equip');
                         const sl = parseInt(btn.getAttribute('data-qslot'), 10);
                         if (selectedAgentKey && uid && sl) {
+                            freshBatchIds.clear();
                             equipDiscUnique(st, selectedAgentKey, sl, uid);
                             activeWheelTarget = sl;
                             selectedItemId = uid;
@@ -4229,6 +4535,75 @@
                             bridge.showToast?.(`${t.equippedTag} [${sl}]`);
                             renderBardic();
                         }
+                    });
+                });
+
+                overlay.querySelectorAll('[data-quick-enh]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const uid = btn.getAttribute('data-quick-enh');
+                        const disc = bs.craftedDiscs.find(x => x.uid === uid);
+                        if (!disc || disc.level >= 15 || st.residual < 4) return;
+                        freshBatchIds.clear();
+                        const before = new Map((disc.substats || []).map(s => [s.key, s.upgrades || 0]));
+                        st.residual -= 4;
+                        upgradeDiscOneStep(disc);
+                        const changed = (disc.substats || []).find(s => !before.has(s.key) || (s.upgrades || 0) > before.get(s.key));
+                        lastRolledUid = disc.uid;
+                        lastRolledSubKey = changed ? changed.key : '';
+                        bridge.saveState(st);
+                        renderBardic();
+                    });
+                });
+
+                overlay.querySelectorAll('[data-quick-max]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const uid = btn.getAttribute('data-quick-max');
+                        const disc = bs.craftedDiscs.find(x => x.uid === uid);
+                        if (!disc || disc.level >= 15) return;
+                        const steps = Math.ceil((15 - disc.level) / 3);
+                        const cost = steps * 4;
+                        if (st.residual < cost) return;
+                        freshBatchIds.clear();
+                        lastRolledUid = '';
+                        lastRolledSubKey = '';
+                        st.residual -= cost;
+                        while (disc.level < 15) upgradeDiscOneStep(disc);
+                        bridge.saveState(st);
+                        bridge.showToast?.(t.toastEnhancedMax);
+                        renderBardic();
+                    });
+                });
+
+                overlay.querySelectorAll('[data-quick-lock]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const uid = btn.getAttribute('data-quick-lock');
+                        const disc = bs.craftedDiscs.find(x => x.uid === uid);
+                        if (!disc) return;
+                        freshBatchIds.clear();
+                        disc.locked = !disc.locked;
+                        bridge.saveState(st);
+                        bridge.showToast?.(disc.locked ? t.toastLocked : t.toastUnlocked);
+                        renderBardic();
+                    });
+                });
+
+                overlay.querySelectorAll('[data-quick-trash]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const uid = btn.getAttribute('data-quick-trash');
+                        const idx = bs.craftedDiscs.findIndex(x => x.uid === uid);
+                        if (idx === -1) return;
+                        const disc = bs.craftedDiscs[idx];
+                        if (disc.locked || getDiscOwner(st, uid)) return;
+                        freshBatchIds.clear();
+                        const gain = calcDiscDismantleGain(disc);
+                        bs.craftedDiscs.splice(idx, 1);
+                        lastCraftedList = lastCraftedList.filter(x => x.uid !== uid);
+                        if (selectedItemId === uid) selectedItemId = null;
+                        st.residual += gain;
+                        st.totalDupesRes = (st.totalDupesRes || 0) + gain;
+                        bridge.saveState(st);
+                        bridge.showToast?.(t.toastDismantledOne.replace('{g}', gain));
+                        renderBardic();
                     });
                 });
             }
