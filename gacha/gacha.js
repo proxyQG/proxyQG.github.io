@@ -3917,15 +3917,30 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             </div>
         `;
 
-        document.getElementById('gacha-confirm-results').addEventListener('click', () => {
+        const closeResults = () => {
+            animOverlayEl.onclick = null;
             animOverlayEl.classList.remove('active');
             renderCurrentTab(false);
-        });
+        };
+
+        document.getElementById('gacha-confirm-results').addEventListener('click', closeResults);
 
         document.getElementById('gacha-again-btn')?.addEventListener('click', () => {
+            animOverlayEl.onclick = null;
             animOverlayEl.classList.remove('active');
             triggerPull(results.length);
         });
+
+        const resultsShownAt = Date.now();
+        animOverlayEl.onclick = (ev) => {
+            if (!animOverlayEl.querySelector('.gacha-results-wrap')) {
+                animOverlayEl.onclick = null;
+                return;
+            }
+            if (Date.now() - resultsShownAt < 220) return;
+            if (ev.target.closest('[data-res-type], .gacha-results-bar')) return;
+            closeResults();
+        };
 
         animOverlayEl.querySelectorAll('[data-res-type]').forEach(card => {
             card.addEventListener('click', () => {
@@ -4005,7 +4020,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=25';
+            link.href = 'gacha/gacha-builds.css?v=26';
             document.head.appendChild(link);
         }
         buildsLoadPromise = import('./gacha-builds.js?v=35').catch(err => console.warn('Module Builds optionnel non chargé:', err));
