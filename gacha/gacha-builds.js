@@ -4392,7 +4392,6 @@
                             ` : '';
 
                             return `
-                            return `
                             <div class="zb-badge-card ${canClaim ? 'unlocked' : (isClaimed ? 'claimed' : '')}">
                                 <div class="zb-badge-head">
                                     <div class="zb-badge-icon-box">
