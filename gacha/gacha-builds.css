@@ -4503,18 +4503,22 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 7px 8px;
 }
 
 .zb-bn-ctrl-btns {
     display: inline-flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
     margin-left: auto;
 }
 
 .zb-bn-preset-btn {
-    height: 27px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
     padding: 0 11px;
     border-radius: 999px;
     border: 1.5px solid rgba(250, 204, 21, 0.6);
@@ -4524,6 +4528,7 @@
     font-weight: 900;
     font-size: 10px;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
     transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
@@ -4952,10 +4957,11 @@
 
 /* --- BARRE DE GRAVURE FIXE EN BAS --- */
 .zb-bn-footer {
-    padding: 10px 12px 12px !important;
+    padding: 10px 11px 12px !important;
     margin: 0 !important;
     bottom: -12px;
-    background: linear-gradient(180deg, rgba(11, 12, 18, 0.94) 0%, #0b0c12 24%) !important;
+    border-radius: 0 0 15px 15px;
+    background: linear-gradient(180deg, rgba(11, 12, 18, 0.95) 0%, #0b0c12 22%) !important;
     border-top: 1px solid #242636 !important;
     flex-shrink: 0;
 }
@@ -4963,6 +4969,7 @@
 @media (min-width: 860px) {
     .zb-bn-footer {
         position: static !important;
+        border-radius: 0;
         padding: 10px 14px 12px !important;
         background: #0d0f17 !important;
     }
@@ -5303,14 +5310,14 @@
         align-items: center;
         gap: 9px;
         width: 100%;
-        padding: 7px 9px 7px 7px;
+        padding: 7px 8px 7px 7px;
         border-radius: 13px;
-        background: linear-gradient(135deg, rgba(215, 247, 12, 0.13) 0%, #131520 68%);
-        border: 1.5px solid rgba(215, 247, 12, 0.62);
+        background: linear-gradient(135deg, #161824 0%, #0e0f16 100%);
+        border: 1.5px solid #2e3142;
         color: #fff;
         cursor: pointer;
         text-align: left;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
         transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .zb-bn-mob-setbar .zb-bn-set-vinyl.is-mini {
@@ -5345,10 +5352,12 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 6px 9px;
+        height: 29px;
+        padding: 0 9px;
         border-radius: 9px;
-        background: #d7f70c;
-        color: #050507;
+        background: #1b1e2c;
+        border: 1px solid rgba(215, 247, 12, 0.48);
+        color: #d7f70c;
         font-family: 'Montserrat', sans-serif;
         font-weight: 900;
         font-style: italic;
@@ -5388,6 +5397,30 @@
         width: 72px;
         height: 72px;
         border-radius: 12px;
+    }
+    .zb-bn-deck-badges {
+        gap: 4px;
+    }
+    .zb-bn-stock-pill,
+    .zb-bn-mode-pill {
+        font-size: 8px;
+        padding: 2px 6px;
+        letter-spacing: 0.02em;
+    }
+    .zb-bn-set-title {
+        font-size: 13.5px;
+    }
+    .zb-bn-ctrl-btns {
+        width: 100%;
+        margin-left: 0;
+    }
+    .zb-bn-ctrl-btns .zb-bn-conv-toggle,
+    .zb-bn-ctrl-btns .zb-bn-preset-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        height: 30px;
+        padding: 0 8px;
+        font-size: 9.2px;
     }
     .zb-bn-mob-desc-btn {
         display: inline-flex;
