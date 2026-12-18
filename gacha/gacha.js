@@ -1621,16 +1621,14 @@
                     </div>
 
                     <div class="gacha-zzz-footer-right">
-                        <button type="button" class="gacha-zzz-pull-btn" id="btn-pull-1" title="${t.pull1Title} (1)">
+                        <button type="button" class="gacha-zzz-pull-btn" id="btn-pull-1" title="${t.pull1Title}">
                             ${buildSmartCostHTML(1)}
                             <span class="gacha-zpb-label">${t.pull1Title}</span>
-                            <kbd class="gacha-zpb-key">1</kbd>
                         </button>
 
-                        <button type="button" class="gacha-zzz-pull-btn is-multi" id="btn-pull-10" title="${t.pull10Title} (0)">
+                        <button type="button" class="gacha-zzz-pull-btn is-multi" id="btn-pull-10" title="${t.pull10Title}">
                             ${buildSmartCostHTML(10)}
                             <span class="gacha-zpb-label">${t.pull10Title}</span>
-                            <kbd class="gacha-zpb-key is-dark">0</kbd>
                         </button>
                     </div>
                 </div>
