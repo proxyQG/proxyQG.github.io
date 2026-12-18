@@ -1172,14 +1172,6 @@
     color: #3f4150;
 }
 
-/* Coordonnées espacées sur l'anneau extérieur pour éviter toute collision avec le centre */
-.zzz-wheel-disc.pos-1 { top: 18.5%; left: 29%; }
-.zzz-wheel-disc.pos-2 { top: 50%;   left: 14.5%; }
-.zzz-wheel-disc.pos-3 { top: 81.5%; left: 29%; }
-.zzz-wheel-disc.pos-4 { top: 81.5%; left: 71%; }
-.zzz-wheel-disc.pos-5 { top: 50%;   left: 85.5%; }
-.zzz-wheel-disc.pos-6 { top: 18.5%; left: 71%; }
-
 .zzz-wheel-lvl-tag {
     position: absolute;
     bottom: -6px;
@@ -1352,82 +1344,6 @@
     gap: 14px;
 }
 
-.zb-agent-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: #0f1017;
-    border: 1px solid #262632;
-    border-radius: 14px;
-    padding: 10px 14px;
-}
-
-.zb-faction-line {
-    font-size: 10.5px;
-    font-weight: 800;
-    color: #a1a1aa;
-    text-transform: uppercase;
-}
-
-.zb-agent-big-name {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: clamp(18px, 3vw, 25px);
-    color: #fff;
-    margin: 2px 0 0;
-    text-transform: uppercase;
-}
-
-.zb-faction-logo {
-    width: 42px;
-    height: 42px;
-    object-fit: contain;
-}
-
-.zb-level-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.zb-lvl-pill {
-    flex: 1;
-    min-width: 140px;
-    background: #0a0a0e;
-    border: 1px solid #292935;
-    border-radius: 999px;
-    padding: 6px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 13px;
-}
-
-.zb-elem-role-pill {
-    background: #0a0a0e;
-    border: 1px solid #292935;
-    border-radius: 999px;
-    padding: 6px 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 11.5px;
-    color: #fff;
-}
-
-.zb-elem-role-pill img {
-    width: 16px;
-    height: 16px;
-    object-fit: contain;
-}
-
 .zb-stats-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -1439,25 +1355,6 @@
         grid-template-columns: 1fr 1fr;
         gap: 7px 12px;
     }
-}
-
-.zb-stat-row {
-    background: #0a0a0f;
-    border: 1px solid #22222c;
-    border-radius: 999px;
-    padding: 6px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11.5px;
-    font-weight: 800;
-    color: #e4e4e7;
-}
-
-.zb-stat-row.recommended {
-    border-color: rgba(245, 158, 11, 0.55);
-    color: #fbbf24;
-    background: linear-gradient(90deg, rgba(245, 158, 11, 0.1) 0%, #0a0a0f 100%);
 }
 
 .zb-stat-val {
@@ -1488,32 +1385,6 @@
     height: 100%;
     border-radius: 999px;
     transition: width 0.35s ease;
-}
-
-.zb-eval-bar {
-    background: #0c0c12;
-    border: 1px solid #292936;
-    border-radius: 14px;
-    padding: 9px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.zb-eval-grade {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #16161f;
-    border: 1.5px solid #f59e0b;
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 10.5px;
-    color: #fff;
 }
 
 /* Studio Disques ("Magasin de musique") 100% Responsive Mobile & PC */
@@ -2394,11 +2265,6 @@
         align-items: center;
         justify-content: center;
     }
-    .zzz-mob-dock-btn.is-primary {
-        grid-column: 1 / -1;
-        height: 44px;
-        font-size: 12px;
-    }
     .zzz-mob-dock-btn > span {
         min-width: 0;
         overflow: hidden;
@@ -2406,6 +2272,9 @@
         white-space: nowrap;
     }
     .zzz-mob-dock-btn.is-primary {
+        grid-column: 1 / -1;
+        height: 44px;
+        font-size: 12px;
         background: #d7f70c;
         border-color: #e9ff59;
         color: #000;
@@ -2793,34 +2662,7 @@
     color: #f59e0b;
 }
 
-/* Vue Stats de l'Agent : fidèle à l'écran AGENT INFO ZZZ */
-.zb-agent-header {
-    background: linear-gradient(145deg, #17181e 0%, #0d0e13 100%);
-    border: 1.5px solid #2b2d38;
-    border-radius: 18px;
-    padding: 12px 16px;
-}
-
-.zb-agent-info-eyebrow {
-    display: block;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    color: #52525b;
-    margin-bottom: 4px;
-}
-
-.zb-faction-line {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    color: #d4d4d8;
-    font-weight: 800;
-    font-size: 11.5px;
-    text-transform: none;
-}
-
+/* Badge de rang (Hero Dossier Tactique) */
 .zb-rank-burst {
     width: 20px;
     height: 20px;
@@ -2845,94 +2687,9 @@
     box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
 }
 
-.zb-faction-logo {
-    width: 54px;
-    height: 54px;
-}
-
-.zb-stat-row {
-    background: #040406;
-    border: 1px solid #1b1c24;
-    padding: 7px 14px;
-}
-
-.zb-stat-row.recommended {
-    background: #040406;
-    border-color: rgba(245, 158, 11, 0.4);
-    color: #f59e0b;
-}
-
-.zb-eval-bar {
-    background: #060609;
-    border: 1.5px solid #2b2d38;
-    border-radius: 999px;
-    padding: 7px 10px 7px 16px;
-}
-
-.zb-eval-subs-lbl {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 800;
-    color: #e4e4e7;
-}
-
-.zb-eval-subs-lbl strong {
-    color: #f59e0b;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
-    font-weight: 900;
-}
-
-.zb-eval-grade {
-    background: #14151c;
-    border: 1.5px solid #353744;
-    padding: 4px 12px 4px 5px;
-    gap: 8px;
-}
-
-.zb-eval-grade-ring {
-    width: 26px;
-    height: 26px;
-    border-radius: 999px;
-    border: 2.5px solid #f97316;
-    background: #09090d;
-    color: #fb923c;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 10px rgba(249, 115, 22, 0.45);
-}
-
-/* Bardic Needle : badge 100% UP, mini-roue interactive & pilules bleu électrique */
+/* Bardic Needle : zone roue & pilules de stats */
 .zb-set-card {
     position: relative;
-}
-
-.zb-up-burst {
-    position: absolute;
-    top: -5px;
-    left: -5px;
-    z-index: 5;
-    background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-    color: #000;
-    border: 1.5px solid #09090d;
-    border-radius: 7px;
-    padding: 2px 4px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 7.5px;
-    line-height: 1;
-    text-align: center;
-    transform: rotate(-8deg);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
-    pointer-events: none;
 }
 
 .zb-bardic-wheel-zone {
@@ -2952,79 +2709,6 @@
         align-items: center;
         gap: 12px;
     }
-}
-
-.zb-mini-wheel {
-    position: relative;
-    width: 164px;
-    height: 164px;
-    border-radius: 26%;
-    background: radial-gradient(circle at 50% 50%, #111218 0%, #1c1d25 65%, #121319 100%);
-    border: 2px solid #2e303c;
-    box-shadow: inset 0 0 16px #000;
-    flex-shrink: 0;
-}
-
-.zb-mini-slot {
-    position: absolute;
-    width: 32px;
-    height: 32px;
-    transform: translate(-50%, -50%);
-    border-radius: 999px;
-    background: #14151c;
-    border: 2px solid #30323f;
-    color: #9ca3af;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 12.5px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.14s ease;
-}
-
-.zb-mini-slot.pos-1 { top: 25%; left: 26.5%; }
-.zb-mini-slot.pos-2 { top: 52%; left: 15%; }
-.zb-mini-slot.pos-3 { top: 79%; left: 26.5%; }
-.zb-mini-slot.pos-4 { top: 79%; left: 73.5%; }
-.zb-mini-slot.pos-5 { top: 52%; left: 85%; }
-.zb-mini-slot.pos-6 { top: 25%; left: 73.5%; }
-
-.zb-mini-center {
-    position: absolute;
-    top: 52%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 42px;
-    height: 42px;
-    border-radius: 999px;
-    background: #0d0e13;
-    border: 2px solid #30323f;
-    color: #71717a;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 15px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.14s ease;
-}
-
-.zb-mini-slot:hover,
-.zb-mini-center:hover {
-    border-color: #d7f70c;
-    color: #fff;
-}
-
-.zb-mini-slot.active,
-.zb-mini-center.active {
-    background: #d7f70c;
-    border-color: #f4ff8a;
-    color: #000;
-    box-shadow: 0 0 14px rgba(215, 247, 12, 0.55);
 }
 
 .zb-bardic-slot-meta {
@@ -3116,31 +2800,6 @@
     display: none;
 }
 
-@media (max-width: 639px) {
-    .zb-panel-card {
-        padding: 13px;
-        border-radius: 16px;
-        gap: 11px;
-    }
-    .zb-eval-bar {
-        border-radius: 16px;
-        padding: 10px 12px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-    .zb-eval-subs-lbl {
-        width: 100%;
-        justify-content: space-between;
-        padding: 0 2px;
-        font-size: 11.5px;
-    }
-    .zb-eval-grade {
-        width: 100%;
-        justify-content: center;
-        padding: 5px 12px 5px 6px;
-    }
-}
 /* Alignement propre des icônes residual.webp dans les boutons (sans espace avant parenthèse) */
 .zzz-ico-inline {
     display: inline;
@@ -3306,11 +2965,6 @@
 .zzz-mob-slot-sets .zb-hud-set-name {
     max-width: 115px;
 }
-/* Correctifs mobiles Magasin de musique (compteurs alignés + badge 100% UP dégagé) */
-.zb-set-grid-scroll {
-    padding: 8px 4px 6px 6px;
-}
-
 @media (max-width: 639px) {
     .zb-bardic-top-curr {
         margin-left: 0;
@@ -3322,16 +2976,6 @@
     .zb-set-card {
         padding: 6px 7px;
         gap: 6px;
-    }
-    .zb-set-card img {
-        width: 30px;
-        height: 30px;
-    }
-    .zb-up-burst {
-        top: -6px;
-        left: -4px;
-        font-size: 7px;
-        padding: 1.5px 4px;
     }
 }
 /* ========================================================
@@ -3517,14 +3161,7 @@
     padding: 6px 2px;
 }
 
-/* Bouton toggle "Détails des 6 disques" dans la barre d'évaluation */
-.zb-eval-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
+/* Bouton toggle "Détails des 6 disques" */
 .zb-all-discs-toggle {
     display: inline-flex;
     align-items: center;
@@ -3829,11 +3466,6 @@
     }
     .zb-sub-val {
         font-size: 10.5px;
-    }
-    .zb-eval-right {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
     }
     .zb-all-discs-toggle {
         width: 100%;
@@ -5600,33 +5232,7 @@
 }
 
 .zb-st-hero-splash {
-    position: absolute;
-    left: 43%;
-    bottom: -14px;
-    transform: translateX(-50%);
-    height: 118%;
-    max-width: 340px;
-    object-fit: contain;
-    object-position: center bottom;
-    z-index: 2;
-    pointer-events: none;
-    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.9));
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
-    animation: zbStHeroIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-
-.zb-st-hero-splash.is-portrait {
-    height: 92%;
-    bottom: 8px;
-    border-radius: 18px;
-    -webkit-mask-image: none;
-    mask-image: none;
-}
-
-@keyframes zbStHeroIn {
-    from { opacity: 0; transform: translate(-50%, 10px) scale(0.97); }
-    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    display: none;
 }
 
 .zb-st-hero-identity {
@@ -6505,14 +6111,6 @@
         grid-template-columns: 1fr;
         min-height: auto;
     }
-    .zb-st-hero-splash {
-        left: auto;
-        right: -12px;
-        transform: none;
-        height: 108%;
-        opacity: 0.42;
-        animation: none;
-    }
     .zb-st-hero-eval {
         justify-content: space-around;
     }
@@ -6532,9 +6130,27 @@
         left: 60%;
     }
     .zb-st-hero-splash {
+        display: block;
+        position: absolute;
         right: -18px;
+        bottom: -14px;
         height: 92%;
+        max-width: 340px;
+        object-fit: contain;
+        object-position: center bottom;
         opacity: 0.36;
+        z-index: 2;
+        pointer-events: none;
+        filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.9));
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+    }
+    .zb-st-hero-splash.is-portrait {
+        height: 88%;
+        bottom: 8px;
+        border-radius: 18px;
+        -webkit-mask-image: none;
+        mask-image: none;
     }
     .zb-st-hero-name {
         font-size: 24px;
@@ -6651,7 +6267,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .zb-st-hero-splash,
     .zb-st-ring-prog,
     .zb-st-radar-poly,
     .zb-st-bar-anim,
