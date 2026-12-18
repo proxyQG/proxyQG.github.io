@@ -5560,10 +5560,10 @@
 }
 
 .zb-st-name-row {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 12px;
+    flex-wrap: nowrap;
+    gap: 10px;
     max-width: 100%;
 }
 
@@ -5586,39 +5586,15 @@
 
 .zb-st-hero-name {
     margin: 0;
+    min-width: 0;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
     font-size: clamp(24px, 3vw, 38px);
-    line-height: 1;
+    line-height: 1.04;
     text-transform: uppercase;
     color: #ffffff;
     text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
-}
-
-.zb-st-lvl-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(8, 9, 15, 0.92);
-    border: 1px solid #2b2e40;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 11px;
-    color: #e4e4e7;
-    white-space: nowrap;
-}
-
-.zb-st-lvl-tag em {
-    font-style: normal;
-    background: rgba(215, 247, 12, 0.16);
-    color: #d7f70c;
-    border-radius: 4px;
-    padding: 1px 5px;
-    font-size: 9px;
 }
 
 /* Barre tactique unifiée 3 colonnes (façon Guides) */
@@ -6496,7 +6472,7 @@
         mask-image: none;
     }
     .zb-st-hero-name {
-        font-size: 24px;
+        font-size: clamp(18.5px, 5.2vw, 24px);
     }
     .zb-st-rank-emblem {
         --rk-size: 30px;
