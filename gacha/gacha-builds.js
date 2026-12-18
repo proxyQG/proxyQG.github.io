@@ -1170,33 +1170,41 @@
                 .map(([k, v]) => (goalBuilders[k] && v > 0 ? goalBuilders[k](v) : null))
                 .filter(Boolean);
 
-            const equippedDiscsCount = Object.values(ab.discs).filter(Boolean).length;
-            let evalPoints = 0;
+            const STATS_ELEM_COLORS = {
+                Physical: '#e8a838', Fire: '#f05432', Ice: '#00d5be', Frost: '#00d5be',
+                Electric: '#3182eb', Ether: '#f23c8a', Wind: '#4da2f8',
+                Aurora: '#fba2d0', Lumiflux: '#fba2d0',
+                HonedEdge: '#e8a838', Honed_Edge: '#e8a838', 'Honed Edge': '#e8a838',
+                Sepia: '#c88e34', Auric_Ink: '#c88e34', 'Auric Ink': '#c88e34',
+                'Genesis Flare': '#38bdf8', Genesis_Flare: '#38bdf8'
+            };
+            const elemColor = STATS_ELEM_COLORS[agentMeta.element] || '#d7f70c';
 
-            if (ab.engineKey) {
-                evalPoints += isGuideEngine ? 12 : (engRank === 'S' ? 10 : (engRank === 'A' ? 7 : 4));
-            }
-            evalPoints += (totalDiscLevels / 90) * 30;
+            const equippedDiscsCount = Object.values(ab.discs).filter(Boolean).length;
+            const engPts = ab.engineKey ? (isGuideEngine ? 12 : (engRank === 'S' ? 10 : (engRank === 'A' ? 7 : 4))) : 0;
+            const lvlPts = (totalDiscLevels / 90) * 30;
 
             const hasGuide4P = Object.entries(setCounts).some(([sk, c]) => c >= 4 && (prof.sets4.length === 0 || prof.sets4.includes(sk)));
             const hasAny4P = Object.values(setCounts).some(c => c >= 4);
             const twoPieceSetsCount = Object.values(setCounts).filter(c => c >= 2).length;
-            if (hasGuide4P) evalPoints += 11;
-            else if (hasAny4P) evalPoints += 7;
-            if ((hasAny4P && twoPieceSetsCount >= 2) || twoPieceSetsCount >= 3) evalPoints += 5;
-            else if (twoPieceSetsCount >= 2) evalPoints += 2;
+            let setPts = 0;
+            if (hasGuide4P) setPts += 11;
+            else if (hasAny4P) setPts += 7;
+            if ((hasAny4P && twoPieceSetsCount >= 2) || twoPieceSetsCount >= 3) setPts += 5;
+            else if (twoPieceSetsCount >= 2) setPts += 2;
 
-            evalPoints += matchingMainStats * 5;
+            const mainPts = matchingMainStats * 5;
 
             const avgGoalPct = goalItems.length > 0
                 ? (goalItems.reduce((acc, g) => acc + g.pct, 0) / (goalItems.length * 100))
                 : 0.4;
+            let subPts = 0;
             if (equippedDiscsCount > 0) {
                 const lvlFactor = 0.35 + 0.65 * (totalDiscLevels / 90);
-                evalPoints += (avgGoalPct * 14) * lvlFactor;
-                evalPoints += Math.min(13, effectiveSubRolls * 0.65);
+                subPts = (avgGoalPct * 14) * lvlFactor + Math.min(13, effectiveSubRolls * 0.65);
             }
 
+            const evalPoints = engPts + lvlPts + setPts + mainPts + subPts;
             const finalScore = Math.min(100, Math.round(evalPoints));
             let grade = 'C';
             if (equippedDiscsCount < 4 || (totalDiscLevels < 18 && finalScore < 42)) {
@@ -1211,6 +1219,146 @@
                 grade = 'A';
             } else {
                 grade = 'B';
+            }
+
+            const breakdown = {
+                levels: { pts: Math.round(lvlPts), max: 30, pct: Math.min(100, Math.round((lvlPts / 30) * 100)) },
+                engine: { pts: Math.round(engPts), max: 12, pct: Math.min(100, Math.round((engPts / 12) * 100)) },
+                sets:   { pts: Math.round(setPts), max: 16, pct: Math.min(100, Math.round((setPts / 16) * 100)) },
+                mains:  { pts: Math.round(mainPts), max: 15, pct: Math.min(100, Math.round((mainPts / 15) * 100)) },
+                subs:   { pts: Math.round(subPts), max: 27, pct: Math.min(100, Math.round((subPts / 27) * 100)) }
+            };
+
+            let isBiSEngine = false;
+            if (ab.engineKey && prof.engines[0]) {
+                const eqEngObj = pool.allCatalog.find(i => i.type === 'engine' && i.rawKey === ab.engineKey);
+                const firstRec = prof.engines[0];
+                if (eqEngObj) {
+                    isBiSEngine = (firstRec.rawImg && eqEngObj.rawKey.toLowerCase() === firstRec.rawImg.toLowerCase())
+                        || (firstRec.name && eqEngObj.rawKey.toLowerCase() === firstRec.name.toLowerCase())
+                        || (firstRec.rawImg && eqEngObj.img.toLowerCase().includes(firstRec.rawImg.toLowerCase()));
+                }
+            }
+
+            // Note individuelle par disque + Diagnostic tactique actionnable
+            const slotGrades = {};
+            const emptySlots = [];
+            const lowLvlSlots = [];
+            const badMainSlots = [];
+
+            for (let s = 1; s <= 6; s++) {
+                const uid = ab.discs[s];
+                const d = uid ? bs.craftedDiscs.find(x => x.uid === uid) : null;
+                if (!d) {
+                    emptySlots.push(s);
+                    slotGrades[s] = null;
+                    continue;
+                }
+                if ((d.level || 0) < 15) lowLvlSlots.push({ slot: s, level: d.level || 0, uid: d.uid });
+                const recMains = s >= 4 ? (prof.mainBySlot[s] || []) : [];
+                const mainOk = s <= 3 || recMains.length === 0 || recMains.includes(d.mainStat);
+                if (!mainOk) {
+                    badMainSlots.push({ slot: s, current: d.mainStat, target: recMains[0], uid: d.uid });
+                }
+                const uRolls = (d.substats || []).reduce((acc, sub) => acc + (recSubList.includes(sub.key) ? (1 + (sub.upgrades || 0)) : 0), 0);
+                const dScore = Math.round(((d.level || 0) / 15) * 35 + (mainOk ? 30 : 0) + Math.min(35, uRolls * 6.5));
+                let dg = 'C';
+                if (dScore >= 92 && (d.level || 0) >= 15) dg = 'SSS';
+                else if (dScore >= 82 && (d.level || 0) >= 12) dg = 'SS';
+                else if (dScore >= 70) dg = 'S';
+                else if (dScore >= 54) dg = 'A';
+                else if (dScore >= 36) dg = 'B';
+                slotGrades[s] = { grade: dg, score: dScore, warnMain: !mainOk, warnLvl: (d.level || 0) < 15 };
+            }
+
+            const diagnostics = [];
+            if (!ab.engineKey) {
+                diagnostics.push({
+                    sev: 'high',
+                    title: isEnLang ? 'No W-Engine equipped' : 'Aucun Moteur-Ampli équipé',
+                    sub: isEnLang ? 'Equip a W-Engine to unlock base ATK/DEF and passive.' : "Équipez un Moteur-Ampli pour gagner ATQ/DÉF de base et un passif.",
+                    action: isEnLang ? 'Equip' : 'Équiper',
+                    jumpSlot: 'engine'
+                });
+            }
+            if (emptySlots.length > 0) {
+                diagnostics.push({
+                    sev: 'high',
+                    title: isEnLang
+                        ? `${emptySlots.length} empty partition(s) (${equippedDiscsCount}/6)`
+                        : `${emptySlots.length} partition(s) vide(s) (${equippedDiscsCount}/6)`,
+                    sub: isEnLang
+                        ? `Fill Partition [${emptySlots[0]}] first to activate set bonuses.`
+                        : `Complétez d'abord la partition [${emptySlots[0]}] pour activer vos sets.`,
+                    action: `[${emptySlots[0]}] →`,
+                    jumpSlot: emptySlots[0]
+                });
+            }
+            if (lowLvlSlots.length > 0) {
+                lowLvlSlots.sort((a, b) => a.level - b.level);
+                const firstLow = lowLvlSlots[0];
+                const gainEst = Math.max(1, Math.round(30 - lvlPts));
+                diagnostics.push({
+                    sev: lowLvlSlots.length >= 3 ? 'high' : 'med',
+                    title: isEnLang
+                        ? `${lowLvlSlots.length} disc(s) below Lv. 15 (${totalDiscLevels}/90)`
+                        : `${lowLvlSlots.length} disque(s) sous le Niv. 15 (${totalDiscLevels}/90)`,
+                    sub: isEnLang
+                        ? `Upgrade Partition [${firstLow.slot}] (Lv.${firstLow.level}) • up to +${gainEst} pts.`
+                        : `Renforcez la partition [${firstLow.slot}] (Niv. ${firstLow.level}) • jusqu'à +${gainEst} pts.`,
+                    action: `[${firstLow.slot}] →`,
+                    jumpSlot: firstLow.slot,
+                    jumpUid: firstLow.uid
+                });
+            }
+            if (badMainSlots.length > 0) {
+                const firstBad = badMainSlots[0];
+                diagnostics.push({
+                    sev: 'med',
+                    title: isEnLang
+                        ? `${badMainSlots.length} off-guide Main Stat(s)`
+                        : `${badMainSlots.length} stat(s) principale(s) hors guide`,
+                    sub: isEnLang
+                        ? `Partition [${firstBad.slot}]: ${tStat(firstBad.current)} → target ${tStat(firstBad.target)}.`
+                        : `Partition [${firstBad.slot}] : ${tStat(firstBad.current)} → viser ${tStat(firstBad.target)}.`,
+                    action: `[${firstBad.slot}] →`,
+                    jumpSlot: firstBad.slot,
+                    jumpUid: firstBad.uid
+                });
+            }
+            if (equippedDiscsCount >= 4 && !hasGuide4P && prof.sets4[0]) {
+                const recSetObj = pool.allCatalog.find(i => i.type === 'disc' && i.rawKey === prof.sets4[0]);
+                const recSetName = recSetObj ? (window.ZZZGachaBridge?.itemName?.(recSetObj) || prof.sets4[0]) : prof.sets4[0];
+                diagnostics.push({
+                    sev: 'med',
+                    title: isEnLang ? 'Recommended 4pc Set inactive' : 'Set 4-pièces recommandé inactif',
+                    sub: isEnLang
+                        ? `Tune ${recSetName} in Bardic Needle to gain +11 pts.`
+                        : `Gravez « ${recSetName} » au studio pour gagner jusqu'à +11 pts.`,
+                    action: isEnLang ? 'Studio →' : 'Graver →',
+                    openBardic: true
+                });
+            }
+            if (ab.engineKey && !isGuideEngine && prof.engines.length > 0) {
+                diagnostics.push({
+                    sev: 'low',
+                    title: isEnLang ? 'Non-recommended W-Engine' : 'Moteur-Ampli alternatif équipé',
+                    sub: isEnLang
+                        ? 'Switching to a guide W-Engine boosts readiness.'
+                        : 'Passer sur un Moteur du guide augmente la note de combat.',
+                    action: isEnLang ? 'Switch →' : 'Changer →',
+                    jumpSlot: 'engine'
+                });
+            }
+            if (diagnostics.length === 0) {
+                diagnostics.push({
+                    sev: 'ok',
+                    title: isEnLang ? 'Combat-Ready Optimal Build' : 'Build optimal prêt au combat',
+                    sub: isEnLang
+                        ? 'W-Engine, sets, levels and main stats all match the guide.'
+                        : 'Moteur, ensembles, niveaux et stats principales suivent le guide.',
+                    action: ''
+                });
             }
 
             const nativeElemKey = AGENT_ELEM_DMG_KEY[agentMeta.element]
@@ -1230,6 +1378,11 @@
                 }
             });
 
+            const goalByProp = {};
+            Object.entries(gTargets).forEach(([k, v]) => {
+                if (goalBuilders[k] && v > 0) goalByProp[k] = goalBuilders[k](v);
+            });
+
             return {
                 hp: finalHp, hpBonus: finalHp - base.hp, atk: finalAtk, atkBonus: finalAtk - base.atk,
                 def: finalDef, defBonus: finalDef - base.def, imp: finalImp,
@@ -1240,8 +1393,12 @@
                 armorerCritBonus,
                 lacerationDmg: '150 %',
                 elemDmgRows,
+                elemColor,
                 effectiveSubRolls, totalSubRolls, substatBreakdown, totalDiscLevels, matchingMainStats,
-                goalItems: goalItems.slice(0, 3), grade, finalScore,
+                equippedDiscsCount,
+                goalItems: goalItems.slice(0, 3), goalByProp,
+                grade, finalScore, breakdown, diagnostics: diagnostics.slice(0, 3), slotGrades,
+                isGuideEngine, isBiSEngine,
                 mindscape, overclockLvl, setCounts, recSubList,
                 goalProps: Object.keys(gTargets)
             };
@@ -1274,9 +1431,10 @@
         let lastMobTapTime = 0;
         let isMultiDismantleMode = false;
         let multiDismantleIds = new Set();
-        let showStatsAllDiscs = false;
+        let showStatsAllDiscs = true;
         let showAllSubstatPills = false;
         let highlightSubKey = '';
+        let statsMobSubTab = 'stats'; // 'stats' | 'analysis' | 'discs'
 
         function resetMultiDismantle() {
             isMultiDismantleMode = false;
@@ -1561,7 +1719,7 @@
                                 <span class="zb-lbl-mob">${t.mobEquipShort || t.subEquip}</span>
                             </button>
                         </div>
-                        <div class="zb-panel-card">
+                        <div class="zb-panel-card zb-st-panel" style="--st-elem:${calc.elemColor || '#d7f70c'};">
                             ${renderSubMenuStats(st, agent, ab, calc, pool, prof, bridge, t)}
                         </div>
                     </div>
@@ -3516,16 +3674,16 @@
                 </div>`;
         }
 
-        function buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, activeHlKey = '') {
+        function buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, activeHlKey = '', slotGrades = null) {
             const bs = ensureBuildState(st);
             const isEn = (bridge.getLang?.() || 'fr') === 'en';
 
-            const cardsHTML = [1, 2, 3, 4, 5, 6].map(slot => {
+            const cardsHTML = [1, 2, 3, 4, 5, 6].map((slot, idx) => {
                 const uid = ab.discs?.[slot];
                 const disc = uid ? bs.craftedDiscs.find(x => x.uid === uid) : null;
                 if (!disc) {
                     return `
-                    <div class="zb-disc-ov-card is-empty ${activeHlKey ? 'is-dimmed' : ''}" data-ov-slot="${slot}" data-ov-uid="">
+                    <div class="zb-disc-ov-card is-empty ${activeHlKey ? 'is-dimmed' : ''}" data-ov-slot="${slot}" data-ov-uid="" style="--stagger:${idx};">
                         <span class="zzz-wheel-empty-num" style="font-size:20px;">[${slot}]</span>
                         <span style="font-size:11px;font-weight:800;">${t.emptySlotLbl}</span>
                     </div>`;
@@ -3535,17 +3693,22 @@
                 const setName = sObj ? bridge.itemName(sObj) : disc.setKey;
                 const subs = disc.substats || [];
                 const hasHlSub = !!(activeHlKey && subs.some(s => s.key === activeHlKey));
-                const isRecMain = slot >= 4 && (prof.mainBySlot[slot] || []).includes(disc.mainStat);
+                const recMains = slot >= 4 ? (prof.mainBySlot[slot] || []) : [];
+                const isRecMain = slot >= 4 && recMains.includes(disc.mainStat);
+                const isOffMain = slot >= 4 && recMains.length > 0 && !isRecMain;
+                const gInfo = slotGrades ? slotGrades[slot] : null;
+                const gCls = gInfo ? (gInfo.grade.startsWith('S') ? 'is-s' : (gInfo.grade === 'A' ? 'is-a' : 'is-low')) : '';
 
                 return `
-                <div class="zb-disc-ov-card ${activeHlKey ? (hasHlSub ? 'is-match' : 'is-dimmed') : ''}"
-                     data-ov-slot="${slot}" data-ov-uid="${disc.uid}">
+                <div class="zb-disc-ov-card ${activeHlKey ? (hasHlSub ? 'is-match' : 'is-dimmed') : ''} ${isOffMain ? 'is-off-main' : ''}"
+                     data-ov-slot="${slot}" data-ov-uid="${disc.uid}" style="--stagger:${idx};">
                     <div class="zb-disc-ov-head">
                         <div class="zb-disc-ov-head-info">
                             <span class="zb-disc-ov-title">${setName} [${slot}]</span>
                             <div class="zb-disc-ov-meta">
                                 <span class="zzz-rank-circle" style="width:17px;height:17px;font-size:10px;">S</span>
-                                <span>${isEn ? 'Lv.' : 'Niv.'} ${disc.level}</span>
+                                <span class="${disc.level < 15 ? 'zb-ov-lvl-low' : ''}">${isEn ? 'Lv.' : 'Niv.'} ${disc.level}/15</span>
+                                ${gInfo ? `<span class="zb-ov-grade-pill ${gCls}">${gInfo.grade}</span>` : ''}
                                 ${disc.locked ? `<span style="color:#facc15;display:inline-flex;">${UI_SVGS.lockMini}</span>` : ''}
                             </div>
                         </div>
@@ -3554,8 +3717,8 @@
                         </div>
                     </div>
 
-                    <div class="zb-disc-ov-main ${isRecMain ? 'is-rec-main' : ''}">
-                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tStat(disc.mainStat)}</span>
+                    <div class="zb-disc-ov-main ${isRecMain ? 'is-rec-main' : (isOffMain ? 'is-warn-main' : '')}">
+                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tStat(disc.mainStat)}${isOffMain ? ' ⚠' : ''}</span>
                         <span style="white-space:nowrap;">${formatMainStatValue(disc.mainStat, disc.level)}</span>
                     </div>
 
@@ -3605,6 +3768,32 @@
             document.getElementById('zb-st-toggle-other')?.addEventListener('click', () => {
                 showAllSubstatPills = !showAllSubstatPills;
                 renderBuildsTab(mount);
+            });
+
+            mount.querySelectorAll('[data-st-mobtab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const next = btn.getAttribute('data-st-mobtab') || 'stats';
+                    if (next === statsMobSubTab) return;
+                    statsMobSubTab = next;
+                    if (next === 'discs') showStatsAllDiscs = true;
+                    renderBuildsTab(mount);
+                });
+            });
+
+            mount.querySelectorAll('[data-st-jump]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const raw = el.getAttribute('data-st-jump');
+                    const uid = el.getAttribute('data-st-uid') || null;
+                    const target = raw === 'engine' ? 'engine' : (parseInt(raw, 10) || 1);
+                    jumpToDiscSlotFromOverview(mount, target, uid);
+                });
+            });
+
+            mount.querySelectorAll('[data-st-bardic]').forEach(el => {
+                el.addEventListener('click', () => {
+                    bardicSlot = 0;
+                    openBardicNeedleModal(mount);
+                });
             });
 
             mount.querySelectorAll('[data-sub-clear]').forEach(btn => {
@@ -3664,7 +3853,7 @@
 
                         <div class="zb-ov-modal-scroll custom-scrollbar">
                             ${buildSubstatSummaryHTML(calc, bridge, t, localShowAllSubs, localHlKey, 'zb-ovm')}
-                            ${buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, localHlKey)}
+                            ${buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, localHlKey, calc.slotGrades)}
                         </div>
                     </div>
                 `;
@@ -3718,135 +3907,352 @@
             const roleLabel = tRole(agent.role);
             const factionLabel = (typeof window.translateFactionName === 'function' ? window.translateFactionName(agent.faction) : agent.faction) || 'New Eridu';
             const eqDiscsCount = Object.values(ab.discs || {}).filter(Boolean).length;
+            const agentDisplayName = bridge.itemName(agent);
 
-            const activeSetsHTML = Object.entries(calc.setCounts)
+            const gradePalette = {
+                SSS: { col: '#d7f70c', glow: 'rgba(215, 247, 12, 0.55)' },
+                SS:  { col: '#facc15', glow: 'rgba(250, 204, 21, 0.5)' },
+                S:   { col: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)' },
+                A:   { col: '#c084fc', glow: 'rgba(192, 132, 252, 0.45)' },
+                B:   { col: '#38bdf8', glow: 'rgba(56, 189, 248, 0.45)' },
+                C:   { col: '#a1a1aa', glow: 'rgba(161, 161, 170, 0.3)' }
+            };
+            const gPal = gradePalette[calc.grade] || gradePalette.C;
+            const ringCirc = 314.16;
+            const ringOffset = (ringCirc * (1 - Math.min(100, Math.max(0, calc.finalScore)) / 100)).toFixed(1);
+
+            // Radar Tactique 5 axes (SVG mathématique exact)
+            const bd = calc.breakdown || {
+                levels: { pct: 0 }, engine: { pct: 0 }, sets: { pct: 0 }, mains: { pct: 0 }, subs: { pct: 0 }
+            };
+            const radarAxes = [
+                { key: 'levels', lbl: isEn ? 'Levels' : 'Niveaux', pct: bd.levels.pct, angle: -90 },
+                { key: 'engine', lbl: isEn ? 'W-Eng' : 'Moteur',   pct: bd.engine.pct, angle: -18 },
+                { key: 'sets',   lbl: 'Sets',                      pct: bd.sets.pct,   angle: 54 },
+                { key: 'mains',  lbl: isEn ? 'Main' : 'Princ.',    pct: bd.mains.pct,  angle: 126 },
+                { key: 'subs',   lbl: isEn ? 'Subs' : 'Sous-st.',  pct: bd.subs.pct,   angle: 198 }
+            ];
+            const rCx = 110, rCy = 104, rMax = 58;
+            const polyAt = (ratio) => radarAxes.map(ax => {
+                const rad = (ax.angle * Math.PI) / 180;
+                return `${(rCx + Math.cos(rad) * rMax * ratio).toFixed(1)},${(rCy + Math.sin(rad) * rMax * ratio).toFixed(1)}`;
+            }).join(' ');
+            const dataPoints = radarAxes.map(ax => {
+                const rad = (ax.angle * Math.PI) / 180;
+                const r = rMax * (Math.max(12, ax.pct) / 100);
+                return { x: rCx + Math.cos(rad) * r, y: rCy + Math.sin(rad) * r, ax };
+            });
+            const dataPolyStr = dataPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+            // Cinéma Mental M0 -> M6 (+ Surcharge Prismatique)
+            const mindscapeSegmentsHTML = [1, 2, 3, 4, 5, 6].map(n => `
+                <span class="zb-st-ms-seg ${calc.mindscape >= n ? 'is-on' : ''}" title="M${n}"></span>
+            `).join('');
+
+            // Module Moteur-Ampli équipé
+            const eqEngObj = ab.engineKey ? pool.allCatalog.find(i => i.type === 'engine' && i.rawKey === ab.engineKey) : null;
+            let engineCardHTML = '';
+            if (eqEngObj) {
+                const rawEngJson = EXT_DATA.engines[eqEngObj.rawKey] || {};
+                const engCnt = st.inventory[eqEngObj.id]?.count || 1;
+                const ocTier = Math.min(5, Math.max(1, engCnt));
+                const engInfo = parseEngineInfo(rawEngJson, eqEngObj, isEn, ocTier - 1);
+                engineCardHTML = `
+                    <button type="button" class="zb-st-eng-card rank-${eqEngObj.rank}" data-st-jump="engine" data-st-uid="${eqEngObj.rawKey}">
+                        <div class="zb-st-eng-art">
+                            <img src="${eqEngObj.img}" alt="${bridge.itemName(eqEngObj)}">
+                            <span class="zzz-rank-circle r-${eqEngObj.rank} zb-st-eng-rk">${eqEngObj.rank}</span>
+                        </div>
+                        <div class="zb-st-eng-body">
+                            <div class="zb-st-eng-top">
+                                <span class="zb-st-eng-name">${bridge.itemName(eqEngObj)}</span>
+                                ${calc.isBiSEngine
+                                    ? `<span class="zb-st-eng-tag is-bis">★ BiS</span>`
+                                    : (calc.isGuideEngine ? `<span class="zb-st-eng-tag is-rec">★ Guide</span>` : '')}
+                            </div>
+                            <div class="zb-st-eng-meta">${isEn ? 'Lv.' : 'Niv.'} 60/60 • ★${ocTier} • ${tRole(rawEngJson.specialty || eqEngObj.role || agent.role)}</div>
+                            <div class="zb-st-eng-stats">
+                                <span>${engInfo.baseLabel} <strong>${engInfo.baseVal}</strong></span>
+                                <span class="is-gold">${engInfo.advLabel} <strong>${engInfo.advValStr}</strong></span>
+                            </div>
+                        </div>
+                        <span class="zb-st-card-arrow" aria-hidden="true">${UI_SVGS.chevRight}</span>
+                    </button>`;
+            } else {
+                engineCardHTML = `
+                    <button type="button" class="zb-st-eng-card is-empty" data-st-jump="engine">
+                        <span class="zb-st-eng-empty-ico">+</span>
+                        <div class="zb-st-eng-body">
+                            <span class="zb-st-eng-name">${isEn ? 'No W-Engine Equipped' : 'Aucun Moteur-Ampli équipé'}</span>
+                            <span class="zb-st-eng-meta">${isEn ? 'Tap to equip a W-Engine' : 'Cliquez pour équiper un Moteur-Ampli'}</span>
+                        </div>
+                        <span class="zb-st-card-arrow" aria-hidden="true">${UI_SVGS.chevRight}</span>
+                    </button>`;
+            }
+
+            // Ensembles actifs (2P / 4P) avec visuel du disque + effet officiel
+            const activeSetsEntries = Object.entries(calc.setCounts || {})
                 .filter(([, cnt]) => cnt >= 2)
-                .map(([setKey, cnt]) => {
+                .sort((a, b) => b[1] - a[1]);
+
+            const activeSetsCardsHTML = activeSetsEntries.length > 0
+                ? activeSetsEntries.map(([setKey, cnt]) => {
                     const dObj = pool.allCatalog.find(i => i.type === 'disc' && i.rawKey === setKey);
-                    const name = dObj ? bridge.itemName(dObj) : setKey;
-                    return `<span class="gacha-quest-prog done">${cnt >= 4 ? (isEn ? '4pc' : '4P') : (isEn ? '2pc' : '2P')} : ${name}</span>`;
-                }).join(' ');
+                    const sName = dObj ? bridge.itemName(dObj) : setKey;
+                    const rawD = EXT_DATA.discs[setKey] || {};
+                    const desc2 = formatCleanDesc((isEn ? (rawD.twoPiece?.en || rawD.desc2?.en) : (rawD.twoPiece?.fr || rawD.desc2?.fr)) || '');
+                    const desc4 = cnt >= 4 ? formatCleanDesc((isEn ? (rawD.fourPiece?.en || rawD.desc4?.en) : (rawD.fourPiece?.fr || rawD.desc4?.fr)) || '') : '';
+                    const isGuideSet = (cnt >= 4 && prof.sets4.includes(setKey)) || (cnt >= 2 && (prof.sets4.includes(setKey) || prof.sets2.includes(setKey)));
+                    return `
+                    <div class="zb-st-set-card ${cnt >= 4 ? 'is-4p' : ''}">
+                        <div class="zb-st-set-head">
+                            ${dObj ? `<img src="${dObj.img}" alt="${sName}">` : ''}
+                            <span class="zb-st-set-badge ${cnt >= 4 ? 'is-4p' : ''}">${cnt >= 4 ? (isEn ? '4pc' : '4P') : (isEn ? '2pc' : '2P')}</span>
+                            <strong class="zb-st-set-name">${sName}</strong>
+                            ${isGuideSet ? `<span class="zb-st-set-check" title="Guide">✓</span>` : ''}
+                        </div>
+                        <div class="zb-st-set-eff">
+                            <div><span class="lbl">2P</span> ${desc2}</div>
+                            ${desc4 ? `<div style="margin-top:2px;"><span class="lbl is-4p">4P</span> ${desc4}</div>` : ''}
+                        </div>
+                    </div>`;
+                }).join('')
+                : `<div class="zb-st-empty-note">${isEn ? 'No active 2-piece or 4-piece bonus yet.' : 'Aucun bonus 2 pièces ou 4 pièces actif.'}</div>`;
+
+            // Lignes d'attributs avec micro-jauge d'objectif intégrée
+            const gByProp = calc.goalByProp || {};
+            const buildStatRow = (label, valueHTML, isRec, goalProp = null, iconHTML = '', spanFull = false) => {
+                const gObj = goalProp ? gByProp[goalProp] : null;
+                const fillPct = gObj ? Math.min(100, gObj.pct) : 0;
+                const fillCol = gObj ? (gObj.pct >= 100 ? '#4ade80' : '#d7f70c') : '';
+                return `
+                <div class="zb-st-stat-row ${isRec ? 'recommended' : ''} ${gObj ? 'has-goal' : ''}" ${spanFull ? 'style="grid-column:1 / -1;"' : ''}>
+                    ${gObj ? `<span class="zb-st-stat-fill" style="width:${fillPct}%;background:${fillCol};" aria-hidden="true"></span>` : ''}
+                    <span class="zb-st-stat-lbl">${iconHTML}<span>${label}</span></span>
+                    <span class="zb-stat-val">${valueHTML}</span>
+                </div>`;
+            };
+
+            const diagCount = (calc.diagnostics || []).filter(d => d.sev === 'high' || d.sev === 'med').length;
 
             return `
-                <div class="zb-agent-header">
-                    <div style="min-width:0;">
-                        <span class="zb-agent-info-eyebrow">AGENT INFO</span>
-                        <div class="zb-faction-line">
-                            <span class="zb-rank-burst rank-${agent.rank}">${agent.rank}</span>
-                            <span>${factionLabel}</span>
-                        </div>
-                        <h2 class="zb-agent-big-name">${bridge.itemName(agent)}</h2>
-                    </div>
-                    <img src="assets/Faction/${agent.faction}.webp" class="zb-faction-logo" onerror="this.style.display='none'">
-                </div>
+                <div class="zb-st-dossier" style="--st-elem:${calc.elemColor || '#d7f70c'};--grade-col:${gPal.col};--grade-glow:${gPal.glow};">
+                    <!-- 1. HERO SHOWCASE BANNER -->
+                    <section class="zb-st-hero">
+                        <div class="zb-st-hero-fx" aria-hidden="true"></div>
+                        <div class="zb-st-hero-wm" aria-hidden="true">${agentDisplayName}</div>
+                        <img class="zb-st-hero-splash" src="assets/splash/${agent.rawKey}.webp" alt="${agentDisplayName}"
+                             onerror="this.onerror=null;this.src='${agent.img}';this.classList.add('is-portrait');">
 
-                <div class="zb-level-row">
-                    <div class="zb-lvl-pill">
-                        <span>${isEn ? 'Lv.' : 'Niv.'} 60 <span style="color:#52525b;">/ 60</span></span>
-                        <span style="background:#272732;color:#d7f70c;font-size:10px;padding:2px 7px;border-radius:5px;">MAX</span>
-                    </div>
-                    <div class="zb-elem-role-pill">
-                        <img src="assets/Icone/${elemIcon}" alt="">
-                        <span>${elemLabel}</span>
-                        <span style="color:#3f3f46;">|</span>
-                        <img src="assets/Rôles/${agent.role}.webp" alt="">
-                        <span>${roleLabel}</span>
-                    </div>
-                </div>
+                        <div class="zb-st-hero-identity">
+                            <span class="zb-st-eyebrow">
+                                <i class="zb-st-eyebrow-dot" aria-hidden="true"></i>
+                                ${isEn ? 'INTER-KNOT COMBAT DOSSIER' : 'DOSSIER DE COMBAT • INTER-NŒUD'}
+                            </span>
 
-                <div class="zb-stats-grid">
-                    <div class="zb-stat-row ${(calc.recSubList.some(k => k.startsWith('PV')) || calc.goalProps?.includes('hp')) ? 'recommended' : ''}">
-                        <span>${tStat('PV')}</span>
-                        <span class="zb-stat-val">${calc.hp}${calc.hpBonus > 0 ? `<span class="zb-stat-bonus">+${calc.hpBonus}</span>` : ''}</span>
-                    </div>
-                    ${calc.isArmorer ? `
-                    <div class="zb-stat-row">
-                        <span>${tStat('DGT de Lacération')}</span>
-                        <span class="zb-stat-val">${calc.lacerationDmg}</span>
-                    </div>` : `
-                    <div class="zb-stat-row ${(calc.recSubList.some(k => k.startsWith('ATQ')) || calc.goalProps?.includes('atk')) ? 'recommended' : ''}">
-                        <span>${tStat('ATQ')}</span>
-                        <span class="zb-stat-val">${calc.atk}${calc.atkBonus > 0 ? `<span class="zb-stat-bonus">+${calc.atkBonus}</span>` : ''}</span>
-                    </div>`}
-                    <div class="zb-stat-row ${(calc.recSubList.some(k => k.startsWith('DÉF')) || calc.goalProps?.includes('def')) ? 'recommended' : ''}">
-                        <span>${tStat('DÉF')}</span>
-                        <span class="zb-stat-val">${calc.def}${calc.defBonus > 0 ? `<span class="zb-stat-bonus">+${calc.defBonus}</span>` : ''}</span>
-                    </div>
-                    <div class="zb-stat-row ${(calc.recSubList.includes('Impact') || calc.goalProps?.includes('imp')) ? 'recommended' : ''}">
-                        <span>${tStat('Impact')}</span><span class="zb-stat-val">${calc.imp}</span>
-                    </div>
-                    <div class="zb-stat-row ${(calc.recSubList.includes('Taux CRIT') || calc.goalProps?.includes('cr')) ? 'recommended' : ''}">
-                        <span>${tStat('Taux CRIT')}</span>
-                        <span class="zb-stat-val">${calc.cr}${calc.armorerCritBonus > 0 ? `<span class="zb-stat-bonus" title="${isEn ? 'Armorer passive (CRIT DMG × 0.35)' : 'Passif Forge (DGT CRIT × 0,35)'}">+${fmtDec(calc.armorerCritBonus, 1, isEn)} %</span>` : ''}</span>
-                    </div>
-                    <div class="zb-stat-row ${(calc.recSubList.includes('Dégâts CRIT') || calc.goalProps?.includes('cd')) ? 'recommended' : ''}">
-                        <span>${tStat('Dégâts CRIT')}</span><span class="zb-stat-val">${calc.cd}</span>
-                    </div>
-                    <div class="zb-stat-row ${(calc.recSubList.includes("Maîtrise d'anomalie") || calc.goalProps?.includes('am')) ? 'recommended' : ''}">
-                        <span>${tStat("Maîtrise d'anomalie")}</span><span class="zb-stat-val">${calc.am}</span>
-                    </div>
-                    <div class="zb-stat-row ${(calc.recSubList.includes("Adresse d'anomalie") || calc.goalProps?.includes('ap')) ? 'recommended' : ''}">
-                        <span>${tStat("Adresse d'anomalie")}</span><span class="zb-stat-val">${calc.ap}</span>
-                    </div>
-                    <div class="zb-stat-row ${(calc.recSubList.some(k => k.includes('PÉN')) || calc.goalProps?.includes('pen')) ? 'recommended' : ''}">
-                        <span>${tStat('Ratio de PÉN')}</span><span class="zb-stat-val">${calc.pen}</span>
-                    </div>
-                    <div class="zb-stat-row ${(!calc.isArmorer && (calc.recSubList.includes("Régénération d'énergie") || calc.goalProps?.includes('er'))) ? 'recommended' : ''}">
-                        <span>${calc.isArmorer ? tStat('Affûtage auto') : tStat("Régénération d'énergie")}</span>
-                        <span class="zb-stat-val">${calc.er}</span>
-                    </div>
-                    ${(calc.elemDmgRows || []).map((row, idx, arr) => {
-                        const spanFull = arr.length % 2 === 1 && idx === arr.length - 1;
-                        const eIco = ELEM_DMG_ICONS[row.key] || elemIcon;
-                        return `
-                    <div class="zb-stat-row ${row.isRec ? 'recommended' : ''}" ${spanFull ? 'style="grid-column:1 / -1;"' : ''}>
-                        <span style="display:inline-flex;align-items:center;gap:6px;">
-                            <img src="assets/Icone/${eIco}" alt="" style="width:15px;height:15px;object-fit:contain;">
-                            <span>${tStat(row.key)}</span>
-                        </span>
-                        <span class="zb-stat-val">${fmtDec(row.val, 1, isEn)} %</span>
-                    </div>`;
-                    }).join('')}
-                </div>
-
-                ${calc.goalItems?.length ? `
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-                    ${calc.goalItems.map(g => `
-                        <div style="background:#0a0a0f;border:1px solid #22222c;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;">
-                            <div style="display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:800;">
-                                <span style="color:#a1a1aa;">${g.label}</span>
-                                <span style="font-family:monospace;color:${g.pct >= 100 ? '#4ade80' : '#facc15'};">${g.cur} / ${g.target}</span>
+                            <div class="zb-st-id-top">
+                                <span class="zb-rank-burst rank-${agent.rank}">${agent.rank}</span>
+                                <img src="assets/Faction/${agent.faction}.webp" class="zb-st-fac-mini" alt="" onerror="this.style.display='none'">
+                                <span class="zb-st-fac-name">${factionLabel}</span>
                             </div>
-                            <div class="zb-goal-bar-track">
-                                <div class="zb-goal-bar-fill" style="width:${g.pct}%;background:${g.pct >= 100 ? '#4ade80' : '#d7f70c'};"></div>
+
+                            <h2 class="zb-st-hero-name">${agentDisplayName}</h2>
+
+                            <div class="zb-st-hero-pills">
+                                <span class="zb-st-chip is-lvl">${isEn ? 'Lv.' : 'Niv.'} 60<small>/60</small> <em>MAX</em></span>
+                                <span class="zb-st-chip"><img src="assets/Icone/${elemIcon}" alt=""><span>${elemLabel}</span></span>
+                                <span class="zb-st-chip"><img src="assets/Rôles/${agent.role}.webp" alt=""><span>${roleLabel}</span></span>
+                            </div>
+
+                            <!-- Cinéma Mental M0 -> M6 -->
+                            <div class="zb-st-mindscape">
+                                <div class="zb-st-ms-head">
+                                    <span>${isEn ? 'Mindscape Cinema' : 'Cinéma mental'}</span>
+                                    <strong>M${calc.mindscape}${calc.overclockLvl > 0 ? ` <em class="zb-st-oc">+${calc.overclockLvl} OC</em>` : ''}</strong>
+                                </div>
+                                <div class="zb-st-ms-track">${mindscapeSegmentsHTML}</div>
                             </div>
                         </div>
-                    `).join('')}
-                </div>` : ''}
 
-                ${activeSetsHTML ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${activeSetsHTML}</div>` : ''}
+                        <!-- Jauge de Score Circulaire + Radar 5 Axes -->
+                        <div class="zb-st-hero-eval">
+                            <div class="zb-st-ring-box">
+                                <svg class="zb-st-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                                    <circle cx="60" cy="60" r="56" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.2" stroke-dasharray="3 5"/>
+                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#181a25" stroke-width="8"/>
+                                    <circle class="zb-st-ring-prog" cx="60" cy="60" r="50" fill="none" stroke="var(--grade-col)" stroke-width="8" stroke-linecap="round"
+                                            stroke-dasharray="${ringCirc}" style="--ring-off:${ringOffset};" transform="rotate(-90 60 60)"/>
+                                </svg>
+                                <div class="zb-st-ring-center">
+                                    <span class="zb-st-ring-grade">${calc.grade}</span>
+                                    <span class="zb-st-ring-score">${calc.finalScore}<span>%</span></span>
+                                </div>
+                                <span class="zb-st-ring-lbl">${t.combatEval}</span>
+                            </div>
 
-                ${buildSubstatSummaryHTML(calc, bridge, t, showAllSubstatPills, highlightSubKey, 'zb-st')}
+                            <div class="zb-st-radar-box" aria-label="${isEn ? 'Build Radar' : 'Radar du build'}">
+                                <svg class="zb-st-radar-svg" viewBox="0 0 220 200">
+                                    <polygon points="${polyAt(1)}" fill="rgba(9,10,16,0.55)" stroke="#292c3e" stroke-width="1.2"/>
+                                    <polygon points="${polyAt(0.66)}" fill="none" stroke="#222534" stroke-width="1"/>
+                                    <polygon points="${polyAt(0.33)}" fill="none" stroke="#1c1e2b" stroke-width="1"/>
+                                    ${radarAxes.map(ax => {
+                                        const rad = (ax.angle * Math.PI) / 180;
+                                        const x2 = (rCx + Math.cos(rad) * rMax).toFixed(1);
+                                        const y2 = (rCy + Math.sin(rad) * rMax).toFixed(1);
+                                        return `<line x1="${rCx}" y1="${rCy}" x2="${x2}" y2="${y2}" stroke="#232636" stroke-width="1"/>`;
+                                    }).join('')}
+                                    <polygon class="zb-st-radar-poly" points="${dataPolyStr}"/>
+                                    ${dataPoints.map(p => `<circle class="zb-st-radar-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4"/>`).join('')}
+                                    ${radarAxes.map(ax => {
+                                        const rad = (ax.angle * Math.PI) / 180;
+                                        const lx = rCx + Math.cos(rad) * (rMax + 20);
+                                        const ly = rCy + Math.sin(rad) * (rMax + 16);
+                                        const anchor = Math.abs(Math.cos(rad)) < 0.2 ? 'middle' : (Math.cos(rad) > 0 ? 'start' : 'end');
+                                        return `
+                                        <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" class="zb-st-radar-lbl">${ax.lbl}</text>
+                                        <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${anchor}" class="zb-st-radar-val">${ax.pct}%</text>`;
+                                    }).join('')}
+                                </svg>
+                            </div>
+                        </div>
+                    </section>
 
-                <div class="zb-eval-bar">
-                    <span class="zb-eval-subs-lbl">
-                        <span>${t.effectiveSubs}</span>
-                        <strong>${calc.effectiveSubRolls}</strong>
-                    </span>
-                    <div class="zb-eval-right">
-                        <button type="button" class="zb-all-discs-toggle ${showStatsAllDiscs ? 'active' : ''}" id="zb-btn-toggle-all-discs">
-                            ${UI_SVGS.gridDiscs}
-                            <span>${showStatsAllDiscs ? t.allDiscsHideBtn : `${t.allDiscsShowBtn} (${eqDiscsCount}/6)`}</span>
-                            <svg class="zb-ov-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                    <!-- BARRE D'ONGLETS RAPIDES MOBILE (< 768px) -->
+                    <div class="zb-st-mob-tabs" role="tablist">
+                        <button type="button" class="zb-st-mtab ${statsMobSubTab === 'stats' ? 'active' : ''}" data-st-mobtab="stats">
+                            ${isEn ? 'Attributes' : 'Attributs'}
                         </button>
-                        <div class="zb-eval-grade">
-                            <span class="zb-eval-grade-ring">${calc.grade}</span>
-                            <span>${t.combatEval}</span>
+                        <button type="button" class="zb-st-mtab ${statsMobSubTab === 'analysis' ? 'active' : ''}" data-st-mobtab="analysis">
+                            <span>${isEn ? 'Arsenal' : 'Analyse'}</span>
+                            ${diagCount > 0 ? `<span class="zb-st-mtab-dot">${diagCount}</span>` : ''}
+                        </button>
+                        <button type="button" class="zb-st-mtab ${statsMobSubTab === 'discs' ? 'active' : ''}" data-st-mobtab="discs">
+                            ${isEn ? `Discs (${eqDiscsCount}/6)` : `Disques (${eqDiscsCount}/6)`}
+                        </button>
+                    </div>
+
+                    <!-- 2. CORPS DASHBOARD 2 COLONNES (PC) / ONGLETS (MOBILE) -->
+                    <div class="zb-st-main-grid">
+                        <!-- COLONNE GAUCHE : MATRICE DES ATTRIBUTS + OBJECTIFS DU GUIDE -->
+                        <div class="zb-st-col zb-st-col-stats ${statsMobSubTab !== 'stats' ? 'mob-hide' : ''}">
+                            <div class="zb-st-card">
+                                <div class="zb-st-card-head">
+                                    <span class="zb-st-card-title">${isEn ? 'Combat Attributes' : 'Attributs de combat'}</span>
+                                    <span class="zb-st-card-legend"><i aria-hidden="true"></i>${isEn ? 'Guide priority' : 'Priorité guide'}</span>
+                                </div>
+
+                                <div class="zb-stats-grid zb-st-attr-grid">
+                                    ${buildStatRow(tStat('PV'), `${calc.hp}${calc.hpBonus > 0 ? `<span class="zb-stat-bonus">+${calc.hpBonus}</span>` : ''}`, calc.recSubList.some(k => k.startsWith('PV')) || calc.goalProps?.includes('hp'), 'hp')}
+                                    ${calc.isArmorer
+                                        ? buildStatRow(tStat('DGT de Lacération'), calc.lacerationDmg, false)
+                                        : buildStatRow(tStat('ATQ'), `${calc.atk}${calc.atkBonus > 0 ? `<span class="zb-stat-bonus">+${calc.atkBonus}</span>` : ''}`, calc.recSubList.some(k => k.startsWith('ATQ')) || calc.goalProps?.includes('atk'), 'atk')}
+                                    ${buildStatRow(tStat('DÉF'), `${calc.def}${calc.defBonus > 0 ? `<span class="zb-stat-bonus">+${calc.defBonus}</span>` : ''}`, calc.recSubList.some(k => k.startsWith('DÉF')) || calc.goalProps?.includes('def'), 'def')}
+                                    ${buildStatRow(tStat('Impact'), calc.imp, calc.recSubList.includes('Impact') || calc.goalProps?.includes('imp'), 'imp')}
+                                    ${buildStatRow(tStat('Taux CRIT'), `${calc.cr}${calc.armorerCritBonus > 0 ? `<span class="zb-stat-bonus" title="${isEn ? 'Armorer passive (CRIT DMG × 0.35)' : 'Passif Forge (DGT CRIT × 0,35)'}">+${fmtDec(calc.armorerCritBonus, 1, isEn)} %</span>` : ''}`, calc.recSubList.includes('Taux CRIT') || calc.goalProps?.includes('cr'), 'cr')}
+                                    ${buildStatRow(tStat('Dégâts CRIT'), calc.cd, calc.recSubList.includes('Dégâts CRIT') || calc.goalProps?.includes('cd'), 'cd')}
+                                    ${buildStatRow(tStat("Maîtrise d'anomalie"), calc.am, calc.recSubList.includes("Maîtrise d'anomalie") || calc.goalProps?.includes('am'), 'am')}
+                                    ${buildStatRow(tStat("Adresse d'anomalie"), calc.ap, calc.recSubList.includes("Adresse d'anomalie") || calc.goalProps?.includes('ap'), 'ap')}
+                                    ${buildStatRow(tStat('Ratio de PÉN'), calc.pen, calc.recSubList.some(k => k.includes('PÉN')) || calc.goalProps?.includes('pen'), 'pen')}
+                                    ${buildStatRow(calc.isArmorer ? tStat('Affûtage auto') : tStat("Régénération d'énergie"), calc.er, !calc.isArmorer && (calc.recSubList.includes("Régénération d'énergie") || calc.goalProps?.includes('er')), calc.isArmorer ? null : 'er')}
+                                    ${(calc.elemDmgRows || []).map((row, idx, arr) => {
+                                        const spanFull = arr.length % 2 === 1 && idx === arr.length - 1;
+                                        const eIco = ELEM_DMG_ICONS[row.key] || elemIcon;
+                                        return buildStatRow(tStat(row.key), `${fmtDec(row.val, 1, isEn)} %`, row.isRec, null, `<img src="assets/Icone/${eIco}" alt="" style="width:15px;height:15px;object-fit:contain;">`, spanFull);
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            ${calc.goalItems?.length ? `
+                            <div class="zb-st-card">
+                                <div class="zb-st-card-head">
+                                    <span class="zb-st-card-title">${isEn ? 'Guide Benchmarks' : 'Objectifs du guide'}</span>
+                                    <span class="zb-st-card-meta">${calc.goalItems.filter(g => g.pct >= 100).length}/${calc.goalItems.length} ${isEn ? 'reached' : 'atteints'}</span>
+                                </div>
+                                <div class="zb-st-goals-grid">
+                                    ${calc.goalItems.map(g => {
+                                        const done = g.pct >= 100;
+                                        return `
+                                        <div class="zb-st-goal-card ${done ? 'is-done' : ''}">
+                                            <div class="zb-st-goal-top">
+                                                <span class="zb-st-goal-lbl">${g.label}</span>
+                                                <span class="zb-st-goal-pct ${done ? 'is-done' : ''}">${done ? '✓ ' : ''}${g.pct}%</span>
+                                            </div>
+                                            <div class="zb-st-goal-nums">
+                                                <strong>${g.cur}</strong>
+                                                <span>/ ${g.target}</span>
+                                            </div>
+                                            <div class="zb-goal-bar-track" style="height:5px;">
+                                                <div class="zb-goal-bar-fill zb-st-bar-anim" style="width:${g.pct}%;background:${done ? '#4ade80' : 'var(--st-elem)'};"></div>
+                                            </div>
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>` : ''}
+                        </div>
+
+                        <!-- COLONNE DROITE : MOTEUR-AMPLI + ENSEMBLES + DIAGNOSTIC TACTIQUE -->
+                        <div class="zb-st-col zb-st-col-analysis ${statsMobSubTab !== 'analysis' ? 'mob-hide' : ''}">
+                            <div class="zb-st-card">
+                                <div class="zb-st-card-head">
+                                    <span class="zb-st-card-title">${isEn ? 'Equipped W-Engine' : 'Moteur-Ampli équipé'}</span>
+                                    <span class="zb-st-card-meta">${bd.engine.pts}/${bd.engine.max} pts</span>
+                                </div>
+                                ${engineCardHTML}
+                            </div>
+
+                            <div class="zb-st-card">
+                                <div class="zb-st-card-head">
+                                    <span class="zb-st-card-title">${isEn ? 'Active Drive Disc Sets' : 'Ensembles de disques actifs'}</span>
+                                    <span class="zb-st-card-meta">${bd.sets.pts}/${bd.sets.max} pts</span>
+                                </div>
+                                <div class="zb-st-sets-list">${activeSetsCardsHTML}</div>
+                            </div>
+
+                            <div class="zb-st-card">
+                                <div class="zb-st-card-head">
+                                    <span class="zb-st-card-title">${isEn ? 'Tactical Optimization' : "Diagnostic d'optimisation"}</span>
+                                    <span class="zb-st-card-meta">${isEn ? 'Lv.' : 'Niv.'} ${calc.totalDiscLevels}/90</span>
+                                </div>
+                                <div class="zb-st-diag-list">
+                                    ${(calc.diagnostics || []).map(dg => {
+                                        const isClickable = !!(dg.jumpSlot || dg.openBardic);
+                                        const attrs = dg.openBardic
+                                            ? `data-st-bardic="1"`
+                                            : (dg.jumpSlot ? `data-st-jump="${dg.jumpSlot}" data-st-uid="${dg.jumpUid || ''}"` : '');
+                                        return `
+                                        <div class="zb-st-diag-item sev-${dg.sev} ${isClickable ? 'is-clickable' : ''}" ${attrs}>
+                                            <span class="zb-st-diag-dot" aria-hidden="true"></span>
+                                            <div class="zb-st-diag-copy">
+                                                <strong>${dg.title}</strong>
+                                                <span>${dg.sub}</span>
+                                            </div>
+                                            ${dg.action ? `<span class="zb-st-diag-cta">${dg.action}</span>` : ''}
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                ${showStatsAllDiscs ? buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, highlightSubKey) : ''}
+                    <!-- 3. RACK PLEINE LARGEUR : SOUS-STATS + VITRINE DES 6 DISQUES -->
+                    <section class="zb-st-discs-section ${statsMobSubTab !== 'discs' ? 'mob-hide' : ''}">
+                        ${buildSubstatSummaryHTML(calc, bridge, t, showAllSubstatPills, highlightSubKey, 'zb-st')}
+
+                        <div class="zb-st-discs-bar">
+                            <div class="zb-st-discs-bar-left">
+                                <span class="zb-st-card-title">${isEn ? 'Drive Disc Showcase' : 'Vitrine des 6 Disques'}</span>
+                                <span class="zb-st-card-meta">${eqDiscsCount}/6 • ${isEn ? 'Tap a disc to edit' : 'Touchez un disque pour le modifier'}</span>
+                            </div>
+                            <button type="button" class="zb-all-discs-toggle ${showStatsAllDiscs ? 'active' : ''}" id="zb-btn-toggle-all-discs">
+                                ${UI_SVGS.gridDiscs}
+                                <span>${showStatsAllDiscs ? t.allDiscsHideBtn : `${t.allDiscsShowBtn} (${eqDiscsCount}/6)`}</span>
+                                <svg class="zb-ov-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                        </div>
+
+                        ${showStatsAllDiscs ? buildAllDiscsGridHTML(st, pool, ab, prof, bridge, t, highlightSubKey, calc.slotGrades) : ''}
+                    </section>
+                </div>
             `;
         }
 
