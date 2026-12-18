@@ -353,6 +353,7 @@
         }
 
         let EXT_DATA = { loaded: false, guides: {}, discs: {}, engines: {}, agentStats: {} };
+        const GUIDE_PROFILE_CACHE = new Map();
 
         async function fetchCachedExtJson(url, storageKey) {
             try {
@@ -381,6 +382,16 @@
 
         async function ensureExternalDataLoaded() {
             if (EXT_DATA.loaded) return;
+            const shared = window.ZZZGachaBridge?.getExtData?.();
+            if (shared && shared.loaded) {
+                EXT_DATA.guides = shared.guides;
+                EXT_DATA.discs = shared.discs;
+                EXT_DATA.engines = shared.engines;
+                EXT_DATA.agentStats = shared.agentStats || {};
+                EXT_DATA.loaded = true;
+                GUIDE_PROFILE_CACHE.clear();
+                return;
+            }
             try {
                 const [g, d, e, s] = await Promise.all([
                     fetchCachedExtJson('js/data/agent_database.json', 'zzz_agent_db'),
@@ -395,6 +406,7 @@
                 EXT_DATA.loaded = Object.keys(EXT_DATA.guides).length > 0
                     && Object.keys(EXT_DATA.discs).length > 0
                     && Object.keys(EXT_DATA.engines).length > 0;
+                if (EXT_DATA.loaded) GUIDE_PROFILE_CACHE.clear();
             } catch (err) {
                 console.warn('Erreur chargement données externes Builds:', err);
             }
@@ -497,6 +509,9 @@
         }
 
         function getGuideProfile(agentKey) {
+            if (EXT_DATA.loaded && GUIDE_PROFILE_CACHE.has(agentKey)) {
+                return GUIDE_PROFILE_CACHE.get(agentKey);
+            }
             const g = getAgentGuide(agentKey);
             if (!g) return { sets: [], sets4: [], sets2: [], mainBySlot: { 4: [], 5: [], 6: [] }, subPrio: [], engines: [], goals: {} };
 
@@ -530,7 +545,9 @@
                 return { rawImg, name: e.name };
             });
 
-            return { sets, sets4, sets2, mainBySlot, subPrio, engines, goals: parseGuideGoals(g) };
+            const profile = { sets, sets4, sets2, mainBySlot, subPrio, engines, goals: parseGuideGoals(g) };
+            if (EXT_DATA.loaded && agentKey) GUIDE_PROFILE_CACHE.set(agentKey, profile);
+            return profile;
         }
 
         const MAIN_STAT_MAX_LV15 = {
@@ -730,6 +747,47 @@
                 }
             }
             return null;
+        }
+
+        function buildDiscOwnerMap(st) {
+            const map = new Map();
+            const builds = st.buildSystem?.agentBuilds;
+            if (!builds) return map;
+            for (const [agKey, ab] of Object.entries(builds)) {
+                if (!ab?.discs) continue;
+                for (let s = 1; s <= 6; s++) {
+                    const uid = ab.discs[s];
+                    if (uid) map.set(uid, agKey);
+                }
+            }
+            return map;
+        }
+
+        function buildEngineOwnersMap(st) {
+            const map = new Map();
+            const builds = st.buildSystem?.agentBuilds;
+            if (!builds) return map;
+            for (const [agKey, ab] of Object.entries(builds)) {
+                if (!ab?.engineKey) continue;
+                let list = map.get(ab.engineKey);
+                if (!list) {
+                    list = [];
+                    map.set(ab.engineKey, list);
+                }
+                list.push(agKey);
+            }
+            return map;
+        }
+
+        let catalogCacheRef = null;
+        let catalogDiscMap = new Map();
+        function ensureCatalogDiscMap(pool) {
+            if (catalogCacheRef === pool.allCatalog && catalogDiscMap.size > 0) return;
+            catalogCacheRef = pool.allCatalog;
+            catalogDiscMap = new Map();
+            for (const item of pool.allCatalog) {
+                if (item.type === 'disc') catalogDiscMap.set(item.rawKey, item);
+            }
         }
 
         function equipDiscUnique(st, targetAgentKey, slotNum, discUid) {
@@ -957,7 +1015,7 @@
             'DGT Vent': 'Vent.webp'
         };
 
-        function computeAgentStats(st, pool, agentMeta, skipSanitize = false) {
+        function computeAgentStats(st, pool, agentMeta, skipSanitize = false, discByUid = null) {
             const bs = skipSanitize ? (st.buildSystem || { craftedDiscs: [], agentBuilds: {} }) : ensureBuildState(st);
             const ab = skipSanitize
                 ? (bs.agentBuilds?.[agentMeta.rawKey] || { engineKey: null, discs: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null } })
@@ -1044,7 +1102,7 @@
             for (let slot = 1; slot <= 6; slot++) {
                 const uid = ab.discs[slot];
                 if (!uid) continue;
-                const d = bs.craftedDiscs.find(x => x.uid === uid);
+                const d = discByUid ? discByUid.get(uid) : bs.craftedDiscs.find(x => x.uid === uid);
                 if (!d) continue;
 
                 totalDiscLevels += (d.level || 0);
@@ -1246,7 +1304,7 @@
 
             for (let s = 1; s <= 6; s++) {
                 const uid = ab.discs[s];
-                const d = uid ? bs.craftedDiscs.find(x => x.uid === uid) : null;
+                const d = uid ? (discByUid ? discByUid.get(uid) : bs.craftedDiscs.find(x => x.uid === uid)) : null;
                 if (!d) {
                     emptySlots.push(s);
                     slotGrades[s] = null;
@@ -1696,9 +1754,14 @@
                 selectedAgentKey = ownedAgents[0].rawKey;
             }
 
+            ensureCatalogDiscMap(pool);
+            const discByUid = new Map(bs.craftedDiscs.map(d => [d.uid, d]));
+            const discOwnerMap = buildDiscOwnerMap(st);
+            const engineOwnersMap = buildEngineOwnersMap(st);
+
             const agent = ownedAgents.find(a => a.rawKey === selectedAgentKey) || ownedAgents[0];
             const ab = getOrInitAgentBuild(st, agent.rawKey);
-            const calc = computeAgentStats(st, pool, agent);
+            const calc = computeAgentStats(st, pool, agent, true, discByUid);
             const prof = getGuideProfile(agent.rawKey);
             const freeDiscsTotal = getFreeGachaDiscCount(st);
 
@@ -1771,12 +1834,20 @@
                 if (filterMainStat !== 'all') {
                     gridItems = gridItems.filter(d => d.mainStat === filterMainStat);
                 }
-                if (discSortMode === 'score') {
-                    gridItems.sort((a, b) => scoreDiscForAgent(b, agent.rawKey) - scoreDiscForAgent(a, agent.rawKey) || b.level - a.level);
-                } else if (discSortMode === 'subs') {
-                    gridItems.sort((a, b) => countDiscUsefulSubs(b, agent.rawKey) - countDiscUsefulSubs(a, agent.rawKey) || b.level - a.level || scoreDiscForAgent(b, agent.rawKey) - scoreDiscForAgent(a, agent.rawKey));
-                } else if (discSortMode !== 'recent') {
-                    gridItems.sort((a, b) => b.level - a.level || scoreDiscForAgent(b, agent.rawKey) - scoreDiscForAgent(a, agent.rawKey));
+                if (discSortMode !== 'recent') {
+                    const scoreMap = new Map();
+                    const subsMap = discSortMode === 'subs' ? new Map() : null;
+                    for (const d of gridItems) {
+                        scoreMap.set(d.uid, scoreDiscForAgent(d, agent.rawKey));
+                        if (subsMap) subsMap.set(d.uid, countDiscUsefulSubs(d, agent.rawKey));
+                    }
+                    if (discSortMode === 'score') {
+                        gridItems.sort((a, b) => scoreMap.get(b.uid) - scoreMap.get(a.uid) || b.level - a.level);
+                    } else if (discSortMode === 'subs') {
+                        gridItems.sort((a, b) => subsMap.get(b.uid) - subsMap.get(a.uid) || b.level - a.level || scoreMap.get(b.uid) - scoreMap.get(a.uid));
+                    } else {
+                        gridItems.sort((a, b) => b.level - a.level || scoreMap.get(b.uid) - scoreMap.get(a.uid));
+                    }
                 }
                 if (!selectedItemId || !gridItems.some(d => d.uid === selectedItemId)) {
                     selectedItemId = ab.discs[slotNum] || gridItems[0]?.uid || null;
@@ -1786,16 +1857,16 @@
             const leftGridHTML = gridItems.map(it => {
                 if (isEngineMode) {
                     const cnt = st.inventory[it.id]?.count || 1;
-                    const owners = getEngineOwnersList(st, it.rawKey);
+                    const owners = engineOwnersMap.get(it.rawKey) || [];
                     const avatarOwner = owners.includes(agent.rawKey) ? agent.rawKey : owners[0];
                     const isSel = it.rawKey === selectedItemId;
                     const isEqHere = ab.engineKey === it.rawKey;
                     return `
                     <div class="zzz-case-item ${isSel ? 'selected' : ''}" data-grid-pick="${it.rawKey}">
                         <div class="zzz-case-box rank-${it.rank}">
-                            ${avatarOwner ? `<div class="zzz-case-owner"><img src="assets/Agents/${avatarOwner}.webp"></div>` : ''}
+                            ${avatarOwner ? `<div class="zzz-case-owner"><img src="assets/Agents/${avatarOwner}.webp" loading="lazy" decoding="async" alt=""></div>` : ''}
                             ${isSel ? `<button type="button" class="zzz-mob-quick-btn ${isEqHere ? 'is-equipped' : ''}" data-mob-quick-equip="${it.rawKey}" aria-label="${isEqHere ? t.removeBtn : t.equipBtn}">${isEqHere ? '−' : '+'}</button>` : ''}
-                            <img src="${it.img}" class="zzz-engine-thumb" alt="">
+                            <img src="${it.img}" loading="lazy" decoding="async" class="zzz-engine-thumb" alt="">
                             <div class="zzz-case-rarity-lock">
                                 <span class="r-${it.rank.toLowerCase()}">${it.rank}</span>
                                 <span style="font-size:8.5px;color:#e4e4e7;font-family:monospace;font-weight:900;">×${cnt}</span>
@@ -1804,8 +1875,8 @@
                         <span class="zzz-case-lvl-pill">${isLangEn ? 'Lv. 60' : 'Niv. 60'}</span>
                     </div>`;
                 } else {
-                    const sObj = pool.allCatalog.find(i => i.type === 'disc' && i.rawKey === it.setKey);
-                    const ownerKey = getDiscOwner(st, it.uid);
+                    const sObj = catalogDiscMap.get(it.setKey);
+                    const ownerKey = discOwnerMap.get(it.uid) || null;
                     const isSel = it.uid === selectedItemId;
                     const isEqHere = ab.discs[it.slot || slotNum] === it.uid;
                     const isMdBlocked = isMultiDismantleMode && (it.locked || !!ownerKey);
@@ -1814,11 +1885,11 @@
                     <div class="zzz-case-item ${isSel ? 'selected' : ''} ${isMdChecked ? 'is-md-checked' : ''} ${isMdBlocked ? 'is-md-blocked' : ''}" data-grid-pick="${it.uid}">
                         <div class="zzz-case-box rank-S">
                             <span class="zzz-case-slot-num">${it.slot}</span>
-                            ${ownerKey ? `<div class="zzz-case-owner"><img src="assets/Agents/${ownerKey}.webp"></div>` : ''}
+                            ${ownerKey ? `<div class="zzz-case-owner"><img src="assets/Agents/${ownerKey}.webp" loading="lazy" decoding="async" alt=""></div>` : ''}
                             ${isMultiDismantleMode && !isMdBlocked ? `<span class="zzz-md-check ${isMdChecked ? 'checked' : ''}">${isMdChecked ? '✓' : ''}</span>` : ''}
                             ${!isMultiDismantleMode && isSel ? `<button type="button" class="zzz-mob-quick-btn ${isEqHere ? 'is-equipped' : ''}" data-mob-quick-equip="${it.uid}" aria-label="${isEqHere ? t.removeBtn : t.equipBtn}">${isEqHere ? '−' : '+'}</button>` : ''}
                             <div class="zzz-disc-cd-sleeve">
-                                <img src="${sObj ? sObj.img : ''}" alt="">
+                                <img src="${sObj ? sObj.img : ''}" loading="lazy" decoding="async" alt="">
                             </div>
                             <div class="zzz-case-rarity-lock">
                                 <span class="r-s">S</span>
@@ -1884,7 +1955,7 @@
                 : (selectedObj ? calcDiscDismantleGain(selectedObj) : 0);
 
             const batchTrashDiscs = !isEngineMode
-                ? gridItems.filter(d => d.level === 0 && !d.locked && !getDiscOwner(st, d.uid))
+                ? gridItems.filter(d => d.level === 0 && !d.locked && !discOwnerMap.has(d.uid))
                 : [];
             const spareEngCount = isEngineMode ? Math.max(0, engTotalOwned - engUsedCount) : 0;
             const canBatchTrash = isEngineMode ? spareEngCount > 0 : batchTrashDiscs.length > 0;
@@ -2139,7 +2210,9 @@
             const prevInspTop = mount.querySelector('.zzz-center-inspector-wrap')?.scrollTop || 0;
             const prevPortalGridTop = document.querySelector('#zzz-builds-portal .zzz-mob-slot-grid-wrap')?.scrollTop || 0;
 
-            const allMobLv0Discs = bs.craftedDiscs.filter(d => d.level === 0 && !d.locked && !getDiscOwner(st, d.uid));
+            const allMobLv0Discs = (mobileMoreMenuOpen && isMobileViewport())
+                ? bs.craftedDiscs.filter(d => d.level === 0 && !d.locked && !discOwnerMap.has(d.uid))
+                : [];
             const allMobLv0Gain = allMobLv0Discs.reduce((acc, d) => acc + calcDiscDismantleGain(d), 0);
             const mobActiveSetsHTML = Object.entries(calc.setCounts || {})
                 .filter(([, count]) => count >= 2)
@@ -2579,7 +2652,8 @@
             const caretSvg = bridge.CARET_SVG || '';
             const isFavFn = (id) => (bridge.isFavorite ? bridge.isFavorite(id) : false);
 
-            ensureBuildState(st);
+            const bsPicker = ensureBuildState(st);
+            const pickerDiscByUid = new Map(bsPicker.craftedDiscs.map(d => [d.uid, d]));
             const recentIndex = new Map(pool.allCatalog.filter(i => i.type === 'agent').map((a, idx) => [a.rawKey, idx]));
             const metrics = new Map();
             ownedAgents.forEach(a => {
@@ -2591,7 +2665,7 @@
                 let score = 0;
                 let grade = 'C';
                 if (eqDiscs > 0 || hasEng) {
-                    const c = computeAgentStats(st, pool, a, true);
+                    const c = computeAgentStats(st, pool, a, true, pickerDiscByUid);
                     score = c.finalScore || 0;
                     grade = c.grade || 'C';
                 }
@@ -4049,12 +4123,14 @@
                             </span>
 
                             <div class="zb-st-id-top">
-                                <span class="zb-rank-burst rank-${agent.rank}">${agent.rank}</span>
                                 <img src="assets/Faction/${agent.faction}.webp" class="zb-st-fac-mini" alt="" onerror="this.style.display='none'">
                                 <span class="zb-st-fac-name">${factionLabel}</span>
                             </div>
 
-                            <h2 class="zb-st-hero-name">${agentDisplayName}</h2>
+                            <div class="zb-st-name-row">
+                                <h2 class="zb-st-hero-name">${agentDisplayName}</h2>
+                                <span class="gacha-rank-emblem rank-${agent.rank} zb-st-rank-emblem" aria-label="Rang ${agent.rank}"><i aria-hidden="true"></i></span>
+                            </div>
 
                             <div class="zb-st-hero-pills">
                                 <span class="zb-st-chip is-lvl">${isEn ? 'Lv.' : 'Niv.'} 60<small>/60</small> <em>MAX</em></span>
@@ -5302,7 +5378,7 @@
                             <div class="zb-badge-card ${canClaim ? 'unlocked' : (isClaimed ? 'claimed' : '')}">
                                 <div class="zb-badge-head">
                                     <div class="zb-badge-icon-box">
-                                        ${b.icon ? `<img src="${b.icon}" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none'">` : b.svg}
+                                        ${b.icon ? `<img src="${b.icon}" loading="lazy" decoding="async" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none'">` : b.svg}
                                     </div>
                                     <div style="min-width:0;flex:1;">
                                         <div class="zb-badge-title-row">
