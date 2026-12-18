@@ -376,7 +376,7 @@
     object-fit: cover;
     object-position: 50% 18%;
     filter: blur(6px) brightness(0.3) contrast(1.08);
-    transform: scale(1.06);
+    transform: scale(1.06) translateZ(0);
     pointer-events: none;
     z-index: 0;
 }
