@@ -53,6 +53,8 @@
     let modalEl = null;
     let animOverlayEl = null;
     let poolReady = false;
+    let poolLoadPromise = null;
+    let SHARED_EXT = { loaded: false, guides: {}, discs: {}, engines: {}, agentStats: {} };
     let POOL = { S_featured: [], S_all: [], A_all: [], B_all: [], allCatalog: [] };
     let bannerInfo = { featuredNames: ['Phoenix', 'Velina'] };
     let activeTab = 'search';
@@ -456,17 +458,18 @@
 
     window.__realOpenGachaModal = window.openGachaModal = async function () {
         gachaOpenedAt = Date.now();
-        // Laisse le temps au history.back() de closeModal('mobileFilterModal') de passer sur mobile
-        await new Promise(r => setTimeout(r, 45));
-        gachaOpenedAt = Date.now();
+        const mobFilter = document.getElementById('mobileFilterModal');
+        if (mobFilter && !mobFilter.classList.contains('hidden')) {
+            await new Promise(r => setTimeout(r, 45));
+            gachaOpenedAt = Date.now();
+        }
 
         await Promise.all([
             ensureDictLoaded(),
-            buildsLoadPromise || Promise.resolve()
+            ensurePoolLoaded()
         ]);
         createModalDOM();
         window.ZZZBuilds?.initTabs?.();
-        await ensurePoolLoaded();
         GState = loadState();
         refreshModalStaticLabels();
         renderCurrentTab(true);
@@ -478,7 +481,11 @@
         }
         modalEl.classList.add('visible');
 
-        // Ré-applique modal-open après le timeout de 300ms de closeModal('mobileFilterModal')
+        buildsLoadPromise?.then(() => {
+            window.ZZZBuilds?.initTabs?.();
+            updateQuestNotificationDot(GState);
+        });
+
         setTimeout(() => {
             if (modalEl && modalEl.classList.contains('visible')) {
                 document.body.classList.add('modal-open');
@@ -668,15 +675,29 @@
 
     async function ensurePoolLoaded() {
         if (poolReady) return;
+        if (poolLoadPromise) return poolLoadPromise;
+        poolLoadPromise = (async () => {
         try {
-            const [agents, engines, discs, timer, agentDb] = await Promise.all([
-                fetch('js/data/agents.json').then(r => r.json()).catch(() => []),
+            const agentsPromise = (window.__initialData && typeof window.__initialData.then === 'function')
+                ? window.__initialData.then(d => (Array.isArray(d?.[0]) ? d[0] : [])).catch(() => fetch('js/data/agents.json').then(r => r.json()).catch(() => []))
+                : fetch('js/data/agents.json').then(r => r.json()).catch(() => []);
+
+            const [agents, engines, discs, timer, agentDb, agentStats] = await Promise.all([
+                agentsPromise,
                 fetchCachedJson('js/data/engines.json', 'zzz_engines_db', {}),
                 fetchCachedJson('js/data/discs.json', 'zzz_discs_db', {}),
                 fetch('js/data/patch_timer.json').then(r => r.json()).catch(() => null),
-                fetchCachedJson('js/data/agent_database.json', 'zzz_agent_db', {})
+                fetchCachedJson('js/data/agent_database.json', 'zzz_agent_db', {}),
+                fetchCachedJson('js/data/agent_stats.json', 'zzz_agent_stats_db', {})
             ]);
 
+            SHARED_EXT.guides = agentDb || {};
+            SHARED_EXT.discs = discs || {};
+            SHARED_EXT.engines = engines || {};
+            SHARED_EXT.agentStats = agentStats || {};
+            SHARED_EXT.loaded = Object.keys(SHARED_EXT.guides).length > 0
+                && Object.keys(SHARED_EXT.discs).length > 0
+                && Object.keys(SHARED_EXT.engines).length > 0;
             if (timer && Array.isArray(timer.featured) && timer.featured.length) {
                 bannerInfo.featuredNames = timer.featured;
             }
@@ -803,7 +824,11 @@
             poolReady = POOL.S_all.length > 0 && POOL.A_all.length > 0 && POOL.B_all.length > 0;
         } catch (e) {
             console.error('Erreur chargement Gacha Pool:', e);
+        } finally {
+            poolLoadPromise = null;
         }
+        })();
+        return poolLoadPromise;
     }
 
     function normSearch(str) {
@@ -1351,7 +1376,7 @@
 
                     <!-- BAS GAUCHE : PLAQUE D'IDENTITÉ + STATUT DE POSSESSION (100 % CLIQUABLE) -->
                     <button type="button" class="gacha-hero-nameplate" id="btn-inspect-featured" title="${t.inspectTarget || 'Voir la fiche'}" aria-label="${itemName(activeTarget)} — ${t.inspectTarget || 'Voir la fiche'}">
-                        <span class="gacha-hero-s-star" aria-hidden="true">S</span>
+                        <span class="gacha-rank-emblem rank-S gacha-hero-rank-emblem" aria-hidden="true"><i></i></span>
                         <span class="gacha-hero-plate-body">
                             <span class="gacha-hero-name-white">${itemName(activeTarget)}</span>
                             <span class="gacha-hero-name-dark">
@@ -3292,7 +3317,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                         ${rankBadgeHTML}
                         ${buildBadgeHTML}
                         <span class="gacha-col-dupe-tag ${isMax ? 'maxed' : ''}">${progBadge}</span>
-                        <img src="${it.img}" loading="lazy" alt="${itemName(it)}" class="${it.type === 'agent' ? 'is-agent' : 'is-equip'}">
+                        <img src="${it.img}" loading="lazy" decoding="async" alt="${itemName(it)}" class="${it.type === 'agent' ? 'is-agent' : 'is-equip'}">
                     </div>
                     <div class="gacha-col-info has-fav">
                         <div class="gacha-col-info-txt">
@@ -3589,8 +3614,10 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                         <img src="${agent.img}" alt="${itemName(agent)}">
                     </div>
                     <div class="gacha-minicard-meta">
-                        <span class="gacha-patch-tag" style="width:fit-content;margin-bottom:2px;background:${borderCol};">${(ac.rankLabel || 'RANG {r}').replace('{r}', agent.rank)}</span>
-                        <h3 class="gacha-minicard-name">${itemName(agent)}</h3>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="gacha-rank-emblem rank-${agent.rank}" style="--rk-size:28px;" aria-label="${(ac.rankLabel || 'RANG {r}').replace('{r}', agent.rank)}"><i aria-hidden="true"></i></span>
+                            <h3 class="gacha-minicard-name">${itemName(agent)}</h3>
+                        </div>
                         <span style="font-family:monospace;font-size:11px;font-weight:800;color:#d7f70c;">${statusStr}</span>
                     </div>
                 </div>
@@ -3982,6 +4009,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         getState: () => GState,
         saveState: (st) => { GState = st; saveState(GState); updateTopCurrencies(); },
         getPool: () => POOL,
+        getExtData: () => SHARED_EXT,
         getLang: getLang,
         itemName: itemName,
         openItemModal: openItemFromGacha,
@@ -4020,10 +4048,10 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=28';
+            link.href = 'gacha/gacha-builds.css?v=29';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=37').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=38').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
