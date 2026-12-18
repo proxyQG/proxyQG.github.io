@@ -282,6 +282,7 @@
     z-index: 10;
     flex: 1;
     overflow-y: auto;
+    overflow-x: clip;
     padding: 16px 12px 36px;
     display: block;
 }
@@ -289,6 +290,7 @@
 @media (min-width: 768px) {
     .gacha-main-area {
         padding: 24px 28px 44px;
+        scrollbar-gutter: stable;
     }
 }
 
