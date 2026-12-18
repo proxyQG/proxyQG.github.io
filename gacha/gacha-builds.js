@@ -694,9 +694,10 @@
         let sanitizedBuildStateRef = null;
         function ensureBuildState(st) {
             if (!st.buildSystem) {
-                st.buildSystem = { craftedDiscs: [], agentBuilds: {}, usedGachaDiscs: {}, claimedBadges: {} };
+                st.buildSystem = { craftedDiscs: [], agentBuilds: {}, usedGachaDiscs: {}, bonusGachaDiscs: {}, claimedBadges: {} };
             }
             if (!st.buildSystem.usedGachaDiscs) st.buildSystem.usedGachaDiscs = {};
+            if (!st.buildSystem.bonusGachaDiscs) st.buildSystem.bonusGachaDiscs = {};
             if (!st.buildSystem.agentBuilds) st.buildSystem.agentBuilds = {};
             if (!st.buildSystem.claimedBadges) st.buildSystem.claimedBadges = {};
             if (!Array.isArray(st.buildSystem.craftedDiscs)) st.buildSystem.craftedDiscs = [];
@@ -844,16 +845,25 @@
         function getFreeGachaDiscCount(st, setKey = null) {
             const bs = ensureBuildState(st);
             const inv = st.inventory || {};
+            const bonusMap = bs.bonusGachaDiscs || {};
+            const usedMap = bs.usedGachaDiscs || {};
             if (setKey) {
                 const pulled = inv[`disc_${setKey}`]?.count || 0;
-                const used = bs.usedGachaDiscs[setKey] || 0;
-                return Math.max(0, pulled - used);
+                const bonus = bonusMap[setKey] || 0;
+                const used = usedMap[setKey] || 0;
+                return Math.max(0, pulled + bonus - used);
             }
+            const seen = new Set();
             let total = 0;
             Object.entries(inv).forEach(([, it]) => {
                 if (it.type === 'disc') {
-                    const used = bs.usedGachaDiscs[it.rawKey] || 0;
-                    total += Math.max(0, (it.count || 0) - used);
+                    seen.add(it.rawKey);
+                    total += Math.max(0, (it.count || 0) + (bonusMap[it.rawKey] || 0) - (usedMap[it.rawKey] || 0));
+                }
+            });
+            Object.keys(bonusMap).forEach(k => {
+                if (!seen.has(k)) {
+                    total += Math.max(0, (bonusMap[k] || 0) - (usedMap[k] || 0));
                 }
             });
             return total;
@@ -1573,7 +1583,6 @@
             const isEn = (bridge.getLang?.() || 'fr') === 'en';
             const cnt = st.inventory[agent.id]?.count || 1;
             const mTag = cnt > 7 ? `M6 +${cnt - 7}` : `M${Math.min(6, cnt - 1)}`;
-            const eqDiscs = ab?.discs ? Object.values(ab.discs).filter(Boolean).length : 0;
             const navDisabled = ownedAgents.length <= 1 ? 'disabled' : '';
 
             const gradeColors = { SSS: '#d7f70c', SS: '#facc15', S: '#facc15', A: '#c084fc', B: '#38bdf8', C: '#a1a1aa' };
@@ -1609,13 +1618,14 @@
                             <span class="zb-roster-name">${bridge.itemName(agent)}</span>
                             <span class="zb-roster-sub">
                                 <span class="zb-sub-desk">${agent.rank} • ${isEn ? 'Lv.' : 'Niv.'} 60 • ${mTag}</span>
-                                <span class="zb-sub-mob">${isEn ? 'Grade' : 'Note'} <strong style="color:${gradeCol};">${calc.grade}</strong> • ${eqDiscs}/6 • ${mTag}</span>
+                                <span class="zb-sub-mob">${isEn ? 'Grade' : 'Note'} <strong style="color:${gradeCol};">${calc.grade}</strong> • ${mTag}</span>
                             </span>
                         </div>
                     </div>
                     <span class="zb-agent-picker-cta">
-                        <span>${t.changeAgentBtn}<span class="zb-cta-count"> (${ownedAgents.length})</span></span>
-                        ${UI_SVGS.chevDown}
+                        <span class="zb-cta-desk">${t.changeAgentBtn}<span class="zb-cta-count"> (${ownedAgents.length})</span></span>
+                        <span class="zb-cta-desk-ico">${UI_SVGS.chevDown}</span>
+                        <span class="zb-cta-mob-ico" aria-hidden="true">⇄</span>
                     </span>
                 </button>
                 <button type="button" class="zb-nav-arrow-btn" id="zb-btn-next-agent" ${navDisabled} title="${t.nextAgentTitle}">
@@ -1628,10 +1638,6 @@
                     <span style="color:#a1a1aa;font-size:10px;text-transform:uppercase;">${isEn ? 'Grade' : 'Note'}</span>
                     <span class="zb-hud-grade-val" style="color:${gradeCol};">${calc.grade}</span>
                     <span style="font-family:monospace;font-size:10px;color:#a1a1aa;">(${calc.finalScore}%)</span>
-                </div>
-                <div class="zb-hud-chip">
-                    <span style="color:#a1a1aa;font-size:10px;text-transform:uppercase;">${isEn ? 'Discs' : 'Disques'}</span>
-                    <span style="font-family:monospace;color:${eqDiscs === 6 ? '#4ade80' : '#38bdf8'};">${eqDiscs}/6</span>
                 </div>
                 ${setsHTML}
                 <div class="zb-hud-chip">
@@ -2852,9 +2858,6 @@
                     const isFav = isFavFn(a.id);
                     const m = metrics.get(a.rawKey);
                     const mLabel = m.cnt > 7 ? `M6 +${m.cnt - 7}` : (m.mLvl >= 6 ? 'M6 MAX' : `M${m.mLvl}`);
-                    const buildTxt = (sortMode === 'grade' && m.eqDiscs >= 4)
-                        ? `${m.grade} • ${m.eqDiscs}/6`
-                        : `${m.eqDiscs}/6`;
                     const favBtn = bridge.favBtnHTML
                         ? bridge.favBtnHTML(a.id, isFav)
                         : `<button type="button" class="gacha-fav-btn ${isFav ? 'is-fav' : ''}" data-fav-toggle="${a.id}">${heartSvg}</button>`;
@@ -2864,7 +2867,6 @@
                          style="--stagger:${Math.min(idx, 14)};${isAct ? 'border-color:#d7f70c;box-shadow:0 0 20px rgba(215,247,12,0.5);' : ''}">
                         <div class="gacha-col-visual">
                             ${isAct ? `<span class="gacha-col-rank-tag" style="background:#d7f70c;color:#000;border-color:#000;">${t.pickerActive}</span>` : ''}
-                            ${m.isEquipped ? `<span class="zb-col-build-badge ${m.isFull ? 'is-full' : ''}">${buildTxt}</span>` : ''}
                             <span class="gacha-col-dupe-tag ${m.mLvl >= 6 ? 'maxed' : ''}">${mLabel}</span>
                             <img src="${a.img}" loading="lazy" alt="${bridge.itemName(a)}" class="is-agent">
                         </div>
@@ -2953,7 +2955,7 @@
                                 <select class="gacha-tb-select" id="zb-picker-sort" aria-label="Sort">
                                     <option value="default">${isEn ? 'Sort: Default' : 'Tri : Par défaut'}</option>
                                     <option value="grade">${isEn ? 'Sort: Build Grade (SSS)' : 'Tri : Note (SSS → C)'}</option>
-                                    <option value="progress">${isEn ? 'Sort: Equipped (6/6)' : 'Tri : Avancement (6/6)'}</option>
+                                    <option value="progress">${isEn ? 'Sort: Equipped first' : 'Tri : Équipés d\'abord'}</option>
                                     <option value="mindscape">${isEn ? 'Sort: Mindscape (M6)' : 'Tri : Mindscape (M6)'}</option>
                                     <option value="recent">${isEn ? 'Sort: Newest' : 'Tri : Récents'}</option>
                                     <option value="az">${isEn ? 'Sort: A → Z' : 'Tri : A → Z'}</option>
@@ -2969,7 +2971,6 @@
                                 <button type="button" class="gacha-tb-pill" data-zb-prank="A">A</button>
                                 <span class="gacha-tb-sep" aria-hidden="true"></span>
                                 <button type="button" class="gacha-tb-pill is-toggle" data-zb-pgear="equipped">${isEn ? 'Equipped' : 'Équipés'}</button>
-                                <button type="button" class="gacha-tb-pill is-toggle" data-zb-pgear="full">6/6</button>
                                 <span class="gacha-tb-sep" aria-hidden="true"></span>
                                 <div class="gacha-select-wrap">
                                     <select class="gacha-tb-select is-compact" id="zb-picker-elem" aria-label="Element">
@@ -4474,6 +4475,9 @@
             let pressTimer = null;
             let mobSetPickerOpen = false;
             let mobDescOpen = false;
+            let converterOpen = false;
+            let converterDonorKey = '';
+            let directPayCurrency = 'res'; // 'res' | 'poly'
 
             const SLOT_ANGLES = { 1: -30, 2: -90, 3: -150, 4: 150, 5: 90, 6: 30 };
             let curWheelAngle = SLOT_ANGLES[bardicSlot] ?? -30;
@@ -4583,6 +4587,48 @@
                 const customPolyCost = customResCost * 8;
                 const isFreeRoll = customResCost === 0;
                 const bulkFreeCount = Math.min(5, stockForCurrentSet);
+
+                // Tarifs achat direct à 0 stock (anti-exploit : > 5 ✦ par disque)
+                const BUY_1_RES = 8, BUY_5_RES = 35;
+                const BUY_1_POLY = 40, BUY_5_POLY = 160;
+                const effCustomResCost = customResCost + (stockForCurrentSet > 0 ? 0 : BUY_1_RES);
+                const effCustomPolyCost = customPolyCost + (stockForCurrentSet > 0 ? 0 : BUY_1_POLY);
+
+                // Sets donneurs éligibles pour la conversion 2 → 1 (sets hors-guide en premier)
+                const donorSets = allSets
+                    .filter(s => s.rawKey !== bardicSetKey && getFreeGachaDiscCount(st, s.rawKey) >= 2)
+                    .sort((a, b) => {
+                        const aGuide = guideSetKeys.has(a.rawKey) ? 1 : 0;
+                        const bGuide = guideSetKeys.has(b.rawKey) ? 1 : 0;
+                        if (aGuide !== bGuide) return aGuide - bGuide;
+                        return getFreeGachaDiscCount(st, b.rawKey) - getFreeGachaDiscCount(st, a.rawKey);
+                    });
+                if (!converterDonorKey || !donorSets.some(s => s.rawKey === converterDonorKey)) {
+                    converterDonorKey = donorSets[0]?.rawKey || '';
+                }
+                const donorStock = converterDonorKey ? getFreeGachaDiscCount(st, converterDonorKey) : 0;
+                const maxConvertible = Math.floor(donorStock / 2);
+                const convPanelHTML = (converterOpen && donorSets.length > 0) ? `
+                    <div class="zb-bn-conv-panel">
+                        <div class="zb-bn-conv-head">
+                            <span class="zb-bn-conv-title">⇄ ${isEn ? 'Vinyl Converter (2 → 1)' : 'Convertisseur de vinyles (2 → 1)'}</span>
+                            <span class="zb-bn-conv-sub">${isEn ? 'Trade spare stock into' : 'Échanger vers'} <strong>${currentSet ? bridge.itemName(currentSet) : bardicSetKey}</strong></span>
+                        </div>
+                        <div class="zb-bn-conv-controls">
+                            <select id="bardic-conv-donor" class="gacha-col-search zb-bn-conv-select" aria-label="${isEn ? 'Source set' : 'Set source'}">
+                                ${donorSets.map(ds => {
+                                    const dsStock = getFreeGachaDiscCount(st, ds.rawKey);
+                                    const star = guideSetKeys.has(ds.rawKey) ? '★ ' : '';
+                                    return `<option value="${ds.rawKey}" ${ds.rawKey === converterDonorKey ? 'selected' : ''}>${star}${bridge.itemName(ds)} (${dsStock} ${isEn ? 'left' : 'dispo'})</option>`;
+                                }).join('')}
+                            </select>
+                            <div class="zb-bn-conv-btns">
+                                <button type="button" class="zb-bn-conv-btn" data-conv-qty="1" ${maxConvertible < 1 ? 'disabled' : ''}>-2 → +1</button>
+                                <button type="button" class="zb-bn-conv-btn" data-conv-qty="5" ${maxConvertible < 5 ? 'disabled' : ''}>-10 → +5</button>
+                                ${maxConvertible >= 2 ? `<button type="button" class="zb-bn-conv-btn is-max" data-conv-qty="${maxConvertible}">Max (+${maxConvertible})</button>` : ''}
+                            </div>
+                        </div>
+                    </div>` : '';
 
                 // Télémétrie RNG en direct
                 let mainOddsLabel = '';
@@ -4829,11 +4875,19 @@
                                                 <span class="zb-bn-stock-pill ${stockForCurrentSet > 0 ? 'ok' : 'low'}">
                                                     ${stockForCurrentSet > 0
                                                         ? (isEn ? `${stockForCurrentSet} in stock` : `${stockForCurrentSet} en stock`)
-                                                        : (isEn ? 'Out of stock' : 'Stock épuisé')}
+                                                        : (isEn ? 'Direct Buy' : 'Achat direct')}
                                                 </span>
-                                                <span class="zb-bn-mode-pill ${isFreeRoll ? 'is-free' : 'is-custom'}">
-                                                    ${isFreeRoll ? (isEn ? 'FREE PRESSING' : 'GRAVURE GRATUITE') : (isEn ? 'CUSTOM PRESSING' : 'SUR-MESURE')}
+                                                <span class="zb-bn-mode-pill ${isFreeRoll ? (stockForCurrentSet > 0 ? 'is-free' : 'is-buy') : 'is-custom'}">
+                                                    ${isFreeRoll
+                                                        ? (stockForCurrentSet > 0
+                                                            ? (isEn ? 'FREE PRESSING' : 'GRAVURE GRATUITE')
+                                                            : (isEn ? 'ON-DEMAND' : 'À LA DEMANDE'))
+                                                        : (isEn ? 'CUSTOM PRESSING' : 'SUR-MESURE')}
                                                 </span>
+                                                ${donorSets.length > 0 ? `
+                                                <button type="button" class="zb-bn-conv-toggle ${converterOpen ? 'active' : ''} ${stockForCurrentSet === 0 ? 'is-hint' : ''}" id="bardic-toggle-conv">
+                                                    ⇄ ${isEn ? 'Convert 2→1' : 'Convertir 2→1'}
+                                                </button>` : ''}
                                             </div>
                                             <div class="zb-bn-title-line">
                                                 <h3 class="zb-bn-set-title">${currentSet ? bridge.itemName(currentSet) : bardicSetKey}</h3>
@@ -4848,6 +4902,8 @@
                                             </div>
                                         </div>
                                     </div>
+
+                                    ${convPanelHTML}
 
                                     <!-- BARRE GUIDE + TÉLÉMÉTRIE RNG + ACTIONS PRÉRÉGLAGE -->
                                     <div class="zb-bn-control-strip">
@@ -4988,13 +5044,7 @@
 
                                 <!-- BARRE D'ACTION DE GRAVURE ÉPINGLÉE EN BAS -->
                                 <div class="zb-bardic-cta-sticky zb-bn-footer">
-                                    ${stockForCurrentSet <= 0 ? `
-                                    <div class="zb-bn-empty-cta">
-                                        <span>${isEn ? 'No stock left for this set.' : 'Aucun disque en stock pour ce set.'}</span>
-                                        <button type="button" class="zb-bn-goto-summons" id="btn-bardic-goto-summons">
-                                            ${isEn ? 'Go to Summons →' : 'Aller aux Invocations →'}
-                                        </button>
-                                    </div>` : (isFreeRoll ? `
+                                    ${isFreeRoll && stockForCurrentSet > 0 ? `
                                     <div class="zb-bn-cta-grid ${bulkFreeCount > 1 ? 'cols-2' : 'cols-1'}">
                                         <button type="button" class="zb-bn-forge-btn is-free-one" id="btn-craft-free-1" ${isPressing ? 'disabled' : ''}>
                                             <span class="zb-bn-forge-main">${isEn ? 'TUNE ×1' : 'GRAVER ×1'}</span>
@@ -5005,15 +5055,41 @@
                                             <span class="zb-bn-forge-main">${isEn ? `TUNE ×${bulkFreeCount}` : `GRAVER ×${bulkFreeCount}`}</span>
                                             <span class="zb-bn-forge-sub">${isEn ? 'Free batch' : 'Lot gratuit'}</span>
                                         </button>` : ''}
+                                    </div>` : (isFreeRoll ? `
+                                    <div class="zb-bn-buy-bar">
+                                        <span class="zb-bn-buy-lbl">${isEn ? '0 stock — Direct Pressing:' : '0 stock — Achat & gravure :'}</span>
+                                        <div class="zb-bn-buy-switch" role="group">
+                                            <button type="button" class="zb-bn-bsw-btn ${directPayCurrency === 'res' ? 'active' : ''}" data-buy-curr="res">${rIco(12)} ${isEn ? 'Signals' : 'Signaux'}</button>
+                                            <button type="button" class="zb-bn-bsw-btn ${directPayCurrency === 'poly' ? 'active' : ''}" data-buy-curr="poly">${polyIconHTML(12)} Poly</button>
+                                        </div>
+                                    </div>
+                                    <div class="zb-bn-cta-grid cols-2">
+                                        ${directPayCurrency === 'res' ? `
+                                        <button type="button" class="zb-bn-forge-btn is-buy-one" id="btn-craft-buy-1" ${isPressing || st.residual < BUY_1_RES ? 'disabled' : ''}>
+                                            <span class="zb-bn-forge-main">${isEn ? 'BUY & TUNE ×1' : 'GRAVER ×1'}</span>
+                                            <span class="zb-bn-forge-sub">${BUY_1_RES}&nbsp;${rIco(13)}</span>
+                                        </button>
+                                        <button type="button" class="zb-bn-forge-btn is-custom-res" id="btn-craft-buy-5" ${isPressing || st.residual < BUY_5_RES ? 'disabled' : ''}>
+                                            <span class="zb-bn-forge-main">${isEn ? 'BUY & TUNE ×5' : 'GRAVER ×5'}</span>
+                                            <span class="zb-bn-forge-sub">${BUY_5_RES}&nbsp;${rIco(13)}</span>
+                                        </button>` : `
+                                        <button type="button" class="zb-bn-forge-btn is-buy-one" id="btn-craft-buy-1" ${isPressing || st.polychromes < BUY_1_POLY ? 'disabled' : ''}>
+                                            <span class="zb-bn-forge-main">${isEn ? 'BUY & TUNE ×1' : 'GRAVER ×1'}</span>
+                                            <span class="zb-bn-forge-sub">${BUY_1_POLY}&nbsp;${polyIconHTML(13)}</span>
+                                        </button>
+                                        <button type="button" class="zb-bn-forge-btn is-custom-poly" id="btn-craft-buy-5" ${isPressing || st.polychromes < BUY_5_POLY ? 'disabled' : ''}>
+                                            <span class="zb-bn-forge-main">${isEn ? 'BUY & TUNE ×5' : 'GRAVER ×5'}</span>
+                                            <span class="zb-bn-forge-sub">${BUY_5_POLY}&nbsp;${polyIconHTML(13)}</span>
+                                        </button>`}
                                     </div>` : `
                                     <div class="zb-bn-cta-grid cols-2">
-                                        <button type="button" class="zb-bn-forge-btn is-custom-res" id="btn-craft-custom-res" ${isPressing || st.residual < customResCost ? 'disabled' : ''}>
+                                        <button type="button" class="zb-bn-forge-btn is-custom-res" id="btn-craft-custom-res" ${isPressing || st.residual < effCustomResCost ? 'disabled' : ''}>
                                             <span class="zb-bn-forge-main">${isEn ? 'CUSTOM TUNE' : 'GRAVER SUR-MESURE'}</span>
-                                            <span class="zb-bn-forge-sub">${customResCost}&nbsp;${rIco(13)}</span>
+                                            <span class="zb-bn-forge-sub">${effCustomResCost}&nbsp;${rIco(13)}${stockForCurrentSet === 0 ? (isEn ? ' • incl. disc' : ' • disque inclus') : ''}</span>
                                         </button>
-                                        <button type="button" class="zb-bn-forge-btn is-custom-poly" id="btn-craft-custom-poly" ${isPressing || st.polychromes < customPolyCost ? 'disabled' : ''}>
+                                        <button type="button" class="zb-bn-forge-btn is-custom-poly" id="btn-craft-custom-poly" ${isPressing || st.polychromes < effCustomPolyCost ? 'disabled' : ''}>
                                             <span class="zb-bn-forge-main">${isEn ? 'CUSTOM TUNE' : 'GRAVER SUR-MESURE'}</span>
-                                            <span class="zb-bn-forge-sub">${customPolyCost}&nbsp;${polyIconHTML(13)}</span>
+                                            <span class="zb-bn-forge-sub">${effCustomPolyCost}&nbsp;${polyIconHTML(13)}${stockForCurrentSet === 0 ? (isEn ? ' • incl. disc' : ' • disque inclus') : ''}</span>
                                         </button>
                                     </div>`)}
                                 </div>
@@ -5062,11 +5138,39 @@
                     renderBuildsTab(mount);
                 });
 
-                document.getElementById('btn-bardic-goto-summons')?.addEventListener('click', () => {
-                    clearTimeout(pressTimer);
-                    isPressing = false;
-                    overlay.classList.remove('active');
-                    document.querySelector('#zzz-gacha-modal [data-gtab="search"]')?.click();
+                document.getElementById('bardic-toggle-conv')?.addEventListener('click', () => {
+                    converterOpen = !converterOpen;
+                    renderBardic();
+                });
+
+                document.getElementById('bardic-conv-donor')?.addEventListener('change', (e) => {
+                    converterDonorKey = e.target.value;
+                    renderBardic();
+                });
+
+                overlay.querySelectorAll('[data-conv-qty]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const qty = parseInt(btn.getAttribute('data-conv-qty'), 10) || 0;
+                        if (qty <= 0 || !converterDonorKey || converterDonorKey === bardicSetKey) return;
+                        const curDonorAvail = getFreeGachaDiscCount(st, converterDonorKey);
+                        if (curDonorAvail < qty * 2) return;
+                        bs.usedGachaDiscs[converterDonorKey] = (bs.usedGachaDiscs[converterDonorKey] || 0) + (qty * 2);
+                        bs.bonusGachaDiscs[bardicSetKey] = (bs.bonusGachaDiscs[bardicSetKey] || 0) + qty;
+                        bridge.saveState(st);
+                        const targetName = currentSet ? bridge.itemName(currentSet) : bardicSetKey;
+                        bridge.showToast?.(isEn ? `+${qty} stock (${targetName})` : `+${qty} stock (${targetName})`);
+                        renderBardic();
+                    });
+                });
+
+                overlay.querySelectorAll('[data-buy-curr]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const nextC = btn.getAttribute('data-buy-curr') === 'poly' ? 'poly' : 'res';
+                        if (directPayCurrency !== nextC) {
+                            directPayCurrency = nextC;
+                            renderBardic();
+                        }
+                    });
                 });
 
                 document.getElementById('bardic-reset-custom')?.addEventListener('click', () => {
@@ -5166,19 +5270,42 @@
                     });
                 });
 
-                function finalizeCraft(count, payMode) {
+                function canAffordCraft(count, payMode) {
                     const avail = getFreeGachaDiscCount(st, bardicSetKey);
-                    if (avail < count) { isPressing = false; return; }
+                    if (payMode === 'free') return avail >= count;
+                    if (payMode === 'buy-res') return st.residual >= (count === 5 ? BUY_5_RES : count * BUY_1_RES);
+                    if (payMode === 'buy-poly') return st.polychromes >= (count === 5 ? BUY_5_POLY : count * BUY_1_POLY);
+                    if (payMode === 'res') return st.residual >= (avail >= 1 ? customResCost : effCustomResCost);
+                    if (payMode === 'poly') return st.polychromes >= (avail >= 1 ? customPolyCost : effCustomPolyCost);
+                    return false;
+                }
 
-                    if (payMode === 'res') {
-                        if (st.residual < customResCost * count) { isPressing = false; return; }
-                        st.residual -= customResCost * count;
+                function finalizeCraft(count, payMode) {
+                    if (!canAffordCraft(count, payMode)) { isPressing = false; return; }
+                    const avail = getFreeGachaDiscCount(st, bardicSetKey);
+
+                    if (payMode === 'free') {
+                        bs.usedGachaDiscs[bardicSetKey] = (bs.usedGachaDiscs[bardicSetKey] || 0) + count;
+                    } else if (payMode === 'buy-res') {
+                        st.residual -= (count === 5 ? BUY_5_RES : count * BUY_1_RES);
+                    } else if (payMode === 'buy-poly') {
+                        st.polychromes -= (count === 5 ? BUY_5_POLY : count * BUY_1_POLY);
+                    } else if (payMode === 'res') {
+                        if (avail >= 1) {
+                            bs.usedGachaDiscs[bardicSetKey] = (bs.usedGachaDiscs[bardicSetKey] || 0) + 1;
+                            st.residual -= customResCost;
+                        } else {
+                            st.residual -= effCustomResCost;
+                        }
                     } else if (payMode === 'poly') {
-                        if (st.polychromes < customPolyCost * count) { isPressing = false; return; }
-                        st.polychromes -= customPolyCost * count;
+                        if (avail >= 1) {
+                            bs.usedGachaDiscs[bardicSetKey] = (bs.usedGachaDiscs[bardicSetKey] || 0) + 1;
+                            st.polychromes -= customPolyCost;
+                        } else {
+                            st.polychromes -= effCustomPolyCost;
+                        }
                     }
 
-                    bs.usedGachaDiscs[bardicSetKey] = (bs.usedGachaDiscs[bardicSetKey] || 0) + count;
                     const forceMain = isMainTargeted ? selectedMainStat : null;
                     const created = [];
                     freshBatchIds = new Set();
@@ -5199,11 +5326,7 @@
                 }
 
                 function triggerCraftWithAnim(count, payMode = 'free') {
-                    if (isPressing) return;
-                    const avail = getFreeGachaDiscCount(st, bardicSetKey);
-                    if (avail < count) return;
-                    if (payMode === 'res' && st.residual < customResCost * count) return;
-                    if (payMode === 'poly' && st.polychromes < customPolyCost * count) return;
+                    if (isPressing || !canAffordCraft(count, payMode)) return;
 
                     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                     if (reduceMotion) {
@@ -5228,6 +5351,8 @@
 
                 document.getElementById('btn-craft-free-1')?.addEventListener('click', () => triggerCraftWithAnim(1, 'free'));
                 document.getElementById('btn-craft-free-bulk')?.addEventListener('click', () => triggerCraftWithAnim(bulkFreeCount, 'free'));
+                document.getElementById('btn-craft-buy-1')?.addEventListener('click', () => triggerCraftWithAnim(1, directPayCurrency === 'poly' ? 'buy-poly' : 'buy-res'));
+                document.getElementById('btn-craft-buy-5')?.addEventListener('click', () => triggerCraftWithAnim(5, directPayCurrency === 'poly' ? 'buy-poly' : 'buy-res'));
                 document.getElementById('btn-craft-custom-res')?.addEventListener('click', () => triggerCraftWithAnim(1, 'res'));
                 document.getElementById('btn-craft-custom-poly')?.addEventListener('click', () => triggerCraftWithAnim(1, 'poly'));
 
