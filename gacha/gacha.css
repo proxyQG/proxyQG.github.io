@@ -3862,16 +3862,26 @@
     }
 
     .gacha-v3-splash-wrap {
-        height: 86%;
-        bottom: 42px;
+        width: 100%;
+        max-width: none;
+        height: 96%;
+        bottom: 18px;
+        -webkit-mask-image: none;
+        mask-image: none;
     }
 
     .gacha-hero-splash {
-        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 97%);
-        mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 97%);
+        height: 100%;
+        width: auto;
+        max-width: none;
+        flex-shrink: 0;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 98%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 98%);
     }
 
     .gacha-hero-splash.is-portrait-fallback {
+        max-width: 88%;
+        height: 78%;
         -webkit-mask-image: none;
         mask-image: none;
     }
