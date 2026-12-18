@@ -431,6 +431,15 @@
 
     GState = loadState();
 
+    function ensureTodayState() {
+        const today = getTodayStr();
+        if (!GState || !GState.daily || GState.daily.date !== today) {
+            GState = normalizeState(GState);
+            saveState(GState);
+        }
+        return GState;
+    }
+
     // ==========================================
     // 2. OUVERTURE / FERMETURE & HISTORIQUE
     // ==========================================
@@ -497,7 +506,7 @@
         ]);
         createModalDOM();
         window.ZZZBuilds?.initTabs?.();
-        GState = loadState();
+        ensureTodayState();
         refreshModalStaticLabels();
         renderCurrentTab(true);
 
@@ -3388,36 +3397,36 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 </div>`;
             }).join('')}</div>`;
 
-            wrap.querySelectorAll('[data-fav-toggle]').forEach(btn => {
-                btn.addEventListener('click', (ev) => {
-                    ev.stopPropagation();
-                    ev.preventDefault();
-                    const id = btn.getAttribute('data-fav-toggle');
-                    const nowFav = toggleGachaFav(id);
-                    triggerFavHeartAnim(btn, nowFav);
-                    bumpFavCounter(document.getElementById('col-fav-count'), countFavsInScope());
-                    if (colFavOnly && !nowFav) {
-                        const card = btn.closest('.gacha-col-card');
-                        card?.classList.add('is-fav-leaving');
-                        setTimeout(renderCollectionGridOnly, 180);
-                    }
-                });
-            });
+            }
 
-            wrap.querySelectorAll('[data-col-type]').forEach(card => {
-                card.addEventListener('click', (ev) => {
-                    if (ev.target.closest('.gacha-fav-btn')) return;
-                    const type = card.getAttribute('data-col-type');
-                    const key = card.getAttribute('data-col-key');
-                    const isUnlocked = !card.classList.contains('is-locked');
-                    if (type === 'agent' && isUnlocked && window.ZZZBuilds?.openAgentBuild) {
-                        window.ZZZBuilds.openAgentBuild(key);
-                        return;
-                    }
-                    openItemFromGacha(type, key);
-                });
-            });
-        }
+        const colGridWrap = document.getElementById('gacha-col-grid-wrap');
+        colGridWrap?.addEventListener('click', (ev) => {
+            const favBtn = ev.target.closest('[data-fav-toggle]');
+            if (favBtn) {
+                ev.stopPropagation();
+                ev.preventDefault();
+                const id = favBtn.getAttribute('data-fav-toggle');
+                const nowFav = toggleGachaFav(id);
+                triggerFavHeartAnim(favBtn, nowFav);
+                bumpFavCounter(document.getElementById('col-fav-count'), countFavsInScope());
+                if (colFavOnly && !nowFav) {
+                    const card = favBtn.closest('.gacha-col-card');
+                    card?.classList.add('is-fav-leaving');
+                    setTimeout(renderCollectionGridOnly, 180);
+                }
+                return;
+            }
+            const card = ev.target.closest('[data-col-type]');
+            if (!card) return;
+            const type = card.getAttribute('data-col-type');
+            const key = card.getAttribute('data-col-key');
+            const isUnlocked = !card.classList.contains('is-locked');
+            if (type === 'agent' && isUnlocked && window.ZZZBuilds?.openAgentBuild) {
+                window.ZZZBuilds.openAgentBuild(key);
+                return;
+            }
+            openItemFromGacha(type, key);
+        });
 
         mount.querySelectorAll('[data-col-stat]').forEach(box => {
             box.addEventListener('click', () => setCollectionType(box.getAttribute('data-col-stat')));
@@ -3787,7 +3796,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 );
                 return;
             }
-            GState = loadState();
+            ensureTodayState();
 
             if (GState.tapes < count) {
                 const missingTapes = count - GState.tapes;
