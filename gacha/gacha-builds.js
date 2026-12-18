@@ -232,6 +232,8 @@
             dismantle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><rect x="5" y="6" width="14" height="14" rx="2"/></svg>`,
             multiCheck: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
             discTune: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
+            agentStats: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="13" width="4.4" height="8.5" rx="1.4"/><rect x="9.8" y="8" width="4.4" height="13.5" rx="1.4"/><rect x="17.1" y="3" width="4.4" height="18.5" rx="1.4"/></svg>`,
+            equipWheel: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7.8" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.45"/><circle cx="12" cy="12" r="3.3"/><circle cx="8" cy="5.1" r="2.1"/><circle cx="16" cy="5.1" r="2.1"/><circle cx="20" cy="12" r="2.1"/><circle cx="16" cy="18.9" r="2.1"/><circle cx="8" cy="18.9" r="2.1"/><circle cx="4" cy="12" r="2.1"/></svg>`,
             compare: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>`,
             recommend: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polygon points="12 7 13.8 10.6 17.8 11.2 14.9 14 15.6 18 12 16.1 8.4 18 9.1 14 6.2 11.2 10.2 10.6 12 7" fill="currentColor"/></svg>`,
             chevLeft: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
@@ -689,13 +691,18 @@
             return owners;
         }
 
+        let sanitizedBuildStateRef = null;
         function ensureBuildState(st) {
             if (!st.buildSystem) {
                 st.buildSystem = { craftedDiscs: [], agentBuilds: {}, usedGachaDiscs: {}, claimedBadges: {} };
             }
             if (!st.buildSystem.usedGachaDiscs) st.buildSystem.usedGachaDiscs = {};
             if (!st.buildSystem.agentBuilds) st.buildSystem.agentBuilds = {};
+            if (!st.buildSystem.claimedBadges) st.buildSystem.claimedBadges = {};
             if (!Array.isArray(st.buildSystem.craftedDiscs)) st.buildSystem.craftedDiscs = [];
+
+            if (sanitizedBuildStateRef === st.buildSystem) return st.buildSystem;
+            sanitizedBuildStateRef = st.buildSystem;
 
             const seenDiscUids = new Set();
             const validUids = new Set(st.buildSystem.craftedDiscs.map(d => d.uid));
@@ -1775,7 +1782,7 @@
                         <div class="zb-roster-strip">
                             ${switcherHTML}
                             <button type="button" class="zzz-pill-btn active zb-subview-btn" id="btn-toggle-subview">
-                                <span class="zzz-pill-icon yellow">${UI_SVGS.discTune}</span>
+                                <span class="zzz-pill-icon yellow">${UI_SVGS.equipWheel}</span>
                                 <span class="zb-lbl-desk">${t.subEquip}</span>
                                 <span class="zb-lbl-mob">${t.mobEquipShort || t.subEquip}</span>
                             </button>
@@ -2229,7 +2236,7 @@
                     <div class="zb-roster-strip">
                         ${switcherHTML}
                         <button type="button" class="zzz-pill-btn zb-subview-btn" id="btn-toggle-subview">
-                            <span class="zzz-pill-icon yellow">${UI_SVGS.recommend}</span>
+                            <span class="zzz-pill-icon yellow">${UI_SVGS.agentStats}</span>
                             <span class="zb-lbl-desk">${t.subStats}</span>
                             <span class="zb-lbl-mob">${t.mobStatsShort || t.subStats}</span>
                         </button>
@@ -2653,7 +2660,8 @@
             const isFavFn = (id) => (bridge.isFavorite ? bridge.isFavorite(id) : false);
 
             const bsPicker = ensureBuildState(st);
-            const pickerDiscByUid = new Map(bsPicker.craftedDiscs.map(d => [d.uid, d]));
+            let pickerDiscByUid = null;
+            let scoresComputed = false;
             const recentIndex = new Map(pool.allCatalog.filter(i => i.type === 'agent').map((a, idx) => [a.rawKey, idx]));
             const metrics = new Map();
             ownedAgents.forEach(a => {
@@ -2662,21 +2670,28 @@
                 const ab = st.buildSystem?.agentBuilds?.[a.rawKey];
                 const eqDiscs = ab?.discs ? Object.values(ab.discs).filter(Boolean).length : 0;
                 const hasEng = !!ab?.engineKey;
-                let score = 0;
-                let grade = 'C';
-                if (eqDiscs > 0 || hasEng) {
-                    const c = computeAgentStats(st, pool, a, true, pickerDiscByUid);
-                    score = c.finalScore || 0;
-                    grade = c.grade || 'C';
-                }
                 metrics.set(a.rawKey, {
                     cnt, mLvl, eqDiscs, hasEng,
                     isEquipped: eqDiscs > 0 || hasEng,
                     isFull: eqDiscs === 6 && hasEng,
-                    score, grade,
+                    score: 0, grade: 'C',
                     recentIdx: recentIndex.get(a.rawKey) || 0
                 });
             });
+
+            function ensurePickerScores() {
+                if (scoresComputed) return;
+                scoresComputed = true;
+                pickerDiscByUid = new Map(bsPicker.craftedDiscs.map(d => [d.uid, d]));
+                ownedAgents.forEach(a => {
+                    const m = metrics.get(a.rawKey);
+                    if (m && m.isEquipped) {
+                        const c = computeAgentStats(st, pool, a, true, pickerDiscByUid);
+                        m.score = c.finalScore || 0;
+                        m.grade = c.grade || 'C';
+                    }
+                });
+            }
 
             const distinctElems = [...new Set(ownedAgents.map(a => a.element).filter(Boolean))];
             const distinctRoles = [...new Set(ownedAgents.map(a => a.role).filter(Boolean))];
@@ -2936,6 +2951,7 @@
 
             document.getElementById('zb-picker-sort')?.addEventListener('change', (e) => {
                 sortMode = e.target.value;
+                if (sortMode === 'grade' || sortMode === 'progress') ensurePickerScores();
                 renderPickerGridOnly();
             });
 
@@ -2968,10 +2984,12 @@
                 });
             });
 
+            let pickerSearchTimer = null;
             const searchInp = document.getElementById('zb-picker-search');
             searchInp?.addEventListener('input', (e) => {
                 query = e.target.value;
-                renderPickerGridOnly();
+                clearTimeout(pickerSearchTimer);
+                pickerSearchTimer = setTimeout(renderPickerGridOnly, 110);
             });
 
             document.getElementById('zb-picker-clear')?.addEventListener('click', () => {
@@ -4665,7 +4683,7 @@
                                         return `
                                         <div class="zb-set-card zb-bn-set-item ${isAct ? 'active' : ''} ${freeStock <= 0 ? 'is-empty' : ''}" data-bset="${s.rawKey}">
                                             <div class="zb-bn-set-vinyl">
-                                                <img src="${s.img}" alt="${bridge.itemName(s)}" loading="lazy">
+                                                <img src="${s.img}" alt="${bridge.itemName(s)}" loading="lazy" decoding="async">
                                             </div>
                                             <div class="zb-bn-set-meta">
                                                 <div class="zb-bn-set-row">
@@ -5451,15 +5469,84 @@
             });
         }
 
+        let badgeCheckCacheTs = -1;
+        let badgeCheckCacheVal = false;
+
         function hasClaimableBadges(customState = null) {
             const bridge = window.ZZZGachaBridge;
             if (!bridge) return false;
             const st = customState || bridge.getState();
             const pool = bridge.getPool();
             if (!st || !pool || !Array.isArray(pool.allCatalog) || pool.allCatalog.length === 0) return false;
-            const bs = ensureBuildState(st);
-            const badges = computeSeriesBadges(st, pool);
-            return badges.some(b => b.cur >= b.max && !bs.claimedBadges[b.id]);
+            if (st.updatedAt && st.updatedAt === badgeCheckCacheTs) return badgeCheckCacheVal;
+
+            const bs = st.buildSystem || { craftedDiscs: [], agentBuilds: {}, claimedBadges: {} };
+            const claimed = bs.claimedBadges || {};
+            const inv = st.inventory || {};
+            const crafted = Array.isArray(bs.craftedDiscs) ? bs.craftedDiscs : [];
+
+            const done = (res) => {
+                if (st.updatedAt) {
+                    badgeCheckCacheTs = st.updatedAt;
+                    badgeCheckCacheVal = res;
+                }
+                return res;
+            };
+
+            if (!claimed.series_craft_20 && crafted.length >= 20) return done(true);
+            if (!claimed.series_lv15_6) {
+                let c15 = 0;
+                for (const d of crafted) { if (d.level >= 15 && ++c15 >= 6) return done(true); }
+            }
+            if (!claimed.series_god_roll) {
+                for (const d of crafted) {
+                    if (d.substats?.some(s => (s.upgrades || 0) >= 4)) return done(true);
+                }
+            }
+            if (!claimed.series_overclock_m6) {
+                for (const it of Object.values(inv)) {
+                    if (it.type === 'agent' && (it.count || 0) > 7) return done(true);
+                }
+            }
+            if (!claimed.series_squad_ready_3) {
+                let full = 0;
+                for (const ab of Object.values(bs.agentBuilds || {})) {
+                    if (ab && ab.engineKey && ab.discs?.[1] && ab.discs?.[2] && ab.discs?.[3] && ab.discs?.[4] && ab.discs?.[5] && ab.discs?.[6]) {
+                        if (++full >= 3) return done(true);
+                    }
+                }
+            }
+            if (!claimed.series_s_engines_5) {
+                let sEng = 0;
+                for (const it of pool.allCatalog) {
+                    if (it.type === 'engine' && it.rank === 'S' && (inv[it.id]?.count || 0) > 0 && ++sEng >= 5) return done(true);
+                }
+            }
+            if (!claimed.series_all_discs) {
+                let totalD = 0, ownedD = 0;
+                for (const it of pool.allCatalog) {
+                    if (it.type === 'disc') {
+                        totalD++;
+                        if ((inv[it.id]?.count || 0) > 0) ownedD++;
+                    }
+                }
+                if (totalD > 0 && ownedD >= totalD) return done(true);
+            }
+
+            const facOwned = new Map();
+            for (const it of pool.allCatalog) {
+                if (it.type !== 'agent') continue;
+                const fac = it.faction || 'New Eridu';
+                if (claimed[`fac_${fac}`]) continue;
+                const prev = facOwned.get(fac);
+                const has = (inv[it.id]?.count || 0) > 0;
+                if (prev === undefined) facOwned.set(fac, has);
+                else if (prev && !has) facOwned.set(fac, false);
+            }
+            for (const allOwned of facOwned.values()) {
+                if (allOwned) return done(true);
+            }
+            return done(false);
         }
 
         function injectBuildTabsIntoTopbar() {
