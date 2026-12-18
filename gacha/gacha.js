@@ -1461,7 +1461,6 @@
                 <!-- SCÈNE BROADCAST PANORAMIQUE V3 -->
                 <section class="gacha-v3-hero ${isEngine ? 'mode-engine' : 'mode-agent'} ${inSoftPity ? 'is-soft-alert' : ''}" id="gacha-v3-hero">
                     <div class="gacha-v3-bg-fx" aria-hidden="true"></div>
-                    <div class="gacha-v3-scanline" aria-hidden="true"></div>
                     <div class="gacha-v3-particles" aria-hidden="true">
                         <i style="--p:0"></i><i style="--p:1"></i><i style="--p:2"></i><i style="--p:3"></i><i style="--p:4"></i><i style="--p:5"></i>
                     </div>
@@ -1497,14 +1496,13 @@
                         </div>
                     </div>
 
-                    <!-- HAUT DROITE (PC) : BROADCAST TAG + TITRE + FICHE MOTEUR -->
+                    <!-- HAUT DROITE (PC) : TITRE + MICRO-BADGES + FICHE MOTEUR -->
                     <div class="gacha-v3-top-right">
-                        <span class="gacha-v3-live-badge">
-                            <i aria-hidden="true"></i>
-                            ${isEngine ? 'SIGNAL CH-02 • W-ENGINE' : 'SIGNAL CH-01 • EXCLUSIVE'}
-                        </span>
                         <h2 class="gacha-v3-title">${isEngine ? (t.engineBannerTitle || 'Canal Moteurs') : (t.agentBannerTitle || 'Canal Exclusif')}</h2>
-                        <p class="gacha-v3-sub">${isEngine ? t.engineBannerSub : t.agentBannerSub}</p>
+                        <div class="gacha-v3-meta-chips">
+                            <span class="gacha-v3-mchip is-rate">${isEngine ? 'Rate-Up 75/25' : 'Rate-Up 50/50'}</span>
+                            <span class="gacha-v3-mchip">${isEn ? '1 Disc Pack / ×10' : '1 Pack Disques / ×10'}</span>
+                        </div>
                         ${engineSpecCardHTML}
                     </div>
 
