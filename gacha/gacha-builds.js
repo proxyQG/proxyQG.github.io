@@ -797,6 +797,26 @@
             }
         }
 
+        let BUILD_MEMO = { ts: -1, lang: '', ext: false, discByUid: null, discOwnerMap: null, engineOwnersMap: null, ownedAgents: null, freeTotal: -1, statsByAgent: new Map() };
+        function getBuildMemo(st, lang) {
+            const ts = st.updatedAt || 0;
+            if (BUILD_MEMO.ts !== ts || BUILD_MEMO.lang !== lang || BUILD_MEMO.ext !== EXT_DATA.loaded) {
+                const bs = ensureBuildState(st);
+                BUILD_MEMO = {
+                    ts,
+                    lang,
+                    ext: EXT_DATA.loaded,
+                    discByUid: new Map(bs.craftedDiscs.map(d => [d.uid, d])),
+                    discOwnerMap: buildDiscOwnerMap(st),
+                    engineOwnersMap: buildEngineOwnersMap(st),
+                    ownedAgents: null,
+                    freeTotal: -1,
+                    statsByAgent: new Map()
+                };
+            }
+            return BUILD_MEMO;
+        }
+
         function equipDiscUnique(st, targetAgentKey, slotNum, discUid) {
             const bs = ensureBuildState(st);
             Object.entries(bs.agentBuilds).forEach(([, ab]) => {
@@ -1746,7 +1766,9 @@
             const st = bridge.getState();
             const pool = bridge.getPool();
             const bs = ensureBuildState(st);
-            const ownedAgents = getOwnedAgents(st, pool);
+            const memo = getBuildMemo(st, isLangEn ? 'en' : 'fr');
+            if (!memo.ownedAgents) memo.ownedAgents = getOwnedAgents(st, pool);
+            const ownedAgents = memo.ownedAgents;
 
             if (ownedAgents.length === 0) {
                 mount.innerHTML = `
@@ -1762,15 +1784,20 @@
             }
 
             ensureCatalogDiscMap(pool);
-            const discByUid = new Map(bs.craftedDiscs.map(d => [d.uid, d]));
-            const discOwnerMap = buildDiscOwnerMap(st);
-            const engineOwnersMap = buildEngineOwnersMap(st);
+            const discByUid = memo.discByUid;
+            const discOwnerMap = memo.discOwnerMap;
+            const engineOwnersMap = memo.engineOwnersMap;
 
             const agent = ownedAgents.find(a => a.rawKey === selectedAgentKey) || ownedAgents[0];
             const ab = getOrInitAgentBuild(st, agent.rawKey);
-            const calc = computeAgentStats(st, pool, agent, true, discByUid);
+            let calc = memo.statsByAgent.get(agent.rawKey);
+            if (!calc) {
+                calc = computeAgentStats(st, pool, agent, true, discByUid);
+                memo.statsByAgent.set(agent.rawKey, calc);
+            }
             const prof = getGuideProfile(agent.rawKey);
-            const freeDiscsTotal = getFreeGachaDiscCount(st);
+            if (memo.freeTotal < 0) memo.freeTotal = getFreeGachaDiscCount(st);
+            const freeDiscsTotal = memo.freeTotal;
 
             const switcherHTML = buildAgentSwitcherHTML(st, pool, ownedAgents, agent, ab, calc, bridge, t);
 
@@ -2243,7 +2270,7 @@
                     </div>
 
                     <div class="zzz-eq-screen">
-                        <img class="zzz-eq-bg-art" src="assets/splash/${agent.rawKey}.webp" onerror="this.onerror=null;this.src='${agent.img}';" alt="">
+                        <img class="zzz-eq-bg-art" src="assets/splash/${agent.rawKey}.webp" decoding="async" onerror="this.onerror=null;this.src='${agent.img}';" alt="">
                         <div class="zzz-eq-bg-stripes"></div>
 
                         <div class="zzz-eq-topbar">
@@ -3095,8 +3122,11 @@
                 else multiDismantleIds.add(uid);
             }
 
-            mount.querySelectorAll('[data-grid-pick]').forEach(el => {
-                el.addEventListener('click', () => {
+            const pcGrid = mount.querySelector('.zzz-left-grid');
+            if (pcGrid) {
+                pcGrid.addEventListener('click', (e) => {
+                    const el = e.target.closest('[data-grid-pick]');
+                    if (!el) return;
                     const pickId = el.getAttribute('data-grid-pick');
                     selectedItemId = pickId;
                     if (isMultiDismantleMode && !isEngineMode) {
@@ -3104,11 +3134,12 @@
                     }
                     renderBuildsTab(mount);
                 });
-                el.addEventListener('dblclick', () => {
+                pcGrid.addEventListener('dblclick', (e) => {
                     if (isMultiDismantleMode) return;
-                    toggleQuickEquip(el.getAttribute('data-grid-pick'));
+                    const el = e.target.closest('[data-grid-pick]');
+                    if (el) toggleQuickEquip(el.getAttribute('data-grid-pick'));
                 });
-            });
+            }
 
             const toggleMultiDismantleUI = () => {
                 resetConfirmStates();
@@ -3601,16 +3632,19 @@
                         renderBuildsTab(mount);
                     });
                 });
-                portal.querySelectorAll('[data-mob-quick-equip]').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        lastMobTapId = null;
-                        lastMobTapTime = 0;
-                        toggleQuickEquip(btn.getAttribute('data-mob-quick-equip'));
-                    });
-                });
-                portal.querySelectorAll('[data-grid-pick]').forEach(el => {
-                    el.addEventListener('click', () => {
+                const mobGrid = portal.querySelector('.zzz-left-grid');
+                if (mobGrid) {
+                    mobGrid.addEventListener('click', (e) => {
+                        const qBtn = e.target.closest('[data-mob-quick-equip]');
+                        if (qBtn) {
+                            e.stopPropagation();
+                            lastMobTapId = null;
+                            lastMobTapTime = 0;
+                            toggleQuickEquip(qBtn.getAttribute('data-mob-quick-equip'));
+                            return;
+                        }
+                        const el = e.target.closest('[data-grid-pick]');
+                        if (!el) return;
                         const pickId = el.getAttribute('data-grid-pick');
                         selectedItemId = pickId;
                         if (isMultiDismantleMode && !isEngineMode) {
@@ -3629,7 +3663,7 @@
                         lastMobTapTime = now;
                         renderBuildsTab(mount);
                     });
-                });
+                }
                 document.getElementById('zzz-mob-slot-filter')?.addEventListener('click', () => {
                     showFilterBar = !showFilterBar;
                     renderBuildsTab(mount);
