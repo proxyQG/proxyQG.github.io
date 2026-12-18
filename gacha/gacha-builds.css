@@ -1845,38 +1845,70 @@
     text-overflow: ellipsis;
 }
 
+/* Bouton fermer conservé pour le tiroir slot mobile */
 .zzz-rec-close-btn {
-    width: 42px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border-radius: 999px;
-    background: #dc2626;
-    border: 2px solid #000;
-    outline: 2px solid #dc2626;
-    color: #000;
+    background: #181922;
+    border: 2px solid #3c3e4c;
+    color: #e4e4e7;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: 15px;
+    font-size: 14px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: transform 0.15s ease, filter 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .zzz-rec-close-btn:hover {
-    transform: scale(1.06);
-    filter: brightness(1.15);
+    background: #f05432;
+    border-color: #f05432;
+    color: #09090d;
+}
+
+.zzz-rec-v2 {
+    background:
+        repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 3px, transparent 3px, transparent 11px),
+        linear-gradient(180deg, #131520 0%, #090a10 100%);
+}
+
+.zzz-rec-head-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.zzz-rec-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+.zzz-rec-eyebrow img {
+    width: 13px;
+    height: 13px;
+    object-fit: contain;
 }
 
 .zzz-rec-body {
     flex: 1;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 10px 4px 10px 0;
+    padding: 12px 4px 12px 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
     scrollbar-width: thin;
     scrollbar-color: #52525b transparent;
 }
@@ -1885,100 +1917,403 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 11px;
-    font-weight: 800;
-    color: #8e8e99;
+    gap: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #a1a1aa;
     padding: 0 2px;
 }
 
-.zzz-rec-set-row,
-.zzz-rec-main-row {
-    background: linear-gradient(180deg, #25262e 0%, #1b1c23 100%);
-    border: 1.5px solid #343642;
-    border-radius: 999px;
-    padding: 7px 12px;
+.zzz-rec-sec-hint {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+    color: #71717a;
+}
+
+.zzz-rec-combos {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.zzz-rec-combo-card {
+    background: linear-gradient(155deg, #161824 0%, #0c0d14 100%);
+    border: 1.5px solid #262938;
+    border-radius: 14px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
     gap: 8px;
     cursor: pointer;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
 }
 
-.zzz-rec-set-row:hover,
-.zzz-rec-main-row:hover {
-    border-color: #84cc16;
+.zzz-rec-combo-card:hover {
+    border-color: #52566e;
+    transform: translateY(-1px);
 }
 
-.zzz-rec-set-icons {
+.zzz-rec-combo-card.is-filtered {
+    border-color: #d7f70c;
+    box-shadow: 0 0 16px rgba(215, 247, 12, 0.2);
+}
+
+.zzz-rec-combo-card.is-active-combo {
+    border-color: rgba(74, 222, 128, 0.55);
+}
+
+.zzz-rec-combo-top {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex-shrink: 0;
 }
 
-.zzz-rec-disc-circle {
-    position: relative;
-    width: 38px;
-    height: 38px;
+.zzz-rec-rank-tag {
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #1f2230;
+    color: #d4d4d8;
+}
+
+.zzz-rec-rank-tag.is-top {
+    background: #d7f70c;
+    color: #050507;
+}
+
+.zzz-rec-combo-prog {
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 900;
+    color: #9ca3af;
+}
+
+.zzz-rec-combo-prog.is-done {
+    color: #4ade80;
+}
+
+.zzz-rec-tune-btn {
+    margin-left: auto;
+    padding: 3px 9px;
     border-radius: 999px;
-    background: #09090c;
-    border: 2px solid #383a47;
+    border: 1px solid rgba(56, 178, 154, 0.55);
+    background: rgba(56, 178, 154, 0.14);
+    color: #6ee7b7;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+}
+
+.zzz-rec-tune-btn:hover {
+    background: #38b29a;
+    color: #04130f;
+}
+
+.zzz-rec-combo-pair {
     display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.zzz-rec-set-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.zzz-rec-disc-mini {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: #08090e;
+    border: 1.5px solid #35384a;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
-@media (min-width: 520px) {
-    .zzz-rec-disc-circle {
-        width: 44px;
-        height: 44px;
-    }
-}
-
-.zzz-rec-disc-circle img {
-    width: 88%;
-    height: 88%;
-    border-radius: 999px;
+.zzz-rec-disc-mini img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
 }
 
-.zzz-rec-disc-num {
-    position: absolute;
-    bottom: -4px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #09090c;
-    border: 1.5px solid #52525b;
-    border-radius: 999px;
-    padding: 0 5px;
+.zzz-rec-pbadge {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-size: 9px;
-    color: #fff;
-    line-height: 1.2;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #232638;
+    color: #e4e4e7;
+    flex-shrink: 0;
 }
 
-.zzz-rec-sub-grid {
+.zzz-rec-pbadge.is-4p {
+    background: rgba(215, 247, 12, 0.18);
+    border: 1px solid rgba(215, 247, 12, 0.5);
+    color: #d7f70c;
+}
+
+.zzz-rec-sname {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zzz-rec-sname.is-sub {
+    font-weight: 800;
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+/* Partitions [4] [5] [6] */
+.zzz-rec-mains-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.zzz-rec-slot-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: #0b0c13;
+    border: 1px solid #222534;
+}
+
+.zzz-rec-slot-row.is-current {
+    border-color: rgba(215, 247, 12, 0.55);
+    background: linear-gradient(90deg, rgba(215, 247, 12, 0.08) 0%, #0b0c13 60%);
+}
+
+.zzz-rec-slot-num {
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 11.5px;
+    color: #d7f70c;
+    min-width: 24px;
+    flex-shrink: 0;
+}
+
+.zzz-rec-slot-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    flex: 1;
+}
+
+.zzz-rec-mstat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #323548;
+    background: #161824;
+    color: #f4f4f5;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.zzz-rec-mstat-chip:hover {
+    border-color: #d7f70c;
+    color: #d7f70c;
+}
+
+.zzz-rec-mstat-chip.is-matched {
+    border-color: rgba(74, 222, 128, 0.55);
+    background: rgba(34, 197, 94, 0.12);
+    color: #86efac;
+}
+
+.zzz-rec-mstat-chip .chk {
+    font-weight: 900;
+    color: #4ade80;
+}
+
+.zzz-rec-muted {
+    font-size: 11px;
+    color: #52525b;
+}
+
+/* Sous-stats prioritaires classées */
+.zzz-rec-sub-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.zzz-rec-sub-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 11px;
+    background: #0b0c13;
+    border: 1px solid #242736;
+    min-width: 0;
+}
+
+.zzz-rec-sub-card.has-rolls {
+    border-color: rgba(245, 158, 11, 0.42);
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.08) 0%, #0b0c13 72%);
+}
+
+.zzz-rec-sub-idx {
+    font-family: monospace;
+    font-weight: 900;
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: #1d202e;
+    color: #9ca3af;
+    flex-shrink: 0;
+}
+
+.zzz-rec-sub-card.has-rolls .zzz-rec-sub-idx {
+    background: #f59e0b;
+    color: #050507;
+}
+
+.zzz-rec-sub-lbl {
+    flex: 1;
+    min-width: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10.5px;
+    color: #fbbf24;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zzz-rec-sub-cnt {
+    font-family: monospace;
+    font-weight: 900;
+    font-size: 10.5px;
+    color: #71717a;
+    flex-shrink: 0;
+}
+
+.zzz-rec-sub-card.has-rolls .zzz-rec-sub-cnt {
+    color: #ffffff;
+}
+
+/* Cartes Moteurs recommandés V2 */
+.zzz-rec-eng-head-card,
+.zzz-rec-eff-card {
+    background: #0b0c13;
+    border: 1px solid #242738;
+    border-radius: 13px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.zzz-rec-eng-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
     gap: 8px;
 }
 
-.zzz-rec-sub-pill {
-    background: linear-gradient(180deg, #25262e 0%, #1a1b22 100%);
-    border: 1.5px solid #343642;
-    border-radius: 999px;
-    padding: 9px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+.zzz-rec-eng-name {
+    margin: 0;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: clamp(10.5px, 2.6vw, 12px);
-    color: #f59e0b;
-    text-align: center;
+    font-size: 14px;
+    line-height: 1.15;
+    color: #ffffff;
+}
+
+.zzz-rec-own-chip {
+    font-family: monospace;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #1a1c28;
+    border: 1px solid #323548;
+    color: #9ca3af;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.zzz-rec-own-chip.is-owned {
+    background: rgba(74, 222, 128, 0.14);
+    border-color: rgba(74, 222, 128, 0.5);
+    color: #4ade80;
+}
+
+.zzz-rec-eng-kv {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+.zzz-rec-eng-kv strong {
+    font-family: monospace;
+    color: #ffffff;
+}
+
+.zzz-rec-eng-kv .is-gold,
+.zzz-rec-eng-kv .is-gold strong {
+    color: #fbbf24;
+}
+
+.zzz-rec-eff-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    color: #d7f70c;
+}
+
+.zzz-rec-eff-spec {
+    font-size: 10.5px;
+    color: #9ca3af;
+    line-height: 1.35;
+}
+
+.zzz-rec-eff-body {
+    font-size: 11px;
+    color: #e4e4e7;
+    line-height: 1.48;
+}
+
+.zzz-rec-eng-group-lbl.is-bis {
+    color: #d7f70c;
 }
 
 /* Vue Moteurs-amplis recommandés (Responsive Mobile & PC) */
@@ -5219,66 +5554,26 @@
     z-index: 4;
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    max-width: 640px;
+    gap: 11px;
+    max-width: 680px;
     min-width: 0;
-}
-
-.zb-st-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    color: #9ca3af;
-    text-transform: uppercase;
-}
-
-.zb-st-eyebrow-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--st-elem, #d7f70c);
-    box-shadow: 0 0 8px var(--st-elem, #d7f70c);
-    display: inline-block;
-}
-
-.zb-st-id-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.zb-st-fac-mini {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.zb-st-fac-name {
-    font-size: 12px;
-    font-weight: 800;
-    color: #d4d4d8;
 }
 
 .zb-st-name-row {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    width: fit-content;
+    flex-wrap: wrap;
+    gap: 10px 12px;
     max-width: 100%;
 }
 
 .zb-st-rank-emblem {
-    --rk-size: 38px;
+    --rk-size: 40px;
 }
 
 .zb-st-rank-sep {
     width: 2px;
-    height: 30px;
+    height: 32px;
     border-radius: 2px;
     transform: skewX(-14deg);
     background: linear-gradient(180deg, #fde047 0%, rgba(249, 115, 22, 0.35) 100%);
@@ -5294,88 +5589,134 @@
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: clamp(24px, 3.2vw, 38px);
+    font-size: clamp(24px, 3vw, 38px);
     line-height: 1;
     text-transform: uppercase;
     color: #ffffff;
     text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
 }
 
-.zb-st-hero-pills {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.zb-st-chip {
+.zb-st-lvl-tag {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(8, 9, 14, 0.92);
-    border: 1px solid #2b2e3f;
+    background: rgba(8, 9, 15, 0.92);
+    border: 1px solid #2b2e40;
     font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 10.5px;
-    color: #f4f4f5;
-}
-
-.zb-st-chip img {
-    width: 14px;
-    height: 14px;
-    object-fit: contain;
-}
-
-.zb-st-chip.is-lvl {
-    font-style: italic;
     font-weight: 900;
+    font-style: italic;
+    font-size: 11px;
+    color: #e4e4e7;
+    white-space: nowrap;
 }
 
-.zb-st-chip.is-lvl small {
-    color: #71717a;
-    font-weight: 800;
-}
-
-.zb-st-chip.is-lvl em {
+.zb-st-lvl-tag em {
     font-style: normal;
     background: rgba(215, 247, 12, 0.16);
     color: #d7f70c;
     border-radius: 4px;
     padding: 1px 5px;
     font-size: 9px;
-    margin-left: 2px;
 }
 
-/* Cinéma Mental M0 -> M6 */
-.zb-st-mindscape {
+/* Barre tactique unifiée 3 colonnes (façon Guides) */
+.zb-st-spec-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: rgba(8, 9, 15, 0.92);
+    border: 1px solid #272a3c;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.zb-st-spec-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.zb-st-spec-ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #131521;
+    border: 1px solid #2b2f42;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.zb-st-spec-ico img {
+    width: 21px;
+    height: 21px;
+    object-fit: contain;
+}
+
+.zb-st-spec-txt {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin-top: 2px;
-    max-width: 270px;
-    background: rgba(8, 9, 14, 0.9);
-    border: 1px solid #252838;
-    border-radius: 11px;
-    padding: 7px 10px;
+    gap: 1px;
+    min-width: 0;
+    line-height: 1.15;
 }
 
-.zb-st-ms-head {
+.zb-st-spec-txt small {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #71717a;
+}
+
+.zb-st-spec-txt strong {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #f4f4f5;
+    white-space: nowrap;
+}
+
+.zb-st-spec-div {
+    width: 1px;
+    height: 26px;
+    background: rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+}
+
+/* Barre Cinéma Mental épurée */
+.zb-st-ms-inline {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 10px;
+    max-width: 380px;
+}
+
+.zb-st-ms-lbl {
+    font-family: 'Montserrat', sans-serif;
     font-size: 9.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     color: #9ca3af;
+    white-space: nowrap;
 }
 
-.zb-st-ms-head strong {
+.zb-st-ms-val {
     font-family: 'Montserrat', monospace;
-    font-size: 11px;
+    font-size: 11.5px;
+    font-weight: 900;
     color: #ffffff;
+    white-space: nowrap;
 }
 
 .zb-st-oc {
@@ -5385,6 +5726,7 @@
 }
 
 .zb-st-ms-track {
+    flex: 1;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 4px;
@@ -6162,7 +6504,26 @@
     .zb-st-rank-sep {
         height: 24px;
     }
-    .zb-st-mindscape {
+    .zb-st-spec-bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+        padding: 9px 10px;
+    }
+    .zb-st-spec-div {
+        display: none;
+    }
+    .zb-st-spec-cell.is-fac {
+        grid-column: 1 / -1;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .zb-st-spec-txt strong {
+        font-size: 11px;
+        white-space: normal;
+    }
+    .zb-st-ms-inline {
         max-width: none;
     }
     .zb-st-hero-eval {
