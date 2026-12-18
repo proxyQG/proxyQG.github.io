@@ -2580,8 +2580,7 @@
     color: #71717a;
 }
 
-.gacha-v3-tab-hint kbd,
-.gacha-zpb-key {
+.gacha-v3-tab-hint kbd {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2596,12 +2595,6 @@
     font-style: normal;
     font-size: 9.5px;
     font-weight: 900;
-}
-
-.gacha-zpb-key.is-dark {
-    background: rgba(5, 5, 8, 0.24);
-    border-color: rgba(5, 5, 8, 0.4);
-    color: #07070b;
 }
 
 /* --- SCÈNE BROADCAST PANORAMIQUE --- */
@@ -3590,7 +3583,7 @@
     align-items: center;
     gap: 10px;
     height: 48px;
-    padding: 4px 14px 4px 10px;
+    padding: 4px 20px 4px 10px;
     border-radius: 999px;
     border: 2px solid #3e404e;
     background: linear-gradient(180deg, #1f2029 0%, #0b0c11 100%);
@@ -3845,7 +3838,6 @@
     .gacha-v3-top-right,
     .gacha-v3-bottom-right,
     .gacha-zzz-footer-left,
-    .gacha-zpb-key,
     .gacha-v3-ms-bar {
         display: none !important;
     }
