@@ -234,8 +234,8 @@
             discTune: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
             agentStats: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="13" width="4.4" height="8.5" rx="1.4"/><rect x="9.8" y="8" width="4.4" height="13.5" rx="1.4"/><rect x="17.1" y="3" width="4.4" height="18.5" rx="1.4"/></svg>`,
             equipWheel: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7.8" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.45"/><circle cx="12" cy="12" r="3.3"/><circle cx="8" cy="5.1" r="2.1"/><circle cx="16" cy="5.1" r="2.1"/><circle cx="20" cy="12" r="2.1"/><circle cx="16" cy="18.9" r="2.1"/><circle cx="8" cy="18.9" r="2.1"/><circle cx="4" cy="12" r="2.1"/></svg>`,
-            compare: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>`,
-            recommend: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polygon points="12 7 13.8 10.6 17.8 11.2 14.9 14 15.6 18 12 16.1 8.4 18 9.1 14 6.2 11.2 10.2 10.6 12 7" fill="currentColor"/></svg>`,
+            compare: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="6.2" y1="9.5" x2="9.2" y2="9.5"/><line x1="6.2" y1="14" x2="9.2" y2="14"/><line x1="14.8" y1="9.5" x2="17.8" y2="9.5"/><line x1="14.8" y1="14" x2="17.8" y2="14"/></svg>`,
+            recommend: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 6.3L21 10.8l-6.5 2.5L12 19.8l-2.5-6.5L3 10.8l6.5-2.5L12 2z"/><circle cx="19.2" cy="4.8" r="1.9"/></svg>`,
             chevLeft: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
             chevRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
             chevDown: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
@@ -243,7 +243,7 @@
             infoCircle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
             navBuilds: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>`,
             navBadges: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
-            gridDiscs: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`
+            gridDiscs: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="8" r="2.7"/><circle cx="12" cy="8" r="2.7"/><circle cx="18.5" cy="8" r="2.7"/><circle cx="5.5" cy="16" r="2.7"/><circle cx="12" cy="16" r="2.7"/><circle cx="18.5" cy="16" r="2.7"/></svg>`
         };
 
         function B() {
@@ -2037,11 +2037,13 @@
             const hasAnyEquipped = !!ab.engineKey || [1, 2, 3, 4, 5, 6].some(s => !!ab.discs[s]);
             const distinctSets = [...new Set(bs.craftedDiscs.map(d => d.setKey))];
 
-            // Construction du tiroir "Recommandations" 100% raccordé au Guide de l'Agent
+            // Construction du tiroir "Recommandations" V2 (Style Dossier Tactique / Bardic Needle)
             let recommendationDrawerHTML = '';
             if (window.__zzzRecOpen) {
+                const closeXSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+                const recElemIcon = ELEM_ICON_MAP[agent.element] || 'physique.webp';
+
                 if (isEngineMode) {
-                    // --- TIROIR MOTEURS-AMPLIS RECOMMANDÉS PAR LE GUIDE ---
                     const recEngList = [];
                     (prof.engines || []).forEach(re => {
                         const found = pool.allCatalog.find(i =>
@@ -2062,12 +2064,7 @@
                     const rawJson = previewEng ? (EXT_DATA.engines[previewEng.rawKey] || {}) : {};
                     const recOcTier = previewOwned > 0 ? Math.min(5, previewOwned) : 1;
                     const recInfo = parseEngineInfo(rawJson, previewEng, isLangEn, recOcTier - 1);
-                    const baseLabelTxt = recInfo.baseLabel;
-                    const baseAtkVal = recInfo.baseVal;
-                    const advName = recInfo.advLabel;
-                    const advVal = recInfo.advValStr;
                     const effectTitle = recInfo.effectTitle || (previewEng ? bridge.itemName(previewEng) : '');
-                    const effectTxt = recInfo.effectHTML;
 
                     const exclusiveEng = recEngList[0] || null;
                     const popularEngs = recEngList.slice(1);
@@ -2075,14 +2072,14 @@
                     const renderSphere = (eObj) => {
                         if (!eObj) return '';
                         const cnt = st.inventory[eObj.id]?.count || 0;
-                        const owners = getEngineOwnersList(st, eObj.rawKey);
+                        const owners = engineOwnersMap.get(eObj.rawKey) || [];
                         const isEqHere = ab.engineKey === eObj.rawKey;
                         const isAct = window.__zzzRecEngKey === eObj.rawKey;
                         return `
                             <div class="zzz-rec-eng-sphere ${isAct ? 'active' : ''} ${cnt <= 0 ? 'unowned' : ''}" data-rec-eng="${eObj.rawKey}">
-                                ${owners[0] ? `<div class="zzz-case-owner" style="top:-3px;left:-3px;right:auto;"><img src="assets/Agents/${owners[0]}.webp"></div>` : ''}
+                                ${owners[0] ? `<div class="zzz-case-owner" style="top:-3px;left:-3px;right:auto;"><img src="assets/Agents/${owners[0]}.webp" loading="lazy" decoding="async" alt=""></div>` : ''}
                                 ${isEqHere ? `<div class="zzz-rec-eng-check">✓</div>` : ''}
-                                <img src="${eObj.img}" class="eng-art" alt="">
+                                <img src="${eObj.img}" loading="lazy" decoding="async" class="eng-art" alt="">
                                 ${cnt <= 0 ? `<div class="zzz-rec-eng-lock-overlay">${UI_SVGS.lock}</div>` : ''}
                                 <span class="zzz-rank-circle r-${eObj.rank} zzz-rec-eng-rank-badge">${eObj.rank}</span>
                             </div>
@@ -2090,55 +2087,55 @@
                     };
 
                     recommendationDrawerHTML = `
-                        <div class="zzz-rec-drawer">
+                        <div class="zzz-rec-drawer zzz-rec-v2">
                             <div class="zzz-rec-header">
                                 <div class="zzz-rec-header-left">
                                     <img src="${agent.img}" class="zzz-rec-agent-ava" alt="">
-                                    <h3 class="zzz-rec-title">${isLangEn ? 'Recommended W-Engines' : 'Moteurs-amplis recommandés'}</h3>
+                                    <div class="zzz-rec-head-meta">
+                                        <span class="zzz-rec-eyebrow">${bridge.itemName(agent)} • ${tRole(agent.role)}</span>
+                                        <h3 class="zzz-rec-title">${isLangEn ? 'Recommended W-Engines' : 'Moteurs-amplis recommandés'}</h3>
+                                    </div>
                                 </div>
-                                <button type="button" class="zzz-rec-close-btn" id="zzz-close-rec">✕</button>
+                                <button type="button" class="gacha-dialog-close" id="zzz-close-rec" aria-label="${t.close}">${closeXSvg}</button>
                             </div>
 
                             <div class="zzz-rec-engine-split" style="padding:10px 0;">
                                 <div class="zzz-rec-eng-left">
                                     ${previewEng ? `
-                                        <h4 class="zzz-insp-title" style="font-size:19px;">${bridge.itemName(previewEng)}</h4>
-                                        <div class="zzz-insp-lvl-row">
-                                            <div class="zzz-insp-lvl-pill">
-                                                <span class="zzz-rank-circle r-${previewEng.rank}">${previewEng.rank}</span>
-                                                <span>${isLangEn ? 'Lv.' : 'Niv.'} 60/60</span>
+                                        <div class="zzz-rec-eng-head-card">
+                                            <div class="zzz-rec-eng-head-top">
+                                                <h4 class="zzz-rec-eng-name">${bridge.itemName(previewEng)}</h4>
+                                                <span class="zzz-rec-own-chip ${previewOwned > 0 ? 'is-owned' : ''}">
+                                                    ${previewOwned > 0 ? `${isLangEn ? 'Owned' : 'Possédé'} ×${previewOwned}` : (isLangEn ? 'Unowned' : 'Non obtenu')}
+                                                </span>
                                             </div>
-                                            <img src="${agent.img}" style="width:26px;height:26px;border-radius:999px;border:2px solid #fff;">
+                                            <div class="zzz-rec-eng-kv">
+                                                <span>${recInfo.baseLabel} <strong>${recInfo.baseVal}</strong></span>
+                                                <span class="is-gold">${recInfo.advLabel} <strong>${recInfo.advValStr}</strong></span>
+                                            </div>
                                         </div>
-                                        <span class="zzz-insp-sec-lbl">${t.baseStatLabel}</span>
-                                        <div class="zzz-stat-bar"><span>${baseLabelTxt}</span><span>${baseAtkVal}</span></div>
-                                        <span class="zzz-insp-sec-lbl">${t.advStatLabel}</span>
-                                        <div class="zzz-stat-bar hl-gold"><span>${advName}</span><span>${advVal}</span></div>
-                                        <span class="zzz-insp-sec-lbl">${t.engineEffectLabel}</span>
-                                        <div class="zzz-set-desc-block">
-                                            <div style="margin-bottom:6px;color:#d4d4d8;">
-                                                ${t.engineSpecIntro} <strong style="color:#f59e0b;">${tRole(previewEng.role || agent.role)}</strong> :
-                                            </div>
-                                            <div class="zzz-stat-bar" style="margin-bottom:7px;"><span>${effectTitle}</span></div>
-                                            <div>${effectTxt}</div>
+                                        <div class="zzz-rec-eff-card">
+                                            <span class="zzz-rec-eff-title">${effectTitle}</span>
+                                            <div class="zzz-rec-eff-spec">${t.engineSpecIntro} <strong style="color:#f59e0b;">${tRole(previewEng.role || agent.role)}</strong> :</div>
+                                            <div class="zzz-rec-eff-body">${recInfo.effectHTML}</div>
                                         </div>
                                     ` : ''}
                                 </div>
 
                                 <div class="zzz-rec-eng-right">
                                     ${exclusiveEng ? `
-                                        <span class="zzz-rec-eng-group-lbl">${isLangEn ? 'Best in Slot' : 'Exclusif à l\'agent'}</span>
+                                        <span class="zzz-rec-eng-group-lbl is-bis">★ ${isLangEn ? 'Best in Slot' : 'BiS #1'}</span>
                                         ${renderSphere(exclusiveEng)}
                                     ` : ''}
                                     ${popularEngs.length > 0 ? `
-                                        <span class="zzz-rec-eng-group-lbl" style="margin-top:4px;">${isLangEn ? 'Alternatives' : 'Populaire'}</span>
+                                        <span class="zzz-rec-eng-group-lbl" style="margin-top:4px;">${isLangEn ? 'Alternatives' : 'Alternatives'}</span>
                                         ${popularEngs.map(renderSphere).join('')}
                                     ` : ''}
                                 </div>
                             </div>
 
                             <div class="zzz-rec-footer">
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                                <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:8px;">
                                     <button type="button" class="zzz-action-pill" id="zzz-rec-eng-details" style="min-width:0;">
                                         ${isLangEn ? 'Details' : 'Détails'}
                                     </button>
@@ -2150,90 +2147,123 @@
                         </div>
                     `;
                 } else {
-                    // --- TIROIR RECOMMANDATIONS DE DISQUES (100% RACCORDÉ AU GUIDE DE L'AGENT) ---
-                    const allDiscCat = pool.allCatalog.filter(i => i.type === 'disc');
                     const combos = prof.sets || [];
-
-                    // Stats principales recommandées par le guide pour la partition active (slotNum)
-                    let mainRecKeys = [];
-                    if (slotNum === 1) mainRecKeys = ['PV (flat)'];
-                    else if (slotNum === 2) mainRecKeys = ['ATQ (flat)'];
-                    else if (slotNum === 3) mainRecKeys = ['DÉF (flat)'];
-                    else {
-                        mainRecKeys = [...(prof.mainBySlot[slotNum] || [])];
-                    }
-
+                    const subRollMap = new Map((calc.substatBreakdown || []).map(x => [x.key, x.rolls]));
+                    const mainSlotsView = [4, 5, 6].map(sl => {
+                        const recKeys = prof.mainBySlot[sl] || [];
+                        const eqUid = ab.discs?.[sl];
+                        const eqDisc = eqUid ? discByUid.get(eqUid) : null;
+                        const eqMain = eqDisc ? eqDisc.mainStat : '';
+                        const isCurSlot = slotNum === sl;
+                        return { sl, recKeys, eqMain, isCurSlot };
+                    });
                     const subRecKeys = prof.subPrio || [];
 
                     recommendationDrawerHTML = `
-                        <div class="zzz-rec-drawer">
+                        <div class="zzz-rec-drawer zzz-rec-v2">
                             <div class="zzz-rec-header">
                                 <div class="zzz-rec-header-left">
                                     <img src="${agent.img}" class="zzz-rec-agent-ava" alt="">
-                                    <h3 class="zzz-rec-title">${isLangEn ? 'Recommendations' : 'Recommandations'}</h3>
+                                    <div class="zzz-rec-head-meta">
+                                        <span class="zzz-rec-eyebrow">
+                                            <img src="assets/Icone/${recElemIcon}" alt="" onerror="this.style.display='none'">
+                                            <span>${bridge.itemName(agent)} • ${tRole(agent.role)}</span>
+                                        </span>
+                                        <h3 class="zzz-rec-title">${isLangEn ? 'Build Recommendations' : 'Guide & Recommandations'}</h3>
+                                    </div>
                                 </div>
-                                <button type="button" class="zzz-rec-close-btn" id="zzz-close-rec">✕</button>
+                                <button type="button" class="gacha-dialog-close" id="zzz-close-rec" aria-label="${t.close}">${closeXSvg}</button>
                             </div>
 
-                            <div class="zzz-rec-body">
+                            <div class="zzz-rec-body custom-scrollbar">
                                 <div class="zzz-rec-sec-head">
-                                    <span>${isLangEn ? 'Recommended Sets' : 'Ensembles recommandés'}</span>
+                                    <span>${isLangEn ? 'Recommended Sets (4pc + 2pc)' : 'Ensembles recommandés (4P + 2P)'}</span>
+                                    <span class="zzz-rec-sec-hint">${isLangEn ? 'Tap to filter' : 'Clic : filtrer'}</span>
                                 </div>
 
-                                ${combos.map((cb) => {
-                                    const s4Obj = allDiscCat.find(i => i.rawKey === cb.set1);
-                                    const s2Obj = allDiscCat.find(i => i.rawKey === cb.set2);
-                                    const isFiltered = filterSetKey === cb.set1;
-                                    const s4Name = s4Obj ? bridge.itemName(s4Obj) : cb.set1;
-                                    const s2Name = s2Obj ? bridge.itemName(s2Obj) : cb.set2;
-                                    return `
-                                    <div class="zzz-rec-set-row" data-rec-filter-set="${cb.set1}" style="${isFiltered ? 'border-color:#84cc16;' : ''}" title="${s4Name} (4P) + ${s2Name} (2P)">
-                                        <div class="zzz-rec-set-icons">
-                                            <div class="zzz-rec-disc-circle">
-                                                ${s4Obj ? `<img src="${s4Obj.img}" alt="">` : ''}
-                                                <span class="zzz-rec-disc-num">4</span>
+                                <div class="zzz-rec-combos">
+                                    ${combos.map((cb, idx) => {
+                                        const s4Obj = catalogDiscMap.get(cb.set1);
+                                        const s2Obj = catalogDiscMap.get(cb.set2);
+                                        const isFiltered = filterSetKey === cb.set1;
+                                        const s4Name = s4Obj ? bridge.itemName(s4Obj) : cb.set1;
+                                        const s2Name = s2Obj ? bridge.itemName(s2Obj) : cb.set2;
+                                        const eq4 = Math.min(4, calc.setCounts?.[cb.set1] || 0);
+                                        const eq2 = Math.min(2, calc.setCounts?.[cb.set2] || 0);
+                                        const isComboActive = eq4 >= 4 && eq2 >= 2;
+                                        const stock4 = getFreeGachaDiscCount(st, cb.set1);
+                                        return `
+                                        <div class="zzz-rec-combo-card ${isFiltered ? 'is-filtered' : ''} ${isComboActive ? 'is-active-combo' : ''}" data-rec-filter-set="${cb.set1}" title="${s4Name} (4P) + ${s2Name} (2P)">
+                                            <div class="zzz-rec-combo-top">
+                                                <span class="zzz-rec-rank-tag ${idx === 0 ? 'is-top' : ''}">${idx === 0 ? '★ BiS' : `#${idx + 1}`}</span>
+                                                <span class="zzz-rec-combo-prog ${isComboActive ? 'is-done' : ''}">
+                                                    ${isComboActive ? `✓ ${isLangEn ? 'Active' : 'Actif'}` : `${eq4}/4 • ${eq2}/2`}
+                                                </span>
+                                                <button type="button" class="zzz-rec-tune-btn" data-rec-tune-set="${cb.set1}" title="${isLangEn ? 'Tune in Studio' : 'Graver au studio'}">
+                                                    ${isLangEn ? 'Tune' : 'Graver'}${stock4 > 0 ? ` (${stock4})` : ''} →
+                                                </button>
                                             </div>
-                                            <div class="zzz-rec-disc-circle">
-                                                ${s2Obj ? `<img src="${s2Obj.img}" alt="">` : ''}
-                                                <span class="zzz-rec-disc-num">2</span>
+                                            <div class="zzz-rec-combo-pair">
+                                                <div class="zzz-rec-set-line">
+                                                    <span class="zzz-rec-disc-mini">${s4Obj ? `<img src="${s4Obj.img}" loading="lazy" decoding="async" alt="">` : ''}</span>
+                                                    <span class="zzz-rec-pbadge is-4p">${isLangEn ? '4pc' : '4P'}</span>
+                                                    <span class="zzz-rec-sname">${s4Name}</span>
+                                                </div>
+                                                <div class="zzz-rec-set-line">
+                                                    <span class="zzz-rec-disc-mini">${s2Obj ? `<img src="${s2Obj.img}" loading="lazy" decoding="async" alt="">` : ''}</span>
+                                                    <span class="zzz-rec-pbadge">${isLangEn ? '2pc' : '2P'}</span>
+                                                    <span class="zzz-rec-sname is-sub">${s2Name}</span>
+                                                </div>
                                             </div>
-                                            <div class="zzz-rec-disc-circle" style="opacity:0.35;">
-                                                <span style="font-size:18px;font-weight:900;color:#52525b;">✕</span>
-                                            </div>
-                                        </div>
-                                        <div style="display:flex;flex-direction:column;align-items:flex-end;min-width:0;flex:1;padding-right:6px;">
-                                            <span style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${isLangEn ? '4pc' : '4P'} ${s4Name}</span>
-                                            <span style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:10px;color:#a1a1aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${isLangEn ? '2pc' : '2P'} ${s2Name}</span>
-                                        </div>
-                                    </div>`;
-                                }).join('')}
+                                        </div>`;
+                                    }).join('')}
+                                </div>
 
                                 <div class="zzz-rec-sec-head" style="margin-top:4px;">
-                                    <span>${isLangEn ? `Recommended Main Stats for Partition ${slotNum}` : `Stats principales recommandées pour la partition ${slotNum}`}</span>
+                                    <span>${isLangEn ? 'Main Stats (Partitions 4 • 5 • 6)' : 'Stats principales (Partitions 4 • 5 • 6)'}</span>
+                                    <span class="zzz-rec-sec-hint">${isLangEn ? 'Tap to tune' : 'Clic : graver'}</span>
                                 </div>
 
-                                ${mainRecKeys.map((statKey) => `
-                                    <div class="zzz-rec-main-row" data-rec-open-bardic="${statKey}">
-                                        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                                            <span style="width:26px;height:26px;border-radius:999px;background:#14151c;border:1px solid #343644;display:inline-flex;align-items:center;justify-content:center;color:#f97316;font-weight:900;font-size:12px;">✦</span>
-                                            <strong style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                                ${tStat(statKey)}
-                                            </strong>
-                                        </div>
-                                    </div>
-                                `).join('')}
-
-                                <div class="zzz-rec-sec-head" style="margin-top:4px;">
-                                    <span>${isLangEn ? 'Recommended Sub-Stats' : 'Stats secondaires recommandées'}</span>
-                                </div>
-
-                                <div class="zzz-rec-sub-grid">
-                                    ${subRecKeys.map(sk => `
-                                        <div class="zzz-rec-sub-pill" style="justify-content:center;">
-                                            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tStat(sk)}</span>
+                                <div class="zzz-rec-mains-list">
+                                    ${mainSlotsView.map(({ sl, recKeys, eqMain, isCurSlot }) => `
+                                        <div class="zzz-rec-slot-row ${isCurSlot ? 'is-current' : ''}">
+                                            <span class="zzz-rec-slot-num">[${sl}]</span>
+                                            <div class="zzz-rec-slot-chips">
+                                                ${recKeys.length > 0 ? recKeys.map(statKey => {
+                                                    const matched = eqMain === statKey;
+                                                    return `
+                                                    <button type="button" class="zzz-rec-mstat-chip ${matched ? 'is-matched' : ''}" data-rec-open-bardic="${statKey}" data-rec-open-slot="${sl}">
+                                                        ${matched ? '<span class="chk">✓</span>' : ''}
+                                                        <span>${tStat(statKey)}</span>
+                                                    </button>`;
+                                                }).join('') : `<span class="zzz-rec-muted">—</span>`}
+                                            </div>
                                         </div>
                                     `).join('')}
                                 </div>
+
+                                <div class="zzz-rec-sec-head" style="margin-top:4px;">
+                                    <span>${isLangEn ? 'Sub-Stat Priority' : 'Priorité des sous-stats'}</span>
+                                    <span class="zzz-rec-sec-hint">${isLangEn ? 'Equipped rolls' : 'Rolls équipés'}</span>
+                                </div>
+
+                                <div class="zzz-rec-sub-list">
+                                    ${subRecKeys.map((sk, idx) => {
+                                        const curRolls = subRollMap.get(sk) || 0;
+                                        return `
+                                        <div class="zzz-rec-sub-card ${curRolls > 0 ? 'has-rolls' : ''}">
+                                            <span class="zzz-rec-sub-idx">#${idx + 1}</span>
+                                            <span class="zzz-rec-sub-lbl">${tStat(sk)}</span>
+                                            <span class="zzz-rec-sub-cnt">${curRolls > 0 ? `×${curRolls}` : '0'}</span>
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <div class="zzz-rec-footer">
+                                <button type="button" class="zzz-action-pill primary-highlight" id="zzz-rec-equip-all" style="width:100%;">
+                                    ⚡ ${t.equipAllBtn} (${t.recommendedBtn})
+                                </button>
                             </div>
                         </div>
                     `;
@@ -3414,8 +3444,21 @@
             });
 
             const recScope = portal || mount;
+            recScope.querySelectorAll('[data-rec-tune-set]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    resetConfirmStates();
+                    window.__zzzRecOpen = false;
+                    clearBuildsPortal();
+                    bardicSetKey = btn.getAttribute('data-rec-tune-set') || bardicSetKey;
+                    bardicSlot = isEngineMode ? 0 : slotNum;
+                    openBardicNeedleModal(mount);
+                });
+            });
+
             recScope.querySelectorAll('[data-rec-filter-set]').forEach(row => {
-                row.addEventListener('click', () => {
+                row.addEventListener('click', (ev) => {
+                    if (ev.target.closest('[data-rec-tune-set]')) return;
                     const sk = row.getAttribute('data-rec-filter-set');
                     filterSetKey = filterSetKey === sk ? 'all' : sk;
                     showFilterBar = filterSetKey !== 'all';
@@ -3436,10 +3479,17 @@
                     clearBuildsPortal();
                     const prof = getGuideProfile(agent.rawKey);
                     if (prof.sets4[0]) bardicSetKey = prof.sets4[0];
-                    bardicSlot = slotNum;
+                    const explicitSlot = parseInt(row.getAttribute('data-rec-open-slot'), 10);
+                    bardicSlot = explicitSlot >= 1 && explicitSlot <= 6 ? explicitSlot : slotNum;
                     const recStatKey = row.getAttribute('data-rec-open-bardic') || '';
                     openBardicNeedleModal(mount, recStatKey);
                 });
+            });
+
+            document.getElementById('zzz-rec-equip-all')?.addEventListener('click', () => {
+                window.__zzzRecOpen = false;
+                clearBuildsPortal();
+                document.getElementById('zzz-btn-equip-all')?.click();
             });
 
             recScope.querySelectorAll('[data-rec-eng]').forEach(sph => {
@@ -4169,35 +4219,45 @@
                              onerror="this.onerror=null;this.src='${agent.img}';this.classList.add('is-portrait');">
 
                         <div class="zb-st-hero-identity">
-                            <span class="zb-st-eyebrow">
-                                <i class="zb-st-eyebrow-dot" aria-hidden="true"></i>
-                                ${isEn ? 'INTER-KNOT COMBAT DOSSIER' : 'DOSSIER DE COMBAT • INTER-NŒUD'}
-                            </span>
-
-                            <div class="zb-st-id-top">
-                                <img src="assets/Faction/${agent.faction}.webp" class="zb-st-fac-mini" alt="" onerror="this.style.display='none'">
-                                <span class="zb-st-fac-name">${factionLabel}</span>
-                            </div>
-
                             <div class="zb-st-name-row">
                                 <span class="gacha-rank-emblem rank-${agent.rank} zb-st-rank-emblem" aria-label="Rang ${agent.rank}"><i aria-hidden="true"></i></span>
                                 <span class="zb-st-rank-sep rank-${agent.rank}" aria-hidden="true"></span>
                                 <h2 class="zb-st-hero-name">${agentDisplayName}</h2>
+                                <span class="zb-st-lvl-tag">${isEn ? 'Lv.' : 'Niv.'} 60 <em>MAX</em></span>
                             </div>
 
-                            <div class="zb-st-hero-pills">
-                                <span class="zb-st-chip is-lvl">${isEn ? 'Lv.' : 'Niv.'} 60<small>/60</small> <em>MAX</em></span>
-                                <span class="zb-st-chip"><img src="assets/Icone/${elemIcon}" alt=""><span>${elemLabel}</span></span>
-                                <span class="zb-st-chip"><img src="assets/Rôles/${agent.role}.webp" alt=""><span>${roleLabel}</span></span>
-                            </div>
-
-                            <!-- Cinéma Mental M0 -> M6 -->
-                            <div class="zb-st-mindscape">
-                                <div class="zb-st-ms-head">
-                                    <span>${isEn ? 'Mindscape Cinema' : 'Cinéma mental'}</span>
-                                    <strong>M${calc.mindscape}${calc.overclockLvl > 0 ? ` <em class="zb-st-oc">+${calc.overclockLvl} OC</em>` : ''}</strong>
+                            <!-- Barre tactique unifiée 3 colonnes (style Guides) -->
+                            <div class="zb-st-spec-bar">
+                                <div class="zb-st-spec-cell">
+                                    <span class="zb-st-spec-ico"><img src="assets/Icone/${elemIcon}" alt="" onerror="this.style.display='none'"></span>
+                                    <span class="zb-st-spec-txt">
+                                        <small>${isEn ? 'Element' : 'Élément'}</small>
+                                        <strong style="color:var(--st-elem);">${elemLabel}</strong>
+                                    </span>
                                 </div>
+                                <span class="zb-st-spec-div" aria-hidden="true"></span>
+                                <div class="zb-st-spec-cell">
+                                    <span class="zb-st-spec-ico"><img src="assets/Rôles/${agent.role}.webp" alt="" onerror="this.style.display='none'"></span>
+                                    <span class="zb-st-spec-txt">
+                                        <small>${isEn ? 'Specialty' : 'Rôle'}</small>
+                                        <strong>${roleLabel}</strong>
+                                    </span>
+                                </div>
+                                <span class="zb-st-spec-div" aria-hidden="true"></span>
+                                <div class="zb-st-spec-cell is-fac">
+                                    <span class="zb-st-spec-ico"><img src="assets/Faction/${agent.faction}.webp" alt="" onerror="this.style.display='none'"></span>
+                                    <span class="zb-st-spec-txt">
+                                        <small>Faction</small>
+                                        <strong>${factionLabel}</strong>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Barre Cinéma Mental épurée -->
+                            <div class="zb-st-ms-inline">
+                                <span class="zb-st-ms-lbl">${isEn ? 'Mindscape' : 'Cinéma mental'}</span>
                                 <div class="zb-st-ms-track">${mindscapeSegmentsHTML}</div>
+                                <strong class="zb-st-ms-val">M${calc.mindscape}${calc.overclockLvl > 0 ? ` <em class="zb-st-oc">+${calc.overclockLvl} OC</em>` : ''}</strong>
                             </div>
                         </div>
 
