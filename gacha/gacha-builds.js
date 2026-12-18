@@ -31,7 +31,6 @@
                 currentlyEquipped: "Équipé",
                 subStats: "Stats de l'agent",
                 subEquip: "Équipement",
-                effectiveSubs: "Stats secondaires utiles :",
                 combatEval: "Évaluation de combat",
                 piece2: "Ensemble de 2 pièces",
                 piece4: "Ensemble de 4 pièces",
@@ -142,7 +141,6 @@
                 currentlyEquipped: "Equipped",
                 subStats: "Agent Stats",
                 subEquip: "Equipment",
-                effectiveSubs: "Effective Sub-Stats:",
                 combatEval: "Combat Readiness",
                 piece2: "2-Piece Set",
                 piece4: "4-Piece Set",
@@ -4768,7 +4766,7 @@
                                             ` : `
                                                 <div class="zb-bn-fixed-hint">
                                                     ${bardicSlot === 0
-                                                        ? (isEn ? 'Select a partition (1–6) on the wheel to target a slot and unlock Main Stat targeting, or keep ✕ for random.' : 'Touchez une partition (1–6) sur la roue pour cibler un emplacement et débloquer le choix de stat principale, ou gardez ✕ en aléatoire.')
+                                                        ? (isEn ? 'Select a partition (1–6) on the wheel to target a slot and unlock Main Stat targeting, or keep RAND for random.' : 'Touchez une partition (1–6) sur la roue pour cibler un emplacement et débloquer le choix de stat principale, ou gardez ALÉA en aléatoire.')
                                                         : `${isEn ? 'Fixed Main Stat on this partition:' : 'Stat principale fixe sur cette partition :'} <strong>${tStat(fixedMainForSlot)}</strong> (${formatMainStatValue(fixedMainForSlot, 15)} ${isEn ? 'at Lv.15' : 'au Niv. 15'}).`}
                                                 </div>
                                             `}
