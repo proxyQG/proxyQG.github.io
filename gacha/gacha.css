@@ -982,6 +982,8 @@
     cursor: pointer;
     transition: transform 0.18s ease, border-color 0.18s ease;
     position: relative;
+    content-visibility: auto;
+    contain-intrinsic-size: 138px 190px;
 }
 
 .gacha-col-card:hover {
@@ -2644,28 +2646,13 @@
     bottom: 18px;
     z-index: 6;
     display: flex;
-    align-items: flex-start;
-    gap: 0;
+    align-items: center;
+    gap: 8px;
 }
 
-.gacha-hero-s-star {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    transform: rotate(-10deg) translate(10px, -6px);
-    background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-    border: 2.5px solid #09090d;
-    color: #09090d;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.85);
+.gacha-hero-rank-emblem {
+    --rk-size: 40px;
     z-index: 3;
-    flex-shrink: 0;
 }
 
 .gacha-hero-plate-body {
@@ -3074,10 +3061,8 @@
         padding: 4px 12px 4px 14px;
         max-width: 210px;
     }
-    .gacha-hero-s-star {
-        width: 28px;
-        height: 28px;
-        font-size: 14px;
+    .gacha-hero-rank-emblem {
+        --rk-size: 32px;
     }
 }
 
@@ -3335,10 +3320,10 @@ button.gacha-hero-nameplate:active {
     }
 }
 
-/* Mobile (< 960px) : étoile S dégagée */
+/* Mobile (< 960px) : emblème S compact */
 @media (max-width: 959px) {
-    .gacha-hero-s-star {
-        transform: rotate(-10deg) translate(7px, -6px);
+    .gacha-hero-nameplate {
+        gap: 6px;
     }
 }
 /* ========================================================
@@ -4811,4 +4796,48 @@ button.gacha-hero-nameplate:active {
         font-family: monospace;
         font-size: 10.5px;
     }
+}
+/* ========================================================
+   25. EMBLÈMES OFFICIELS RANK S / RANK A (IDENTIQUES AUX GUIDES)
+======================================================== */
+.gacha-rank-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--rk-size, 32px);
+    height: var(--rk-size, 32px);
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.gacha-rank-emblem > i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.gacha-rank-emblem.rank-S {
+    filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.58)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+.gacha-rank-emblem.rank-S > i {
+    background: linear-gradient(180deg, #fef08a 0%, #facc15 48%, #f97316 100%);
+    -webkit-mask-image: url('../assets/Icone/Rank_S.webp');
+    mask-image: url('../assets/Icone/Rank_S.webp');
+}
+
+.gacha-rank-emblem.rank-A {
+    filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.58)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+.gacha-rank-emblem.rank-A > i {
+    background: linear-gradient(180deg, #f5d0fe 0%, #c084fc 48%, #9333ea 100%);
+    -webkit-mask-image: url('../assets/Icone/Rank_A.webp');
+    mask-image: url('../assets/Icone/Rank_A.webp');
 }
