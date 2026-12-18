@@ -74,7 +74,7 @@
     async function ensureDictLoaded() {
         if (DICT) return;
         try {
-            const mod = await import('./gacha-i18n.js?v=17');
+            const mod = await import('./gacha-i18n.js?v=18');
             DICT = mod.GACHA_I18N;
         } catch (e) {
             console.error('Erreur chargement gacha-i18n.js :', e);
@@ -102,8 +102,10 @@
     // ==========================================
     // 1. TRIPLE PERSISTANCE & SYNCHRO RÉTROACTIVE
     // ==========================================
+    let cachedIdbPromise = null;
     function openIDB() {
-        return new Promise((resolve) => {
+        if (cachedIdbPromise) return cachedIdbPromise;
+        cachedIdbPromise = new Promise((resolve) => {
             if (!('indexedDB' in window)) return resolve(null);
             try {
                 const req = indexedDB.open(IDB_NAME, 1);
@@ -113,12 +115,18 @@
                         db.createObjectStore(IDB_STORE);
                     }
                 };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => resolve(null);
+                req.onsuccess = () => {
+                    const db = req.result;
+                    db.onclose = () => { cachedIdbPromise = null; };
+                    resolve(db);
+                };
+                req.onerror = () => { cachedIdbPromise = null; resolve(null); };
             } catch (e) {
+                cachedIdbPromise = null;
                 resolve(null);
             }
         });
+        return cachedIdbPromise;
     }
 
     async function saveToIDB(stateObj) {
@@ -346,10 +354,32 @@
         if (bDot) bDot.style.display = badgesReady ? 'block' : 'none';
     }
 
+    let secondaryBackupTimer = null;
+    let pendingSecondaryPayload = null;
+
+    function flushSecondaryBackups() {
+        if (!pendingSecondaryPayload) return;
+        const { state, raw } = pendingSecondaryPayload;
+        pendingSecondaryPayload = null;
+        clearTimeout(secondaryBackupTimer);
+        secondaryBackupTimer = null;
+        try {
+            if (raw && raw.length < 1500000) {
+                localStorage.setItem(STORAGE_BACKUP_KEY, raw);
+            } else {
+                localStorage.removeItem(STORAGE_BACKUP_KEY);
+            }
+        } catch (e) {}
+        saveToIDB(state);
+    }
+
+    window.addEventListener('pagehide', flushSecondaryBackups);
+
     function saveState(state) {
         state.updatedAt = Date.now();
+        let raw = '';
         try {
-            const raw = JSON.stringify(state);
+            raw = JSON.stringify(state);
             try {
                 localStorage.setItem(STORAGE_KEY, raw);
             } catch (err) {
@@ -368,13 +398,10 @@
                     }
                 }
             }
-            if (raw.length < 1500000) {
-                try { localStorage.setItem(STORAGE_BACKUP_KEY, raw); } catch (e) {}
-            } else {
-                try { localStorage.removeItem(STORAGE_BACKUP_KEY); } catch (e) {}
-            }
         } catch (e) {}
-        saveToIDB(state);
+        pendingSecondaryPayload = { state, raw };
+        clearTimeout(secondaryBackupTimer);
+        secondaryBackupTimer = setTimeout(flushSecondaryBackups, 600);
         updateQuestNotificationDot(state);
     }
 
@@ -1374,14 +1401,18 @@
                         ${engineSpecCardHTML}
                     </div>
 
-                    <!-- BAS GAUCHE : PLAQUE D'IDENTITÉ + STATUT DE POSSESSION (100 % CLIQUABLE) -->
+                    <!-- BAS GAUCHE : PLAQUE D'IDENTITÉ UNIFIÉE + EMBLÈME S RANK -->
                     <button type="button" class="gacha-hero-nameplate" id="btn-inspect-featured" title="${t.inspectTarget || 'Voir la fiche'}" aria-label="${itemName(activeTarget)} — ${t.inspectTarget || 'Voir la fiche'}">
-                        <span class="gacha-rank-emblem rank-S gacha-hero-rank-emblem" aria-hidden="true"><i></i></span>
+                        <span class="gacha-hero-rank-pod">
+                            <span class="gacha-rank-emblem rank-S gacha-hero-rank-emblem" aria-hidden="true"><i></i></span>
+                        </span>
                         <span class="gacha-hero-plate-body">
-                            <span class="gacha-hero-name-white">${itemName(activeTarget)}</span>
+                            <span class="gacha-hero-name-row">
+                                <span class="gacha-hero-name-white">${itemName(activeTarget)}</span>
+                                <span class="gacha-own-pill ${ownedCount > 0 ? 'is-owned' : ''}">${ownedStatusLabel}</span>
+                            </span>
                             <span class="gacha-hero-name-dark">
                                 <span class="gacha-hero-icons-row">${nameplateSubHTML}</span>
-                                <span class="gacha-own-pill ${ownedCount > 0 ? 'is-owned' : ''}">${ownedStatusLabel}</span>
                                 <span class="gacha-hero-inspect-btn" aria-hidden="true">•••</span>
                             </span>
                         </span>
@@ -1865,10 +1896,12 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             });
         });
 
+        let targetSearchTimer = null;
         const searchInp = document.getElementById('target-search-inp');
         searchInp?.addEventListener('input', (e) => {
             query = e.target.value;
-            renderTargetGridOnly();
+            clearTimeout(targetSearchTimer);
+            targetSearchTimer = setTimeout(renderTargetGridOnly, 110);
         });
 
         document.getElementById('target-clear-search')?.addEventListener('click', () => {
@@ -2306,7 +2339,21 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         const aRightImg = aAgents[2]?.img || 'assets/Agents/Billy.webp';
 
         const curRes = GState.residual || 0;
+        const isEnShop = getLang() === 'en';
         const withResIco = (str) => String(str || '').replace(/\s*✦/g, `&nbsp;${resIconHTML(14)}`);
+        const polyIco = (sz = 15) => `<img class="gacha-res-ico" src="${ASSETS.polychrome}" alt="Polychromes" style="width:${sz}px;height:${sz}px;" ${iconFallback('poly')}>`;
+        const buildShopMeter = (target) => {
+            const pct = Math.min(100, Math.round((curRes / target) * 100));
+            const ready = curRes >= target;
+            return `
+                <div class="gacha-shop-meter ${ready ? 'is-ready' : ''}">
+                    <div class="gacha-shop-meter-top">
+                        <span class="gsm-val">${resIconHTML(14)}<strong>${curRes}</strong><small>/ ${target}</small></span>
+                        <span class="gsm-pct">${ready ? (t.readyTag || '✓ Prêt') : `${pct} %`}</span>
+                    </div>
+                    <div class="gacha-shop-prog-bar"><div class="gacha-shop-prog-fill" style="width:${pct}%"></div></div>
+                </div>`;
+        };
 
         mount.innerHTML = `
             <div class="gacha-page-wrap">
@@ -2321,12 +2368,16 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     <div class="gacha-shop-card theme-cyan">
                         <span class="gacha-shop-badge">${t.freeBadge}</span>
                         <div class="gacha-shop-icon-wrap">
-                            <img src="${ASSETS.polychrome}" ${iconFallback('poly')}>
+                            <img src="${ASSETS.polychrome}" decoding="async" ${iconFallback('poly')}>
                         </div>
                         <h3 class="gacha-shop-item-title">${t.freeTitle}</h3>
                         <p class="gacha-shop-item-desc">${withResIco(t.freeDesc)}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl">${t.freeCost}</span>
+                            <div class="gacha-shop-cost-pill ${freeClaimed ? 'is-done' : 'is-free'}">
+                                <span class="gsp-tag">${freeClaimed ? (t.freeDoneTag || '✓ Récupéré') : (t.freeTag || 'Offert')}</span>
+                                <span class="gsp-sep" aria-hidden="true">•</span>
+                                <span class="gsp-unit">${freeClaimed ? (t.freeReset || 'Réinit. 00h00') : (t.freeFreq || '1× / jour')}</span>
+                            </div>
                         </div>
                         <div class="gacha-shop-btn-single">
                             <button type="button" id="buy-free-pack" class="gacha-shop-btn primary-cyan" ${freeClaimed ? 'disabled' : ''}>
@@ -2338,12 +2389,16 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     <div class="gacha-shop-card theme-yellow">
                         <span class="gacha-shop-badge">${t.card1Badge}</span>
                         <div class="gacha-shop-icon-wrap">
-                            <img src="${ASSETS.tape}" ${iconFallback('tape')}>
+                            <img src="${ASSETS.tape}" decoding="async" ${iconFallback('tape')}>
                         </div>
                         <h3 class="gacha-shop-item-title">${t.card1Title}</h3>
                         <p class="gacha-shop-item-desc">${t.card1Desc}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl">${t.card1Cost}</span>
+                            <div class="gacha-shop-cost-pill ${GState.polychromes < 160 ? 'is-low' : 'is-poly'}">
+                                ${polyIco(15)}
+                                <strong>160</strong>
+                                <span class="gsp-unit">${t.perTape || '/ bande'}</span>
+                            </div>
                         </div>
                         <div class="gacha-shop-btn-row">
                             <button type="button" id="buy-tape-1" class="gacha-shop-btn primary-yellow" ${GState.polychromes < 160 ? 'disabled' : ''}>${t.buy1}</button>
@@ -2356,15 +2411,23 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     <div class="gacha-shop-card ${totalGain > 0 ? 'theme-emerald' : 'theme-purple'}">
                         <span class="gacha-shop-badge">${totalGain > 0 ? t.cardRecycleBadge : t.card2Badge}</span>
                         <div class="gacha-shop-icon-wrap">
-                            <img src="${ASSETS.tape}" ${iconFallback('tape')}>
+                            <img src="${ASSETS.tape}" decoding="async" ${iconFallback('tape')}>
                         </div>
                         <h3 class="gacha-shop-item-title">${totalGain > 0 ? (t.cardRecycleTitle || t.card2Title) : t.card2Title}</h3>
                         <p class="gacha-shop-item-desc">${totalGain > 0 ? t.cardRecycleDesc : t.card2Desc}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl has-ico">
+                            ${totalGain > 0 ? `
+                            <div class="gacha-shop-cost-pill is-emerald">
                                 ${resIconHTML(15)}
-                                <span>${totalGain > 0 ? t.cardRecycleReady.replace('{count}', totalExcess).replace('{gain}', totalGain) : t.card2Cost}</span>
-                            </span>
+                                <span>${totalExcess} ${t.surplusUnit || 'surplus'}</span>
+                                <span class="gsp-sep" aria-hidden="true">→</span>
+                                <strong class="gsp-gain">+${totalGain}</strong>
+                            </div>` : `
+                            <div class="gacha-shop-cost-pill ${curRes < 20 ? 'is-low' : 'is-res'}">
+                                ${resIconHTML(15)}
+                                <strong>20</strong>
+                                <span class="gsp-unit">${t.perTape || '/ bande'}</span>
+                            </div>`}
                         </div>
                         <div class="gacha-shop-btn-row">
                             <button type="button" id="buy-res-1" class="gacha-shop-btn primary-purple" ${curRes < 20 ? 'disabled' : ''}>
@@ -2383,15 +2446,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     <div class="gacha-shop-card theme-purple">
                         <span class="gacha-shop-badge">${t.card3Badge}</span>
                         <div class="gacha-shop-Showcase-trio">
-                            <div class="gacha-shop-trio-item"><img src="${aLeftImg}" alt="A"></div>
-                            <div class="gacha-shop-trio-item center"><img src="${aCenterImg}" alt="A"></div>
-                            <div class="gacha-shop-trio-item"><img src="${aRightImg}" alt="A"></div>
+                            <div class="gacha-shop-trio-item"><img src="${aLeftImg}" loading="lazy" decoding="async" alt="A"></div>
+                            <div class="gacha-shop-trio-item center"><img src="${aCenterImg}" loading="lazy" decoding="async" alt="A"></div>
+                            <div class="gacha-shop-trio-item"><img src="${aRightImg}" loading="lazy" decoding="async" alt="A"></div>
                         </div>
                         <h3 class="gacha-shop-item-title">${t.card3Title}</h3>
                         <p class="gacha-shop-item-desc">${t.card3Desc}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl has-ico">${resIconHTML(16)}<span>${t.card3Cost.replace('{cur}', curRes)}</span></span>
-                            <div class="gacha-shop-prog-bar"><div class="gacha-shop-prog-fill" style="width:${Math.min(100, Math.round(curRes / 80 * 100))}%"></div></div>
+                            ${buildShopMeter(80)}
                         </div>
                         <div class="gacha-shop-btn-single">
                             <button type="button" id="buy-box-a" class="gacha-shop-btn primary-purple" ${curRes < 80 ? 'disabled' : ''}>${withResIco(t.buyBoxA)}</button>
@@ -2401,15 +2463,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     <div class="gacha-shop-card theme-gold">
                         <span class="gacha-shop-badge">${t.card4Badge}</span>
                         <div class="gacha-shop-Showcase-trio">
-                            <div class="gacha-shop-trio-item"><img src="${engLeft.img}" class="contain-mode" alt="W-S"></div>
-                            <div class="gacha-shop-trio-item center"><img src="${engCenter.img}" class="contain-mode" alt="W-S"></div>
-                            <div class="gacha-shop-trio-item"><img src="${engRight.img}" class="contain-mode" alt="W-S"></div>
+                            <div class="gacha-shop-trio-item"><img src="${engLeft.img}" loading="lazy" decoding="async" class="contain-mode" alt="W-S"></div>
+                            <div class="gacha-shop-trio-item center"><img src="${engCenter.img}" loading="lazy" decoding="async" class="contain-mode" alt="W-S"></div>
+                            <div class="gacha-shop-trio-item"><img src="${engRight.img}" loading="lazy" decoding="async" class="contain-mode" alt="W-S"></div>
                         </div>
                         <h3 class="gacha-shop-item-title">${t.card4Title}</h3>
                         <p class="gacha-shop-item-desc">${t.card4Desc}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl has-ico">${resIconHTML(16)}<span>${t.card4Cost.replace('{cur}', curRes)}</span></span>
-                            <div class="gacha-shop-prog-bar"><div class="gacha-shop-prog-fill" style="width:${Math.min(100, Math.round(curRes / 300 * 100))}%"></div></div>
+                            ${buildShopMeter(300)}
                         </div>
                         <div class="gacha-shop-btn-single">
                             <button type="button" id="buy-select-engine" class="gacha-shop-btn ${curRes >= 300 ? 'primary-gold' : 'secondary-gold'}">
@@ -2421,15 +2482,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                     <div class="gacha-shop-card theme-gold">
                         <span class="gacha-shop-badge">${t.card5Badge}</span>
                         <div class="gacha-shop-Showcase-trio">
-                            <div class="gacha-shop-trio-item"><img src="${agLeft.img}" alt="S"></div>
-                            <div class="gacha-shop-trio-item center"><img src="${agCenter.img}" alt="S"></div>
-                            <div class="gacha-shop-trio-item"><img src="${agRight.img}" alt="S"></div>
+                            <div class="gacha-shop-trio-item"><img src="${agLeft.img}" loading="lazy" decoding="async" alt="S"></div>
+                            <div class="gacha-shop-trio-item center"><img src="${agCenter.img}" loading="lazy" decoding="async" alt="S"></div>
+                            <div class="gacha-shop-trio-item"><img src="${agRight.img}" loading="lazy" decoding="async" alt="S"></div>
                         </div>
                         <h3 class="gacha-shop-item-title">${t.card5Title}</h3>
                         <p class="gacha-shop-item-desc">${t.card5Desc}</p>
                         <div class="gacha-shop-cost-wrap">
-                            <span class="gacha-shop-cost-lbl has-ico">${resIconHTML(16)}<span>${t.card5Cost.replace('{cur}', curRes)}</span></span>
-                            <div class="gacha-shop-prog-bar"><div class="gacha-shop-prog-fill" style="width:${Math.min(100, Math.round(curRes / 500 * 100))}%"></div></div>
+                            ${buildShopMeter(500)}
                         </div>
                         <div class="gacha-shop-btn-single">
                             <button type="button" id="buy-select-agent" class="gacha-shop-btn ${curRes >= 500 ? 'primary-gold' : 'secondary-gold'}">
@@ -2440,8 +2500,6 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 </div>
             </div>
         `;
-
-        const isEnShop = getLang() === 'en';
 
         document.getElementById('buy-free-pack').addEventListener('click', () => {
             if (!GState.daily.freePackClaimed) {
@@ -2914,10 +2972,12 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             });
         });
 
+        let shopSearchTimer = null;
         const searchInp = document.getElementById('shop-cat-search');
         searchInp?.addEventListener('input', (e) => {
             query = e.target.value;
-            renderShopGridOnly();
+            clearTimeout(shopSearchTimer);
+            shopSearchTimer = setTimeout(renderShopGridOnly, 110);
         });
 
         document.getElementById('shop-clear-search')?.addEventListener('click', () => {
@@ -2963,6 +3023,10 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         const acElems = L().agentCard?.elements || {};
         const tmRoles = L().targetModal?.roles || {};
         const typeLabel = (tp) => tp === 'agent' ? t.typeAgent : (tp === 'engine' ? t.typeEngine : t.typeDisc);
+        const searchIndexById = new Map(catalog.map(c => [
+            c.id,
+            normSearch(`${itemName(c)} ${c.rawKey} ${acElems[c.element] || c.element || ''} ${tmRoles[c.role] || c.role || ''}`)
+        ]));
 
         const getScopeCatalog = () => (colFilterType === 'all' ? catalog : catalog.filter(c => c.type === colFilterType));
         const countFavsInScope = () => getScopeCatalog().filter(c => isGachaFav(c.id)).length;
@@ -3210,12 +3274,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             if (!colShowLocked && !colFavOnly) filtered = filtered.filter(i => i.unlocked);
             if (colSearchQuery.trim()) {
                 const q = normSearch(colSearchQuery.trim());
-                filtered = filtered.filter(i =>
-                    normSearch(itemName(i)).includes(q)
-                    || normSearch(i.rawKey).includes(q)
-                    || normSearch(acElems[i.element] || i.element).includes(q)
-                    || normSearch(tmRoles[i.role] || i.role).includes(q)
-                );
+                filtered = filtered.filter(i => (searchIndexById.get(i.id) || '').includes(q));
             }
 
             filtered.sort((a, b) => {
@@ -3395,10 +3454,12 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
 
         document.getElementById('col-reset-btn')?.addEventListener('click', resetAllCollectionFilters);
 
+        let colSearchTimer = null;
         const searchInp = document.getElementById('col-search-input');
         searchInp?.addEventListener('input', (e) => {
             colSearchQuery = e.target.value;
-            renderCollectionGridOnly();
+            clearTimeout(colSearchTimer);
+            colSearchTimer = setTimeout(renderCollectionGridOnly, 110);
         });
 
         document.getElementById('col-clear-search')?.addEventListener('click', () => {
@@ -4048,10 +4109,10 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=30';
+            link.href = 'gacha/gacha-builds.css?v=31';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=38').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=39').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
