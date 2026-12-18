@@ -4223,7 +4223,6 @@
                                 <span class="gacha-rank-emblem rank-${agent.rank} zb-st-rank-emblem" aria-label="Rang ${agent.rank}"><i aria-hidden="true"></i></span>
                                 <span class="zb-st-rank-sep rank-${agent.rank}" aria-hidden="true"></span>
                                 <h2 class="zb-st-hero-name">${agentDisplayName}</h2>
-                                <span class="zb-st-lvl-tag">${isEn ? 'Lv.' : 'Niv.'} 60 <em>MAX</em></span>
                             </div>
 
                             <!-- Barre tactique unifiée 3 colonnes (style Guides) -->
