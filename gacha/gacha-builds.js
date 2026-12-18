@@ -1623,9 +1623,8 @@
                         </div>
                     </div>
                     <span class="zb-agent-picker-cta">
-                        <span class="zb-cta-desk">${t.changeAgentBtn}<span class="zb-cta-count"> (${ownedAgents.length})</span></span>
-                        <span class="zb-cta-desk-ico">${UI_SVGS.chevDown}</span>
-                        <span class="zb-cta-mob-ico" aria-hidden="true">⇄</span>
+                        <span>${t.changeAgentBtn}<span class="zb-cta-count"> (${ownedAgents.length})</span></span>
+                        ${UI_SVGS.chevDown}
                     </span>
                 </button>
                 <button type="button" class="zb-nav-arrow-btn" id="zb-btn-next-agent" ${navDisabled} title="${t.nextAgentTitle}">
@@ -4884,10 +4883,6 @@
                                                             : (isEn ? 'ON-DEMAND' : 'À LA DEMANDE'))
                                                         : (isEn ? 'CUSTOM PRESSING' : 'SUR-MESURE')}
                                                 </span>
-                                                ${donorSets.length > 0 ? `
-                                                <button type="button" class="zb-bn-conv-toggle ${converterOpen ? 'active' : ''} ${stockForCurrentSet === 0 ? 'is-hint' : ''}" id="bardic-toggle-conv">
-                                                    ⇄ ${isEn ? 'Convert 2→1' : 'Convertir 2→1'}
-                                                </button>` : ''}
                                             </div>
                                             <div class="zb-bn-title-line">
                                                 <h3 class="zb-bn-set-title">${currentSet ? bridge.itemName(currentSet) : bardicSetKey}</h3>
@@ -4903,9 +4898,7 @@
                                         </div>
                                     </div>
 
-                                    ${convPanelHTML}
-
-                                    <!-- BARRE GUIDE + TÉLÉMÉTRIE RNG + ACTIONS PRÉRÉGLAGE -->
+                                    <!-- BARRE GUIDE + ACTIONS STUDIO (CONVERTIR & PRÉRÉGLAGE) -->
                                     <div class="zb-bn-control-strip">
                                         ${activeAgent ? `
                                         <div class="zb-bardic-legend">
@@ -4913,6 +4906,11 @@
                                             <span>${isEn ? `Gold outline: ${activeAgentName}'s guide` : `Contour doré : guide de ${activeAgentName}`}</span>
                                         </div>` : '<div></div>'}
                                         <div class="zb-bn-ctrl-btns">
+                                            ${donorSets.length > 0 ? `
+                                            <button type="button" class="zb-bn-conv-toggle ${converterOpen ? 'active' : ''} ${stockForCurrentSet === 0 ? 'is-hint' : ''}" id="bardic-toggle-conv" aria-expanded="${converterOpen ? 'true' : 'false'}">
+                                                <span>⇄ ${isEn ? 'Convert 2→1' : 'Convertir 2→1'}</span>
+                                                ${UI_SVGS.chevDown}
+                                            </button>` : ''}
                                             ${canApplyGuidePreset ? `
                                             <button type="button" class="zb-bn-preset-btn" id="bardic-preset-guide">
                                                 ★ ${isEn ? 'Guide Preset' : 'Préréglage Guide'}
@@ -4923,6 +4921,8 @@
                                             </button>` : ''}
                                         </div>
                                     </div>
+
+                                    ${convPanelHTML}
 
                                     <!-- SÉLECTEUR DE PARTITION + STAT PRINCIPALE + PROBABILITÉS -->
                                     <div class="zb-bardic-wheel-zone zb-bn-wheel-panel">
