@@ -1077,6 +1077,15 @@
         modalEl = document.createElement('div');
         modalEl.id = 'zzz-gacha-modal';
         modalEl.innerHTML = `
+            <svg width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none;" aria-hidden="true">
+                <defs>
+                    <filter id="gacha-splash-clean" color-interpolation-filters="sRGB">
+                        <feComponentTransfer>
+                            <feFuncA type="linear" slope="1.22" intercept="-0.16"/>
+                        </feComponentTransfer>
+                    </filter>
+                </defs>
+            </svg>
             <div class="gacha-bg-pattern"></div>
             <div class="gacha-topbar">
                 <div class="gacha-top-left">
@@ -1164,7 +1173,8 @@
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modalEl && modalEl.classList.contains('visible')) {
+            if (!modalEl || !modalEl.classList.contains('visible')) return;
+            if (e.key === 'Escape') {
                 const engTip = document.getElementById('proxy-tooltip');
                 const discTip = document.getElementById('disc-tooltip-modal');
                 if ((engTip && engTip.classList.contains('visible')) ||
@@ -1184,6 +1194,26 @@
                 } else {
                     closeGachaModal(false);
                 }
+                return;
+            }
+
+            if (activeTab !== 'search' || e.ctrlKey || e.metaKey || e.altKey) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (animOverlayEl?.classList.contains('active') || miniCardOverlayEl?.classList.contains('active')) return;
+
+            if (e.key === '1') {
+                e.preventDefault();
+                triggerPull(1);
+            } else if (e.key === '0') {
+                e.preventDefault();
+                triggerPull(10);
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+                GState.activeBanner = GState.activeBanner === 'engine' ? 'agent' : 'engine';
+                saveState(GState);
+                const mount = document.getElementById('gacha-view-mount');
+                if (mount) renderSearchStage(mount);
             }
         });
     }
@@ -1246,7 +1276,7 @@
     }
 
     // ==========================================
-    // 7. ONGLET 1 : INVOCATIONS (2 CANAUX ZZZ • PITY UNIFIÉE)
+    // 7. ONGLET 1 : INVOCATIONS V3 (BROADCAST ZZZ • LIVE ODDS • PARALLAXE)
     // ==========================================
     function renderSearchStage(mount) {
         const t = L().banner;
@@ -1263,19 +1293,55 @@
         const sLeft = Math.max(1, pityCfg.hard - GState.pityS);
         const aLeft = Math.max(1, 10 - GState.pityA);
         const sPct = Math.min(100, Math.round((GState.pityS / pityCfg.hard) * 100));
-        const inSoftPity = GState.pityS >= (pityCfg.soft - 1);
+        const softMarkPct = Math.round(((pityCfg.soft - 1) / pityCfg.hard) * 100);
+        const nextPullNum = GState.pityS + 1;
+        const inSoftPity = nextPullNum >= pityCfg.soft;
+        const isHardPity = nextPullNum >= pityCfg.hard;
+
+        let nextSChance = pityCfg.base;
+        if (isHardPity) nextSChance = 1.0;
+        else if (inSoftPity) nextSChance = Math.min(1.0, pityCfg.base + (nextPullNum - (pityCfg.soft - 1)) * 0.06);
+        const nextOddsStr = nextSChance >= 1
+            ? '100 %'
+            : `${(nextSChance * 100).toFixed(1).replace('.', isEn ? '.' : ',')} %`;
 
         const fmtPullsLeft = (n) => isEn
-            ? `${n} ${n > 1 ? 'searches' : 'search'}`
-            : `${n} ${n > 1 ? 'recherches' : 'recherche'}`;
+            ? `${n} ${n > 1 ? 'pulls' : 'pull'}`
+            : `${n} ${n > 1 ? 'tirages' : 'tirage'}`;
         const fmtPullsMob = (n) => (isEn ? `${n} left` : `${n} rest.`);
-        const canAffordPull = (count) => GState.tapes >= count || GState.polychromes >= (count - GState.tapes) * 160;
-        const canAfford1 = canAffordPull(1);
-        const canAfford10 = canAffordPull(10);
+
+        const buildSmartCostHTML = (count) => {
+            const tapesUsed = Math.min(GState.tapes, count);
+            const missingTapes = count - tapesUsed;
+            const polyNeeded = missingTapes * 160;
+            const canAfford = GState.polychromes >= polyNeeded;
+            if (missingTapes === 0) {
+                return `
+                    <span class="gacha-zpb-cost is-tapes-ok">
+                        <img src="${ASSETS.tape}" alt="" ${iconFallback('tape')}>
+                        <strong>×${count}</strong>
+                    </span>`;
+            }
+            if (tapesUsed === 0) {
+                return `
+                    <span class="gacha-zpb-cost ${!canAfford ? 'is-insufficient' : ''}">
+                        <img class="gacha-zpb-poly" src="${ASSETS.polychrome}" alt="" ${iconFallback('poly')}>
+                        <strong>${polyNeeded}</strong>
+                    </span>`;
+            }
+            return `
+                <span class="gacha-zpb-cost is-mixed ${!canAfford ? 'is-insufficient' : ''}">
+                    <img src="${ASSETS.tape}" alt="" ${iconFallback('tape')}>
+                    <strong>×${tapesUsed}</strong>
+                    <small>+</small>
+                    <img class="gacha-zpb-poly" src="${ASSETS.polychrome}" alt="" ${iconFallback('poly')}>
+                    <strong>${polyNeeded}</strong>
+                </span>`;
+        };
 
         const rateText = GState.guaranteedFeatured
             ? t.guaranteed
-            : (isEngine ? (t.seventyFive || '75 / 25') : (t.fiftyFifty || '50 / 50'));
+            : (isEngine ? (t.seventyFive || 'Taux 75/25') : (t.fiftyFifty || 'Taux 50/50'));
 
         const accentColor = isEngine
             ? '#38bdf8'
@@ -1283,14 +1349,26 @@
 
         const elemIcon = ELEM_ICON_MAP[featAgent.element] || 'physique.webp';
         const roleTranslated = (tm.roles && tm.roles[activeTarget.role]) || activeTarget.role || '';
+        const factionLabel = !isEngine
+            ? ((typeof window.translateFactionName === 'function' ? window.translateFactionName(featAgent.faction) : featAgent.faction) || '')
+            : '';
 
-        // Statut de possession en direct sur la plaque
         const ownedCount = GState.inventory[activeTarget.id]?.count || 0;
+        const mindscape = ownedCount > 0 ? Math.min(6, ownedCount - 1) : -1;
         const ownedStatusLabel = ownedCount > 0
             ? (isEngine
                 ? `×${ownedCount} • ★${Math.min(5, ownedCount)}`
-                : `${t.ownedBadge || 'Possédé'} • M${Math.min(6, ownedCount - 1)}`)
+                : `${t.ownedBadge || 'Possédé'} • M${mindscape}`)
             : (t.unownedBadge || 'Non obtenu');
+
+        const aRankDotsHTML = Array.from({ length: 10 }, (_, idx) =>
+            `<i class="${idx < GState.pityA ? 'is-lit' : ''}"></i>`
+        ).join('');
+
+        const mindscapeBarHTML = (!isEngine && ownedCount > 0) ? `
+            <span class="gacha-v3-ms-bar" title="Mindscape M${mindscape}">
+                ${[1, 2, 3, 4, 5, 6].map(n => `<i class="${mindscape >= n ? 'is-on' : ''}"></i>`).join('')}
+            </span>` : '';
 
         // Fiche stats + lien Agent signature sur le canal Moteurs-Amplis (PC)
         let engineSpecCardHTML = '';
@@ -1303,20 +1381,20 @@
                 : null;
 
             engineSpecCardHTML = `
-                <div class="gacha-v2-eng-card">
-                    <div class="gacha-v2-eng-stats">
-                        <div class="gacha-v2-eng-stat">
+                <div class="gacha-v3-eng-card">
+                    <div class="gacha-v3-eng-stats">
+                        <div class="gacha-v3-eng-stat">
                             <span>${baseLbl}</span>
                             <strong>${stInfo.baseVal || '713'}</strong>
                         </div>
-                        <div class="gacha-v2-eng-stat is-adv">
+                        <div class="gacha-v3-eng-stat is-adv">
                             <span>${advLbl}</span>
                             <strong>${stInfo.advVal || '30%'}</strong>
                         </div>
                     </div>
                     ${sigAgentObj ? `
-                    <button type="button" class="gacha-v2-sig-btn" id="btn-sig-agent-card" data-sig-agent="${sigAgentObj.rawKey}">
-                        <img src="${sigAgentObj.img}" alt="${itemName(sigAgentObj)}">
+                    <button type="button" class="gacha-v3-sig-btn" id="btn-sig-agent-card" data-sig-agent="${sigAgentObj.rawKey}">
+                        <img src="${sigAgentObj.img}" decoding="async" alt="${itemName(sigAgentObj)}">
                         <span><small>${t.sigFor || 'Signature'}</small><strong>${itemName(sigAgentObj)}</strong></span>
                     </button>` : ''}
                 </div>`;
@@ -1325,10 +1403,10 @@
         const channelButtonsHTML = `
             <button type="button" class="gacha-ch-btn ${!isEngine ? 'active' : ''}" data-switch-banner="agent">
                 <span class="gacha-ch-ava">
-                    <img src="${featAgent.img}" alt="${itemName(featAgent)}">
+                    <img src="${featAgent.img}" decoding="async" alt="${itemName(featAgent)}">
                 </span>
                 <span class="gacha-ch-meta">
-                    <span class="gacha-ch-tag">${t.chAgentTag || 'CHANNEL'}</span>
+                    <span class="gacha-ch-tag">${t.chAgentTag || 'CANAL'} 01 • 50/50</span>
                     <span class="gacha-ch-title">${t.chAgentTitle || 'Exclusif'}</span>
                     <span class="gacha-ch-sub">${itemName(featAgent)}</span>
                 </span>
@@ -1336,28 +1414,32 @@
 
             <button type="button" class="gacha-ch-btn ${isEngine ? 'active' : ''}" data-switch-banner="engine">
                 <span class="gacha-ch-ava is-eng">
-                    <img src="${featEngine.img}" alt="${itemName(featEngine)}">
+                    <img src="${featEngine.img}" decoding="async" alt="${itemName(featEngine)}">
                 </span>
                 <span class="gacha-ch-meta">
-                    <span class="gacha-ch-tag">${t.chEngineTag || 'CHANNEL'}</span>
-                    <span class="gacha-ch-title">${t.chEngineTitle || 'Moteurs-amplis'}</span>
+                    <span class="gacha-ch-tag">${t.chEngineTag || 'CANAL'} 02 • 75/25</span>
+                    <span class="gacha-ch-title">${t.chEngineTitle || 'Moteurs'}</span>
                     <span class="gacha-ch-sub">${itemName(featEngine)}</span>
                 </span>
             </button>`;
 
         const stageVisualHTML = isEngine
             ? `
-                <div class="gacha-hero-watermark is-engine" aria-hidden="true">W-ENGINE</div>
+                <div class="gacha-v3-wm is-engine" aria-hidden="true">W-ENGINE</div>
                 <div class="gacha-hero-engine-stage">
                     <div class="gacha-hero-pedestal-ring r1"></div>
                     <div class="gacha-hero-pedestal-ring r2"></div>
-                    <img class="gacha-hero-engine-art" src="${featEngine.img}" alt="${itemName(featEngine)}">
-                    <span class="gacha-hero-up-stamp">UP</span>
+                    <div class="gacha-hero-pedestal-ring r3"></div>
+                    <img class="gacha-hero-engine-art" src="${featEngine.img}" decoding="async" alt="${itemName(featEngine)}">
+                    <span class="gacha-hero-up-stamp">RATE UP</span>
                 </div>`
             : `
-                <div class="gacha-hero-watermark" aria-hidden="true">${itemName(featAgent)}</div>
-                <img class="gacha-hero-splash" src="assets/splash/${featAgent.rawKey}.webp" alt="${itemName(featAgent)}"
-                     onerror="this.onerror=null;this.src='${featAgent.img}';this.classList.add('is-portrait-fallback');">`;
+                <div class="gacha-v3-wm" aria-hidden="true">${itemName(featAgent)}</div>
+                <div class="gacha-v3-floor-shadow" aria-hidden="true"></div>
+                <div class="gacha-v3-splash-wrap">
+                    <img class="gacha-hero-splash" src="assets/splash/${featAgent.rawKey}.webp" decoding="async" alt="${itemName(featAgent)}"
+                         onerror="this.onerror=null;this.src='${featAgent.img}';this.classList.add('is-portrait-fallback');">
+                </div>`;
 
         const nameplateSubHTML = isEngine
             ? `
@@ -1366,52 +1448,68 @@
             : `
                 <img src="assets/Icone/${elemIcon}" alt="" onerror="this.style.display='none'">
                 <img src="assets/Rôles/${featAgent.role || 'Attack'}.webp" alt="" onerror="this.style.display='none'">
-                <span>${roleTranslated}</span>`;
+                <span>${roleTranslated}</span>
+                ${factionLabel ? `<span class="gacha-v3-fac-sep" aria-hidden="true">•</span><span class="gacha-v3-fac-txt">${factionLabel}</span>` : ''}`;
 
         mount.innerHTML = `
-            <div class="gacha-zzz-shell gacha-v2-stage" style="--banner-accent:${accentColor};">
+            <div class="gacha-zzz-shell gacha-v3-stage" style="--banner-accent:${accentColor};">
                 <!-- SÉLECTEUR DE CANAUX MOBILE (< 960px) -->
-                <div class="gacha-v2-mob-channels">
+                <div class="gacha-v3-mob-channels">
                     ${channelButtonsHTML}
                 </div>
 
-                <!-- SCÈNE PANORAMIQUE 100 % LARGEUR -->
-                <section class="gacha-hero-stage gacha-v2-hero ${isEngine ? 'mode-engine' : 'mode-agent'}">
-                    <div class="gacha-hero-bg-fx"></div>
+                <!-- SCÈNE BROADCAST PANORAMIQUE V3 -->
+                <section class="gacha-v3-hero ${isEngine ? 'mode-engine' : 'mode-agent'} ${inSoftPity ? 'is-soft-alert' : ''}" id="gacha-v3-hero">
+                    <div class="gacha-v3-bg-fx" aria-hidden="true"></div>
+                    <div class="gacha-v3-scanline" aria-hidden="true"></div>
+                    <div class="gacha-v3-particles" aria-hidden="true">
+                        <i style="--p:0"></i><i style="--p:1"></i><i style="--p:2"></i><i style="--p:3"></i><i style="--p:4"></i><i style="--p:5"></i>
+                    </div>
+                    <span class="gacha-v3-corner tl" aria-hidden="true"></span>
+                    <span class="gacha-v3-corner tr" aria-hidden="true"></span>
+                    <span class="gacha-v3-corner bl" aria-hidden="true"></span>
+                    <span class="gacha-v3-corner br" aria-hidden="true"></span>
+
                     ${stageVisualHTML}
-                    <div class="gacha-hero-vignette"></div>
 
                     <!-- CAPSULES DE CANAUX FLOTTANTES (PC >= 960px) -->
-                    <div class="gacha-v2-desk-channels">
+                    <div class="gacha-v3-desk-channels">
                         ${channelButtonsHTML}
+                        <span class="gacha-v3-tab-hint">
+                            <kbd>Tab</kbd> ${isEn ? 'Switch channel' : 'Changer de canal'}
+                        </span>
                     </div>
 
                     <!-- RACCOURCIS COMPACTS EN HAUT DU CADRE (MOBILE < 960px) -->
-                    <div class="gacha-v2-mob-utils">
-                        <button type="button" class="gacha-v2-util-chip ${GState.quickPull ? 'is-on' : ''}" data-toggle-quick="1" aria-pressed="${GState.quickPull ? 'true' : 'false'}" title="${t.quickPull || 'Tirage rapide'}">
+                    <div class="gacha-v3-mob-utils">
+                        <button type="button" class="gacha-v3-util-chip ${GState.quickPull ? 'is-on' : ''}" data-toggle-quick="1" aria-pressed="${GState.quickPull ? 'true' : 'false'}" title="${t.quickPull || 'Tirage rapide'}">
                             <span class="gacha-sw-track gacha-qt-sw" aria-hidden="true"><span class="gacha-sw-thumb"></span></span>
                             <span>${t.quickPullShort || 'Rapide'}</span>
                         </button>
-                        <div class="gacha-v2-mob-utils-right">
-                            <button type="button" class="gacha-v2-util-chip" data-open-telemetry="1" aria-label="${t.historyBtn || 'Historique & Stats'}">
+                        <div class="gacha-v3-mob-utils-right">
+                            <button type="button" class="gacha-v3-util-chip" data-open-telemetry="1" aria-label="${t.historyBtn || 'Historique & Stats'}">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
                                 <span>${GState.totalPulls} ${isEn ? 'pulls' : 'tirages'}</span>
                             </button>
-                            <button type="button" class="gacha-v2-util-chip is-ico" data-open-rates="1" aria-label="${t.detailsBtn || 'Détails'}">
+                            <button type="button" class="gacha-v3-util-chip is-ico" data-open-rates="1" aria-label="${t.detailsBtn || 'Détails'}">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                             </button>
                         </div>
                     </div>
 
-                    <!-- HAUT DROITE (PC) : TITRE + SOUS-TITRE + FICHE MOTEUR -->
-                    <div class="gacha-hero-top-right">
-                        <h2 class="gacha-hero-title">${isEngine ? (t.engineBannerTitle || 'Canal Moteurs') : (t.agentBannerTitle || 'Canal Exclusif')}</h2>
-                        <p class="gacha-hero-sub">${isEngine ? t.engineBannerSub : t.agentBannerSub}</p>
+                    <!-- HAUT DROITE (PC) : BROADCAST TAG + TITRE + FICHE MOTEUR -->
+                    <div class="gacha-v3-top-right">
+                        <span class="gacha-v3-live-badge">
+                            <i aria-hidden="true"></i>
+                            ${isEngine ? 'SIGNAL CH-02 • W-ENGINE' : 'SIGNAL CH-01 • EXCLUSIVE'}
+                        </span>
+                        <h2 class="gacha-v3-title">${isEngine ? (t.engineBannerTitle || 'Canal Moteurs') : (t.agentBannerTitle || 'Canal Exclusif')}</h2>
+                        <p class="gacha-v3-sub">${isEngine ? t.engineBannerSub : t.agentBannerSub}</p>
                         ${engineSpecCardHTML}
                     </div>
 
                     <!-- BAS GAUCHE : PLAQUE D'IDENTITÉ UNIFIÉE + EMBLÈME S RANK -->
-                    <button type="button" class="gacha-hero-nameplate" id="btn-inspect-featured" title="${t.inspectTarget || 'Voir la fiche'}" aria-label="${itemName(activeTarget)} — ${t.inspectTarget || 'Voir la fiche'}">
+                    <button type="button" class="gacha-v3-nameplate" id="btn-inspect-featured" title="${t.inspectTarget || 'Voir la fiche'}" aria-label="${itemName(activeTarget)} — ${t.inspectTarget || 'Voir la fiche'}">
                         <span class="gacha-hero-rank-pod">
                             <span class="gacha-rank-emblem rank-S gacha-hero-rank-emblem" aria-hidden="true"><i></i></span>
                         </span>
@@ -1422,16 +1520,17 @@
                             </span>
                             <span class="gacha-hero-name-dark">
                                 <span class="gacha-hero-icons-row">${nameplateSubHTML}</span>
+                                ${mindscapeBarHTML}
                                 <span class="gacha-hero-inspect-btn" aria-hidden="true">•••</span>
                             </span>
                         </span>
                     </button>
 
-                    <!-- BAS DROITE (PC) : BOUTON CHANGER SOBRE + PITY UNIFIÉE -->
-                    <div class="gacha-hero-bottom-right">
-                        <button type="button" class="gacha-custom-target-btn is-desk-only" data-change-target="1">
+                    <!-- BAS DROITE (PC) : SÉLECTEUR DE CIBLE + MODULE TÉLÉMÉTRIE PITY LIVE -->
+                    <div class="gacha-v3-bottom-right">
+                        <button type="button" class="gacha-v3-target-btn is-desk-only" data-change-target="1">
                             <span class="gacha-ct-thumb ${isEngine ? 'is-eng' : ''}">
-                                <img src="${activeTarget.img}" alt="">
+                                <img src="${activeTarget.img}" decoding="async" alt="">
                             </span>
                             <span class="gacha-ct-text">
                                 <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'}</span>
@@ -1440,39 +1539,61 @@
                             <span class="gacha-ct-arrow" aria-hidden="true">⇄</span>
                         </button>
 
-                        <div class="gacha-hero-pity-lines">
-                            <div class="gacha-hero-pity-line">
-                                <span class="gacha-hpl-txt">${t.pityA}</span>
-                                <span class="gacha-hpl-cnt">${fmtPullsLeft(aLeft)}</span>
-                            </div>
-                            <div class="gacha-hero-pity-line">
-                                <span class="gacha-hpl-txt">${t.pityS}</span>
-                                <span class="gacha-hpl-cnt is-s ${inSoftPity ? 'is-soft' : ''}">${fmtPullsLeft(sLeft)}</span>
-                            </div>
-                            <div class="gacha-v2-desk-pitybar">
+                        <div class="gacha-v3-pity-hud ${inSoftPity ? 'is-soft' : ''}">
+                            <div class="gacha-v3-ph-top">
+                                <span class="gacha-v3-ph-title">
+                                    Pity <strong class="hl-s">S</strong> <em>${sShown}/${pityCfg.hard}</em>
+                                </span>
+                                <span class="gacha-v3-odds-pill ${inSoftPity ? 'is-soft' : ''}">
+                                    ${inSoftPity ? (isHardPity ? '★ 100 %' : `⚡ ${nextOddsStr}`) : `${isEn ? 'Next' : 'Taux'} ${nextOddsStr}`}
+                                </span>
                                 <span class="gacha-hps-rate ${GState.guaranteedFeatured ? 'is-guaranteed' : ''}">${rateText}</span>
-                                <span class="gacha-hps-track"><i style="width:${sPct}%;background:${inSoftPity ? '#ef4444' : '#facc15'};"></i></span>
-                                <span class="gacha-hps-num">${sShown}/${pityCfg.hard}</span>
                             </div>
-                        </div>
-                    </div>
 
-                    <!-- PIED INTÉGRÉ MOBILE : MICRO-BARRE PITY SANS COLLISION -->
-                    <div class="gacha-v2-mob-pity">
-                        <div class="gacha-v2-mp-row">
-                            <span class="gacha-v2-mp-s">Pity <strong>S</strong> ${sShown}/${pityCfg.hard} <em class="${GState.guaranteedFeatured ? 'is-guar' : ''}">${rateText}</em></span>
-                            <span class="gacha-v2-mp-a">${isEn ? 'A-Rank' : 'Rang A'} : <strong>${fmtPullsMob(aLeft)}</strong></span>
-                        </div>
-                        <div class="gacha-pity-bar-track" style="height:4px;">
-                            <div class="gacha-pity-bar-fill" style="width:${sPct}%;background:${inSoftPity ? '#ef4444' : '#facc15'};"></div>
+                            <div class="gacha-v3-meter-wrap" title="${isEn ? `Soft Pity starts at ${pityCfg.soft}` : `Soft Pity dès le ${pityCfg.soft}e tirage`}">
+                                <div class="gacha-v3-meter-track">
+                                    <div class="gacha-v3-meter-fill" style="width:${sPct}%;"></div>
+                                    <span class="gacha-v3-soft-mark" style="left:${softMarkPct}%;" aria-hidden="true"></span>
+                                </div>
+                                <div class="gacha-v3-meter-foot">
+                                    <span>${inSoftPity ? (isEn ? 'SOFT PITY ACTIVE' : 'SOFT PITY ACTIVE') : `${isEn ? 'Soft Pity' : 'Soft Pity'} : ${pityCfg.soft}`}</span>
+                                    <strong>${isEn ? 'S in' : 'S dans'} ${fmtPullsLeft(sLeft)}</strong>
+                                </div>
+                            </div>
+
+                            <div class="gacha-v3-arank-row">
+                                <span class="gacha-v3-arank-lbl">${isEn ? 'A-Rank' : 'Rang A'} : <strong>${fmtPullsLeft(aLeft)}</strong></span>
+                                <span class="gacha-v3-arank-dots" aria-hidden="true">${aRankDotsHTML}</span>
+                            </div>
                         </div>
                     </div>
                 </section>
 
+                <!-- TÉLÉMÉTRIE PITY V3 MOBILE (< 960px) -->
+                <div class="gacha-v3-mob-pity ${inSoftPity ? 'is-soft' : ''}">
+                    <div class="gacha-v3-mp-row">
+                        <span class="gacha-v3-mp-s">
+                            Pity <strong>S</strong> ${sShown}/${pityCfg.hard}
+                            <em class="${GState.guaranteedFeatured ? 'is-guar' : ''}">${rateText}</em>
+                        </span>
+                        <span class="gacha-v3-odds-pill ${inSoftPity ? 'is-soft' : ''}">
+                            ${inSoftPity ? `⚡ ${nextOddsStr}` : nextOddsStr}
+                        </span>
+                    </div>
+                    <div class="gacha-v3-meter-track">
+                        <div class="gacha-v3-meter-fill" style="width:${sPct}%;"></div>
+                        <span class="gacha-v3-soft-mark" style="left:${softMarkPct}%;" aria-hidden="true"></span>
+                    </div>
+                    <div class="gacha-v3-mp-sub">
+                        <span class="gacha-v3-arank-dots" aria-hidden="true">${aRankDotsHTML}</span>
+                        <span class="gacha-v3-mp-a">${isEn ? 'A-Rank' : 'Rang A'} : <strong>${fmtPullsMob(aLeft)}</strong></span>
+                    </div>
+                </div>
+
                 <!-- BARRE PLEINE LARGEUR CHANGER DE CIBLE (MOBILE UNIQUEMENT) -->
-                <button type="button" class="gacha-custom-target-btn is-mob-bar" data-change-target="1">
+                <button type="button" class="gacha-v3-target-btn is-mob-bar" data-change-target="1">
                     <span class="gacha-ct-thumb ${isEngine ? 'is-eng' : ''}">
-                        <img src="${activeTarget.img}" alt="">
+                        <img src="${activeTarget.img}" decoding="async" alt="">
                     </span>
                     <span class="gacha-ct-text">
                         <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'}</span>
@@ -1500,29 +1621,45 @@
                     </div>
 
                     <div class="gacha-zzz-footer-right">
-                        <button type="button" class="gacha-zzz-pull-btn" id="btn-pull-1">
-                            <span class="gacha-zpb-cost ${!canAfford1 ? 'is-insufficient' : ''}">
-                                <img src="${ASSETS.tape}" ${iconFallback('tape')}>
-                                <strong>×1</strong>
-                                <small>${t.orPoly.replace('{n}', '160')}</small>
-                                <img class="gacha-zpb-poly" src="${ASSETS.polychrome}" alt="Poly" ${iconFallback('poly')}>
-                            </span>
+                        <button type="button" class="gacha-zzz-pull-btn" id="btn-pull-1" title="${t.pull1Title} (1)">
+                            ${buildSmartCostHTML(1)}
                             <span class="gacha-zpb-label">${t.pull1Title}</span>
+                            <kbd class="gacha-zpb-key">1</kbd>
                         </button>
 
-                        <button type="button" class="gacha-zzz-pull-btn is-multi" id="btn-pull-10">
-                            <span class="gacha-zpb-cost ${!canAfford10 ? 'is-insufficient' : ''}">
-                                <img src="${ASSETS.tape}" ${iconFallback('tape')}>
-                                <strong>×10</strong>
-                                <small>${t.orPoly.replace('{n}', '1600')}</small>
-                                <img class="gacha-zpb-poly" src="${ASSETS.polychrome}" alt="Poly" ${iconFallback('poly')}>
-                            </span>
+                        <button type="button" class="gacha-zzz-pull-btn is-multi" id="btn-pull-10" title="${t.pull10Title} (0)">
+                            ${buildSmartCostHTML(10)}
                             <span class="gacha-zpb-label">${t.pull10Title}</span>
+                            <kbd class="gacha-zpb-key is-dark">0</kbd>
                         </button>
                     </div>
                 </div>
             </div>
         `;
+
+        // Parallaxe GPU 60fps sur PC (souris fine uniquement, respecte prefers-reduced-motion)
+        const heroEl = document.getElementById('gacha-v3-hero');
+        if (heroEl && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            let rafId = 0;
+            let tx = 0, ty = 0;
+            heroEl.addEventListener('pointermove', (ev) => {
+                const rect = heroEl.getBoundingClientRect();
+                tx = Math.max(-1, Math.min(1, ((ev.clientX - rect.left) / rect.width - 0.5) * 2));
+                ty = Math.max(-1, Math.min(1, ((ev.clientY - rect.top) / rect.height - 0.5) * 2));
+                if (!rafId) {
+                    rafId = requestAnimationFrame(() => {
+                        rafId = 0;
+                        heroEl.style.setProperty('--mx', tx.toFixed(3));
+                        heroEl.style.setProperty('--my', ty.toFixed(3));
+                    });
+                }
+            });
+            heroEl.addEventListener('pointerleave', () => {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+                heroEl.style.setProperty('--mx', '0');
+                heroEl.style.setProperty('--my', '0');
+            });
+        }
 
         mount.querySelectorAll('[data-switch-banner]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1559,7 +1696,6 @@
                 );
             });
         });
-
 
         document.getElementById('btn-inspect-featured')?.addEventListener('click', () => {
             openItemFromGacha(activeTarget.type, activeTarget.rawKey);
@@ -3862,6 +3998,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
 
     function playZZZTVAnimation(results) {
         const t = L().results;
+        const isEn = getLang() === 'en';
         clearTVAnimTimers();
         const mySession = tvAnimSession;
         skipRequested = false;
@@ -3869,33 +4006,31 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         animOverlayEl.classList.add('active');
 
         const tvCount = results.length;
+        const makeTv = (idx, style = '') => `
+            <div class="gacha-anim-tv" id="gtv-${idx}" ${style ? `style="${style}"` : ''}>
+                <span class="gacha-tv-scan" aria-hidden="true"></span>
+                <span class="gacha-tv-letter">${results[idx].rank}</span>
+            </div>`;
+
         const rowsHTML = tvCount === 1
-            ? `<div class="gacha-tv-row"><div class="gacha-anim-tv" id="gtv-0" style="width:160px;"><span class="gacha-tv-letter">${results[0].rank}</span></div></div>`
+            ? `<div class="gacha-tv-row">${makeTv(0, 'width:170px;')}</div>`
             : `
-                <div class="gacha-tv-row">
-                    <div class="gacha-anim-tv" id="gtv-0"><span class="gacha-tv-letter">${results[0].rank}</span></div>
-                    <div class="gacha-anim-tv" id="gtv-1"><span class="gacha-tv-letter">${results[1].rank}</span></div>
-                </div>
-                <div class="gacha-tv-row">
-                    <div class="gacha-anim-tv" id="gtv-2"><span class="gacha-tv-letter">${results[2].rank}</span></div>
-                    <div class="gacha-anim-tv" id="gtv-3"><span class="gacha-tv-letter">${results[3].rank}</span></div>
-                    <div class="gacha-anim-tv" id="gtv-4"><span class="gacha-tv-letter">${results[4].rank}</span></div>
-                </div>
-                <div class="gacha-tv-row">
-                    <div class="gacha-anim-tv" id="gtv-5"><span class="gacha-tv-letter">${results[5].rank}</span></div>
-                    <div class="gacha-anim-tv" id="gtv-6"><span class="gacha-tv-letter">${results[6].rank}</span></div>
-                    <div class="gacha-anim-tv" id="gtv-7"><span class="gacha-tv-letter">${results[7].rank}</span></div>
-                    <div class="gacha-anim-tv" id="gtv-8"><span class="gacha-tv-letter">${results[8].rank}</span></div>
-                    <div class="gacha-anim-tv" id="gtv-9"><span class="gacha-tv-letter">${results[9].rank}</span></div>
-                </div>
+                <div class="gacha-tv-row">${makeTv(0)}${makeTv(1)}</div>
+                <div class="gacha-tv-row">${makeTv(2)}${makeTv(3)}${makeTv(4)}</div>
+                <div class="gacha-tv-row">${makeTv(5)}${makeTv(6)}${makeTv(7)}${makeTv(8)}${makeTv(9)}</div>
             `;
 
         animOverlayEl.innerHTML = `
             <button type="button" class="gacha-skip-btn" id="gacha-skip-anim">${t.skip}</button>
-            <div class="gacha-tv-pyramid">${rowsHTML}</div>
-            <p style="margin-top:18px;font-size:11px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;text-align:center;">
-                ${t.skipAnywhere || ''}
-            </p>
+            <div class="gacha-tv-stage" id="gacha-tv-stage">
+                <div class="gacha-tv-broadcast-tag" id="gacha-tv-status">
+                    <i aria-hidden="true"></i>
+                    <span>${isEn ? 'RECEIVING SIGNAL...' : 'RÉCEPTION DU SIGNAL...'}</span>
+                </div>
+                <div class="gacha-tv-shockwave" id="gacha-tv-shock" aria-hidden="true"></div>
+                <div class="gacha-tv-pyramid">${rowsHTML}</div>
+                <p class="gacha-tv-hint">${t.skipAnywhere || ''}</p>
+            </div>
         `;
 
         const showFinalScreen = () => {
@@ -3910,10 +4045,14 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             showFinalScreen();
         });
 
-        // Cliquer n'importe où autour des téléviseurs (ou sur l'écran) passe directement l'animation
         animOverlayEl.onclick = () => {
             showFinalScreen();
         };
+
+        const statusEl = document.getElementById('gacha-tv-status');
+        const shockEl = document.getElementById('gacha-tv-shock');
+        const stageEl = document.getElementById('gacha-tv-stage');
+        let hitS = false;
 
         results.forEach((item, idx) => {
             tvAnimTimers.push(setTimeout(() => {
@@ -3922,15 +4061,27 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                 if (tv) {
                     tv.classList.add(`lit-${item.rank}`);
                     if (item.rank === 'S') {
+                        hitS = true;
                         animOverlayEl.classList.remove('s-rank-flash');
+                        shockEl?.classList.remove('is-fire');
+                        stageEl?.classList.remove('is-s-hit');
                         void animOverlayEl.offsetWidth;
                         animOverlayEl.classList.add('s-rank-flash');
+                        shockEl?.classList.add('is-fire');
+                        stageEl?.classList.add('is-s-hit');
+                        if (statusEl) {
+                            statusEl.className = 'gacha-tv-broadcast-tag is-s';
+                            statusEl.querySelector('span').textContent = isEn ? '★ S-RANK SIGNAL DETECTED ★' : '★ SIGNAL RANG S DÉTECTÉ ★';
+                        }
+                    } else if (item.rank === 'A' && !hitS && statusEl) {
+                        statusEl.className = 'gacha-tv-broadcast-tag is-a';
+                        statusEl.querySelector('span').textContent = isEn ? 'A-RANK SIGNAL LOCKED' : 'SIGNAL RANG A VERROUILLÉ';
                     }
                 }
-            }, 130 + idx * 130));
+            }, 120 + idx * 125));
         });
 
-        const totalDuration = 130 + results.length * 130 + 700;
+        const totalDuration = 120 + results.length * 125 + (results.some(r => r.rank === 'S') ? 850 : 650);
         tvAnimTimers.push(setTimeout(() => {
             if (!skipRequested && mySession === tvAnimSession) showFinalScreen();
         }, totalDuration));
