@@ -777,43 +777,164 @@
 
 .gacha-shop-cost-wrap {
     width: 100%;
-    min-height: 40px;
+    min-height: 44px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 5px;
     align-items: center;
 }
 
-.gacha-shop-cost-lbl {
-    font-family: monospace;
+.gacha-shop-cost-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 10px;
+    background: #090a0f;
+    border: 1px solid #292b38;
+    font-family: 'Montserrat', monospace;
+    font-size: 12px;
+    font-weight: 900;
+    color: #f4f4f5;
+    line-height: 1.1;
+}
+
+.gacha-shop-cost-pill .gsp-tag {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 10.5px;
+}
+
+.gacha-shop-cost-pill .gsp-sep {
+    color: #52525b;
+    font-weight: 700;
+}
+
+.gacha-shop-cost-pill .gsp-unit {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+}
+
+.gacha-shop-cost-pill.is-free {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+.gacha-shop-cost-pill.is-free .gsp-tag {
+    color: #38bdf8;
+}
+
+.gacha-shop-cost-pill.is-done {
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+.gacha-shop-cost-pill.is-done .gsp-tag {
+    color: #4ade80;
+}
+
+.gacha-shop-cost-pill.is-poly strong { color: #d7f70c; }
+.gacha-shop-cost-pill.is-res strong  { color: #c084fc; }
+
+.gacha-shop-cost-pill.is-low {
+    border-color: rgba(248, 113, 113, 0.38);
+    background: rgba(248, 113, 113, 0.07);
+}
+
+.gacha-shop-cost-pill.is-low strong {
+    color: #fca5a5;
+}
+
+.gacha-shop-cost-pill.is-emerald {
+    background: rgba(16, 185, 129, 0.13);
+    border-color: rgba(16, 185, 129, 0.48);
     font-size: 11.5px;
+}
+
+.gacha-shop-cost-pill.is-emerald .gsp-gain {
+    color: #4ade80;
+}
+
+.gacha-shop-meter {
+    width: 100%;
+    max-width: 245px;
+    background: #090a0f;
+    border: 1px solid #262836;
+    border-radius: 11px;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.gacha-shop-meter.is-ready {
+    border-color: rgba(74, 222, 128, 0.5);
+    background: linear-gradient(90deg, rgba(34, 197, 94, 0.12) 0%, #090a0f 70%);
+}
+
+.gacha-shop-meter-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.gsm-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Montserrat', monospace;
+    font-size: 12px;
+    font-weight: 900;
+    color: #ffffff;
+}
+
+.gsm-val small {
+    font-size: 10.5px;
     font-weight: 800;
-    color: #e4e4e7;
-    background: #09090c;
-    border: 1px solid #272730;
-    padding: 5px 12px;
-    border-radius: 8px;
+    color: #71717a;
+}
+
+.gsm-pct {
+    font-family: 'Montserrat', monospace;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #facc15;
+}
+
+.theme-purple .gsm-pct {
+    color: #c084fc;
+}
+
+.gacha-shop-meter.is-ready .gsm-pct {
+    color: #4ade80;
 }
 
 .gacha-shop-prog-bar {
-    width: 85%;
+    width: 100%;
     height: 5px;
-    background: #09090c;
+    background: #171822;
     border-radius: 999px;
     overflow: hidden;
-    border: 1px solid #22222a;
 }
 
 .gacha-shop-prog-fill {
     height: 100%;
-    background: #facc15;
+    background: linear-gradient(90deg, #f59e0b 0%, #facc15 100%);
     border-radius: 999px;
     transition: width 0.3s ease;
 }
 
 .theme-purple .gacha-shop-prog-fill {
-    background: #c084fc;
+    background: linear-gradient(90deg, #9333ea 0%, #c084fc 100%);
+}
+
+.gacha-shop-meter.is-ready .gacha-shop-prog-fill {
+    background: linear-gradient(90deg, #16a34a 0%, #4ade80 100%);
 }
 
 .gacha-shop-btn-row {
@@ -2230,21 +2351,6 @@
     background: linear-gradient(170deg, #0b2d22 0%, #111718 42%, #0d0d12 100%);
 }
 
-/* Étiquette de coût sombre cohérente (non cliquable) */
-.gacha-shop-cost-lbl.has-ico {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    background: #09090c;
-    color: #e4e4e7;
-    border: 1px solid #2b2d3a;
-    border-radius: 8px;
-    padding: 5px 12px;
-    font-family: monospace;
-    font-weight: 800;
-    box-shadow: none;
-}
 /* Centrage exact de la barre d'onglets sur PC + sécurité petits mobiles */
 @media (min-width: 1200px) {
     .gacha-topbar {
@@ -2641,55 +2747,75 @@
     line-height: 1.35;
 }
 
-/* Plaque d'identité officielle ZZZ (Bas Gauche) */
+/* Plaque d'identité unifiée ZZZ avec boîtier S RANK */
 .gacha-hero-nameplate {
     position: absolute;
     left: 18px;
     bottom: 18px;
     z-index: 6;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    padding: 7px 11px 7px 8px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(16, 18, 28, 0.92) 0%, rgba(8, 9, 14, 0.95) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-left: 3px solid #facc15;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.85);
+    max-width: 470px;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gacha-hero-rank-pod {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.2) 0%, #090a0f 78%);
+    border: 1px solid rgba(250, 204, 21, 0.36);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 .gacha-hero-rank-emblem {
-    --rk-size: 40px;
+    --rk-size: 32px;
     z-index: 3;
 }
 
 .gacha-hero-plate-body {
     display: flex;
     flex-direction: column;
-    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.9));
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+
+.gacha-hero-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
 }
 
 .gacha-hero-name-white {
-    background: #f4f4f5;
-    color: #09090d;
-    border: 2.5px solid #09090d;
-    border-radius: 12px;
-    padding: 5px 16px 5px 18px;
+    color: #ffffff;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: clamp(14px, 2vw, 20px);
+    font-style: italic;
+    font-size: clamp(15px, 2vw, 20px);
     line-height: 1.1;
     white-space: nowrap;
-    max-width: 280px;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .gacha-hero-name-dark {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: #0b0b0f;
-    border: 2px solid #2a2c38;
-    border-top: none;
-    border-radius: 0 0 12px 12px;
-    padding: 4px 8px 4px 14px;
-    margin: -2px 8px 0 10px;
 }
 
 .gacha-hero-icons-row {
@@ -3058,13 +3184,16 @@
         min-height: 320px;
         border-radius: 18px;
     }
-    .gacha-hero-name-white {
-        font-size: 13.5px;
-        padding: 4px 12px 4px 14px;
-        max-width: 210px;
+    .gacha-hero-rank-pod {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
     }
     .gacha-hero-rank-emblem {
-        --rk-size: 32px;
+        --rk-size: 26px;
+    }
+    .gacha-hero-name-white {
+        font-size: 14.5px;
     }
 }
 
@@ -3076,12 +3205,6 @@
 /* ========================================================
    15. FINITIONS INVOCATIONS (PC & MOBILE)
 ======================================================== */
-/* Centre proprement les noms courts (Pyrois, Sigrid...) dans la plaque blanche */
-.gacha-hero-name-white {
-    text-align: center;
-    padding: 5px 20px 5px 22px;
-}
-
 /* Icône Polychrome dans les boutons de tirage */
 .gacha-zpb-cost img.gacha-zpb-poly {
     width: 15px;
@@ -3266,17 +3389,15 @@
 ======================================================== */
 /* Plaque nom 100 % cliquable */
 button.gacha-hero-nameplate {
-    background: transparent;
-    border: none;
-    padding: 0;
     color: inherit;
     cursor: pointer;
     text-align: left;
-    transition: transform 0.16s ease;
 }
 
 button.gacha-hero-nameplate:hover {
     transform: translateY(-2px);
+    border-color: rgba(250, 204, 21, 0.55);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.9), 0 0 20px rgba(250, 204, 21, 0.16);
 }
 
 button.gacha-hero-nameplate:hover .gacha-hero-inspect-btn {
@@ -3736,16 +3857,15 @@ button.gacha-hero-nameplate:active {
         right: -6px;
     }
 
-    /* Plaque nom 100 % dégagée juste au-dessus du bandeau Pity intégré */
+    /* Plaque nom pleine largeur alignée proprement au-dessus du bandeau Pity */
     .gacha-v2-stage .gacha-hero-nameplate {
-        left: 12px;
-        bottom: 58px;
-        max-width: calc(100% - 24px);
-    }
-
-    .gacha-v2-stage .gacha-hero-name-white {
-        font-size: 14px;
-        padding: 4px 14px 4px 20px;
+        left: 10px;
+        right: 10px;
+        bottom: 56px;
+        max-width: none;
+        padding: 6px 9px 6px 7px;
+        gap: 9px;
+        border-radius: 14px;
     }
 
     .gacha-v2-mob-pity {
