@@ -2106,8 +2106,7 @@
         border-radius: 0;
         border: none;
         border-top: 1px solid #282936;
-        background: rgba(9, 9, 13, 0.98);
-        backdrop-filter: blur(12px);
+        background: #09090d;
         padding: 5px 4px calc(6px + env(safe-area-inset-bottom));
         gap: 2px;
         box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.85);
@@ -3472,8 +3471,7 @@ button.gacha-hero-nameplate:active {
 }
 
 .gacha-v2-stage .gacha-ch-btn {
-    background: rgba(11, 12, 18, 0.78);
-    backdrop-filter: blur(10px);
+    background: rgba(11, 12, 18, 0.9);
     border: 1.5px solid rgba(255, 255, 255, 0.14);
     color: #f4f4f5;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
