@@ -3493,17 +3493,6 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
 
                 const rankBadgeHTML = it.type !== 'agent' ? `<span class="gacha-col-rank-tag">${it.rank}</span>` : '';
 
-                let buildBadgeHTML = '';
-                if (it.unlocked && it.type === 'agent') {
-                    const ab = GState.buildSystem?.agentBuilds?.[it.rawKey];
-                    const eqDiscs = ab?.discs ? Object.values(ab.discs).filter(Boolean).length : 0;
-                    const hasEng = !!ab?.engineKey;
-                    if (eqDiscs > 0 || hasEng) {
-                        const isFull = eqDiscs === 6 && hasEng;
-                        buildBadgeHTML = `<span class="zb-col-build-badge ${isFull ? 'is-full' : ''}">${eqDiscs}/6</span>`;
-                    }
-                }
-
                 const elemTxt = acElems[it.element] || it.element || '';
                 const roleTxt = tmRoles[it.role] || it.role || typeLabel(it.type);
                 const subText = it.type === 'agent'
@@ -3515,7 +3504,6 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
                      data-col-type="${it.type}" data-col-key="${it.rawKey}" style="--stagger:${Math.min(idx, 12)};">
                     <div class="gacha-col-visual">
                         ${rankBadgeHTML}
-                        ${buildBadgeHTML}
                         <span class="gacha-col-dupe-tag ${isMax ? 'maxed' : ''}">${progBadge}</span>
                         <img src="${it.img}" loading="lazy" decoding="async" alt="${itemName(it)}" class="${it.type === 'agent' ? 'is-agent' : 'is-equip'}">
                     </div>
@@ -4265,10 +4253,10 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=35';
+            link.href = 'gacha/gacha-builds.css?v=36';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=43').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=44').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
