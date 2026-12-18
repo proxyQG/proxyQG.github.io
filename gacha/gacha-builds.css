@@ -211,9 +211,9 @@
         font-size: 9px;
     }
     .zb-agent-picker-cta {
-        padding: 6px 8px;
-        font-size: 9.5px;
-        gap: 4px;
+        width: 28px;
+        height: 28px;
+        padding: 0;
     }
 }
 
@@ -315,30 +315,6 @@
         width: auto;
         justify-content: flex-start;
     }
-}
-
-/* Badge d'avancement des disques dans l'onglet Collection & la modale de sélection */
-.zb-col-build-badge {
-    position: absolute;
-    bottom: 6px;
-    left: 6px;
-    z-index: 6;
-    background: rgba(12, 12, 16, 0.92);
-    border: 1px solid rgba(56, 189, 248, 0.65);
-    color: #38bdf8;
-    font-family: monospace;
-    font-weight: 900;
-    font-size: 9.5px;
-    padding: 2px 6px;
-    border-radius: 5px;
-    pointer-events: none;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-}
-
-.zb-col-build-badge.is-full {
-    background: rgba(20, 83, 45, 0.94);
-    border-color: #4ade80;
-    color: #4ade80;
 }
 
 /* ========================================================
@@ -2495,6 +2471,7 @@
 
 .zb-sub-mob,
 .zb-lbl-mob,
+.zb-cta-mob-ico,
 .zzz-mob-wheel-hub {
     display: none;
 }
@@ -2503,6 +2480,8 @@
 @media (max-width: 767px) {
     .zb-sub-desk,
     .zb-lbl-desk,
+    .zb-cta-desk,
+    .zb-cta-desk-ico,
     .zb-build-hud {
         display: none !important;
     }
@@ -2510,24 +2489,67 @@
     .zb-lbl-mob {
         display: inline;
     }
+    .zb-cta-mob-ico {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
     .zb-roster-strip {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
-        padding: 7px 8px;
-        border-radius: 14px;
+        gap: 8px;
+        padding: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
     }
     .zb-agent-switcher {
         flex: 1;
         min-width: 0;
     }
+    .zb-agent-picker-btn {
+        min-height: 48px;
+        padding: 5px 8px 5px 6px;
+        gap: 10px;
+        background: linear-gradient(135deg, #161824 0%, #0e0f16 100%);
+        border: 1.5px solid #2e3142;
+        border-radius: 14px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    .zb-agent-picker-left {
+        gap: 9px;
+    }
+    .zb-agent-picker-left img {
+        width: 36px;
+        height: 36px;
+    }
+    .zb-roster-name {
+        font-size: 13px;
+    }
+    .zb-roster-sub {
+        font-size: 10px;
+    }
+    .zb-agent-picker-cta {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 9px;
+        background: #1d202e;
+        border: 1px solid #35384b;
+        color: #d7f70c;
+        font-style: normal;
+        font-size: 13px;
+        box-shadow: none;
+    }
     .zb-roster-strip > .zb-subview-btn {
         width: auto;
-        height: 46px;
-        padding: 4px 10px 4px 5px;
-        font-size: 11px;
-        gap: 5px;
+        height: 48px;
+        padding: 4px 12px 4px 6px;
+        font-size: 11.5px;
+        gap: 6px;
         flex-shrink: 0;
     }
 
@@ -5051,32 +5073,184 @@
     gap: 2px;
 }
 
-.zb-bn-empty-cta {
+.zb-bn-mode-pill.is-buy {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #7dd3fc;
+}
+
+.zb-bn-conv-toggle {
+    margin-left: auto;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid #35384c;
+    background: #141621;
+    color: #cbd5e1;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.zb-bn-conv-toggle:hover,
+.zb-bn-conv-toggle.active {
+    border-color: #38b29a;
+    background: rgba(56, 178, 154, 0.18);
+    color: #6ee7b7;
+}
+
+.zb-bn-conv-toggle.is-hint {
+    border-color: rgba(215, 247, 12, 0.65);
+    background: rgba(215, 247, 12, 0.12);
+    color: #d7f70c;
+}
+
+.zb-bn-conv-panel {
+    background: linear-gradient(145deg, rgba(56, 178, 154, 0.12) 0%, #0d0f17 65%);
+    border: 1.5px solid rgba(56, 178, 154, 0.45);
+    border-radius: 13px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: zbDropReveal 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zb-bn-conv-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
     flex-wrap: wrap;
-    background: #141520;
-    border: 1px solid #2b2d3e;
-    border-radius: 12px;
-    padding: 9px 12px;
-    font-size: 11px;
-    font-weight: 800;
-    color: #a1a1aa;
+    gap: 4px 10px;
 }
 
-.zb-bn-goto-summons {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1.5px solid #d7f70c;
-    background: rgba(215, 247, 12, 0.14);
-    color: #d7f70c;
+.zb-bn-conv-title {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    color: #6ee7b7;
+}
+
+.zb-bn-conv-sub {
     font-size: 10px;
+    color: #9ca3af;
+}
+
+.zb-bn-conv-sub strong {
+    color: #ffffff;
+}
+
+.zb-bn-conv-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.zb-bn-conv-select {
+    flex: 1 1 180px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.zb-bn-conv-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.zb-bn-conv-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid #35384b;
+    background: #171925;
+    color: #f4f4f5;
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.zb-bn-conv-btn:hover:not(:disabled) {
+    border-color: #6ee7b7;
+    color: #6ee7b7;
+}
+
+.zb-bn-conv-btn.is-max {
+    border-color: #38b29a;
+    background: rgba(56, 178, 154, 0.2);
+    color: #6ee7b7;
+}
+
+.zb-bn-conv-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Barre de paiement achat direct à 0 stock */
+.zb-bn-buy-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.zb-bn-buy-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    color: #9ca3af;
+}
+
+.zb-bn-buy-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px;
+    border-radius: 9px;
+    background: #08090e;
+    border: 1px solid #262938;
+}
+
+.zb-bn-bsw-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
     text-transform: uppercase;
     cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+.zb-bn-bsw-btn.active {
+    background: #232636;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(215, 247, 12, 0.4);
+}
+
+.zb-bn-forge-btn.is-buy-one {
+    background: linear-gradient(180deg, #1d2030 0%, #12141e 100%);
+    border-color: #464b64;
+    color: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {
