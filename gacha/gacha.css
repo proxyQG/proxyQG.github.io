@@ -304,29 +304,6 @@
 /* ========================================================
    3. COMPOSANTS PARTAGÉS (MODALES, PITY & TÉLÉMÉTRIE)
 ======================================================== */
-.gacha-details-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: #1b1b23;
-    border: 1px solid #3a3a46;
-    color: #e4e4e7;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 5px 11px;
-    border-radius: 8px;
-    cursor: pointer;
-    text-transform: uppercase;
-    transition: all 0.15s ease;
-}
-
-.gacha-details-btn:hover {
-    border-color: #d7f70c;
-    background: #23232e;
-    color: #d7f70c;
-}
-
 .gacha-patch-tag {
     display: inline-block;
     background: #d7f70c;
@@ -2185,15 +2162,6 @@
     color: #ffffff;
 }
 
-@media (min-width: 1320px) {
-    .gacha-curr-zeros {
-        display: inline;
-    }
-    .gacha-curr-pill {
-        padding: 4px 8px 4px 14px;
-    }
-}
-
 /* Magasin de signaux : cartes façon étiquettes suspendues ZZZ */
 .gacha-shop-card {
     margin-top: 8px;
@@ -3051,72 +3019,12 @@
 
 /* --- RESPONSIVE MOBILE (< 960px & < 768px) --- */
 @media (max-width: 959px) {
-    .gacha-hero-stage {
-        min-height: 360px;
-    }
-    .gacha-hero-top-right {
-        top: 10px;
-        right: 10px;
-        left: 10px;
-        max-width: none;
-    }
-    .gacha-hero-sub {
-        display: none;
-    }
-    .gacha-hero-splash {
-        height: 88%;
-    }
-    .gacha-hero-engine-stage {
-        width: 210px;
-        top: 44%;
-    }
-    .gacha-hero-nameplate {
-        left: 10px;
-        bottom: 66px;
-    }
-    .gacha-hero-bottom-right {
-        left: 10px;
-        right: 10px;
-        bottom: 10px;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-    }
-    .gacha-hero-pity-lines {
-        align-items: flex-end;
-    }
-    .gacha-hpl-txt {
-        display: none;
-    }
-    .gacha-hero-pity-line::before {
-        content: "A";
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 900;
-        font-size: 10px;
-        color: #e879f9;
-    }
-    .gacha-hero-pity-line:last-child::before {
-        content: "S";
-        color: #facc15;
-    }
-    .gacha-ct-eyebrow {
-        display: none;
-    }
-    .gacha-ct-thumb {
-        width: 30px;
-        height: 30px;
-    }
-    .gacha-ct-main {
-        font-size: 10.5px;
-    }
     .gacha-zzz-footer {
         flex-direction: column-reverse;
         align-items: stretch;
         gap: 8px;
     }
-    .gacha-zzz-footer-right,
-    .gacha-zzz-footer-left {
+    .gacha-zzz-footer-right {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
@@ -3139,12 +3047,6 @@
         height: 15px;
     }
     .gacha-zpb-label {
-        font-size: 11px;
-    }
-    .gacha-foot-util-btn {
-        justify-content: center;
-        height: 38px;
-        padding: 0 10px;
         font-size: 11px;
     }
 }
@@ -3187,12 +3089,6 @@
 /* ========================================================
    15. FINITIONS INVOCATIONS (PC & MOBILE)
 ======================================================== */
-@media (min-width: 960px) {
-    .gacha-ch-title {
-        font-size: 13px;
-    }
-}
-
 /* Centre proprement les noms courts (Pyrois, Sigrid...) dans la plaque blanche */
 .gacha-hero-name-white {
     text-align: center;
@@ -3232,12 +3128,8 @@
     -webkit-overflow-scrolling: touch;
 }
 
-/* Correctifs Mobile (< 960px) : badge UP visible, pastilles A/S alignées, splash mieux cadré */
+/* Correctifs Mobile (< 960px) : badge UP & icône Polychrome */
 @media (max-width: 959px) {
-    .gacha-hero-engine-stage {
-        width: 196px;
-        top: 39%;
-    }
     .gacha-hero-up-stamp {
         top: 6%;
         right: -4px;
@@ -3246,10 +3138,6 @@
         font-size: 15px;
         padding: 3px 10px;
         transform: rotate(10deg);
-    }
-    .gacha-hpl-cnt {
-        min-width: 102px;
-        text-align: center;
     }
     .gacha-zpb-cost img.gacha-zpb-poly {
         width: 13px;
@@ -3354,54 +3242,9 @@
         font-size: 11px;
     }
 
-    /* Cadre principal mobile plus haut et totalement dégagé */
-    .gacha-hero-stage {
-        min-height: clamp(335px, 44dvh, 430px);
-    }
-    .gacha-hero-splash {
-        height: 94%;
-    }
-    .gacha-hero-engine-stage {
-        width: 215px;
-        top: 46%;
-    }
-    .gacha-hero-top-right {
-        top: 12px;
-        right: 12px;
-        left: 12px;
-    }
-    .gacha-hero-title {
-        font-size: clamp(18px, 4.8vw, 24px);
-    }
-
-    /* Plaque nom en bas à gauche + pastilles Pity en bas à droite sur la même ligne */
-    .gacha-hero-nameplate {
-        left: 10px;
-        bottom: 12px;
-        max-width: calc(100% - 134px);
-    }
     .gacha-hero-plate-body {
         min-width: 0;
         max-width: 100%;
-    }
-    .gacha-hero-name-white {
-        max-width: 100%;
-        padding: 4px 14px 4px 16px;
-    }
-    .gacha-hero-bottom-right {
-        left: auto;
-        right: 10px;
-        bottom: 12px;
-        flex-direction: column;
-        align-items: flex-end;
-    }
-    .gacha-hero-pity-lines {
-        gap: 4px;
-    }
-    .gacha-hpl-cnt {
-        min-width: 92px;
-        font-size: 10px;
-        padding: 2px 8px;
     }
 }
 
@@ -3492,23 +3335,10 @@ button.gacha-hero-nameplate:active {
     }
 }
 
-/* Mobile (< 960px) : zéro collision Plaque / Pity, étoile S dégagée & moteur mieux centré */
+/* Mobile (< 960px) : étoile S dégagée */
 @media (max-width: 959px) {
-    .gacha-hpl-cnt {
-        min-width: 68px;
-        padding: 2px 8px;
-    }
-    .gacha-hero-nameplate {
-        max-width: calc(100% - 114px);
-    }
     .gacha-hero-s-star {
         transform: rotate(-10deg) translate(7px, -6px);
-    }
-    .gacha-hero-name-white {
-        padding: 4px 12px 4px 20px;
-    }
-    .gacha-hero-engine-stage {
-        top: 43%;
     }
 }
 /* ========================================================
@@ -3831,11 +3661,6 @@ button.gacha-hero-nameplate:active {
     transform: translate(11px, -50%);
     background: #d7f70c;
     box-shadow: 0 0 8px rgba(215, 247, 12, 0.85);
-}
-
-.gacha-foot-util-btn.is-shop-hint {
-    border-color: rgba(250, 204, 21, 0.65);
-    color: #fde047;
 }
 
 /* --- VERSION MOBILE ÉPURÉE (< 960px : 3 BLOCS CLAIRS, ZÉRO COLLISION) --- */
