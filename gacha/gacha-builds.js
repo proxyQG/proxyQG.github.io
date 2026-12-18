@@ -4180,9 +4180,8 @@
                             </div>
 
                             <div class="zb-st-name-row">
-                                <span class="zb-st-rank-pod rank-${agent.rank}">
-                                    <span class="gacha-rank-emblem rank-${agent.rank} zb-st-rank-emblem" aria-label="Rang ${agent.rank}"><i aria-hidden="true"></i></span>
-                                </span>
+                                <span class="gacha-rank-emblem rank-${agent.rank} zb-st-rank-emblem" aria-label="Rang ${agent.rank}"><i aria-hidden="true"></i></span>
+                                <span class="zb-st-rank-sep rank-${agent.rank}" aria-hidden="true"></span>
                                 <h2 class="zb-st-hero-name">${agentDisplayName}</h2>
                             </div>
 
