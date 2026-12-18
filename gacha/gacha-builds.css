@@ -5220,7 +5220,7 @@
     display: flex;
     flex-direction: column;
     gap: 7px;
-    max-width: 370px;
+    max-width: 640px;
     min-width: 0;
 }
 
@@ -5265,14 +5265,32 @@
 }
 
 .zb-st-name-row {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    flex-wrap: nowrap;
+    gap: 11px;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.zb-st-rank-pod {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.2) 0%, #090a0f 78%);
+    border: 1px solid rgba(250, 204, 21, 0.38);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.zb-st-rank-pod.rank-A {
+    background: radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.22) 0%, #090a0f 78%);
+    border-color: rgba(192, 132, 252, 0.42);
 }
 
 .zb-st-rank-emblem {
-    --rk-size: clamp(30px, 3vw, 40px);
+    --rk-size: 32px;
 }
 
 .zb-st-hero-name {
@@ -6141,6 +6159,14 @@
     }
     .zb-st-hero-name {
         font-size: 24px;
+    }
+    .zb-st-rank-pod {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+    }
+    .zb-st-rank-emblem {
+        --rk-size: 26px;
     }
     .zb-st-mindscape {
         max-width: none;
