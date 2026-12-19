@@ -111,6 +111,24 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               base_html = f.read()
 
+          if agents:
+              lcp_agent = quote(agents[-1]["name"], safe="")
+              agent_count = len(agents)
+              updated_index_html = re.sub(
+                  r'<link rel="preload" href="assets/Agents/[^"]+\.webp" as="image" fetchpriority="high">',
+                  lambda _: f'<link rel="preload" href="assets/Agents/{lcp_agent}.webp" as="image" fetchpriority="high">',
+                  base_html,
+                  count=1
+              )
+              updated_index_html = re.sub(
+                  r'(<span class="active-agent-count text-white">)\d+(</span>)',
+                  rf'\g<1>{agent_count}\g<2>',
+                  updated_index_html
+              )
+              if updated_index_html != base_html:
+                  Path("index.html").write_text(updated_index_html, encoding="utf-8")
+                  base_html = updated_index_html
+
           output_base = Path("agents")
           output_base.mkdir(exist_ok=True)
 
