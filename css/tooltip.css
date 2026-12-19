@@ -74,6 +74,7 @@
 }
 
 .tt-close-btn {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -91,28 +92,41 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     -webkit-tap-highlight-color: transparent;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Zone cliquable invisible élargie (48x48 px) sans grossir visuellement le cercle */
+.tt-close-btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
 }
 
 .tt-close-btn svg {
     width: 14px;
     height: 14px;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
 }
 
-.tt-close-btn:hover {
-    background: rgba(215, 247, 12, 0.15);
-    border-color: #d7f70c;
-    color: #d7f70c;
-    box-shadow: 0 0 15px rgba(215, 247, 12, 0.4), inset 0 0 8px rgba(215, 247, 12, 0.2);
-    transform: scale(1.1);
-}
+@media (hover: hover) {
+    .tt-close-btn:hover {
+        background: rgba(215, 247, 12, 0.15);
+        border-color: #d7f70c;
+        color: #d7f70c;
+        box-shadow: 0 0 15px rgba(215, 247, 12, 0.4), inset 0 0 8px rgba(215, 247, 12, 0.2);
+        transform: scale(1.1);
+    }
 
-.tt-close-btn:hover svg {
-    transform: rotate(90deg) scale(1.1);
+    .tt-close-btn:hover svg {
+        transform: rotate(90deg) scale(1.1);
+    }
 }
 
 .tt-close-btn:active {
+    background: rgba(215, 247, 12, 0.18);
+    border-color: #d7f70c;
+    color: #d7f70c;
     transform: scale(0.9);
 }
 
@@ -260,8 +274,22 @@
     }
 
     .tt-close-btn {
+        width: 38px;
+        height: 38px;
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #d4d4d8;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
+    }
+
+    .tt-close-btn::after {
+        inset: -5px;
+    }
+
+    .tt-close-btn svg {
+        width: 16px;
+        height: 16px;
     }
 
     /* 2. Conteneur du tiroir 100% opaque (zéro alpha-blending GPU pendant la glisse) */
@@ -290,7 +318,7 @@
                     visibility 0s linear 0s;
     }
 
-    /* 3. En-tête fixe avec barre de préhension intégrée */
+    /* 3. En-tête fixe avec barre de préhension réactive au swipe */
     #proxy-tooltip::before {
         content: "";
         display: block;
@@ -300,6 +328,18 @@
         border-radius: 10px;
         margin: 10px auto 4px auto;
         flex-shrink: 0;
+        transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #proxy-tooltip.is-dragging::before {
+        width: 56px;
+        background: rgba(215, 247, 12, 0.72);
+    }
+
+    #proxy-tooltip.is-close-ready::before {
+        width: 72px;
+        background: #d7f70c;
+        box-shadow: 0 0 12px rgba(215, 247, 12, 0.85);
     }
 
     /* 4. Défilement matériel isolé dans le corps de l'infobulle */
