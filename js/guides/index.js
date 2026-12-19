@@ -4,16 +4,7 @@ import { generateGuideFromData, buildMindscapes, buildGameplay } from './templat
 let cachedDatabase = null;
 let cachedMindscapes = null;
 let cachedGameplay = null;
-let dbLoadPromise = null;
-let msLoadPromise = null;
-let gpLoadPromise = null;
-
-try {
-    const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-    if (navEntry && navEntry.type === 'reload') {
-        ['zzz_agent_db', 'zzz_mindscapes_db', 'zzz_gameplay_db', 'zzz_engines_db', 'zzz_discs_db'].forEach(k => sessionStorage.removeItem(k));
-    }
-} catch (e) {}
+const singleAgentCache = new Map();
 
 function readSessionJSON(key) {
     try {
@@ -30,10 +21,18 @@ function readSessionJSON(key) {
     return null;
 }
 
-function fetchJsonSafe(url) {
+function fetchDbShared(url, storageKey) {
+    if (typeof window.__zzzDbFetch === 'function') {
+        return window.__zzzDbFetch(url, storageKey);
+    }
     return fetch(url).then(r => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
+    }).then(data => {
+        if (storageKey && data && typeof data === 'object' && Object.keys(data).length > 0) {
+            try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
+        }
+        return data;
     });
 }
 
@@ -41,73 +40,77 @@ function ensureAgentDatabase() {
     if (cachedDatabase) return Promise.resolve(cachedDatabase);
     cachedDatabase = readSessionJSON('zzz_agent_db');
     if (cachedDatabase) return Promise.resolve(cachedDatabase);
-    if (dbLoadPromise) return dbLoadPromise;
 
-    const initialDB = window.__initialAgentDB;
-    window.__initialAgentDB = null;
-
-    dbLoadPromise = (initialDB || fetchJsonSafe('./js/data/agent_database.json'))
-        .then((dbData) => {
-            if (dbData && typeof dbData === 'object' && Object.keys(dbData).length > 0) {
-                cachedDatabase = dbData;
-                try { sessionStorage.setItem('zzz_agent_db', JSON.stringify(cachedDatabase)); } catch (e) {}
-            }
-            return cachedDatabase;
-        })
-        .finally(() => {
-            dbLoadPromise = null;
-        });
-
-    return dbLoadPromise;
+    return fetchDbShared('./js/data/agent_database.json', 'zzz_agent_db').then((dbData) => {
+        if (dbData && typeof dbData === 'object' && Object.keys(dbData).length > 0) {
+            cachedDatabase = dbData;
+        }
+        return cachedDatabase;
+    });
 }
 
 function ensureMindscapesDatabase() {
     if (cachedMindscapes) return Promise.resolve(cachedMindscapes);
     cachedMindscapes = readSessionJSON('zzz_mindscapes_db');
     if (cachedMindscapes) return Promise.resolve(cachedMindscapes);
-    if (msLoadPromise) return msLoadPromise;
 
-    msLoadPromise = fetchJsonSafe('./js/data/mindscapes.json')
-        .then((msData) => {
-            if (msData && typeof msData === 'object' && Object.keys(msData).length > 0) {
-                cachedMindscapes = msData;
-                try { sessionStorage.setItem('zzz_mindscapes_db', JSON.stringify(cachedMindscapes)); } catch (e) {}
-            }
-            return cachedMindscapes;
-        })
-        .finally(() => {
-            msLoadPromise = null;
-        });
-
-    return msLoadPromise;
+    return fetchDbShared('./js/data/mindscapes.json', 'zzz_mindscapes_db').then((msData) => {
+        if (msData && typeof msData === 'object' && Object.keys(msData).length > 0) {
+            cachedMindscapes = msData;
+        }
+        return cachedMindscapes;
+    });
 }
 
 function ensureGameplayDatabase() {
     if (cachedGameplay) return Promise.resolve(cachedGameplay);
     cachedGameplay = readSessionJSON('zzz_gameplay_db');
     if (cachedGameplay) return Promise.resolve(cachedGameplay);
-    if (gpLoadPromise) return gpLoadPromise;
 
-    gpLoadPromise = fetchJsonSafe('./js/data/gameplay.json')
-        .then((gpData) => {
-            if (gpData && typeof gpData === 'object' && Object.keys(gpData).length > 0) {
-                cachedGameplay = gpData;
-                try { sessionStorage.setItem('zzz_gameplay_db', JSON.stringify(cachedGameplay)); } catch (e) {}
-            }
-            return cachedGameplay;
-        })
-        .finally(() => {
-            gpLoadPromise = null;
-        });
-
-    return gpLoadPromise;
+    return fetchDbShared('./js/data/gameplay.json', 'zzz_gameplay_db').then((gpData) => {
+        if (gpData && typeof gpData === 'object' && Object.keys(gpData).length > 0) {
+            cachedGameplay = gpData;
+        }
+        return cachedGameplay;
+    });
 }
 
+// Option A : sur l'accueil, précharge uniquement agent_database.json (1 seule fois, 0 ms au clic)
 export function preloadGuideDatabases() {
-    return Promise.all([ensureAgentDatabase(), ensureMindscapesDatabase(), ensureGameplayDatabase()]);
+    return ensureAgentDatabase();
 }
 
 export async function getGuideHTML(agentName, agentMeta = null) {
+    if (!cachedDatabase) {
+        cachedDatabase = readSessionJSON('zzz_agent_db');
+    }
+
+    // Voie rapide accès direct (/agents/Nom/) : 1 micro-JSON (~6 Ko) au lieu de 711 Ko
+    if (!cachedDatabase && window.__initialSingleAgent) {
+        const pendingSingle = window.__initialSingleAgent;
+        window.__initialSingleAgent = null;
+        try {
+            const payload = await pendingSingle;
+            if (payload && payload.name) {
+                singleAgentCache.set(String(payload.name).toLowerCase(), payload);
+            }
+        } catch (e) {}
+    }
+
+    const single = !cachedDatabase ? singleAgentCache.get(String(agentName).toLowerCase()) : null;
+    if (single) {
+        if (single.data) {
+            return generateGuideFromData(
+                agentName,
+                single.data,
+                { [agentName]: single.mindscapes || null },
+                agentMeta,
+                { [agentName]: single.gameplay || null }
+            );
+        }
+        return generateGenericGuide(agentName, agentMeta);
+    }
+
     if (!cachedDatabase) {
         try {
             await ensureAgentDatabase();
@@ -116,21 +119,20 @@ export async function getGuideHTML(agentName, agentMeta = null) {
             if (!cachedDatabase) return generateGenericGuide(agentName, agentMeta);
         }
     }
-    if (!cachedMindscapes) {
-        cachedMindscapes = readSessionJSON('zzz_mindscapes_db');
-    }
-    if (!cachedGameplay) {
-        cachedGameplay = readSessionJSON('zzz_gameplay_db');
-    }
+    if (!cachedMindscapes) cachedMindscapes = readSessionJSON('zzz_mindscapes_db');
+    if (!cachedGameplay) cachedGameplay = readSessionJSON('zzz_gameplay_db');
 
     if (cachedDatabase && cachedDatabase[agentName]) {
         return generateGuideFromData(agentName, cachedDatabase[agentName], cachedMindscapes, agentMeta, cachedGameplay);
-    } else {
-        return generateGenericGuide(agentName, agentMeta);
     }
+    return generateGenericGuide(agentName, agentMeta);
 }
 
 export async function getMindscapesHTML(agentName, color) {
+    const single = singleAgentCache.get(String(agentName).toLowerCase());
+    if (single && !cachedMindscapes) {
+        return single.mindscapes ? buildMindscapes(single.mindscapes, color || '#d7f70c') : '';
+    }
     try {
         await ensureMindscapesDatabase();
     } catch (e) {
@@ -141,6 +143,10 @@ export async function getMindscapesHTML(agentName, color) {
 }
 
 export async function getGameplayHTML(agentName, color) {
+    const single = singleAgentCache.get(String(agentName).toLowerCase());
+    if (single && !cachedGameplay) {
+        return single.gameplay ? buildGameplay(single.gameplay, color || '#d7f70c') : '';
+    }
     try {
         await ensureGameplayDatabase();
     } catch (e) {
