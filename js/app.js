@@ -1761,12 +1761,36 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
             }
             bindTeammateHoverPreload();
             hydrateMindscapesSlot(guideContainer, agentName, token);
+            if (!isDirectInitialLoad) {
+                prefetchTooltipDatabases();
+            } else if (!tooltipDbsPrefetched && !tooltipPrefetchArmed) {
+                tooltipPrefetchArmed = true;
+                const triggerOnFirstContact = () => {
+                    ['mousemove', 'wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(evt => {
+                        window.removeEventListener(evt, triggerOnFirstContact);
+                    });
+                    prefetchTooltipDatabases();
+                };
+                ['mousemove', 'wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(evt => {
+                    window.addEventListener(evt, triggerOnFirstContact, { once: true, passive: true });
+                });
+            }
         } catch (err) {
             guideContainer.style.opacity = '1';
             console.error("Erreur lors du chargement du guide :", err);
         }
     }
 };
+
+let tooltipDbsPrefetched = false;
+let tooltipPrefetchArmed = false;
+function prefetchTooltipDatabases() {
+    if (tooltipDbsPrefetched || typeof window.__zzzDbFetch !== 'function') return;
+    tooltipDbsPrefetched = true;
+    window.__zzzDbFetch('./js/data/discs.json', 'zzz_discs_db').catch(() => {});
+    window.__zzzDbFetch('./js/data/engines.json', 'zzz_engines_db').catch(() => {});
+    window.__zzzDbFetch('./js/data/agent_database.json', 'zzz_agent_db').catch(() => {});
+}
 
 function hydrateMindscapesSlot(guideContainer, agentName, token) {
     if (!guideContainer) return;
