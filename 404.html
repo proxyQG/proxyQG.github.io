@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#050505">
+    <title>404 - Signal introuvable | ProxyQG</title>
+    <link rel="icon" href="/assets/Icone/logo.ico?v=2" sizes="any">
+    <style>
+        @font-face {
+            font-family: 'Montserrat'; font-style: italic; font-weight: 900; font-display: swap;
+            src: url('/assets/fonts/montserrat-latin-wght-italic.woff2') format('woff2');
+        }
+        @font-face {
+            font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap;
+            src: url('/assets/fonts/inter-latin-wght-normal.woff2') format('woff2');
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background-color: #080808;
+            background-image:
+                radial-gradient(circle at 100% 150%, #080808 24%, #121212 24%, #121212 28%, #080808 28%, #080808 36%, #121212 36%, #121212 40%, transparent 40%),
+                radial-gradient(circle at 0 150%, #080808 24%, #121212 24%, #121212 28%, #080808 28%, #080808 36%, #121212 36%, #121212 40%, transparent 40%);
+            background-size: 20px 20px;
+            color: #ffffff;
+            font-family: 'Inter', system-ui, sans-serif;
+            text-align: center;
+        }
+        .card {
+            width: 100%;
+            max-width: 440px;
+            padding: 36px 28px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, #11121a 0%, #090a0f 100%);
+            border: 1px solid #232535;
+            border-top: 3px solid #d7f70c;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+        }
+        .code {
+            font-family: 'Montserrat', system-ui, sans-serif;
+            font-weight: 900;
+            font-style: italic;
+            font-size: clamp(3.5rem, 12vw, 5rem);
+            line-height: 1;
+            color: #d7f70c;
+            text-shadow: 0 0 24px rgba(215, 247, 12, 0.35);
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-family: 'Montserrat', system-ui, sans-serif;
+            font-weight: 900;
+            font-style: italic;
+            font-size: 1.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+        }
+        p {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            margin-bottom: 26px;
+        }
+        a.btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 24px;
+            border-radius: 12px;
+            background: #d7f70c;
+            color: #050507;
+            font-family: 'Montserrat', system-ui, sans-serif;
+            font-weight: 900;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+        a.btn:hover { background: #c4e30b; transform: translateY(-1px); }
+        a.btn:active { transform: scale(0.96); }
+    </style>
+    <script>
+      // Redirection automatique si l'URL d'un agent a une faute de majuscule (ex: /agents/miyabi/)
+      (function () {
+        var m = window.location.pathname.match(/^\/agents\/([^/]+)/i);
+        if (!m || !m[1]) return;
+        var raw = m[1];
+        try { raw = decodeURIComponent(raw); } catch (e) {}
+        var low = raw.trim().toLowerCase();
+        var aliases = { "jane doe": "jane", "dame de l'aurore": "sunbringer", "dame de l’aurore": "sunbringer" };
+        var target = aliases[low] || low;
+        fetch('/js/data/agents.json')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (agents) {
+            if (!Array.isArray(agents)) return;
+            var found = agents.find(function (a) { return a.name && a.name.toLowerCase() === target; });
+            if (found) {
+              var dest = '/agents/' + encodeURIComponent(found.name) + '/';
+              if (window.location.pathname !== dest) window.location.replace(dest);
+            }
+          })
+          .catch(function () {});
+      })();
+    </script>
+</head>
+<body>
+    <main class="card">
+        <div class="code">404</div>
+        <h1>Signal introuvable</h1>
+        <p>Cette page n'existe pas ou a été déplacée dans les archives de New Eridu.</p>
+        <a href="/" class="btn">Retour sur ProxyQG</a>
+    </main>
+</body>
+</html>
