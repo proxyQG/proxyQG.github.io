@@ -108,7 +108,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css" rel="stylesheet">
-    <link href="css/styles.css?v=12" rel="stylesheet">
+    <link href="css/styles.css?v=13" rel="stylesheet">
     <link href="css/tooltip.css" rel="stylesheet" media="print" onload="this.media='all'">
     <link href="css/disc-tooltip.css" rel="stylesheet" media="print" onload="this.media='all'">
 
@@ -261,11 +261,11 @@
                 </button>
 
                 <!-- Sélecteur Langue -->
-                <div id="langSwitcher" class="lang-switch-wrap shrink-0" data-active="fr">
-                    <div class="lang-indicator"></div>
-                    <div class="lang-option fr">FR</div>
-                    <div class="lang-option en">EN</div>
-                </div>
+                <button type="button" id="langSwitcher" class="lang-switch-wrap shrink-0" data-active="fr" aria-label="Changer de langue (FR / EN)">
+                    <span class="lang-indicator" aria-hidden="true"></span>
+                    <span class="lang-option fr">FR</span>
+                    <span class="lang-option en">EN</span>
+                </button>
             </div>
         </div>
     </header>
