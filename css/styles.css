@@ -1829,3 +1829,29 @@ body.modal-open .hdr-pt-pulse {
         display: block;
     }
 }
+/* ========================================================
+   REFLET SHIMMER & SURVOL PROPRE EN-TÊTE GUIDE (0 BUG TACTILE)
+======================================================== */
+@keyframes shimmer {
+    0% { transform: translateX(-100%) skewX(-12deg); }
+    100% { transform: translateX(200%) skewX(-12deg); }
+}
+
+.guide-faction-btn {
+    border-color: #232535;
+}
+
+@media (hover: hover) {
+    .guide-faction-btn:hover {
+        border-color: rgba(215, 247, 12, 0.48);
+    }
+    .guide-agent-title:hover {
+        color: var(--agent-c, #d7f70c);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .group:hover .group-hover\:animate-\[shimmer_1s_forwards\] {
+        animation: none !important;
+    }
+}
