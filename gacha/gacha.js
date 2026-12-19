@@ -1534,7 +1534,7 @@
                                 <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'}</span>
                                 <span class="gacha-ct-main">${isEngine ? (t.changeTargetEngine || 'Changer de Moteur S') : (t.changeTargetAgent || "Changer d'Agent S")}</span>
                             </span>
-                            <span class="gacha-ct-arrow" aria-hidden="true">⇄</span>
+                            <span class="gacha-ct-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></span>
                         </button>
 
                         <div class="gacha-v3-pity-hud ${inSoftPity ? 'is-soft' : ''}">
@@ -1597,7 +1597,7 @@
                         <span class="gacha-ct-eyebrow">${t.customSignalLabel || 'Recherche personnalisée'}</span>
                         <span class="gacha-ct-main">${isEngine ? (t.changeTargetEngine || 'Changer de Moteur S') : (t.changeTargetAgent || "Changer d'Agent S")}</span>
                     </span>
-                    <span class="gacha-ct-arrow" aria-hidden="true">⇄</span>
+                    <span class="gacha-ct-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></span>
                 </button>
 
                 <!-- BARRE D'ACTION INFÉRIEURE -->
@@ -4253,10 +4253,10 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=38';
+            link.href = 'gacha/gacha-builds.css?v=39';
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=45').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import('./gacha-builds.js?v=46').catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
