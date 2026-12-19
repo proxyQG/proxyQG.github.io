@@ -1,0 +1,2038 @@
+/* gacha/combat/combat.css - Arène Défense de Shiyu & Assaut Mortel (100 % isolé, préfixe .zc-) */
+
+/* ========================================================
+   0. BOUTON D'ENTRÉE DANS L'ONGLET BUILDS (ÉQUIPEMENT)
+======================================================== */
+.zc-entry-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 46px;
+    padding: 4px 15px 4px 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(240, 84, 50, 0.24) 0%, #17141c 58%, #0e0e14 100%);
+    border: 2px solid rgba(240, 84, 50, 0.78);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    box-shadow: 0 0 18px rgba(240, 84, 50, 0.22), 0 6px 16px rgba(0, 0, 0, 0.65);
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease;
+}
+
+.zc-entry-btn:hover {
+    border-color: #ff6b4a;
+    box-shadow: 0 0 26px rgba(240, 84, 50, 0.45), 0 8px 20px rgba(0, 0, 0, 0.75);
+    transform: translateY(-1px);
+}
+
+.zc-entry-ico {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff6b4a 0%, #dc2626 100%);
+    color: #09090d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.zc-entry-dot {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #d7f70c;
+    box-shadow: 0 0 8px #d7f70c;
+}
+
+@media (max-width: 767px) {
+    .zc-entry-btn {
+        height: 48px;
+        padding: 4px 10px 4px 5px;
+        font-size: 11px;
+        gap: 5px;
+    }
+    .zc-entry-btn .zc-entry-desk {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .zc-entry-btn .zc-entry-mob {
+        display: none;
+    }
+}
+
+/* ========================================================
+   1. SHELL PLEIN ÉCRAN (AU-DESSUS DU GACHA, SOUS TOASTS/TOOLTIPS)
+======================================================== */
+#zzz-combat-overlay,
+#zzz-combat-overlay * {
+    box-sizing: border-box;
+}
+
+#zzz-combat-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 340;
+    background:
+        repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 3px, transparent 3px, transparent 12px),
+        radial-gradient(ellipse 85% 55% at 50% 0%, #1a1524 0%, #0a0a10 56%, #050508 100%);
+    color: #f4f4f5;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease-out, visibility 0s linear 0.22s;
+    overflow: hidden;
+    user-select: none;
+}
+
+#zzz-combat-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.22s ease-out;
+}
+
+#zzz-combat-overlay input,
+#zzz-combat-overlay textarea {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+/* --- TOPBAR ARÈNE --- */
+.zc-topbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #0a0a10;
+    border-bottom: 1.5px solid #242636;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78);
+    flex-shrink: 0;
+}
+
+@media (min-width: 960px) {
+    .zc-topbar {
+        padding: 12px 24px;
+    }
+}
+
+.zc-top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.zc-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: #14151e;
+    border: 2px solid #f05432;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.zc-back-btn:hover {
+    background: #f05432;
+    color: #07070b;
+}
+
+.zc-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    min-width: 0;
+}
+
+.zc-brand-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: #f05432;
+    text-transform: uppercase;
+}
+
+.zc-brand-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(14px, 2vw, 18px);
+    text-transform: uppercase;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Onglets Modes (Shiyu | Assaut Mortel | Défi Code) */
+.zc-mode-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #11121a;
+    border: 1px solid #282a3a;
+}
+
+.zc-mode-tab {
+    position: relative;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #a1a1aa;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.zc-mode-tab:hover {
+    color: #ffffff;
+}
+
+.zc-mode-tab.active {
+    background: #d7f70c;
+    color: #07070b;
+    box-shadow: 0 0 16px rgba(215, 247, 12, 0.32);
+}
+
+.zc-mode-tab.is-assault.active {
+    background: linear-gradient(135deg, #ff6b4a 0%, #f05432 100%);
+    color: #07070b;
+    box-shadow: 0 0 16px rgba(240, 84, 50, 0.4);
+}
+
+.zc-top-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.zc-curr-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #11121a;
+    border: 1.5px solid #2c2e3e;
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-size: 11.5px;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.zc-curr-chip img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+}
+
+/* Zone principale scrollable */
+.zc-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+    .zc-body {
+        padding: 18px 24px 28px;
+        scrollbar-gutter: stable;
+    }
+}
+
+.zc-body.is-battle {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+@media (min-width: 960px) {
+    .zc-body.is-battle {
+        padding: 14px 22px 16px;
+    }
+}
+
+.zc-container {
+    max-width: 1380px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* ========================================================
+   2. HUB : DÉFENSE DE SHIYU (7 NŒUDS) & ASSAUT MORTEL HEBDO
+======================================================== */
+.zc-hub-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1.5px solid #2a2d3f;
+    background:
+        radial-gradient(ellipse 65% 90% at 85% 20%, rgba(215, 247, 12, 0.14) 0%, transparent 62%),
+        linear-gradient(135deg, #141624 0%, #0c0d14 65%, #08090e 100%);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.zc-hub-hero.is-assault {
+    border-color: rgba(240, 84, 50, 0.45);
+    background:
+        radial-gradient(ellipse 65% 95% at 85% 25%, rgba(240, 84, 50, 0.22) 0%, transparent 65%),
+        linear-gradient(135deg, #1e1218 0%, #0e0c14 65%, #08080d 100%);
+}
+
+.zc-hub-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 660px;
+}
+
+.zc-hub-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #d7f70c;
+    color: #07070b;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.is-assault .zc-hub-tag {
+    background: #f05432;
+    color: #07070b;
+}
+
+.zc-hub-title {
+    margin: 2px 0 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(20px, 2.8vw, 30px);
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.08;
+}
+
+.zc-hub-desc {
+    margin: 0;
+    font-size: 12px;
+    color: #a1a1aa;
+    line-height: 1.45;
+}
+
+.zc-hub-kpis {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.zc-kpi-card {
+    min-width: 112px;
+    padding: 9px 13px;
+    border-radius: 13px;
+    background: #0a0b11;
+    border: 1px solid #282b3c;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.zc-kpi-card small {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #8c8c9c;
+}
+
+.zc-kpi-card strong {
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-size: 17px;
+    color: #d7f70c;
+}
+
+.is-assault .zc-kpi-card strong {
+    color: #fb923c;
+}
+
+/* Grille des 7 Nœuds Shiyu */
+.zc-nodes-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+@media (min-width: 680px) {
+    .zc-nodes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (min-width: 1120px) {
+    .zc-nodes-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+    }
+}
+
+.zc-node-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 17px;
+    background: linear-gradient(155deg, #151724 0%, #0b0c12 100%);
+    border: 1.5px solid #292c3e;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease;
+    overflow: hidden;
+}
+
+.zc-node-card:hover:not(.is-locked) {
+    border-color: #d7f70c;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), 0 0 20px rgba(215, 247, 12, 0.14);
+}
+
+.zc-node-card.is-double {
+    border-color: rgba(240, 84, 50, 0.45);
+    background: linear-gradient(155deg, #1d141d 0%, #0b0c12 100%);
+}
+
+.zc-node-card.is-double:hover:not(.is-locked) {
+    border-color: #ff6b4a;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72), 0 0 22px rgba(240, 84, 50, 0.2);
+}
+
+.zc-node-card.is-cleared-S {
+    border-color: rgba(215, 247, 12, 0.55);
+}
+
+.zc-node-card.is-locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+}
+
+.zc-node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.zc-node-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #d7f70c;
+}
+
+.zc-node-card.is-double .zc-node-num {
+    color: #fb923c;
+}
+
+.zc-node-squad-tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid #35384c;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9px;
+    text-transform: uppercase;
+    color: #d4d4d8;
+}
+
+.zc-node-rank {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: #090a10;
+    border: 1.5px solid #2e3142;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 15px;
+    color: #52525b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.zc-node-rank.rank-S { border-color: #d7f70c; color: #d7f70c; background: rgba(215, 247, 12, 0.14); box-shadow: 0 0 12px rgba(215, 247, 12, 0.25); }
+.zc-node-rank.rank-A { border-color: #c084fc; color: #c084fc; background: rgba(192, 132, 252, 0.14); }
+.zc-node-rank.rank-B { border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+
+.zc-node-boss {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.15;
+}
+
+.zc-node-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.zc-elem-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #0a0b10;
+    border: 1px solid #2a2d3d;
+    font-size: 10px;
+    font-weight: 800;
+    color: #e4e4e7;
+}
+
+.zc-elem-pill.is-weak {
+    border-color: rgba(74, 222, 128, 0.45);
+    color: #86efac;
+}
+
+.zc-elem-pill.is-res {
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
+}
+
+.zc-elem-pill img {
+    width: 13px;
+    height: 13px;
+    object-fit: contain;
+}
+
+.zc-node-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.zc-reward-chips {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.zc-rchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 7px;
+    background: #090a0f;
+    border: 1px solid #262938;
+    font-family: monospace;
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #d7f70c;
+}
+
+.zc-rchip.is-claimed {
+    opacity: 0.45;
+    text-decoration: line-through;
+    color: #71717a;
+}
+
+.zc-rchip img {
+    width: 13px;
+    height: 13px;
+    object-fit: contain;
+}
+
+.zc-node-go {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #d7f70c;
+}
+
+/* --- CARTE BOSS ASSAUT MORTEL HEBDOMADAIRE --- */
+.zc-assault-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
+@media (min-width: 960px) {
+    .zc-assault-grid {
+        grid-template-columns: 1.35fr 0.95fr;
+    }
+}
+
+.zc-assault-card {
+    background: linear-gradient(155deg, #19131c 0%, #0b0c12 100%);
+    border: 1.5px solid rgba(240, 84, 50, 0.5);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.zc-stars-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.zc-star-tier {
+    padding: 10px;
+    border-radius: 13px;
+    background: #090a10;
+    border: 1.5px solid #262838;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.zc-star-tier.is-reached {
+    border-color: #facc15;
+    background: linear-gradient(160deg, rgba(250, 204, 21, 0.14) 0%, #090a10 80%);
+}
+
+.zc-star-icons {
+    font-size: 14px;
+    color: #52525b;
+    letter-spacing: 2px;
+}
+
+.zc-star-tier.is-reached .zc-star-icons {
+    color: #facc15;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
+}
+
+.zc-star-pts {
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-size: 12px;
+    color: #ffffff;
+}
+
+/* Panneau Défi par Code (Asynchrone & Prêt pour Multi) */
+.zc-challenge-panel {
+    background: linear-gradient(155deg, #131522 0%, #0a0b11 100%);
+    border: 1.5px solid #292d40;
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.zc-code-input {
+    width: 100%;
+    min-height: 68px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #08090e;
+    border: 1.5px solid #2a2d3e;
+    color: #f4f4f5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    resize: none;
+    outline: none;
+}
+
+.zc-code-input:focus {
+    border-color: #d7f70c;
+}
+
+.zc-rival-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, #0b0c12 75%);
+    border: 1.5px solid rgba(56, 189, 248, 0.5);
+}
+
+/* ========================================================
+   3. PRÉPARATION D'ESCOUADE (3 AGENTS / DOUBLE ESCOUADE A+B)
+======================================================== */
+.zc-prep-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
+@media (min-width: 980px) {
+    .zc-prep-layout {
+        grid-template-columns: 1.08fr 0.92fr;
+        align-items: start;
+    }
+}
+
+.zc-prep-card {
+    background: linear-gradient(155deg, #141622 0%, #0a0b10 100%);
+    border: 1.5px solid #292c3e;
+    border-radius: 18px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.zc-squad-slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.zc-slot-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 7px;
+    border-radius: 14px;
+    background: #0a0b11;
+    border: 2px dashed #323548;
+    cursor: pointer;
+    text-align: center;
+    min-height: 132px;
+    justify-content: center;
+    transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.zc-slot-card.is-filled {
+    border-style: solid;
+    border-color: #35384d;
+    background: linear-gradient(160deg, #161826 0%, #0b0c12 100%);
+}
+
+.zc-slot-card.is-active-pick {
+    border-color: #d7f70c;
+    box-shadow: 0 0 18px rgba(215, 247, 12, 0.28);
+}
+
+.zc-slot-ava {
+    width: 62px;
+    height: 62px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #facc15;
+    background: #07070b;
+    flex-shrink: 0;
+}
+
+.zc-slot-ava.rank-A {
+    border-color: #c084fc;
+}
+
+.zc-slot-ava img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.zc-slot-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #ffffff;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zc-slot-sub {
+    font-family: monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #d7f70c;
+}
+
+.zc-slot-rm {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1px solid #3c3f54;
+    background: #14151e;
+    color: #a1a1aa;
+    font-size: 10px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.zc-slot-rm:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+/* Badges de synergie d'escouade */
+.zc-synergy-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.zc-syn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(215, 247, 12, 0.12);
+    border: 1px solid rgba(215, 247, 12, 0.45);
+    color: #d7f70c;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10px;
+}
+
+.zc-syn-pill.is-warn {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+}
+
+/* Roster cliquable pour composer l'escouade */
+.zc-roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.zc-roster-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #0d0e15;
+    border: 1.5px solid #282b3b;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.zc-roster-item:hover:not(.is-used-other) {
+    border-color: #d7f70c;
+    transform: translateY(-2px);
+}
+
+.zc-roster-item.is-picked {
+    border-color: #d7f70c;
+    box-shadow: 0 0 14px rgba(215, 247, 12, 0.35);
+}
+
+.zc-roster-item.is-used-other {
+    opacity: 0.35;
+    filter: grayscale(0.8);
+    cursor: not-allowed;
+}
+
+.zc-roster-thumb {
+    position: relative;
+    width: 100%;
+    padding-top: 96%;
+    background: #08090e;
+}
+
+.zc-roster-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.zc-roster-grade {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(7, 8, 12, 0.9);
+    border: 1px solid #35384b;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 9px;
+    color: #d7f70c;
+}
+
+.zc-roster-badge-in {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: #d7f70c;
+    color: #050507;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 8.5px;
+}
+
+.zc-roster-meta {
+    padding: 5px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.zc-roster-meta strong {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    color: #ffffff;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zc-roster-meta span {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Boutons d'action principaux */
+.zc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 2px solid #383b4e;
+    background: #171924;
+    color: #f4f4f5;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.14s ease, border-color 0.15s ease, filter 0.15s ease, box-shadow 0.18s ease;
+}
+
+.zc-btn:hover:not(:disabled) {
+    border-color: #d7f70c;
+    transform: translateY(-1px);
+}
+
+.zc-btn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.zc-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+
+.zc-btn.is-primary {
+    background: linear-gradient(180deg, #e7ff2e 0%, #d7f70c 58%, #badb00 100%);
+    border-color: #f7ff9e;
+    color: #07070b;
+    box-shadow: 0 0 26px rgba(215, 247, 12, 0.36);
+}
+
+.zc-btn.is-danger {
+    background: linear-gradient(180deg, #ff6b4a 0%, #f05432 60%, #c83316 100%);
+    border-color: #fda4af;
+    color: #07070b;
+    box-shadow: 0 0 26px rgba(240, 84, 50, 0.4);
+}
+
+/* ========================================================
+   4. ARÈNE DE COMBAT EN TEMPS RÉEL (30 s • 60 FPS GPU)
+======================================================== */
+.zc-arena {
+    max-width: 1180px;
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 0;
+}
+
+/* --- HUD SUPÉRIEUR : CHRONO, SCORE, BOSS PV & ÉTOURDISSEMENT --- */
+.zc-hud-top {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: #0d0e16;
+    border: 1.5px solid #282b3d;
+    flex-shrink: 0;
+}
+
+.zc-hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.zc-timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 10px;
+    background: #07080d;
+    border: 1.5px solid #35384b;
+    font-family: 'Montserrat', monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 900;
+    font-size: 16px;
+    color: #ffffff;
+}
+
+.zc-timer-pill.is-urgent {
+    border-color: #ef4444;
+    color: #fca5a5;
+    animation: zcPulseFast 0.7s ease-in-out infinite;
+}
+
+.zc-score-box {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-family: 'Montserrat', monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.zc-score-box small {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+.zc-score-box strong {
+    font-size: 18px;
+    font-weight: 900;
+    color: #d7f70c;
+}
+
+.zc-hud-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.zc-mini-toggle {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1.5px solid #323548;
+    background: #141622;
+    color: #a1a1aa;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.zc-mini-toggle.active {
+    border-color: #d7f70c;
+    background: rgba(215, 247, 12, 0.16);
+    color: #d7f70c;
+}
+
+.zc-boss-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.zc-boss-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.zc-boss-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 13.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.zc-boss-hp-txt {
+    font-family: monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 900;
+    color: #e4e4e7;
+}
+
+.zc-hp-track {
+    position: relative;
+    width: 100%;
+    height: 11px;
+    border-radius: 999px;
+    background: #181924;
+    border: 1px solid #2b2e40;
+    overflow: hidden;
+}
+
+.zc-hp-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #dc2626 0%, #f05432 55%, #fb923c 100%);
+    transition: transform 0.1s linear;
+    will-change: transform;
+}
+
+.zc-sub-bars {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 8px;
+}
+
+.zc-meter-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.zc-meter-lbl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Montserrat', monospace;
+    font-size: 9.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #a1a1aa;
+}
+
+.zc-meter-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #171923;
+    overflow: hidden;
+}
+
+.zc-daze-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #f59e0b 0%, #facc15 100%);
+    will-change: transform;
+}
+
+.zc-daze-fill.is-stunned {
+    background: linear-gradient(90deg, #d7f70c 0%, #38bdf8 50%, #f43f5e 100%);
+    animation: zcStunPulse 0.45s ease-in-out infinite;
+}
+
+.zc-anom-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #a855f7 0%, #38bdf8 100%);
+    will-change: transform;
+}
+
+/* --- SCÈNE DE COMBAT CENTRALE (VISUEL + QTE + CHIFFRES DE DÉGÂTS) --- */
+.zc-stage {
+    position: relative;
+    flex: 1;
+    min-height: 220px;
+    border-radius: 20px;
+    border: 1.5px solid #2b2e42;
+    background:
+        radial-gradient(ellipse 60% 70% at 50% 48%, var(--zc-elem-glow, rgba(215, 247, 12, 0.18)) 0%, transparent 66%),
+        repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 12px),
+        linear-gradient(160deg, #111322 0%, #090a10 70%, #050508 100%);
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zc-stage.is-shake {
+    animation: zcArenaShake 0.24s ease-out;
+}
+
+.zc-stage.is-boss-stunned {
+    border-color: #d7f70c;
+    box-shadow: inset 0 0 46px rgba(215, 247, 12, 0.16);
+}
+
+.zc-stage.is-parry-flash::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(250, 204, 21, 0.48) 0%, transparent 68%);
+    pointer-events: none;
+    z-index: 15;
+    animation: zcFlashOut 0.34s ease-out forwards;
+}
+
+.zc-stage.is-ult-flash::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(215, 247, 12, 0.38) 0%, rgba(56, 189, 248, 0.32) 100%);
+    pointer-events: none;
+    z-index: 15;
+    animation: zcFlashOut 0.48s ease-out forwards;
+}
+
+/* Filigrane + Portraits combattants */
+.zc-stage-wm {
+    position: absolute;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(46px, 9vw, 130px);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.zc-active-agent-art {
+    position: absolute;
+    left: 6%;
+    bottom: 0;
+    height: 92%;
+    max-width: 44%;
+    object-fit: contain;
+    object-position: left bottom;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.92;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    will-change: transform;
+}
+
+.zc-active-agent-art.is-strike {
+    transform: translate3d(26px, -6px, 0) scale(1.04);
+}
+
+/* Entité Boss abstraite ZZZ (Noyau Éthéré animé) */
+.zc-boss-entity {
+    position: relative;
+    z-index: 3;
+    width: clamp(148px, 24vw, 220px);
+    aspect-ratio: 1 / 1;
+    margin-left: auto;
+    margin-right: 10%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: transform 0.14s ease;
+}
+
+.zc-boss-entity.is-hit {
+    transform: translate3d(8px, -4px, 0) scale(0.95);
+}
+
+.zc-boss-ring {
+    position: absolute;
+    border-radius: 999px;
+}
+
+.zc-boss-ring.r1 {
+    inset: 4%;
+    border: 2px solid var(--zc-boss-col, #f05432);
+    opacity: 0.45;
+    animation: zcSpin 18s linear infinite;
+}
+
+.zc-boss-ring.r2 {
+    inset: 15%;
+    border: 2.5px dashed var(--zc-boss-col, #f05432);
+    opacity: 0.72;
+    animation: zcSpin 10s linear infinite reverse;
+}
+
+.zc-boss-core {
+    width: 54%;
+    height: 54%;
+    border-radius: 26% 74% 38% 62% / 60% 34% 66% 40%;
+    background: radial-gradient(circle at 38% 35%, #ffffff 0%, var(--zc-boss-col, #f05432) 45%, #160912 100%);
+    box-shadow: 0 0 38px var(--zc-boss-col, #f05432);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 20px;
+    color: #07070b;
+    animation: zcCoreBreath 2.4s ease-in-out infinite;
+}
+
+.is-boss-stunned .zc-boss-core {
+    filter: saturate(0.35) brightness(1.3);
+    animation: none;
+}
+
+/* Badges d'état combat (STUN ×1.75 / BUFFS / COMBO) */
+.zc-status-strip {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.zc-buffs-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.zc-buff-tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(9, 10, 16, 0.9);
+    border: 1px solid #35384c;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    color: #e4e4e7;
+}
+
+.zc-buff-tag.is-stun { background: #d7f70c; border-color: #d7f70c; color: #050507; }
+.zc-buff-tag.is-atk  { border-color: #38bdf8; color: #7dd3fc; }
+.zc-buff-tag.is-anom { border-color: #c084fc; color: #e9d5ff; }
+
+.zc-combo-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1;
+}
+
+.zc-combo-num {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 26px;
+    color: #facc15;
+    text-shadow: 0 3px 0 #000;
+}
+
+.zc-combo-lbl {
+    font-size: 8.5px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: #a1a1aa;
+    text-transform: uppercase;
+}
+
+/* --- ANNEAU QTE PARADE DORÉE (CLIQUEABLE DIRECTEMENT OU VIA BOUTON / ESPACE) --- */
+.zc-qte-prompt {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    z-index: 12;
+    width: 132px;
+    height: 132px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.zc-qte-prompt.is-open {
+    display: flex;
+    animation: zcQtePop 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.zc-qte-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 4px solid #fde047;
+    box-shadow: 0 0 26px rgba(250, 204, 21, 0.85);
+    transform: scale(1.45);
+    animation: zcQteShrink var(--qte-dur, 1.15s) linear forwards;
+    will-change: transform;
+}
+
+.zc-qte-core {
+    position: relative;
+    z-index: 2;
+    width: 82px;
+    height: 82px;
+    border-radius: 999px;
+    background: radial-gradient(circle, #fef08a 0%, #f59e0b 75%, #b45309 100%);
+    border: 3px solid #ffffff;
+    color: #07070b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 12px;
+    text-transform: uppercase;
+    box-shadow: 0 0 30px rgba(250, 204, 21, 0.9);
+}
+
+.zc-qte-core small {
+    font-size: 8.5px;
+    font-style: normal;
+    opacity: 0.82;
+}
+
+/* Chiffres de dégâts flottants (pool recyclé GPU) */
+.zc-dmg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.zc-dmg-num {
+    position: absolute;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 16px;
+    color: #ffffff;
+    text-shadow: 0 2px 0 #000, 0 4px 10px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+    animation: zcDmgFloat 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.zc-dmg-num.is-crit     { font-size: 21px; color: #fde047; }
+.zc-dmg-num.is-anom     { font-size: 20px; color: #c084fc; }
+.zc-dmg-num.is-disorder { font-size: 24px; color: #38bdf8; }
+.zc-dmg-num.is-ult      { font-size: 26px; color: #d7f70c; }
+.zc-dmg-num.is-parry    { font-size: 19px; color: #facc15; letter-spacing: 0.04em; }
+
+/* Bannière Enchaînement (Chain Attack) quand le Boss passe en Stun */
+.zc-chain-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 14;
+    background: rgba(5, 6, 11, 0.78);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px;
+}
+
+.zc-chain-overlay.is-open {
+    display: flex;
+    animation: zcFadeIn 0.16s ease-out;
+}
+
+.zc-chain-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(16px, 3vw, 24px);
+    text-transform: uppercase;
+    color: #d7f70c;
+    text-shadow: 0 0 18px rgba(215, 247, 12, 0.55);
+}
+
+.zc-chain-picks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.zc-chain-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 8px 8px;
+    border-radius: 15px;
+    background: #141624;
+    border: 2px solid #d7f70c;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(215, 247, 12, 0.35);
+    transition: transform 0.14s ease;
+}
+
+.zc-chain-btn:hover {
+    transform: scale(1.04);
+}
+
+.zc-chain-btn img {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    object-fit: cover;
+    object-position: top center;
+}
+
+/* --- DECK INFÉRIEUR : 3 AGENTS + BOUTONS EX / PARADE / ULTIME --- */
+.zc-combat-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.zc-squad-hud {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.zc-agent-hud {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 13px;
+    background: #0d0e16;
+    border: 1.5px solid #282b3c;
+    color: #ffffff;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+    transition: border-color 0.15s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.zc-agent-hud.is-active {
+    border-color: #d7f70c;
+    background: linear-gradient(135deg, rgba(215, 247, 12, 0.14) 0%, #0d0e16 70%);
+    box-shadow: 0 0 18px rgba(215, 247, 12, 0.22);
+}
+
+.zc-agent-hud.is-ex-ready {
+    border-color: #c084fc;
+}
+
+.zc-agent-hud img {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: top center;
+    background: #050508;
+    flex-shrink: 0;
+}
+
+.zc-ah-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.zc-ah-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.zc-ah-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zc-ah-key {
+    font-family: monospace;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #1a1c28;
+    color: #9ca3af;
+}
+
+.zc-en-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #1a1c28;
+    overflow: hidden;
+}
+
+.zc-en-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #9333ea 0%, #e879f9 100%);
+    will-change: transform;
+}
+
+.zc-en-fill.is-ready {
+    background: linear-gradient(90deg, #c084fc 0%, #d7f70c 100%);
+}
+
+/* 3 gros boutons tactiles d'action (EX / PARADE / ULTIME) */
+.zc-skills-bar {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 8px;
+}
+
+.zc-skill-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 54px;
+    padding: 4px 10px;
+    border-radius: 15px;
+    border: 2px solid #2e3144;
+    background: linear-gradient(180deg, #171925 0%, #0d0e15 100%);
+    color: #9ca3af;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.16s ease, color 0.15s ease;
+}
+
+.zc-skill-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.zc-skill-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.zc-skill-btn strong {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.zc-skill-btn span {
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.zc-skill-btn.is-ex.is-ready {
+    border-color: #c084fc;
+    background: linear-gradient(180deg, rgba(192, 132, 252, 0.28) 0%, #151126 100%);
+    color: #f5d0fe;
+    box-shadow: 0 0 20px rgba(192, 132, 252, 0.35);
+}
+
+.zc-skill-btn.is-parry.is-ready {
+    border-color: #fde047;
+    background: linear-gradient(180deg, #facc15 0%, #ea580c 100%);
+    color: #07070b;
+    box-shadow: 0 0 28px rgba(250, 204, 21, 0.7);
+    animation: zcPulseFast 0.5s ease-in-out infinite;
+}
+
+.zc-skill-btn.is-ult.is-ready {
+    border-color: #f4ff8a;
+    background: linear-gradient(180deg, #e7ff2e 0%, #d7f70c 60%, #b3d400 100%);
+    color: #07070b;
+    box-shadow: 0 0 28px rgba(215, 247, 12, 0.55);
+}
+
+/* ========================================================
+   5. ÉCRAN RÉSULTAT / PODIUM & RÉPARTITION DPS
+======================================================== */
+.zc-result-card {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: 22px;
+    background: linear-gradient(155deg, #161826 0%, #0a0b11 100%);
+    border: 2px solid #2e3146;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.9);
+    animation: zcFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zc-result-card.is-win {
+    border-color: #d7f70c;
+}
+
+.zc-res-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.zc-res-grade {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(44px, 7vw, 68px);
+    line-height: 0.9;
+    color: #d7f70c;
+    text-shadow: 0 0 28px rgba(215, 247, 12, 0.5);
+}
+
+.zc-res-grade.rank-A { color: #c084fc; text-shadow: 0 0 24px rgba(192, 132, 252, 0.5); }
+.zc-res-grade.rank-B { color: #38bdf8; text-shadow: 0 0 24px rgba(56, 189, 248, 0.5); }
+.zc-res-grade.rank-F { color: #f87171; text-shadow: 0 0 24px rgba(248, 113, 113, 0.45); }
+
+.zc-dps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.zc-dps-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #0a0b11;
+    border: 1px solid #242738;
+}
+
+.zc-dps-row img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    object-fit: cover;
+    object-position: top center;
+    flex-shrink: 0;
+}
+
+.zc-dps-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.zc-dps-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Montserrat', monospace;
+    font-weight: 900;
+    font-size: 11px;
+}
+
+.zc-dps-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #171924;
+    overflow: hidden;
+}
+
+.zc-dps-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d7f70c 0%, #38bdf8 100%);
+}
+
+.zc-res-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ========================================================
+   6. ANIMATIONS & RESPONSIVE MOBILE (< 768px)
+======================================================== */
+@keyframes zcSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes zcCoreBreath {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+}
+
+@keyframes zcArenaShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    25%      { transform: translate3d(-5px, 3px, 0); }
+    55%      { transform: translate3d(5px, -3px, 0); }
+}
+
+@keyframes zcFlashOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+@keyframes zcQtePop {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes zcQteShrink {
+    from { transform: scale(1.52); opacity: 0.95; }
+    to   { transform: scale(0.64); opacity: 1; }
+}
+
+@keyframes zcDmgFloat {
+    0%   { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.75); }
+    18%  { opacity: 1; transform: translate3d(0, -10px, 0) scale(1.08); }
+    100% { opacity: 0; transform: translate3d(0, -52px, 0) scale(0.92); }
+}
+
+@keyframes zcPulseFast {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.03); }
+}
+
+@keyframes zcStunPulse {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.35); }
+}
+
+@keyframes zcFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+    .zc-topbar {
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 7px;
+    }
+    .zc-brand-kicker,
+    .zc-ah-key,
+    .zc-back-btn span {
+        display: none;
+    }
+    .zc-back-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        justify-content: center;
+    }
+    .zc-mode-tabs {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .zc-mode-tab {
+        padding: 0 6px;
+        font-size: 9.5px;
+    }
+    .zc-curr-chip {
+        height: 28px;
+        padding: 0 8px;
+        font-size: 10.5px;
+    }
+    .zc-active-agent-art {
+        left: -6%;
+        height: 82%;
+        max-width: 54%;
+        opacity: 0.72;
+    }
+    .zc-boss-entity {
+        margin-right: 4%;
+        width: 138px;
+    }
+    .zc-agent-hud {
+        padding: 6px;
+        gap: 6px;
+    }
+    .zc-agent-hud img {
+        width: 30px;
+        height: 30px;
+    }
+    .zc-ah-name {
+        font-size: 9px;
+    }
+    .zc-skill-btn {
+        height: 52px;
+        padding: 4px 6px;
+    }
+    .zc-skill-btn strong {
+        font-size: 10.5px;
+    }
+    .zc-res-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .zc-res-actions .zc-btn:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zc-boss-ring,
+    .zc-boss-core,
+    .zc-stage.is-shake,
+    .zc-dmg-num,
+    .zc-qte-ring-outer,
+    .zc-timer-pill.is-urgent,
+    .zc-skill-btn.is-parry.is-ready,
+    .zc-daze-fill.is-stunned {
+        animation: none !important;
+        transition: none !important;
+    }
+}
