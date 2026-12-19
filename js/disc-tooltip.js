@@ -155,6 +155,7 @@
                 if (deltaY > 5) {
                     gestureState = 'dragging';
                     modalEl.style.transition = 'none';
+                    modalEl.classList.add('is-dragging');
                 } else {
                     return;
                 }
@@ -163,6 +164,7 @@
             if (gestureState === 'dragging') {
                 currentY = Math.max(0, deltaY);
                 if (e.cancelable) e.preventDefault();
+                modalEl.classList.toggle('is-close-ready', currentY > 85);
                 modalEl.style.transform = `translate3d(0, ${currentY}px, 0)`;
             }
         }, { passive: false });
@@ -173,6 +175,7 @@
                 return;
             }
             gestureState = 'idle';
+            modalEl.classList.remove('is-dragging', 'is-close-ready');
 
             modalEl.style.transition = '';
             void modalEl.offsetWidth;
@@ -318,10 +321,14 @@
 
         modalEl.innerHTML = `
             <div class="p-5 sm:p-6 relative">
-                <!-- Bouton fermer -->
-                <button type="button" onclick="window.hideDiscTooltip()" aria-label="${lang === 'en' ? 'Close' : 'Fermer'}" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-colors">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <!-- Bouton fermer flottant (sticky au scroll, style unifié ZZZ) -->
+                <div class="disc-close-sticky">
+                    <button type="button" onclick="window.hideDiscTooltip()" aria-label="${lang === 'en' ? 'Close' : 'Fermer'}" class="tt-close-btn disc-close-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
 
                 <!-- Platine Vinyle Centrée -->
                 <div class="disc-turntable">
@@ -415,7 +422,7 @@
             overlayEl.style.opacity = '';
         }
         if (modalEl) {
-            modalEl.classList.remove('visible');
+            modalEl.classList.remove('visible', 'is-dragging', 'is-close-ready');
             modalEl.style.transform = '';
         }
 
