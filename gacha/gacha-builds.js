@@ -243,8 +243,7 @@
             infoCircle: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
             navBuilds: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>`,
             navBadges: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
-            gridDiscs: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="8" r="2.7"/><circle cx="12" cy="8" r="2.7"/><circle cx="18.5" cy="8" r="2.7"/><circle cx="5.5" cy="16" r="2.7"/><circle cx="12" cy="16" r="2.7"/><circle cx="18.5" cy="16" r="2.7"/></svg>`,
-            combat: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>`
+            gridDiscs: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="8" r="2.7"/><circle cx="12" cy="8" r="2.7"/><circle cx="18.5" cy="8" r="2.7"/><circle cx="5.5" cy="16" r="2.7"/><circle cx="12" cy="16" r="2.7"/><circle cx="18.5" cy="16" r="2.7"/></svg>`
         };
 
         function B() {
@@ -1810,31 +1809,19 @@
             const freeDiscsTotal = memo.freeTotal;
 
             const switcherHTML = buildAgentSwitcherHTML(st, pool, ownedAgents, agent, ab, calc, bridge, t);
-            const hasCombatDot = Object.keys(st.combatSystem?.shiyuClaimed || {}).length < 7;
-            const combatBtnHTML = `
-                <button type="button" class="zc-entry-btn" id="zb-btn-open-combat" title="${isLangEn ? 'Shiyu Defense & Deadly Assault' : 'Défense de Shiyu & Assaut Mortel'}">
-                    <span class="zc-entry-ico">${UI_SVGS.combat}</span>
-                    <span class="zc-entry-desk">${isLangEn ? 'Shiyu Defense' : 'Shiyu'}</span>
-                    <span class="zc-entry-mob">${isLangEn ? 'Shiyu Defense • Deadly Assault' : 'Défense de Shiyu • Assaut Mortel'}</span>
-                    ${hasCombatDot ? `<span class="zc-entry-dot" aria-hidden="true"></span>` : ''}
-                </button>`;
 
             if (currentSubMenu === 'stats') {
                 clearBuildsPortal();
                 const prevStatsScroll = mount.scrollTop;
                 mount.innerHTML = `
-                <div class="zb-wrap">
-                    <div class="zb-roster-strip">
-                        ${switcherHTML}
-                        <div class="zb-strip-actions">
-                            ${combatBtnHTML}
-                            <button type="button" class="zzz-pill-btn zb-subview-btn" id="btn-toggle-subview">
-                                <span class="zzz-pill-icon yellow">${UI_SVGS.agentStats}</span>
-                                <span class="zb-lbl-desk">${t.subStats}</span>
-                                <span class="zb-lbl-mob">${t.mobStatsShort || t.subStats}</span>
+                    <div class="zb-wrap">
+                        <div class="zb-roster-strip">
+                            ${switcherHTML}
+                            <button type="button" class="zzz-pill-btn active zb-subview-btn" id="btn-toggle-subview">
+                                <span class="zzz-pill-icon yellow">${UI_SVGS.equipWheel}</span>
+                                <span class="zb-lbl-desk">${t.subEquip}</span>
+                                <span class="zb-lbl-mob">${t.mobEquipShort || t.subEquip}</span>
                             </button>
-                        </div>
-                    </div>
                         </div>
                         <div class="zb-panel-card zb-st-panel" style="--st-elem:${calc.elemColor || '#d7f70c'};">
                             ${renderSubMenuStats(st, agent, ab, calc, pool, prof, bridge, t)}
@@ -2449,15 +2436,9 @@
                             <div class="zzz-mob-wheel-hint">${t.mobWheelHint}</div>
                             ${mobActiveSetsHTML ? `<div class="zzz-mob-active-sets">${mobActiveSetsHTML}</div>` : ''}
                             <div class="zzz-mob-action-dock">
-                                <div class="zzz-mob-dock-top">
-                                    <button type="button" class="zzz-mob-dock-btn is-primary" id="zzz-mob-equip-all">
-                                        <span>${t.equipAllBtn}</span>
-                                    </button>
-                                    <button type="button" class="zzz-mob-dock-btn is-combat" id="zzz-mob-open-combat">
-                                        ${UI_SVGS.combat}
-                                        <span>${isLangEn ? 'Shiyu' : 'Shiyu'}</span>
-                                    </button>
-                                </div>
+                                <button type="button" class="zzz-mob-dock-btn is-primary" id="zzz-mob-equip-all">
+                                    <span>${t.equipAllBtn}</span>
+                                </button>
                                 <button type="button" class="zzz-mob-dock-btn is-bardic" id="zzz-mob-open-bardic">
                                     <span>${t.mobStoreShort || t.customDiscBtn}${freeDiscsTotal > 0 ? ` (${freeDiscsTotal})` : ''}</span>
                                 </button>
@@ -3104,18 +3085,6 @@
                 mobileMoreMenuOpen = false;
                 currentSubMenu = currentSubMenu === 'stats' ? 'equip' : 'stats';
                 renderBuildsTab(mount);
-            });
-
-            document.getElementById('zb-btn-open-combat')?.addEventListener('click', () => {
-                resetConfirmStates();
-                mobileMoreMenuOpen = false;
-                openCombatArena('shiyu');
-            });
-
-            document.getElementById('zzz-mob-open-combat')?.addEventListener('click', () => {
-                resetConfirmStates();
-                mobileMoreMenuOpen = false;
-                openCombatArena('shiyu');
             });
         }
 
@@ -6100,70 +6069,9 @@
 
         injectBuildTabsIntoTopbar();
 
-        let combatLoadPromise = null;
-        const COMBAT_VER = { css: 1, js: 1 };
-
-        function openCombatArena(initialMode = 'shiyu') {
-            if (window.ZZZCombat && typeof window.ZZZCombat.open === 'function') {
-                return window.ZZZCombat.open(initialMode);
-            }
-            const bridge = window.ZZZGachaBridge;
-            const isEn = (bridge?.getLang?.() || 'fr') === 'en';
-            if (!combatLoadPromise) {
-                bridge?.showToast?.(isEn ? 'Loading Combat Arena...' : "Chargement de l'Arène...");
-                const cssReady = document.getElementById('zzz-gacha-combat-css')
-                    ? Promise.resolve()
-                    : new Promise((res) => {
-                        const link = document.createElement('link');
-                        link.id = 'zzz-gacha-combat-css';
-                        link.rel = 'stylesheet';
-                        link.href = `gacha/combat/combat.css?v=${COMBAT_VER.css}`;
-                        link.onload = res;
-                        link.onerror = res;
-                        document.head.appendChild(link);
-                    });
-                const jsReady = import(`./combat/combat.js?v=${COMBAT_VER.js}`);
-                combatLoadPromise = Promise.all([cssReady, jsReady]);
-            }
-            return combatLoadPromise
-                .then(() => {
-                    if (window.ZZZCombat && typeof window.ZZZCombat.open === 'function') {
-                        window.ZZZCombat.open(initialMode);
-                    }
-                })
-                .catch((err) => {
-                    combatLoadPromise = null;
-                    console.error('Erreur chargement module Combat :', err);
-                    bridge?.showToast?.(isEn ? 'Failed to load Combat module' : 'Erreur de chargement du module Combat', 'danger');
-                });
-        }
-
         window.ZZZBuilds = {
             initTabs: injectBuildTabsIntoTopbar,
             hasClaimableBadges,
-            openCombatArena,
-            ensureCombatData: () => ensureExternalDataLoaded(),
-            getOwnedAgentsList: () => {
-                const bridge = window.ZZZGachaBridge;
-                if (!bridge) return [];
-                return getOwnedAgents(bridge.getState(), bridge.getPool());
-            },
-            getAgentSnapshot: (agentKey) => {
-                const bridge = window.ZZZGachaBridge;
-                if (!bridge || !agentKey) return null;
-                const st = bridge.getState();
-                const pool = bridge.getPool();
-                const agent = pool.allCatalog.find(i => i.type === 'agent' && i.rawKey === agentKey);
-                if (!agent) return null;
-                const isEn = (bridge.getLang?.() || 'fr') === 'en';
-                const memo = getBuildMemo(st, isEn ? 'en' : 'fr');
-                let calc = memo.statsByAgent.get(agent.rawKey);
-                if (!calc) {
-                    calc = computeAgentStats(st, pool, agent, true, memo.discByUid);
-                    memo.statsByAgent.set(agent.rawKey, calc);
-                }
-                return { agent, calc };
-            },
             closeAllDrawers: () => {
                 resetConfirmStates();
                 resetMultiDismantle();
@@ -6172,13 +6080,8 @@
                 mobileMoreMenuOpen = false;
                 mobileEffectExpanded = false;
                 clearBuildsPortal();
-                if (window.ZZZCombat?.isOpen?.()) window.ZZZCombat.close(true);
             },
             closeTopDrawer: (fromPopState = false) => {
-                if (window.ZZZCombat?.isOpen?.()) {
-                    window.ZZZCombat.close(fromPopState);
-                    return true;
-                }
                 const mount = document.getElementById('gacha-view-mount');
                 if (window.__zzzRecOpen) {
                     window.__zzzRecOpen = false;
