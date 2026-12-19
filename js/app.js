@@ -966,7 +966,7 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
 
         return `
         <div class="mb-2.5 px-0.5 hidden md:block">
-            <div ${kbAttrs} class="faction-box rounded-2xl p-2.5 flex items-center gap-3.5 cursor-pointer w-full group bg-gradient-to-r from-[#131316] to-[#0c0c0e] border border-zinc-800/90 hover:border-[#d7f70c]/70 hover:bg-[#18181c] transition-all duration-200 shadow-md" onclick="window.setFactionFilter('${faction.replace(/'/g, "\\'")}')">
+            <div class="faction-box rounded-2xl p-2.5 flex items-center gap-3.5 cursor-pointer w-full group bg-gradient-to-r from-[#131316] to-[#0c0c0e] border border-zinc-800/90 hover:border-[#d7f70c]/70 hover:bg-[#18181c] transition-all duration-200 shadow-md" onclick="window.setFactionFilter('${faction.replace(/'/g, "\\'")}')">
                 <div class="w-12 h-12 bg-black rounded-xl overflow-hidden flex items-center justify-center p-1.5 border border-zinc-800 group-hover:border-[#d7f70c]/40 transition-colors shrink-0 relative">
                     <img src="${imgPath}" ${loadingAttr} alt="${faction}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300">
                 </div>
