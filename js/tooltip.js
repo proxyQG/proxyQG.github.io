@@ -98,7 +98,7 @@
         tooltipEl.innerHTML = `
             <div class="tt-header">
                 <span id="tt-name"></span>
-                <button class="tt-close-btn" aria-label="Fermer l'infobulle">
+                <button type="button" class="tt-close-btn" aria-label="Fermer l'infobulle">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -241,6 +241,7 @@
                     // L'utilisateur tire le tiroir vers le bas : active le drag
                     gestureState = 'dragging';
                     tooltipEl.style.transition = 'none';
+                    tooltipEl.classList.add('is-dragging');
                 } else {
                     return;
                 }
@@ -249,6 +250,7 @@
             if (gestureState === 'dragging') {
                 currentY = Math.max(0, deltaY);
                 if (e.cancelable) e.preventDefault();
+                tooltipEl.classList.toggle('is-close-ready', currentY > 90);
                 tooltipEl.style.transform = `translate3d(0, ${currentY}px, 0)`;
             }
         }, { passive: false });
@@ -259,6 +261,7 @@
                 return;
             }
             gestureState = 'idle';
+            tooltipEl.classList.remove('is-dragging', 'is-close-ready');
 
             tooltipEl.style.transition = '';
             void tooltipEl.offsetWidth;
@@ -300,7 +303,7 @@
             tooltipEl.style.transition = '';
         }
 
-        tooltipEl.classList.remove('visible');
+        tooltipEl.classList.remove('visible', 'is-dragging', 'is-close-ready');
         tooltipEl.style.transform = '';
         if (overlayEl) {
             overlayEl.classList.remove('visible');
