@@ -2907,6 +2907,14 @@
     color: var(--banner-accent, #d7f70c);
 }
 
+.gacha-v3-eng-card {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
 .gacha-v3-eng-stats {
     display: flex;
     align-items: stretch;
@@ -3259,19 +3267,17 @@
 }
 
 .gacha-ct-arrow {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 9px;
     background: #232533;
     border: 1px solid #3c3f52;
     color: #d7f70c;
-    font-size: 13px;
-    font-weight: 900;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .gacha-v3-target-btn:hover .gacha-ct-arrow {
