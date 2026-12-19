@@ -19,6 +19,17 @@ function formatTag(raw) {
     return escapeHTML(raw || '').replace(/\s*👑/g, CROWN_SVG);
 }
 
+const KB_BTN_ATTRS = `role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"`;
+
+function getGuideHeadingTags() {
+    const useH1 = typeof document !== 'undefined' && !document.querySelector('header h1');
+    return {
+        useH1,
+        secTag: useH1 ? 'h2' : 'h3',
+        subTag: useH1 ? 'h3' : 'h4'
+    };
+}
+
 // --- SOUS-COMPOSANTS DES ÉQUIPES ---
 
 function buildTeamMember(m, i, currentAgentName) {
@@ -32,7 +43,7 @@ function buildTeamMember(m, i, currentAgentName) {
             return `
             <div class="flex-1 flex flex-col items-center gap-2 cursor-default select-none min-w-0">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="border-color: ${memberColor};">
-                    <img src="${imgSrc}" alt="..." loading="eager" decoding="sync" class="w-full h-full object-cover object-center">
+                    <img src="${imgSrc}" alt="..." loading="lazy" decoding="async" class="w-full h-full object-cover object-center">
                 </div>
                 <span class="block w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-500 text-center">...</span>
             </div>`;
@@ -48,7 +59,7 @@ function buildTeamMember(m, i, currentAgentName) {
             return `
             <div class="flex-1 flex flex-col items-center gap-2 cursor-default min-w-0">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="border-color: ${memberColor}; box-shadow: 0 0 18px ${memberColor}55;">
-                    <img src="${imgSrc}" alt="${escapedName}" loading="eager" decoding="sync" class="w-full h-full object-cover object-top">
+                    <img src="${imgSrc}" alt="${escapedName}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
                 </div>
                 <span title="${escapedName}" class="block w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-white truncate text-center">${escapedName}</span>
             </div>`;
@@ -58,7 +69,7 @@ function buildTeamMember(m, i, currentAgentName) {
         return `
         <a href="/agents/${encodedAgent}/" data-agent="${escapeHTML(agentName)}" class="flex-1 flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform duration-300 group/fac min-w-0" onclick="window.handleAgentLinkClick(event, '${jsSafeName}', true)" title="${guideHint}">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative hover:shadow-lg transition-shadow duration-300 shrink-0" style="border-color: ${memberColor}; box-shadow: 0 0 12px ${memberColor}28;">
-                <img src="${imgSrc}" alt="${escapedName}" loading="eager" decoding="sync" class="w-full h-full object-cover object-top">
+                <img src="${imgSrc}" alt="${escapedName}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
             </div>
             <span title="${escapedName}" class="flex items-center justify-center gap-0.5 w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-300 group-hover/fac:text-[#d7f70c] transition-colors">
                 <span class="truncate">${escapedName}</span>
@@ -82,7 +93,7 @@ function buildTeamMember(m, i, currentAgentName) {
     if (targetRole) {
         const hint = currentLang === 'en' ? `Filter by ${tTerm(targetRole)}` : `Filtrer par ${tTerm(targetRole)}`;
         return `
-        <div class="flex-1 flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform duration-300 group/fac min-w-0" onclick="window.filterByRoleFromGuide('${targetRole}')" title="${escapeHTML(hint)}">
+        <div ${KB_BTN_ATTRS} class="flex-1 flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform duration-300 group/fac min-w-0" onclick="window.filterByRoleFromGuide('${targetRole}')" title="${escapeHTML(hint)}">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 hover:border-[#d7f70c] overflow-hidden relative transition-colors duration-300 text-zinc-300 hover:text-[#d7f70c] shrink-0" style="${flexBg} border-color: #2d3146;">
                 <span class="text-xs font-bold text-center px-2 flex h-full items-center justify-center leading-tight">${tTerm(m.role)}</span>
             </div>
@@ -107,7 +118,7 @@ function buildVideoButton(team) {
     const vidId = escapeHTML(team.videoId);
     const start = Number(team.startTime) || 0;
     return `
-    <button onclick="window.openVideoModal('${vidId}', ${start}, event)" class="flex items-center gap-1.5 hover:bg-[#d7f70c] text-zinc-300 hover:text-black border hover:border-[#d7f70c] px-3 py-1 rounded transition-all duration-300 cursor-pointer group/btn" style="background-color: #131520; border-color: #2a2e42;">
+    <button type="button" onclick="window.openVideoModal('${vidId}', ${start}, event)" class="flex items-center gap-1.5 hover:bg-[#d7f70c] text-zinc-300 hover:text-black border hover:border-[#d7f70c] px-3 py-1 rounded transition-all duration-300 cursor-pointer group/btn" style="background-color: #131520; border-color: #2a2e42;">
         <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         <span class="text-[9px] font-black uppercase tracking-widest">${currentLang === 'en' ? 'Watch' : 'Voir'}</span>
     </button>`;
@@ -217,6 +228,10 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
         : tData(data.factionTitle);
 
     const displayAgentName = tAgentName(agentName);
+    const { useH1 } = getGuideHeadingTags();
+    const isDesktopViewport = typeof window === 'undefined' || window.innerWidth >= 768;
+    const deskTitleTag = isDesktopViewport ? (useH1 ? 'h1' : 'h2') : 'div';
+    const mobTitleTag = !isDesktopViewport ? (useH1 ? 'h1' : 'h2') : 'div';
 
     // --- VERSION PC (INCHANGÉE) ---
     const factionHTML = rawFaction
@@ -232,7 +247,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
         <div class="absolute pointer-events-none" style="left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, ${c}99 0%, ${c}30 42%, transparent 88%);"></div>
         <div class="flex flex-col" style="flex: 1 1 360px; min-width: min(100%, 360px);">
             ${factionHTML}
-            <h2 class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.6vw, 4.25rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</h2>
+            <${deskTitleTag} class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.6vw, 4.25rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</${deskTitleTag}>
         </div>
         <div class="flex items-center flex-wrap gap-3 max-w-full shrink-0 self-end select-none">
             <div class="inline-flex items-center rounded-xl border" style="background: #0b0c12; border-color: #232535; padding: 7px 16px 7px 10px; box-shadow: 0 10px 26px rgba(0,0,0,0.5);">
@@ -286,7 +301,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
                 <img src="assets/Agents/${agentName}.webp" alt="${escapeHTML(displayAgentName)}" loading="eager" decoding="sync" class="w-full h-full object-cover object-bottom">
             </div>
             <div class="flex flex-col justify-center min-w-0 flex-1">
-                <h2 class="font-display font-black italic text-white leading-none uppercase break-words" style="font-size: clamp(1.55rem, 6.8vw, 2.35rem); text-shadow: 0 0 18px ${c}42;">${escapeHTML(displayAgentName)}</h2>
+                <${mobTitleTag} class="font-display font-black italic text-white leading-none uppercase break-words" style="font-size: clamp(1.55rem, 6.8vw, 2.35rem); text-shadow: 0 0 18px ${c}42;">${escapeHTML(displayAgentName)}</${mobTitleTag}>
             </div>
         </div>
 
@@ -318,6 +333,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
 }
 
 function buildStats(data, c, txt) {
+    const { secTag } = getGuideHeadingTags();
     const statsHTML = (data.stats || []).map(stat => {
         const noteHTML = stat.note
             ? `<p class="text-zinc-400 font-medium mt-2.5 border-t leading-relaxed text-left break-words" style="border-color: #1e2030; padding-top: 10px; font-size: 11.5px; text-transform: none;">${escapeHTML(tData(stat.note)).replace(/ %/g, '&nbsp;%')}</p>`
@@ -336,7 +352,7 @@ function buildStats(data, c, txt) {
     <div id="guide-sec-stats" style="scroll-margin-top: 96px; background-color: #0b0c12; border-color: #232535;" class="text-white rounded-2xl p-5 sm:p-6 mb-10 shadow-2xl border relative overflow-hidden group">
         <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full blur-3xl transition-all duration-700" style="background-color: ${c}15;"></div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 relative z-10 gap-2 border-b pb-4" style="border-color: #1e2030;">
-            <h3 class="font-display font-black uppercase text-xl sm:text-2xl tracking-wide" style="color: ${c};">${txt.statsLabel}</h3>
+            <${secTag} class="font-display font-black uppercase text-xl sm:text-2xl tracking-wide" style="color: ${c};">${txt.statsLabel}</${secTag}>
         </div>
         <div class="guide-stats-grid relative z-10">
             ${statsHTML}
@@ -345,6 +361,7 @@ function buildStats(data, c, txt) {
 }
 
 function buildDiscs(data, c, txt) {
+    const { secTag } = getGuideHeadingTags();
     const discsHTML = (data.discs || []).map((disc, index) => {
         const isFirst = index === 0;
         const tagBg = isFirst ? c : '#181a24';
@@ -378,8 +395,8 @@ function buildDiscs(data, c, txt) {
                     </div>
                 </div>
                 <div class="flex flex-col gap-1.5 min-w-0">
-                    <span ${d1Attr} class="${d1TxtCls} font-black text-sm uppercase text-white tracking-wide w-fit leading-snug">${escapeHTML(tDisc(disc.set1Name))}</span>
-                    <span ${d2Attr} class="${d2TxtCls} font-bold text-xs text-zinc-400 w-fit leading-snug">${escapeHTML(tDisc(disc.set2Name))}</span>
+                    <span ${d1Attr} ${isPlaceholder1 ? '' : KB_BTN_ATTRS} class="${d1TxtCls} font-black text-sm uppercase text-white tracking-wide w-fit leading-snug">${escapeHTML(tDisc(disc.set1Name))}</span>
+                    <span ${d2Attr} ${isPlaceholder2 ? '' : KB_BTN_ATTRS} class="${d2TxtCls} font-bold text-xs text-zinc-400 w-fit leading-snug">${escapeHTML(tDisc(disc.set2Name))}</span>
                 </div>
             </div>
             ${noteHTML}
@@ -388,7 +405,7 @@ function buildDiscs(data, c, txt) {
 
     return `
     <div id="guide-sec-discs" style="scroll-margin-top: 96px;" class="flex-1 flex flex-col">
-        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.discSets}</h3>
+        <${secTag} class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.discSets}</${secTag}>
         <div class="flex flex-col gap-5 flex-1">
             ${discsHTML}
         </div>
@@ -405,6 +422,7 @@ const SKILL_LABELS = {
 };
 
 function buildSkills(data, c, txt) {
+    const { secTag } = getGuideHeadingTags();
     const skillsList = data.skills || [];
     const isEn = currentLang === 'en';
     const skillsHTML = skillsList.map((skill, index) => {
@@ -458,7 +476,7 @@ function buildSkills(data, c, txt) {
 
     return `
     <div id="guide-sec-skills" style="scroll-margin-top: 96px;" class="h-fit overflow-hidden w-full">
-        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.skillPrio}</h3>
+        <${secTag} class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.skillPrio}</${secTag}>
         <div class="px-2.5 py-4 2xl:p-5 rounded-2xl border shadow-inner flex items-center justify-between gap-0.5 w-full" style="background-color: #0b0c12; border-color: #232535;">
             ${skillsHTML}
         </div>
@@ -466,6 +484,7 @@ function buildSkills(data, c, txt) {
 }
 
 function buildStatPriority(data, c, txt, stackSubstats = false) {
+    const { secTag } = getGuideHeadingTags();
     const mainList = data.statPriority?.main || [];
     const subList = data.statPriority?.sub || [];
 
@@ -557,7 +576,7 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
 
     return `
     <div class="flex-1 flex flex-col">
-        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.statistics}</h3>
+        <${secTag} class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.statistics}</${secTag}>
         <div class="flex-1 flex flex-col gap-3 mb-5">
             ${mainHTML}
         </div>
@@ -574,6 +593,7 @@ function buildStatPriority(data, c, txt, stackSubstats = false) {
 }
 
 function buildEngines(data, c, txt) {
+    const { secTag } = getGuideHeadingTags();
     const enginesList = data.engines || [];
     const isOddTotal = enginesList.length % 2 !== 0;
     const isEn = currentLang === 'en';
@@ -603,7 +623,7 @@ function buildEngines(data, c, txt) {
 
         const imgSrc = `assets/W-Engine/${(eng.img || '').replace('.png', '.webp')}`;
         const isPlaceholder = !eng.name || String(eng.name).toLowerCase() === 'nothing';
-        const engineAttr = isPlaceholder ? '' : `data-engine="${escapeHTML(eng.name)}"`;
+        const engineAttr = isPlaceholder ? '' : `data-engine="${escapeHTML(eng.name)}" ${KB_BTN_ATTRS}`;
         const cursorClass = isPlaceholder ? 'cursor-default' : 'cursor-pointer';
         const displayName = tEngine(eng.name);
 
@@ -639,7 +659,7 @@ function buildEngines(data, c, txt) {
             ${watermarkHTML}
             ${isPlaceholder ? '' : '<div class="sheen"></div>'}
             <div class="relative z-10 rounded-xl border overflow-hidden shrink-0 p-1 flex items-center justify-center" style="${iconBoxStyle}">
-                <img src="${imgSrc}" alt="${escapeHTML(displayName)}" loading="eager" decoding="sync" class="w-full h-full object-contain">
+                <img src="${imgSrc}" alt="${escapeHTML(displayName)}" loading="lazy" decoding="async" class="w-full h-full object-contain">
             </div>
             <div class="relative z-10 flex flex-col justify-center flex-1 min-w-0 pr-8">
                 <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
@@ -655,7 +675,7 @@ function buildEngines(data, c, txt) {
 
     return `
     <div id="guide-sec-engines" style="scroll-margin-top: 96px;" class="mb-14">
-        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.engines}</h3>
+        <${secTag} class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${txt.engines}</${secTag}>
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
             ${enginesHTML}
         </div>
@@ -663,6 +683,7 @@ function buildEngines(data, c, txt) {
 }
 
 function buildTeams(agentName, data, c, txt) {
+    const { secTag } = getGuideHeadingTags();
     const teamsList = data.teams || [];
     const teamsHTML = teamsList.map((team, index) => {
         const isFirst = index === 0;
@@ -717,7 +738,7 @@ function buildTeams(agentName, data, c, txt) {
 
     return `
     <div id="guide-sec-teams" style="scroll-margin-top: 96px; border-color: #232535;" class="border-t pt-10">
-        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-8" style="border-color: ${c};">${txt.teams}</h3>
+        <${secTag} class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-8" style="border-color: ${c};">${txt.teams}</${secTag}>
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
             ${teamsHTML}
         </div>
@@ -838,6 +859,7 @@ if (typeof window !== 'undefined') {
 export function buildGameplay(gameplay, c) {
     if (!gameplay || typeof gameplay !== 'object') return '';
 
+    const { secTag, subTag } = getGuideHeadingTags();
     const isEn = currentLang === 'en';
     const sectionTitle = isEn ? 'How to Play' : 'Comment Jouer';
     const tabLabels = isEn
@@ -863,7 +885,7 @@ export function buildGameplay(gameplay, c) {
                 <span class="rounded-md font-display font-black italic flex items-center justify-center shrink-0 leading-none" style="width: 24px; height: 22px; font-size: 10.5px; padding-right: 1px; background-color: ${c}; color: #050507; box-shadow: 0 0 10px ${c}40;">${escapeHTML(stepNum)}</span>
                 ${stepPhase ? `<span class="text-[9.5px] font-mono font-black uppercase tracking-widest leading-none" style="color: ${c};">${escapeHTML(stepPhase)}</span>` : ''}
             </div>
-            <h4 class="relative z-10 text-white font-display font-black uppercase text-xs sm:text-sm tracking-wide leading-snug">${escapeHTML(tData(mech.title))}</h4>
+            <${subTag} class="relative z-10 text-white font-display font-black uppercase text-xs sm:text-sm tracking-wide leading-snug">${escapeHTML(tData(mech.title))}</${subTag}>
             <p class="relative z-10 text-zinc-400 text-xs leading-relaxed">${escapeHTML(tData(mech.desc)).replace(/ %/g, '&nbsp;%')}</p>
         </div>`;
     }).join('');
@@ -969,7 +991,7 @@ export function buildGameplay(gameplay, c) {
 
     return `
     <div id="guide-sec-gameplay" data-gp-step="0" style="scroll-margin-top: 96px; --gp-accent: ${c}; border-color: #232535;" class="mt-14 border-t pt-10">
-        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${sectionTitle}</h3>
+        <${secTag} class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${sectionTitle}</${secTag}>
 
         <div class="border rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden" style="background: linear-gradient(135deg, #0d0f17 0%, #090a0f 100%); border-color: #232535;">
             <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-15" style="background-color: ${c};"></div>
@@ -1049,6 +1071,7 @@ export function buildGameplay(gameplay, c) {
 export function buildMindscapes(mindscapes, c) {
     if (!mindscapes || !Array.isArray(mindscapes) || mindscapes.length === 0) return '';
 
+    const { secTag, subTag } = getGuideHeadingTags();
     const isEn = currentLang === 'en';
     const statusText = isEn ? 'RESONANCE ACTIVE' : 'RÉSONANCE ACTIVE';
 
@@ -1084,9 +1107,9 @@ export function buildMindscapes(mindscapes, c) {
                     <span class="font-black text-xs px-2.5 py-1 rounded-md border tracking-widest uppercase shadow-sm" style="color: ${c}; background-color: ${c}15; border-color: ${c}40;">
                         ${rankText}
                     </span>
-                    <h4 class="text-white font-display font-black uppercase tracking-wide text-base sm:text-lg drop-shadow-md">
+                    <${subTag} class="text-white font-display font-black uppercase tracking-wide text-base sm:text-lg drop-shadow-md">
                         ${escapeHTML(tData(ms.title))}
-                    </h4>
+                    </${subTag}>
                 </div>
                 <span class="text-[10px] font-mono font-bold tracking-widest uppercase text-zinc-500 hidden sm:inline-block">
                     ${statusText}
@@ -1100,7 +1123,7 @@ export function buildMindscapes(mindscapes, c) {
 
     return `
     <div id="guide-sec-mindscapes" style="scroll-margin-top: 96px; border-color: #232535;" class="mt-14 border-t pt-10">
-        <h3 class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">Mindscapes</h3>
+        <${secTag} class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">Mindscapes</${secTag}>
 
         <div class="border rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden group" style="background: linear-gradient(135deg, #0d0f17 0%, #090a0f 100%); border-color: #232535;">
             <!-- Lueur diffuse de fond -->
