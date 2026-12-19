@@ -2382,10 +2382,14 @@ if (installBtn) {
 // ==========================================
 async function initPatchCountdown() {
     let timerData = null;
-    try {
-        const res = await fetch('./js/data/patch_timer.json', { cache: 'no-cache' });
-        if (res.ok) timerData = await res.json();
-    } catch (e) {}
+    window.__patchTimerPromise = fetch('./js/data/patch_timer.json', { cache: 'no-cache' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+            if (data) window.__patchTimerData = data;
+            return data;
+        })
+        .catch(() => null);
+    timerData = await window.__patchTimerPromise;
 
     if (!timerData || !timerData.endDate) return;
 
