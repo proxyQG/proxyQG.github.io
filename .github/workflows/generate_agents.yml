@@ -310,8 +310,8 @@ jobs:
               img_url = f"https://proxyqg.github.io/assets/Agents/{encoded}.webp"
               title_str = f"{safe_name} - Guide &amp; Build | ProxyQG"
               og_title = f"{safe_name} - Guide &amp; Build"
-              desc_str = f"Découvrez le meilleur build, disques, moteurs et synergies pour {safe_name} sur Zenless Zone Zero."
-              og_desc = f"Build complet, disques recommandés, moteurs et compositions pour {safe_name}."
+              desc_str = f"Guide et build complet pour {safe_name} sur Zenless Zone Zero (ZZZ) : meilleurs disques, moteurs-amplis, stats, combos, Mindscapes et équipes."
+              og_desc = f"Build optimal pour {safe_name} sur ZZZ : disques recommandés, moteurs-amplis, stats, rotations et meilleures équipes."
 
               ld_payload = {
                   "@context": "https://schema.org",
@@ -321,7 +321,7 @@ jobs:
                           "@id": canonical_url,
                           "url": canonical_url,
                           "name": f"{display_name} - Guide & Build | ProxyQG",
-                          "description": f"Découvrez le meilleur build, disques, moteurs et synergies pour {display_name} sur Zenless Zone Zero.",
+                          "description": f"Guide et build complet pour {display_name} sur Zenless Zone Zero (ZZZ) : meilleurs disques, moteurs-amplis, stats, combos, Mindscapes et équipes.",
                           "inLanguage": "fr-FR",
                           "primaryImageOfPage": {
                               "@type": "ImageObject",
