@@ -187,6 +187,7 @@
 
         modalEl.addEventListener('touchend', endTouchDrag, { passive: true });
         modalEl.addEventListener('touchcancel', endTouchDrag, { passive: true });
+        void modalEl.offsetWidth;
     }
 
     async function loadDatabase() {
