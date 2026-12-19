@@ -1715,3 +1715,117 @@ body.modal-open .hdr-pt-pulse {
         transition: none !important;
     }
 }
+/* ========================================================
+   MODALE TOUTES LES FACTIONS (PLEINE LARGEUR MOBILE + PC IDENTIQUE)
+======================================================== */
+.fm-scroll {
+    padding: 0 0 5rem 0;
+}
+
+.fm-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: rgba(12, 12, 16, 0.96);
+    border-bottom: 1px solid #232535;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
+}
+
+.fm-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(215, 247, 12, 0.65) 0%, rgba(215, 247, 12, 0.18) 55%, transparent 100%);
+    pointer-events: none;
+}
+
+.fm-title {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+}
+
+.fm-close-mobile {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid #3f3f46;
+    color: #e4e4e7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+}
+
+.fm-close-mobile:active {
+    transform: scale(0.92);
+    background-color: #d7f70c;
+    border-color: #d7f70c;
+    color: #050507;
+}
+
+.fm-grid-wrap {
+    padding: 16px 16px 0 16px;
+}
+
+.fm-close-desktop {
+    display: none;
+}
+
+@media (max-width: 639px) {
+    #modalFactionsGrid .fm-card-icon {
+        width: 6rem;
+        height: 6rem;
+        margin-top: 0.35rem;
+    }
+    #modalFactionsGrid .fm-card-label {
+        font-size: 10.5px;
+        line-height: 1.25;
+        min-height: 44px;
+        padding: 8px 6px;
+    }
+}
+
+@media (min-width: 768px) {
+    .fm-scroll {
+        padding: 4rem 6rem 8rem 4rem;
+    }
+    .fm-header {
+        position: static;
+        display: block;
+        padding: 0;
+        margin-bottom: 3rem;
+        background: transparent;
+        border-bottom: none;
+        box-shadow: none;
+    }
+    .fm-header::after,
+    .fm-close-mobile {
+        display: none;
+    }
+    .fm-title {
+        display: inline-block;
+        font-size: 3.75rem;
+        line-height: 1;
+        border-bottom: 4px solid #27272a;
+        padding-bottom: 1rem;
+    }
+    .fm-grid-wrap {
+        padding: 0;
+    }
+    .fm-close-desktop {
+        display: block;
+    }
+}
