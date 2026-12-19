@@ -887,26 +887,88 @@
             });
         }
 
-        // Chargement à la demande uniquement au clic sur "Recherche Signal"
+        function bootFetchJson(url, storageKey) {
+            try {
+                const cached = sessionStorage.getItem(storageKey);
+                if (cached && cached.length > 2) return null;
+            } catch (e) {}
+            return fetch(url)
+                .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(data => {
+                    if (data && typeof data === 'object' && Object.keys(data).length > 0) {
+                        try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (e) {}
+                    }
+                    return data;
+                })
+                .catch(() => null);
+        }
+
+        function preloadModuleOnClick(href) {
+            if (document.querySelector('link[rel="modulepreload"][href="' + href + '"]')) return;
+            const l = document.createElement('link');
+            l.rel = 'modulepreload';
+            l.href = href;
+            document.head.appendChild(l);
+        }
+
+        // Chargement à la demande uniquement au clic sur "Recherche Signal" (1 seule vague parallèle)
         window.openGachaModal = function () {
             const showLoader = !window.__zzzGachaLoaded;
             if (showLoader) setGachaButtonsLoading(true);
 
             if (!loadingPromise) {
+                const VER = { css: 49, js: 61, i18n: 18, buildsCss: 39, buildsJs: 47 };
+                window.__gachaVersions = VER;
+
+                // 1. Précharge les 2 modules ES + CSS Builds + JSON manquants en parallèle de gacha.js
+                preloadModuleOnClick('gacha/gacha-i18n.js?v=' + VER.i18n);
+                preloadModuleOnClick('gacha/gacha-builds.js?v=' + VER.buildsJs);
+
+                if (!document.getElementById('zzz-gacha-builds-css')) {
+                    const bLink = document.createElement('link');
+                    bLink.id = 'zzz-gacha-builds-css';
+                    bLink.rel = 'stylesheet';
+                    bLink.href = 'gacha/gacha-builds.css?v=' + VER.buildsCss;
+                    document.head.appendChild(bLink);
+                }
+
+                window.__gachaBootFetch = {
+                    engines: bootFetchJson('js/data/engines.json', 'zzz_engines_db'),
+                    discs: bootFetchJson('js/data/discs.json', 'zzz_discs_db'),
+                    agentDb: bootFetchJson('js/data/agent_database.json', 'zzz_agent_db'),
+                    agentStats: bootFetchJson('js/data/agent_stats.json', 'zzz_agent_stats_db')
+                };
+
+                // 2. Démarre le téléchargement du splash art ciblé dès le clic (sans JSON.parse)
+                try {
+                    const rawSt = localStorage.getItem(KEY) || localStorage.getItem(BACKUP_KEY) || '';
+                    if (!/"activeBanner"\s*:\s*"engine"/.test(rawSt)) {
+                        const m = rawSt.match(/"selectedRateUp"\s*:\s*"([^"]+)"/);
+                        const targetSplash = (m && m[1]) || (window.__patchTimerData?.featured?.[0]) || '';
+                        if (targetSplash) {
+                            const sp = new Image();
+                            sp.decoding = 'async';
+                            sp.fetchPriority = 'high';
+                            sp.src = 'assets/splash/' + targetSplash + '.webp';
+                            window.__gachaPreloadedSplash = sp;
+                        }
+                    }
+                } catch (e) {}
+
                 const cssReady = document.getElementById('zzz-gacha-core-css')
                     ? Promise.resolve()
                     : new Promise((resCss) => {
                         const link = document.createElement('link');
                         link.id = 'zzz-gacha-core-css';
                         link.rel = 'stylesheet';
-                        link.href = 'gacha/gacha.css?v=49';
+                        link.href = 'gacha/gacha.css?v=' + VER.css;
                         link.onload = resCss;
                         link.onerror = resCss;
                         document.head.appendChild(link);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'gacha/gacha.js?v=60';
+                    s.src = 'gacha/gacha.js?v=' + VER.js;
                     s.onload = () => {
                         window.__zzzGachaLoaded = true;
                         if (passiveObs) { passiveObs.disconnect(); passiveObs = null; }
