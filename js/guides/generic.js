@@ -48,9 +48,9 @@ export function generateGenericGuide(agentName, agentMeta = null) {
             <div class="relative z-10 flex flex-col items-center max-w-md">
                 ${statusPillHTML}
                 <svg class="w-16 h-16 sm:w-20 sm:h-20 text-zinc-600 mb-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                <h3 class="text-3xl sm:text-4xl font-display font-black uppercase text-white leading-tight tracking-wide drop-shadow-md">
+                <${!document.querySelector('header h1') ? 'h2' : 'h3'} class="text-3xl sm:text-4xl font-display font-black uppercase text-white leading-tight tracking-wide drop-shadow-md">
                     Signal <span class="block text-zinc-500">${txt.signalAnalyzing}</span>
-                </h3>
+                </${!document.querySelector('header h1') ? 'h2' : 'h3'}>
                 <p class="text-zinc-400 font-medium mt-4 text-xs sm:text-sm leading-relaxed">${subText}</p>
             </div>
         </div>
