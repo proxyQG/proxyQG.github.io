@@ -30,6 +30,18 @@ body {
     -webkit-user-select: none;
 }
 
+input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid #d7f70c;
+    outline-offset: 2px;
+}
+
 .carbon-bg {
     background-image: 
         radial-gradient(circle at 100% 150%, var(--bg-color) 24%, var(--surface) 24%, var(--surface) 28%, var(--bg-color) 28%, var(--bg-color) 36%, var(--surface) 36%, var(--surface) 40%, transparent 40%, transparent),
@@ -191,7 +203,7 @@ body.modal-open .zzz-new-glyph {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(215,247,12,0.5); }
 
 /* --- MASQUAGE TOTAL DE LA SCROLLBAR SUR MOBILE (STYLE APP NATIVE) --- */
-@media (max-width: 768px) {
+@media (max-width: 767px) { {
     * {
         scrollbar-width: none !important; /* Firefox Mobile */
         -ms-overflow-style: none !important; /* IE / Edge */
@@ -295,7 +307,7 @@ body.modal-open .zzz-new-glyph {
 /* ========================================================
    OPTIMISATION SCROLL GUIDE MOBILE (ZÉRO SACCADE)
 ======================================================== */
-@media (max-width: 768px) {
+@media (max-width: 767px) { {
     /* 1. Coupe la fusion CRT qui sature le GPU pendant le défilement */
     .crt-overlay {
         display: none !important;
@@ -468,6 +480,14 @@ body.modal-open .zzz-new-glyph {
 ======================================================== */
 main { transition: opacity 0.3s ease; }
 .direct-agent-load main { opacity: 0 !important; pointer-events: none; }
+.direct-agent-load #agentDetailModal { display: block !important; opacity: 1 !important; }
+#agentGuideContainer [data-seo-prerender="true"] { max-width: 52rem; color: #d4d4d8; line-height: 1.65; }
+#agentGuideContainer [data-seo-prerender="true"] h1 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic; font-size: clamp(1.75rem, 4vw, 2.75rem); color: #ffffff; text-transform: uppercase; margin-bottom: 0.75rem; }
+#agentGuideContainer [data-seo-prerender="true"] h2 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.05rem; color: #d7f70c; text-transform: uppercase; letter-spacing: 0.06em; margin: 1.5rem 0 0.5rem; }
+#agentGuideContainer [data-seo-prerender="true"] ul,
+#agentGuideContainer [data-seo-prerender="true"] ol { padding-left: 1.25rem; margin-bottom: 0.75rem; }
+#agentGuideContainer [data-seo-prerender="true"] a { color: #d7f70c; text-decoration: underline; }
+.direct-agent-load main { opacity: 0 !important; pointer-events: none; }
 
 .tab-container { position: relative; display: flex; align-items: center; background-color: #0d0e13; border: 1px solid #252734; border-radius: 12px; padding: 3px; gap: 3px; overflow: hidden; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6); }
 .tab-pill { flex: 1; min-width: 0; white-space: nowrap; position: relative; z-index: 10; padding: 0.56rem 0.25rem; font-family: 'Montserrat', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 0.66rem; letter-spacing: 0.03em; color: #8c8c99; transition: color 0.2s ease; border-radius: 9px; cursor: pointer; text-align: center; }
@@ -489,7 +509,7 @@ main { transition: opacity 0.3s ease; }
 @keyframes shimmerLaser { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 .laser-beam { animation: shimmerLaser 2.5s infinite cubic-bezier(0.4, 0, 0.2, 1); }
 
-.lang-switch-wrap { position: relative; width: 82px; height: 34px; background: #0a0b10; border: 1px solid #252736; border-radius: 12px; display: flex; align-items: center; cursor: pointer; transition: border-color 0.2s ease; box-shadow: inset 0 2px 6px rgba(0,0,0,0.65); }
+.lang-switch-wrap { position: relative; width: 82px; height: 34px; padding: 0; background: #0a0b10; border: 1px solid #252736; border-radius: 12px; display: flex; align-items: center; cursor: pointer; transition: border-color 0.2s ease; box-shadow: inset 0 2px 6px rgba(0,0,0,0.65); }
 .lang-switch-wrap:hover { border-color: rgba(215, 247, 12, 0.45); }
 .lang-indicator { position: absolute; height: calc(100% - 6px); width: calc(50% - 3px); top: 3px; left: 3px; background: #222431; border: 1px solid #3a3d52; border-radius: 8px; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease; }
 .lang-switch-wrap[data-active="en"] .lang-indicator { transform: translateX(100%); }
