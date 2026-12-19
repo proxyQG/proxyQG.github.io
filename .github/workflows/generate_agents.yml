@@ -147,7 +147,7 @@ jobs:
                           note = t_fr(st.get("note"))
                           txt = f"{esc(lbl)} : {esc(val)}" + (f" ({esc(note)})" if note else "")
                           items.append(f"<li>{txt}</li>")
-                      parts.append("<h3>Stats recommandées</h3><ul>" + "".join(items) + "</ul>")
+                      parts.append("<h2>Stats recommandées</h2><ul>" + "".join(items) + "</ul>")
 
                   discs = data.get("discs") or []
                   if discs:
@@ -163,7 +163,7 @@ jobs:
                           if note:
                               line += f" — {esc(note)}"
                           items.append(f"<li>{line}</li>")
-                      parts.append("<h3>Meilleurs Sets de Disques</h3><ul>" + "".join(items) + "</ul>")
+                      parts.append("<h2>Meilleurs Sets de Disques</h2><ul>" + "".join(items) + "</ul>")
 
                   skills = data.get("skills") or []
                   if skills:
@@ -173,13 +173,13 @@ jobs:
                           sk_lbl = SKILL_FR.get(sk_key, sk_key)
                           lvl = sk.get("level")
                           s_items.append(f"<li>{esc(sk_lbl)}" + (f" (Niv. {esc(lvl)})" if lvl else "") + "</li>")
-                      parts.append("<h3>Priorité des Compétences</h3><ol>" + "".join(s_items) + "</ol>")
+                      parts.append("<h2>Priorité des Compétences</h2><ol>" + "".join(s_items) + "</ol>")
 
                   stat_prio = data.get("statPriority") or {}
                   main_stats = stat_prio.get("main") or []
                   sub_stats = stat_prio.get("sub") or []
                   if main_stats or sub_stats:
-                      parts.append("<h3>Statistiques des Disques</h3>")
+                      parts.append("<h2>Statistiques des Disques</h2>")
                       if main_stats:
                           m_items = [f"<li>Disque {esc(m.get('slot'))} : {esc(t_fr(m.get('label')))}</li>" for m in main_stats]
                           parts.append("<ul>" + "".join(m_items) + "</ul>")
@@ -199,7 +199,7 @@ jobs:
                           e_label = f"{esc(e_fr)} ({esc(e_key)})" if e_fr.lower() != e_key.lower() else esc(e_fr)
                           e_items.append(f"<li>{e_label}" + (f" — {esc(e_tag)}" if e_tag else "") + "</li>")
                       if e_items:
-                          parts.append("<h3>Meilleurs Moteurs-Amplis</h3><ol>" + "".join(e_items) + "</ol>")
+                          parts.append("<h2>Meilleurs Moteurs-Amplis</h2><ol>" + "".join(e_items) + "</ol>")
 
                   teams = data.get("teams") or []
                   if teams:
@@ -225,7 +225,7 @@ jobs:
                           if m_parts:
                               t_items.append(f"<li><strong>{esc(t_name)}</strong> ({esc(t_tag)}) : " + " + ".join(m_parts) + "</li>")
                       if t_items:
-                          parts.append("<h3>Meilleures Équipes &amp; Synergies</h3><ul>" + "".join(t_items) + "</ul>")
+                          parts.append("<h2>Meilleures Équipes &amp; Synergies</h2><ul>" + "".join(t_items) + "</ul>")
 
               gp = gameplay_db.get(name)
               if isinstance(gp, dict):
@@ -236,7 +236,7 @@ jobs:
                           for m in mechs if t_fr(m.get("title")) or t_fr(m.get("desc"))
                       ]
                       if m_items:
-                          parts.append("<h3>Comment jouer (Mécaniques clés)</h3><ul>" + "".join(m_items) + "</ul>")
+                          parts.append("<h2>Comment jouer (Mécaniques clés)</h2><ul>" + "".join(m_items) + "</ul>")
 
                   combo = gp.get("combo") or {}
                   steps = combo.get("steps") or []
@@ -247,7 +247,7 @@ jobs:
                           for st in steps if t_fr(st.get("short")) or t_fr(st.get("detail"))
                       ]
                       if c_items:
-                          parts.append(f"<h3>{esc(c_title)}</h3><ol>" + "".join(c_items) + "</ol>")
+                          parts.append(f"<h2>{esc(c_title)}</h2><ol>" + "".join(c_items) + "</ol>")
 
                   tips = gp.get("tips") or []
                   if tips:
@@ -256,13 +256,13 @@ jobs:
                           for tp in tips if t_fr(tp.get("title")) or t_fr(tp.get("desc"))
                       ]
                       if tip_items:
-                          parts.append("<h3>Conseils &amp; Astuces</h3><ul>" + "".join(tip_items) + "</ul>")
+                          parts.append("<h2>Conseils &amp; Astuces</h2><ul>" + "".join(tip_items) + "</ul>")
 
                   bangboo = gp.get("bangboo") or {}
                   if t_fr(bangboo.get("name")):
                       b_desc = t_fr(bangboo.get("desc"))
                       parts.append(
-                          f"<h3>Bangbou recommandé</h3><p><strong>{esc(t_fr(bangboo.get('name')))}</strong>"
+                          f"<h2>Bangbou recommandé</h2><p><strong>{esc(t_fr(bangboo.get('name')))}</strong>"
                           + (f" — {esc(b_desc)}" if b_desc else "")
                           + "</p>"
                       )
@@ -274,7 +274,7 @@ jobs:
                       ms_title = t_fr(ms.get("title"))
                       ms_desc = t_fr(ms.get("desc"))
                       ms_items.append(f"<li><strong>{esc(ms_rank)} — {esc(ms_title)}</strong> : {esc(ms_desc)}</li>")
-                  parts.append("<h3>Mindscapes</h3><ul>" + "".join(ms_items) + "</ul>")
+                  parts.append("<h2>Mindscapes</h2><ul>" + "".join(ms_items) + "</ul>")
 
               parts.append('<p><a href="/">Retour à tous les guides Zenless Zone Zero sur ProxyQG</a></p></article>')
               return "".join(parts)
@@ -351,11 +351,10 @@ jobs:
                   f'    <link rel="preload" href="assets/splash/{encoded}.webp" as="image" media="(min-width: 768px)" fetchpriority="high">'
               )
               page_html = re.sub(
-                  r'<h1(\s+class="hdr-wordmark">.*?)</h1>',
-                  r'<span\1</span>',
+                  r'<link rel="preload" href="assets/Agents/[^"]+\.webp" as="image"[^>]*>',
+                  lambda _: agent_preloads,
                   page_html,
-                  count=1,
-                  flags=re.DOTALL
+                  count=1
               )
 
               # 3. Remplacement des balises SEO, OpenGraph et Discord
@@ -379,10 +378,11 @@ jobs:
               # 4. Injection du JSON-LD structuré, passage du logo header en <span> et pré-rendu du guide
               page_html = page_html.replace('</head>', ld_tag, 1)
               page_html = re.sub(
-                  r'<h1(\s+class="[^"]*">PROXYQG)</h1>',
+                  r'<h1(\s+class="hdr-wordmark">.*?)</h1>',
                   r'<span\1</span>',
                   page_html,
-                  count=1
+                  count=1,
+                  flags=re.DOTALL
               )
               page_html = re.sub(
                   r'(<div id="agentGuideContainer"[^>]*>)</div>',
