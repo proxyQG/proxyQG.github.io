@@ -39,18 +39,19 @@
       window.__zzzDbPromises = window.__zzzDbPromises || {};
       window.__zzzDbFetch = function(url, storageKey) {
         if (storageKey) {
+          if (window.__zzzDbPromises[storageKey]) return window.__zzzDbPromises[storageKey];
           try {
             var raw = sessionStorage.getItem(storageKey);
             if (raw) {
               var parsed = JSON.parse(raw);
               if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                return Promise.resolve(parsed);
+                window.__zzzDbPromises[storageKey] = Promise.resolve(parsed);
+                return window.__zzzDbPromises[storageKey];
               }
             }
           } catch (e) {
             try { sessionStorage.removeItem(storageKey); } catch (_) {}
           }
-          if (window.__zzzDbPromises[storageKey]) return window.__zzzDbPromises[storageKey];
         }
         var p = fetch(url).then(function(r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -856,14 +857,14 @@
             const eng = e.target.closest('[data-engine]');
             if (eng) {
                 e.preventDefault();
-                e.stopPropagation();
+                e.stopImmediatePropagation();
                 stubEngine(eng.getAttribute('data-engine'));
                 return;
             }
             const disc = e.target.closest('[data-disc]');
             if (disc) {
                 e.preventDefault();
-                e.stopPropagation();
+                e.stopImmediatePropagation();
                 stubDisc(disc.getAttribute('data-disc'));
             }
         });
