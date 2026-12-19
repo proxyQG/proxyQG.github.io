@@ -351,10 +351,11 @@ jobs:
                   f'    <link rel="preload" href="assets/splash/{encoded}.webp" as="image" media="(min-width: 768px)" fetchpriority="high">'
               )
               page_html = re.sub(
-                  r'<link rel="preload" href="assets/Agents/[^"]+\.webp" as="image"[^>]*>',
-                  lambda _: agent_preloads,
+                  r'<h1(\s+class="hdr-wordmark">.*?)</h1>',
+                  r'<span\1</span>',
                   page_html,
-                  count=1
+                  count=1,
+                  flags=re.DOTALL
               )
 
               # 3. Remplacement des balises SEO, OpenGraph et Discord
