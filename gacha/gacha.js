@@ -54,6 +54,7 @@
     let animOverlayEl = null;
     let poolReady = false;
     let poolLoadPromise = null;
+    let extLoadPromise = null;
     let SHARED_EXT = { loaded: false, guides: {}, discs: {}, engines: {}, agentStats: {} };
     let POOL = { S_featured: [], S_all: [], A_all: [], B_all: [], allCatalog: [] };
     let bannerInfo = { featuredNames: ['Phoenix', 'Velina'] };
@@ -74,7 +75,8 @@
     async function ensureDictLoaded() {
         if (DICT) return;
         try {
-            const mod = await import('./gacha-i18n.js?v=18');
+            const i18nV = window.__gachaVersions?.i18n || 18;
+            const mod = await import(`./gacha-i18n.js?v=${i18nV}`);
             DICT = mod.GACHA_I18N;
         } catch (e) {
             console.error('Erreur chargement gacha-i18n.js :', e);
@@ -516,6 +518,7 @@
             try { window.history.pushState({ gachaOpen: true }, '', window.location.href); } catch (e) {}
         }
         modalEl.classList.add('visible');
+        ensureExtDataLoaded();
 
         buildsLoadPromise?.then(() => {
             window.ZZZBuilds?.initTabs?.();
@@ -682,7 +685,17 @@
     // ==========================================
     // 4. CHARGEMENT DU CATALOGUE COMPLET
     // ==========================================
-    async function fetchCachedJson(url, storageKey, fallback) {
+    async function fetchCachedJson(url, storageKey, fallback, bootKey = null) {
+        if (bootKey && window.__gachaBootFetch && window.__gachaBootFetch[bootKey]) {
+            const bootPromise = window.__gachaBootFetch[bootKey];
+            window.__gachaBootFetch[bootKey] = null;
+            try {
+                const bootData = await bootPromise;
+                if (bootData && typeof bootData === 'object' && Object.keys(bootData).length > 0) {
+                    return bootData;
+                }
+            } catch (e) {}
+        }
         if (storageKey) {
             try {
                 const cached = sessionStorage.getItem(storageKey);
@@ -718,22 +731,19 @@
                 ? window.__initialData.then(d => (Array.isArray(d?.[0]) ? d[0] : [])).catch(() => fetch('js/data/agents.json').then(r => r.json()).catch(() => []))
                 : fetch('js/data/agents.json').then(r => r.json()).catch(() => []);
 
-            const [agents, engines, discs, timer, agentDb, agentStats] = await Promise.all([
+            const timerPromise = window.__patchTimerData
+                ? Promise.resolve(window.__patchTimerData)
+                : (window.__patchTimerPromise || fetch('js/data/patch_timer.json').then(r => r.json()).catch(() => null));
+
+            const [agents, engines, discs, timer] = await Promise.all([
                 agentsPromise,
-                fetchCachedJson('js/data/engines.json', 'zzz_engines_db', {}),
-                fetchCachedJson('js/data/discs.json', 'zzz_discs_db', {}),
-                fetch('js/data/patch_timer.json').then(r => r.json()).catch(() => null),
-                fetchCachedJson('js/data/agent_database.json', 'zzz_agent_db', {}),
-                fetchCachedJson('js/data/agent_stats.json', 'zzz_agent_stats_db', {})
+                fetchCachedJson('js/data/engines.json', 'zzz_engines_db', {}, 'engines'),
+                fetchCachedJson('js/data/discs.json', 'zzz_discs_db', {}, 'discs'),
+                timerPromise
             ]);
 
-            SHARED_EXT.guides = agentDb || {};
             SHARED_EXT.discs = discs || {};
             SHARED_EXT.engines = engines || {};
-            SHARED_EXT.agentStats = agentStats || {};
-            SHARED_EXT.loaded = Object.keys(SHARED_EXT.guides).length > 0
-                && Object.keys(SHARED_EXT.discs).length > 0
-                && Object.keys(SHARED_EXT.engines).length > 0;
             if (timer && Array.isArray(timer.featured) && timer.featured.length) {
                 bannerInfo.featuredNames = timer.featured;
             }
@@ -805,39 +815,6 @@
                 }
             });
 
-            // Associe chaque Moteur Rang S à son Agent S signature (si unique BiS #1 dans agent_database.json)
-            if (agentDb && typeof agentDb === 'object') {
-                const sAgentsByKey = new Map(
-                    POOL.S_all.filter(i => i.type === 'agent').map(a => [a.rawKey.toLowerCase(), a.rawKey])
-                );
-                const sEngines = POOL.S_all.filter(i => i.type === 'engine');
-                const engOwners = new Map();
-
-                Object.entries(agentDb).forEach(([dbKey, entry]) => {
-                    const normAg = dbKey === 'Jane Doe' ? 'Jane' : dbKey;
-                    const agRaw = sAgentsByKey.get(normAg.toLowerCase());
-                    const firstEng = entry?.engines?.[0];
-                    if (!agRaw || !firstEng) return;
-                    const rawImg = String(firstEng.img || firstEng.id || '').replace(/\.(png|webp)$/i, '').toLowerCase();
-                    const match = sEngines.find(e =>
-                        e.rawKey.toLowerCase() === rawImg
-                        || e.img.toLowerCase().includes(`/${rawImg}.webp`)
-                        || (firstEng.name && e.rawKey.toLowerCase() === String(firstEng.name).toLowerCase())
-                    );
-                    if (match) {
-                        if (!engOwners.has(match.id)) engOwners.set(match.id, new Set());
-                        engOwners.get(match.id).add(agRaw);
-                    }
-                });
-
-                sEngines.forEach(e => {
-                    if (!e.sigAgent) {
-                        const owners = engOwners.get(e.id);
-                        if (owners && owners.size === 1) e.sigAgent = [...owners][0];
-                    }
-                });
-            }
-
             Object.entries(discs).forEach(([key, d]) => {
                 const item = {
                     id: `disc_${key}`,
@@ -865,6 +842,73 @@
         }
         })();
         return poolLoadPromise;
+    }
+
+    function applySigAgentsFromDb(agentDb) {
+        if (!agentDb || typeof agentDb !== 'object') return;
+        const sAgentsByKey = new Map(
+            POOL.S_all.filter(i => i.type === 'agent').map(a => [a.rawKey.toLowerCase(), a.rawKey])
+        );
+        const sEngines = POOL.S_all.filter(i => i.type === 'engine');
+        const engOwners = new Map();
+
+        Object.entries(agentDb).forEach(([dbKey, entry]) => {
+            const normAg = dbKey === 'Jane Doe' ? 'Jane' : dbKey;
+            const agRaw = sAgentsByKey.get(normAg.toLowerCase());
+            const firstEng = entry?.engines?.[0];
+            if (!agRaw || !firstEng) return;
+            const rawImg = String(firstEng.img || firstEng.id || '').replace(/\.(png|webp)$/i, '').toLowerCase();
+            const match = sEngines.find(e =>
+                e.rawKey.toLowerCase() === rawImg
+                || e.img.toLowerCase().includes(`/${rawImg}.webp`)
+                || (firstEng.name && e.rawKey.toLowerCase() === String(firstEng.name).toLowerCase())
+            );
+            if (match) {
+                if (!engOwners.has(match.id)) engOwners.set(match.id, new Set());
+                engOwners.get(match.id).add(agRaw);
+            }
+        });
+
+        sEngines.forEach(e => {
+            if (!e.sigAgent) {
+                const owners = engOwners.get(e.id);
+                if (owners && owners.size === 1) e.sigAgent = [...owners][0];
+            }
+        });
+    }
+
+    function ensureExtDataLoaded() {
+        if (SHARED_EXT.loaded) return Promise.resolve(SHARED_EXT);
+        if (extLoadPromise) return extLoadPromise;
+        extLoadPromise = (async () => {
+            try {
+                if (!poolReady) await ensurePoolLoaded();
+                const [agentDb, agentStats] = await Promise.all([
+                    fetchCachedJson('js/data/agent_database.json', 'zzz_agent_db', {}, 'agentDb'),
+                    fetchCachedJson('js/data/agent_stats.json', 'zzz_agent_stats_db', {}, 'agentStats')
+                ]);
+                SHARED_EXT.guides = agentDb || {};
+                SHARED_EXT.agentStats = agentStats || {};
+                if (Object.keys(SHARED_EXT.guides).length > 0) {
+                    applySigAgentsFromDb(SHARED_EXT.guides);
+                }
+                SHARED_EXT.loaded = Object.keys(SHARED_EXT.guides).length > 0
+                    && Object.keys(SHARED_EXT.discs).length > 0
+                    && Object.keys(SHARED_EXT.engines).length > 0;
+                if (activeTab === 'search' && GState.activeBanner === 'engine' && modalEl?.classList.contains('visible')) {
+                    const mount = document.getElementById('gacha-view-mount');
+                    if (mount && !document.getElementById('btn-sig-agent-card')) {
+                        renderSearchStage(mount);
+                    }
+                }
+                return SHARED_EXT;
+            } catch (e) {
+                return SHARED_EXT;
+            } finally {
+                extLoadPromise = null;
+            }
+        })();
+        return extLoadPromise;
     }
 
     function normSearch(str) {
@@ -4215,6 +4259,7 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
         saveState: (st) => { GState = st; saveState(GState); updateTopCurrencies(); },
         getPool: () => POOL,
         getExtData: () => SHARED_EXT,
+        ensureExtData: ensureExtDataLoaded,
         getLang: getLang,
         itemName: itemName,
         openItemModal: openItemFromGacha,
@@ -4249,14 +4294,15 @@ function dialogCloseBtnHTML(id, label = 'Fermer') {
 
     // Chargement isolé du système de Builds, Disques & Badges
     try {
+        const V = window.__gachaVersions || {};
         if (!document.getElementById('zzz-gacha-builds-css')) {
             const link = document.createElement('link');
             link.id = 'zzz-gacha-builds-css';
             link.rel = 'stylesheet';
-            link.href = 'gacha/gacha-builds.css?v=39';
+            link.href = `gacha/gacha-builds.css?v=${V.buildsCss || 39}`;
             document.head.appendChild(link);
         }
-        buildsLoadPromise = import('./gacha-builds.js?v=46').catch(err => console.warn('Module Builds optionnel non chargé:', err));
+        buildsLoadPromise = import(`./gacha-builds.js?v=${V.buildsJs || 47}`).catch(err => console.warn('Module Builds optionnel non chargé:', err));
     } catch (e) {}
 
     await ensureDictLoaded();
