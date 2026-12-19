@@ -963,10 +963,10 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
             <div class="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 border ${badgeStyle} px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black tracking-wider uppercase z-20 transition-colors">
                 ${agentCount}
             </div>
-            <div class="w-20 h-20 sm:w-32 sm:h-32 md:w-48 md:h-48 transition-all duration-500 group-hover:scale-110 relative z-10 flex-shrink-0 flex items-center justify-center mt-1 sm:mt-0">
+            <div class="fm-card-icon w-20 h-20 sm:w-32 sm:h-32 md:w-48 md:h-48 transition-all duration-500 group-hover:scale-110 relative z-10 flex-shrink-0 flex items-center justify-center mt-1 sm:mt-0">
                 <img src="${imgPath}" loading="lazy" decoding="async" alt="${faction}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c" class="w-full h-full object-contain">
             </div>
-            <div class="mt-auto bg-black/80 px-2 py-2.5 sm:px-5 sm:py-3 rounded-xl text-[9px] sm:text-xs md:text-sm font-black w-full text-center border ${isActive ? 'border-[#d7f70c] text-[#d7f70c]' : 'border-zinc-800 text-zinc-300'} group-hover:border-yellow-400 shadow-inner group-hover:text-yellow-400 transition-colors duration-300 uppercase tracking-wider relative z-10 flex flex-col justify-center items-center">
+            <div class="fm-card-label mt-auto bg-black/80 px-2 py-2.5 sm:px-5 sm:py-3 rounded-xl text-[9px] sm:text-xs md:text-sm font-black w-full text-center border ${isActive ? 'border-[#d7f70c] text-[#d7f70c]' : 'border-zinc-800 text-zinc-300'} group-hover:border-yellow-400 shadow-inner group-hover:text-yellow-400 transition-colors duration-300 uppercase tracking-wider relative z-10 flex flex-col justify-center items-center">
                 ${displayName}${subName ? `<span class="block text-[7.5px] sm:text-[10px] text-zinc-500 mt-1 leading-tight">${subName}</span>` : ''}
             </div>
         </div>`;
@@ -1013,10 +1013,10 @@ function getModalFactionsColumns() {
 function generateEmptyFactionCardHTML() {
     return `
     <div aria-hidden="true" class="bg-[#121212]/70 border-2 border-zinc-800/70 rounded-2xl sm:rounded-[2rem] p-3 sm:p-6 flex flex-col items-center justify-start gap-3 sm:gap-6 select-none pointer-events-none shadow-inner relative overflow-hidden h-full">
-        <div class="w-20 h-20 sm:w-32 sm:h-32 md:w-48 md:h-48 relative z-10 flex-shrink-0 flex items-center justify-center mt-1 sm:mt-0">
+        <div class="fm-card-icon w-20 h-20 sm:w-32 sm:h-32 md:w-48 md:h-48 relative z-10 flex-shrink-0 flex items-center justify-center mt-1 sm:mt-0">
             <img src="assets/Faction/unknown.webp" loading="lazy" decoding="async" alt="" class="w-full h-full object-contain opacity-75">
         </div>
-        <div class="mt-auto bg-black/50 px-2 py-2.5 sm:px-5 sm:py-3 rounded-xl text-[9px] sm:text-xs md:text-sm font-black w-full text-center border border-zinc-800/70 text-zinc-600 uppercase tracking-widest relative z-10 flex flex-col justify-center items-center">
+        <div class="fm-card-label mt-auto bg-black/50 px-2 py-2.5 sm:px-5 sm:py-3 rounded-xl text-[9px] sm:text-xs md:text-sm font-black w-full text-center border border-zinc-800/70 text-zinc-600 uppercase tracking-widest relative z-10 flex flex-col justify-center items-center">
             EMPTY
         </div>
     </div>`;
