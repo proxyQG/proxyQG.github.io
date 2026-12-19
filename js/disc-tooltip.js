@@ -2,25 +2,17 @@
 (function () {
     let DISCS_DB = null;
     let AGENTS_DB = null;
+    let discLoadPromise = null;
+    let agentsLoadPromise = null;
     let overlayEl = null;
     let modalEl = null;
     let pendingDiscCardsHTML = '';
     let discOpenToken = 0;
 
-    // Lecture depuis le cache local de session pour une ouverture en 0 ms
-    try {
-        const storedDiscs = sessionStorage.getItem('zzz_discs_db');
-        if (storedDiscs) {
-            const parsed = JSON.parse(storedDiscs);
-            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                DISCS_DB = parsed;
-            }
-        }
-    } catch (e) {
-        try { sessionStorage.removeItem('zzz_discs_db'); } catch (_) {}
-    }
-
     function getLang() {
+        const langSwitcher = document.getElementById('langSwitcher');
+        const attr = langSwitcher && langSwitcher.getAttribute('data-active');
+        if (attr) return attr;
         try {
             return localStorage.getItem('zzz_lang') || 'fr';
         } catch (e) {
@@ -51,6 +43,8 @@
 
         modalEl = document.createElement('div');
         modalEl.id = 'disc-tooltip-modal';
+        modalEl.setAttribute('role', 'dialog');
+        modalEl.setAttribute('aria-modal', 'true');
 
         document.body.appendChild(overlayEl);
         document.body.appendChild(modalEl);
@@ -197,61 +191,37 @@
 
     async function loadDatabase() {
         if (DISCS_DB) return DISCS_DB;
-        try {
-            const res = await fetch('js/data/discs.json');
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            DISCS_DB = await res.json();
-            if (DISCS_DB && typeof DISCS_DB === 'object' && Object.keys(DISCS_DB).length > 0) {
-                try { sessionStorage.setItem('zzz_discs_db', JSON.stringify(DISCS_DB)); } catch (e) {}
-            }
-            return DISCS_DB;
-        } catch (e) {
-            console.error('Erreur chargement discs.json:', e);
-            return null;
-        }
+        if (discLoadPromise) return discLoadPromise;
+        const loader = typeof window.__zzzDbFetch === 'function'
+            ? () => window.__zzzDbFetch('js/data/discs.json', 'zzz_discs_db')
+            : () => fetch('js/data/discs.json').then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); });
+        discLoadPromise = loader()
+            .then(data => {
+                if (data && typeof data === 'object' && Object.keys(data).length > 0) DISCS_DB = data;
+                return DISCS_DB;
+            })
+            .catch(e => {
+                console.error('Erreur chargement discs.json:', e);
+                return null;
+            })
+            .finally(() => { discLoadPromise = null; });
+        return discLoadPromise;
     }
 
     async function getAgentsDB() {
         if (AGENTS_DB) return AGENTS_DB;
-        try {
-            const stored = sessionStorage.getItem('zzz_agent_db');
-            if (stored) {
-                const parsed = JSON.parse(stored);
-                if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                    AGENTS_DB = parsed;
-                    return AGENTS_DB;
-                }
-            }
-        } catch (e) {
-            try { sessionStorage.removeItem('zzz_agent_db'); } catch (_) {}
-        }
-        try {
-            const res = await fetch('js/data/agent_database.json');
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            AGENTS_DB = await res.json();
-            if (AGENTS_DB && typeof AGENTS_DB === 'object' && Object.keys(AGENTS_DB).length > 0) {
-                try { sessionStorage.setItem('zzz_agent_db', JSON.stringify(AGENTS_DB)); } catch (e) {}
-            }
-            return AGENTS_DB;
-        } catch (e) {
-            return null;
-        }
-    }
-
-    // Préchargement silencieux dès la 1re interaction (ne concurrence pas le LCP)
-    if (!DISCS_DB) {
-        let discPreloaded = false;
-        const triggerDiscPreload = () => {
-            if (discPreloaded) return;
-            discPreloaded = true;
-            ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(evt => {
-                window.removeEventListener(evt, triggerDiscPreload);
-            });
-            loadDatabase();
-        };
-        ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(evt => {
-            window.addEventListener(evt, triggerDiscPreload, { once: true, passive: true });
-        });
+        if (agentsLoadPromise) return agentsLoadPromise;
+        const loader = typeof window.__zzzDbFetch === 'function'
+            ? () => window.__zzzDbFetch('js/data/agent_database.json', 'zzz_agent_db')
+            : () => fetch('js/data/agent_database.json').then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); });
+        agentsLoadPromise = loader()
+            .then(data => {
+                if (data && typeof data === 'object' && Object.keys(data).length > 0) AGENTS_DB = data;
+                return AGENTS_DB;
+            })
+            .catch(() => null)
+            .finally(() => { agentsLoadPromise = null; });
+        return agentsLoadPromise;
     }
 
     function buildRecommendedAccordion(agentsDB, discKey, lang) {
@@ -428,6 +398,7 @@
     let isClosing = false;
 
     function hideDiscTooltip(fromPopstate = false, instant = false) {
+        discOpenToken++;
         if ((!instant && isClosing) || !modalEl || !modalEl.classList.contains('visible')) return;
         if (!instant) isClosing = true;
 
