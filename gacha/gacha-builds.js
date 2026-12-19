@@ -4215,8 +4215,6 @@
                     <section class="zb-st-hero">
                         <div class="zb-st-hero-fx" aria-hidden="true"></div>
                         <div class="zb-st-hero-wm" aria-hidden="true">${agentDisplayName}</div>
-                        <img class="zb-st-hero-splash" src="assets/splash/${agent.rawKey}.webp" alt="${agentDisplayName}"
-                             onerror="this.onerror=null;this.src='${agent.img}';this.classList.add('is-portrait');">
 
                         <div class="zb-st-hero-identity">
                             <div class="zb-st-name-row">
@@ -5020,7 +5018,7 @@
                                     <!-- SÉLECTEUR DE STATS SECONDAIRES -->
                                     <div class="zb-bn-subs-panel">
                                         <div class="zb-bn-subs-head">
-                                            <span class="zzz-ico-inline zb-bn-sec-lbl">${isEn ? `Guaranteed Sub-Stats (+10&nbsp;${rIco(12)} each, max 4):` : `Stats secondaires garanties (+10&nbsp;${rIco(12)} chacune, max 4) :`}</span>
+                                            <span class="zzz-ico-inline zb-bn-sec-lbl">${isEn ? `Guaranteed Sub-Stats (+10&nbsp;${rIco(12)} / stat):` : `Stats secondaires (+10&nbsp;${rIco(12)} / stat) :`}</span>
                                             <span class="gacha-quest-prog ${selectedSubStats.length > 0 ? 'done' : ''}">${selectedSubStats.length} / 4</span>
                                         </div>
                                         <div class="zb-bardic-pill-grid">
@@ -5082,14 +5080,18 @@
                                             <span class="zb-bn-forge-sub">${BUY_5_POLY}&nbsp;${polyIconHTML(13)}</span>
                                         </button>`}
                                     </div>` : `
+                                    ${stockForCurrentSet === 0 ? `
+                                    <div class="zb-bn-buy-bar is-custom-note">
+                                        <span class="zb-bn-buy-lbl">${isEn ? '0 stock — Custom pressing (disc included)' : '0 stock — Sur-mesure (disque inclus)'}</span>
+                                    </div>` : ''}
                                     <div class="zb-bn-cta-grid cols-2">
                                         <button type="button" class="zb-bn-forge-btn is-custom-res" id="btn-craft-custom-res" ${isPressing || st.residual < effCustomResCost ? 'disabled' : ''}>
-                                            <span class="zb-bn-forge-main">${isEn ? 'CUSTOM TUNE' : 'GRAVER SUR-MESURE'}</span>
-                                            <span class="zb-bn-forge-sub">${effCustomResCost}&nbsp;${rIco(13)}${stockForCurrentSet === 0 ? (isEn ? ' • incl. disc' : ' • disque inclus') : ''}</span>
+                                            <span class="zb-bn-forge-main">${isEn ? 'CUSTOM TUNE' : 'SUR-MESURE'}</span>
+                                            <span class="zb-bn-forge-sub">${effCustomResCost}&nbsp;${rIco(13)}</span>
                                         </button>
                                         <button type="button" class="zb-bn-forge-btn is-custom-poly" id="btn-craft-custom-poly" ${isPressing || st.polychromes < effCustomPolyCost ? 'disabled' : ''}>
-                                            <span class="zb-bn-forge-main">${isEn ? 'CUSTOM TUNE' : 'GRAVER SUR-MESURE'}</span>
-                                            <span class="zb-bn-forge-sub">${effCustomPolyCost}&nbsp;${polyIconHTML(13)}${stockForCurrentSet === 0 ? (isEn ? ' • incl. disc' : ' • disque inclus') : ''}</span>
+                                            <span class="zb-bn-forge-main">${isEn ? 'CUSTOM TUNE' : 'SUR-MESURE'}</span>
+                                            <span class="zb-bn-forge-sub">${effCustomPolyCost}&nbsp;${polyIconHTML(13)}</span>
                                         </button>
                                     </div>`)}
                                 </div>
