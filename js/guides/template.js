@@ -235,7 +235,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
 
     // --- VERSION PC (INCHANGÉE) ---
     const factionHTML = rawFaction
-        ? `<button type="button" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');" title="${factionFilterHint}" class="inline-flex items-center gap-2 w-fit mb-2.5 rounded-lg border transition-all duration-200 cursor-pointer group/fac text-left" style="background: #0b0c12; border-color: #232535; padding: 5px 10px 5px 7px;" onmouseover="this.style.borderColor='rgba(215, 247, 12, 0.48)'" onmouseout="this.style.borderColor='#232535'">
+        ? `<button type="button" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');" title="${factionFilterHint}" class="guide-faction-btn inline-flex items-center gap-2 w-fit mb-2.5 rounded-lg border transition-all duration-200 cursor-pointer group/fac text-left" style="background: #0b0c12; padding: 5px 10px 5px 7px;">
                <img src="${factionImgPath}" alt="" loading="eager" decoding="sync" class="object-contain shrink-0" style="width: 24px; height: 24px;" onerror="this.style.display='none'">
                <span class="text-zinc-200 group-hover/fac:text-[#d7f70c] font-display font-bold uppercase text-[10px] sm:text-[11px] leading-none transition-colors truncate" style="letter-spacing: 0.14em; max-width: 240px;">${escapeHTML(factionDisplay)}</span>
                <svg class="w-3 h-3 text-zinc-500 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
@@ -247,7 +247,7 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
         <div class="absolute pointer-events-none" style="left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, ${c}99 0%, ${c}30 42%, transparent 88%);"></div>
         <div class="flex flex-col" style="flex: 1 1 360px; min-width: min(100%, 360px);">
             ${factionHTML}
-            <${deskTitleTag} class="font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.6vw, 4.25rem); text-shadow: 0 0 20px ${c}40;" onmouseover="this.style.color='${c}'" onmouseout="this.style.color='white'">${escapeHTML(displayAgentName)}</${deskTitleTag}>
+            <${deskTitleTag} class="guide-agent-title font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.6vw, 4.25rem); text-shadow: 0 0 20px ${c}40; --agent-c: ${c};">${escapeHTML(displayAgentName)}</${deskTitleTag}>
         </div>
         <div class="flex items-center flex-wrap gap-3 max-w-full shrink-0 self-end select-none">
             <div class="inline-flex items-center rounded-xl border" style="background: #0b0c12; border-color: #232535; padding: 7px 16px 7px 10px; box-shadow: 0 10px 26px rgba(0,0,0,0.5);">
@@ -1004,7 +1004,7 @@ export function buildGameplay(gameplay, c) {
                     <button type="button" role="tab"
                         aria-selected="${i === 0 ? 'true' : 'false'}"
                         onclick="window.setGameplayTab(${i})"
-                        class="gp-tab-btn py-2 sm:py-2.5 px-1.5 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider text-center cursor-pointer select-none truncate focus:outline-none"
+                        class="gp-tab-btn py-2 sm:py-2.5 px-1.5 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider text-center cursor-pointer select-none truncate focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                         style="border-radius: 10px; color: ${i === 0 ? '#050507' : '#a1a1aa'};">
                         ${lbl}
                     </button>
