@@ -26,11 +26,17 @@ let factionsData = [];
     }
 
     function applyLocalFallback(img) {
+        if (img.dataset.fallbackHide === '1') {
+            img.dataset.imgFallback = '1';
+            img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+            return;
+        }
         const rawLetter = img.getAttribute('data-fallback-letter');
         if (!rawLetter) return;
-        const letter = rawLetter.charAt(0).replace(/[<>&"']/g, '');
+        const text = rawLetter.slice(0, 3).replace(/[<>&"']/g, '');
+        const fontSize = text.length > 1 ? 105 : 160;
         const hex = (img.getAttribute('data-fallback-color') || 'd7f70c').replace(/[^0-9a-fA-F]/g, '') || 'd7f70c';
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#18181b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#${hex}" font-family="Montserrat,sans-serif" font-weight="900" font-size="160">${letter}</text></svg>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#18181b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#${hex}" font-family="Montserrat,sans-serif" font-weight="900" font-size="${fontSize}">${text}</text></svg>`;
         img.dataset.imgFallback = '1';
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
@@ -208,12 +214,18 @@ const dataPromise = window.__initialData || Promise.all([
 const INITIAL_EAGER_CARDS = window.innerWidth < 640 ? 6 : (window.innerWidth < 1024 ? 12 : 18);
 let homeGridBuilt = false;
 
+let patchCountdownStarted = false;
+
 function ensureHomeInitialized() {
     if (homeGridBuilt) return;
     homeGridBuilt = true;
     buildInitialGrid();
     renderAgents(true);
     renderFactions();
+    if (!patchCountdownStarted) {
+        patchCountdownStarted = true;
+        initPatchCountdown();
+    }
     setTimeout(() => { updateAllSliders(State.mode); }, 50);
 }
 
@@ -222,9 +234,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateStaticUI();
     updateExtraUI();
 
-    // Les données sont déjà prêtes ou déjà en cours de réception
-    [agentsData, factionsData] = await dataPromise;
-    agentsData.reverse(); // Place les agents les plus récents (V3) en haut de grille
+    // Les données sont déjà prêtes ou déjà en cours de réception (copie pour ne pas muter window.__initialData)
+    const [rawAgents, rawFactions] = await dataPromise;
+    agentsData = [...rawAgents].reverse();
+    factionsData = [...rawFactions];
     initTabs();
     initFilters('.filter-elem-btn', 'element');
     initFilters('.filter-role-btn', 'role');
@@ -234,7 +247,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initLanguageSwitcher();
     initKeyboardNavigation();
     initMobileDrawer();
-    initPatchCountdown();
 
     const directAgentParam = getAgentFromUrl();
     const hasValidDirectAgent = !!(directAgentParam && agentsData.some(a => a.name.toLowerCase() === directAgentParam.toLowerCase()));
@@ -265,6 +277,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const sidebarList = document.getElementById('sidebarFactionsList');
                 if (sidebarList && sidebarList.children.length === 0) renderFactions();
             }
+        }
+        if (DOM.dropdowns.some(d => d && !d.classList.contains('hidden'))) {
+            const activeIdx = window.innerWidth >= 768 ? 0 : 1;
+            DOM.dropdowns.forEach((drop, idx) => { if (drop) drop.classList.toggle('hidden', idx !== activeIdx); });
+            updateDropdownUI(State.search);
         }
         const fModal = document.getElementById('factionModal');
         if (fModal && !fModal.classList.contains('hidden')) {
@@ -601,8 +618,9 @@ function handleSearch(query) {
     if (shortcutHint) shortcutHint.classList.toggle('hidden', query.length > 0 || document.activeElement === DOM.searchInputs[0]);
     DOM.searchInputs.forEach(input => { if (input) input.value = query; });
     const isHidden = query.length === 0;
+    const activeDropIdx = window.innerWidth >= 768 ? 0 : 1;
     DOM.clearBtns.forEach(btn => { if (btn) btn.classList.toggle('hidden', isHidden); });
-    DOM.dropdowns.forEach(drop => { if (drop) drop.classList.remove('hidden'); });
+    DOM.dropdowns.forEach((drop, idx) => { if (drop) drop.classList.toggle('hidden', idx !== activeDropIdx); });
     updateDropdownUI(query);
     renderAgents();
 }
@@ -695,6 +713,8 @@ function updateDropdownUI(query) {
     let sectionsHTML = '';
     let animIndex = 0;
 
+    const kbAttrs = `role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"`;
+
     if (filteredAgents.length > 0) {
         if (normQuery.length >= 2 && (matchedDiscs.length > 0 || matchedEngines.length > 0)) {
             sectionsHTML += `<div class="px-3 py-1.5 bg-[#09090b] text-[9px] font-black uppercase tracking-widest text-zinc-500">Agents (${filteredAgents.length})</div>`;
@@ -704,9 +724,9 @@ function updateDropdownUI(query) {
             const delay = Math.min((animIndex++) * 12, 180);
             const displayName = tAgentName(agent.name);
             return `
-            <div class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchSelect('${agent.name.replace(/'/g, "\\'")}')">
+            <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchSelect('${agent.name.replace(/'/g, "\\'")}')">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${agent.name}.webp" loading="lazy" decoding="async" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300" onerror="this.src='https://placehold.co/100x100/222222/ffffff?text=${agent.name.charAt(0)}'"></div>
+                    <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${agent.name}.webp" loading="lazy" decoding="async" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="ffffff" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0"><span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${displayName}</span><div class="flex items-center gap-1.5 mt-0.5"><img src="assets/Icone/${iconFile}" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain opacity-80"><span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest">${tTerm(agent.element)}</span></div></div>
                 </div>
                 <svg class="w-4 h-4 text-zinc-600 group-hover:text-[#d7f70c] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
@@ -721,7 +741,7 @@ function updateDropdownUI(query) {
             const delay = Math.min((animIndex++) * 12, 180);
             const jsSafeKey = disc.key.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             return `
-            <div class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchItemSelect('disc', '${jsSafeKey}')">
+            <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchItemSelect('disc', '${jsSafeKey}')">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-full bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Disque/${disc.img}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0">
@@ -925,15 +945,16 @@ window.translateFactionName = function(rawFaction) {
 let modalFactionsRendered = false;
 
 function generateFactionCardHTML(faction, isSidebar, index = 0) {
-    const imgPath = `assets/Faction/${faction}.webp`; 
-    const fallbackImg = `https://placehold.co/300x300/181818/d7f70c?text=${faction.substring(0,3).toUpperCase()}&font=montserrat`;
-    
+    const imgPath = `assets/Faction/${faction}.webp`;
+    const fbCode = faction.substring(0, 3).toUpperCase();
+    const kbAttrs = `role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"`;
+
     const isEn = currentLang === 'en';
     let displayName = faction;
     if (isEn && factionTranslations[faction]) {
         displayName = factionTranslations[faction];
     }
-    
+
     let subName = '';
     if (faction === "Équipe d'intervention spéciale des Enquêtes criminelles") {
         displayName = "N.E.P.S.";
@@ -941,14 +962,13 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
     }
 
     if (isSidebar) {
-        // Carrousel animé en continu : pas de lazy-loading ni de décodage async (les images n'apparaissent sinon qu'au prochain mouvement de souris)
         const loadingAttr = 'loading="eager" fetchpriority="low" decoding="async"';
 
         return `
         <div class="mb-2.5 px-0.5 hidden md:block">
-            <div class="faction-box rounded-2xl p-2.5 flex items-center gap-3.5 cursor-pointer w-full group bg-gradient-to-r from-[#131316] to-[#0c0c0e] border border-zinc-800/90 hover:border-[#d7f70c]/70 hover:bg-[#18181c] transition-all duration-200 shadow-md" onclick="window.setFactionFilter('${faction.replace(/'/g, "\\'")}')">
+            <div ${kbAttrs} class="faction-box rounded-2xl p-2.5 flex items-center gap-3.5 cursor-pointer w-full group bg-gradient-to-r from-[#131316] to-[#0c0c0e] border border-zinc-800/90 hover:border-[#d7f70c]/70 hover:bg-[#18181c] transition-all duration-200 shadow-md" onclick="window.setFactionFilter('${faction.replace(/'/g, "\\'")}')">
                 <div class="w-12 h-12 bg-black rounded-xl overflow-hidden flex items-center justify-center p-1.5 border border-zinc-800 group-hover:border-[#d7f70c]/40 transition-colors shrink-0 relative">
-                    <img src="${imgPath}" ${loadingAttr} alt="${faction}" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                    <img src="${imgPath}" ${loadingAttr} alt="${faction}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300">
                 </div>
                 <div class="flex flex-col justify-center min-w-0 flex-1">
                     <span class="text-[11px] font-black text-zinc-300 group-hover:text-white transition-colors uppercase leading-snug line-clamp-2">${displayName}</span>
@@ -964,12 +984,12 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
         const badgeStyle = isActive ? 'border-[#d7f70c] text-[#d7f70c] bg-[#d7f70c]/10' : 'border-zinc-700/80 text-zinc-400 bg-black/80 group-hover:border-yellow-400/60 group-hover:text-white';
 
         return `
-        <div class="bg-[#121212] border-2 ${cardBorder} rounded-2xl sm:rounded-[2rem] p-3 sm:p-6 flex flex-col items-center justify-start gap-3 sm:gap-6 cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-all duration-300 group shadow-lg sm:shadow-2xl relative overflow-hidden h-full" onclick="window.setFactionFilter('${faction.replace(/'/g, "\\'")}', true)">
+        <div ${kbAttrs} class="bg-[#121212] border-2 ${cardBorder} rounded-2xl sm:rounded-[2rem] p-3 sm:p-6 flex flex-col items-center justify-start gap-3 sm:gap-6 cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-all duration-300 group shadow-lg sm:shadow-2xl relative overflow-hidden h-full" onclick="window.setFactionFilter('${faction.replace(/'/g, "\\'")}', true)">
             <div class="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 border ${badgeStyle} px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black tracking-wider uppercase z-20 transition-colors">
                 ${agentCount}
             </div>
             <div class="w-20 h-20 sm:w-32 sm:h-32 md:w-48 md:h-48 transition-all duration-500 group-hover:scale-110 relative z-10 flex-shrink-0 flex items-center justify-center mt-1 sm:mt-0">
-                <img src="${imgPath}" loading="lazy" decoding="async" alt="${faction}" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                <img src="${imgPath}" loading="lazy" decoding="async" alt="${faction}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c" class="w-full h-full object-contain">
             </div>
             <div class="mt-auto bg-black/80 px-2 py-2.5 sm:px-5 sm:py-3 rounded-xl text-[9px] sm:text-xs md:text-sm font-black w-full text-center border ${isActive ? 'border-[#d7f70c] text-[#d7f70c]' : 'border-zinc-800 text-zinc-300'} group-hover:border-yellow-400 shadow-inner group-hover:text-yellow-400 transition-colors duration-300 uppercase tracking-wider relative z-10 flex flex-col justify-center items-center">
                 ${displayName}${subName ? `<span class="block text-[7.5px] sm:text-[10px] text-zinc-500 mt-1 leading-tight">${subName}</span>` : ''}
@@ -1203,7 +1223,7 @@ function buildInitialGrid() {
     }));
     DOM.separators = Array.from(DOM.grid.querySelectorAll('.version-separator'));
     
-    init3DParallax();
+    initCardHoverPreload();
     initLazyCardsObserver();
 }
 
@@ -1681,15 +1701,10 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     }
     if (giantName) giantName.textContent = tAgentName(agentName);
 
-    // Retire le texte SEO brut et masque l'ancien guide avant de rendre la modale visible
-    if (guideContainer) {
-        if (guideContainer.querySelector('[data-seo-prerender]')) {
-            guideContainer.innerHTML = '';
-        }
-        if (!isDirectInitialLoad) {
-            guideContainer.style.transition = 'none';
-            guideContainer.style.opacity = '0';
-        }
+    // Conserve le texte SEO pré-rendu à l'écran jusqu'à injection du guide interactif (zéro flash noir)
+    if (guideContainer && !isDirectInitialLoad) {
+        guideContainer.style.transition = 'none';
+        guideContainer.style.opacity = '0';
     }
 
     // 1. Ouvre la modale uniquement si elle était fermée (instantané sur accès direct pour le LCP/Speed Index)
@@ -1723,7 +1738,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
                 if (token !== openAgentToken) return;
             }
 
-            splashImg.onerror = function() { this.onerror = null; this.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; };
+            splashImg.dataset.fallbackHide = '1';
             splashImg.src = `assets/splash/${agentName}.webp`;
 
             const decoded = splashImg.decode ? splashImg.decode().catch(() => {}) : Promise.resolve();
@@ -2257,35 +2272,43 @@ function initLanguageSwitcher() {
     }
 }
 
-function init3DParallax() {
-    if (window.matchMedia("(hover: none)").matches) return;
+function initCardHoverPreload() {
+    if (window.matchMedia('(hover: none)').matches || !DOM.grid) return;
 
     let isScrolling = false;
     let scrollTimer = null;
+    let preloadTimer = null;
+    let activeCard = null;
+
     if (DOM.scrollArea) {
         DOM.scrollArea.addEventListener('scroll', () => {
             isScrolling = true;
+            clearTimeout(preloadTimer);
             clearTimeout(scrollTimer);
             scrollTimer = setTimeout(() => { isScrolling = false; }, 120);
         }, { passive: true });
     }
 
-    document.querySelectorAll('.agent-card-container').forEach(card => {
-        let preloadTimer = null;
+    DOM.grid.addEventListener('mouseover', (e) => {
+        if (isScrolling) return;
+        const card = e.target.closest('.agent-card-container');
+        if (!card || card === activeCard) return;
+        activeCard = card;
+        clearTimeout(preloadTimer);
         const agentName = card.getAttribute('data-agent');
         if (!agentName) return;
+        preloadTimer = setTimeout(() => {
+            if (!isScrolling && activeCard === card) window.preloadSplash(agentName);
+        }, 120);
+    }, { passive: true });
 
-        card.addEventListener('mouseenter', () => {
-            if (isScrolling) return;
-            preloadTimer = setTimeout(() => {
-                if (!isScrolling) window.preloadSplash(agentName);
-            }, 120);
-        }, { passive: true });
-
-        card.addEventListener('mouseleave', () => {
+    DOM.grid.addEventListener('mouseout', (e) => {
+        if (!activeCard) return;
+        if (!e.relatedTarget || !activeCard.contains(e.relatedTarget)) {
             clearTimeout(preloadTimer);
-        }, { passive: true });
-    });
+            activeCard = null;
+        }
+    }, { passive: true });
 }
 
 // ==========================================
@@ -2582,7 +2605,12 @@ async function initPatchCountdown() {
             subs.forEach(el => { el.textContent = subTxt; });
             lastSubTxt = subTxt;
         }
-        clocks.forEach(el => { el.innerHTML = clockHTML; });
+        if (forceText) {
+            clocks.forEach(el => { el.innerHTML = clockHTML; });
+        } else {
+            const visibleClock = (window.innerWidth >= 1280 ? desktopBox : mobileBox)?.querySelector('.patch-timer-clock');
+            if (visibleClock) visibleClock.innerHTML = clockHTML;
+        }
 
         const locale = isEn ? 'en-US' : 'fr-FR';
         const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' };
