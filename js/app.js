@@ -467,57 +467,32 @@ function normalizeSearchStr(str) {
 }
 
 function ensureSearchDatabases() {
+    if (window.__ensureTooltips) window.__ensureTooltips();
+    const fetcher = typeof window.__zzzDbFetch === 'function'
+        ? window.__zzzDbFetch
+        : (url) => fetch(url).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+
     if (!searchDiscsCache) {
-        try {
-            const storedD = sessionStorage.getItem('zzz_discs_db');
-            if (storedD) {
-                const parsed = JSON.parse(storedD);
-                if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                    searchDiscsCache = parsed;
-                }
-            }
-        } catch (e) {
-            try { sessionStorage.removeItem('zzz_discs_db'); } catch (_) {}
-        }
-        if (!searchDiscsCache) {
-            fetch('./js/data/discs.json')
-                .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-                .then(d => {
-                    if (d && typeof d === 'object' && Object.keys(d).length > 0) {
-                        searchDiscsCache = d;
-                        try { sessionStorage.setItem('zzz_discs_db', JSON.stringify(d)); } catch (_) {}
-                        if (State.search.trim().length >= 2 && DOM.dropdowns.some(dr => dr && !dr.classList.contains('hidden'))) {
-                            updateDropdownUI(State.search);
-                        }
+        fetcher('./js/data/discs.json', 'zzz_discs_db')
+            .then(d => {
+                if (d && typeof d === 'object' && Object.keys(d).length > 0) {
+                    searchDiscsCache = d;
+                    if (State.search.trim().length >= 2 && DOM.dropdowns.some(dr => dr && !dr.classList.contains('hidden'))) {
+                        updateDropdownUI(State.search);
                     }
-                }).catch(() => {});
-        }
+                }
+            }).catch(() => {});
     }
     if (!searchEnginesCache) {
-        try {
-            const storedE = sessionStorage.getItem('zzz_engines_db');
-            if (storedE) {
-                const parsed = JSON.parse(storedE);
-                if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                    searchEnginesCache = parsed;
-                }
-            }
-        } catch (e) {
-            try { sessionStorage.removeItem('zzz_engines_db'); } catch (_) {}
-        }
-        if (!searchEnginesCache) {
-            fetch('./js/data/engines.json')
-                .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-                .then(e => {
-                    if (e && typeof e === 'object' && Object.keys(e).length > 0) {
-                        searchEnginesCache = e;
-                        try { sessionStorage.setItem('zzz_engines_db', JSON.stringify(e)); } catch (_) {}
-                        if (State.search.trim().length >= 2 && DOM.dropdowns.some(dr => dr && !dr.classList.contains('hidden'))) {
-                            updateDropdownUI(State.search);
-                        }
+        fetcher('./js/data/engines.json', 'zzz_engines_db')
+            .then(e => {
+                if (e && typeof e === 'object' && Object.keys(e).length > 0) {
+                    searchEnginesCache = e;
+                    if (State.search.trim().length >= 2 && DOM.dropdowns.some(dr => dr && !dr.classList.contains('hidden'))) {
+                        updateDropdownUI(State.search);
                     }
-                }).catch(() => {});
-        }
+                }
+            }).catch(() => {});
     }
 }
 
@@ -1499,9 +1474,10 @@ window.preloadSplash = function(agentName, isPriority = false, includeGuideAsset
     splashCache.set(agentName, { img, loaded });
     if (splashCache.size > SPLASH_CACHE_MAX) splashCache.delete(splashCache.keys().next().value);
 
-    // En préchargement d'arrière-plan (survol PC ou voisins), attend la fin du splash avant de précharger les icônes du guide
+    // En préchargement d'arrière-plan (survol PC ou voisins), attend la fin du splash avant de précharger tooltips & icônes
     if (!isPriority && includeGuideAssets) {
         loaded.then(() => {
+            if (window.__ensureTooltips) window.__ensureTooltips();
             return import('./guides/index.js').then(({ getGuideHTML }) => {
                 const meta = agentsData.find(a => a.name === agentName);
                 if (meta) return getGuideHTML(agentName, meta);
@@ -1650,6 +1626,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
 
     const modal = document.getElementById('agentDetailModal');
     if (!modal) return;
+    if (window.__ensureTooltips) window.__ensureTooltips();
     if (modal.parentElement !== document.body) { document.body.appendChild(modal); }
 
     if (fromTeammate && State.currentAgent) {
