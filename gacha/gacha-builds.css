@@ -2554,6 +2554,7 @@
         justify-content: space-between;
         gap: 12px;
     }
+    .zzz-eq-screen > .zzz-eq-bg-art,
     .zzz-eq-screen > .zzz-eq-topbar,
     .zzz-eq-screen > .zzz-filter-drawer,
     .zzz-eq-screen > .zzz-eq-bottombar,
@@ -4540,8 +4541,11 @@
 }
 
 .zb-bn-reset-btn {
-    height: 27px;
-    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 11px;
     border-radius: 999px;
     border: 1px solid rgba(240, 84, 50, 0.5);
     background: rgba(240, 84, 50, 0.12);
@@ -4550,6 +4554,7 @@
     font-weight: 900;
     font-size: 10px;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
     transition: background 0.14s ease, color 0.14s ease;
 }
@@ -4961,7 +4966,7 @@
     margin: 0 !important;
     bottom: -12px;
     border-radius: 0 0 15px 15px;
-    background: linear-gradient(180deg, rgba(11, 12, 18, 0.95) 0%, #0b0c12 22%) !important;
+    background: #0b0c12 !important;
     border-top: 1px solid #242636 !important;
     flex-shrink: 0;
 }
@@ -4990,9 +4995,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
-    height: 46px;
-    padding: 0 12px;
+    gap: 2px;
+    min-height: 48px;
+    height: auto;
+    padding: 7px 10px;
     border-radius: 12px;
     border: 2px solid transparent;
     cursor: pointer;
@@ -5059,19 +5065,22 @@
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    line-height: 1.1;
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    line-height: 1.15;
+    white-space: nowrap;
 }
 
 .zb-bn-forge-sub {
     font-family: monospace;
     font-weight: 900;
-    font-size: 10px;
-    opacity: 0.88;
+    font-size: 10.5px;
+    opacity: 0.9;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
 }
 
 .zb-bn-mode-pill.is-buy {
@@ -5220,6 +5229,11 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 7px;
+}
+
+.zb-bn-buy-bar.is-custom-note {
+    justify-content: center;
+    margin-bottom: 6px;
 }
 
 .zb-bn-buy-lbl {
@@ -5422,6 +5436,11 @@
         padding: 0 8px;
         font-size: 9.2px;
     }
+    .zb-bn-ctrl-btns .zb-bn-reset-btn {
+        flex: 1 1 100%;
+        height: 29px;
+        font-size: 9.5px;
+    }
     .zb-bn-mob-desc-btn {
         display: inline-flex;
         align-items: center;
@@ -5453,8 +5472,11 @@
         display: none;
     }
     .zb-bn-console-scroll {
-        padding: 10px;
+        padding: 10px 10px 14px;
         gap: 9px;
+    }
+    .zb-bn-forge-main {
+        font-size: 11px;
     }
 }
 
@@ -5758,10 +5780,6 @@
     opacity: 0.55;
     z-index: 1;
     pointer-events: none;
-}
-
-.zb-st-hero-splash {
-    display: none;
 }
 
 .zb-st-hero-identity {
@@ -6662,29 +6680,6 @@
     .zb-st-hero-wm {
         font-size: 56px;
         left: 60%;
-    }
-    .zb-st-hero-splash {
-        display: block;
-        position: absolute;
-        right: -18px;
-        bottom: -14px;
-        height: 92%;
-        max-width: 340px;
-        object-fit: contain;
-        object-position: center bottom;
-        opacity: 0.36;
-        z-index: 2;
-        pointer-events: none;
-        filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.9));
-        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
-        mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
-    }
-    .zb-st-hero-splash.is-portrait {
-        height: 88%;
-        bottom: 8px;
-        border-radius: 18px;
-        -webkit-mask-image: none;
-        mask-image: none;
     }
     .zb-st-hero-name {
         font-size: clamp(18.5px, 5.2vw, 24px);
