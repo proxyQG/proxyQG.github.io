@@ -393,6 +393,20 @@ jobs:
 
               agent_dir = output_base / name
               agent_dir.mkdir(parents=True, exist_ok=True)
+
+              single_payload = {
+                  "name": name,
+                  "data": agent_db.get(name),
+                  "gameplay": gameplay_db.get(name),
+                  "mindscapes": mindscapes_db.get(name),
+              }
+              single_json = json.dumps(single_payload, ensure_ascii=False, separators=(",", ":"))
+              data_file = agent_dir / "data.json"
+              old_data = data_file.read_text(encoding="utf-8") if data_file.exists() else None
+              if old_data != single_json:
+                  data_file.write_text(single_json, encoding="utf-8")
+                  any_page_changed = True
+
               out_file = agent_dir / "index.html"
 
               old_html = out_file.read_text(encoding="utf-8") if out_file.exists() else None
