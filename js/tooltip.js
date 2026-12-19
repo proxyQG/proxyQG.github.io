@@ -24,7 +24,7 @@
         'Honed Edge': { fr: 'Lame affûtée', en: 'Honed Edge' },
         'Auric Ink': { fr: 'Sépia', en: 'Auric Ink' },
         'Attack': { fr: 'Attaque', en: 'Attack' },
-        'Stun': { fr: 'Étourdissement', en: 'Stun' },
+        'Stun': { fr: 'Stun', en: 'Stun' },
         'Anomaly': { fr: 'Anomalie', en: 'Anomaly' },
         'Support': { fr: 'Soutien', en: 'Support' },
         'Defense': { fr: 'Défense', en: 'Defense' },
@@ -47,29 +47,13 @@
 
     async function loadEnginesDB() {
         if (W_ENGINES_DB) return W_ENGINES_DB;
-        try {
-            const stored = sessionStorage.getItem('zzz_engines_db');
-            if (stored) {
-                const parsed = JSON.parse(stored);
-                if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                    W_ENGINES_DB = parsed;
-                    return W_ENGINES_DB;
-                }
-            }
-        } catch (e) {
-            try { sessionStorage.removeItem('zzz_engines_db'); } catch (_) {}
-        }
         if (enginesLoadPromise) return enginesLoadPromise;
-        enginesLoadPromise = fetch('js/data/engines.json')
-            .then(res => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                return res.json();
-            })
+        const loader = typeof window.__zzzDbFetch === 'function'
+            ? () => window.__zzzDbFetch('js/data/engines.json', 'zzz_engines_db')
+            : () => fetch('js/data/engines.json').then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); });
+        enginesLoadPromise = loader()
             .then(data => {
-                if (data && typeof data === 'object' && Object.keys(data).length > 0) {
-                    W_ENGINES_DB = data;
-                    try { sessionStorage.setItem('zzz_engines_db', JSON.stringify(W_ENGINES_DB)); } catch (e) {}
-                }
+                if (data && typeof data === 'object' && Object.keys(data).length > 0) W_ENGINES_DB = data;
                 return W_ENGINES_DB;
             })
             .catch(error => {
@@ -82,29 +66,13 @@
 
     async function getAgentsDB() {
         if (AGENTS_DB) return AGENTS_DB;
-        try {
-            const stored = sessionStorage.getItem('zzz_agent_db');
-            if (stored) {
-                const parsed = JSON.parse(stored);
-                if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                    AGENTS_DB = parsed;
-                    return AGENTS_DB;
-                }
-            }
-        } catch (e) {
-            try { sessionStorage.removeItem('zzz_agent_db'); } catch (_) {}
-        }
         if (agentsLoadPromise) return agentsLoadPromise;
-        agentsLoadPromise = fetch('js/data/agent_database.json')
-            .then(res => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                return res.json();
-            })
+        const loader = typeof window.__zzzDbFetch === 'function'
+            ? () => window.__zzzDbFetch('js/data/agent_database.json', 'zzz_agent_db')
+            : () => fetch('js/data/agent_database.json').then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); });
+        agentsLoadPromise = loader()
             .then(data => {
-                if (data && typeof data === 'object' && Object.keys(data).length > 0) {
-                    AGENTS_DB = data;
-                    try { sessionStorage.setItem('zzz_agent_db', JSON.stringify(AGENTS_DB)); } catch (e) {}
-                }
+                if (data && typeof data === 'object' && Object.keys(data).length > 0) AGENTS_DB = data;
                 return AGENTS_DB;
             })
             .catch(() => null)
@@ -124,6 +92,9 @@
 
         tooltipEl = document.createElement('div');
         tooltipEl.id = 'proxy-tooltip';
+        tooltipEl.setAttribute('role', 'dialog');
+        tooltipEl.setAttribute('aria-modal', 'true');
+        tooltipEl.setAttribute('aria-labelledby', 'tt-name');
         tooltipEl.innerHTML = `
             <div class="tt-header">
                 <span id="tt-name"></span>
@@ -308,35 +279,6 @@
     
     function init() {
         agentModalEl = document.getElementById('agentDetailModal');
-
-        try {
-            const storedEngines = sessionStorage.getItem('zzz_engines_db');
-            if (storedEngines) {
-                const parsed = JSON.parse(storedEngines);
-                if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                    W_ENGINES_DB = parsed;
-                }
-            }
-        } catch (e) {
-            try { sessionStorage.removeItem('zzz_engines_db'); } catch (_) {}
-        }
-
-        if (!W_ENGINES_DB || !AGENTS_DB) {
-            let preloaded = false;
-            const triggerPreload = () => {
-                if (preloaded) return;
-                preloaded = true;
-                ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(evt => {
-                    window.removeEventListener(evt, triggerPreload);
-                });
-                loadEnginesDB();
-                getAgentsDB();
-            };
-            ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(evt => {
-                window.addEventListener(evt, triggerPreload, { once: true, passive: true });
-            });
-        }
-
         bindEvents();
     }
 
@@ -552,6 +494,7 @@
 
             const card = e.target.closest('[data-engine]'); 
             if (!card) return;
+            if (!W_ENGINES_DB) loadEnginesDB();
 
             spotlightTicking = true;
             window.requestAnimationFrame(() => {
@@ -582,5 +525,9 @@
 
         }
 
-    window.addEventListener('DOMContentLoaded', init);
+    if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
 })();
