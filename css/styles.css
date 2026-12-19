@@ -203,7 +203,7 @@ body.modal-open .zzz-new-glyph {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(215,247,12,0.5); }
 
 /* --- MASQUAGE TOTAL DE LA SCROLLBAR SUR MOBILE (STYLE APP NATIVE) --- */
-@media (max-width: 767px) { {
+@media (max-width: 767px) {
     * {
         scrollbar-width: none !important; /* Firefox Mobile */
         -ms-overflow-style: none !important; /* IE / Edge */
@@ -307,7 +307,7 @@ body.modal-open .zzz-new-glyph {
 /* ========================================================
    OPTIMISATION SCROLL GUIDE MOBILE (ZÉRO SACCADE)
 ======================================================== */
-@media (max-width: 767px) { {
+@media (max-width: 767px) {
     /* 1. Coupe la fusion CRT qui sature le GPU pendant le défilement */
     .crt-overlay {
         display: none !important;
@@ -487,7 +487,6 @@ main { transition: opacity 0.3s ease; }
 #agentGuideContainer [data-seo-prerender="true"] ul,
 #agentGuideContainer [data-seo-prerender="true"] ol { padding-left: 1.25rem; margin-bottom: 0.75rem; }
 #agentGuideContainer [data-seo-prerender="true"] a { color: #d7f70c; text-decoration: underline; }
-.direct-agent-load main { opacity: 0 !important; pointer-events: none; }
 
 .tab-container { position: relative; display: flex; align-items: center; background-color: #0d0e13; border: 1px solid #252734; border-radius: 12px; padding: 3px; gap: 3px; overflow: hidden; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6); }
 .tab-pill { flex: 1; min-width: 0; white-space: nowrap; position: relative; z-index: 10; padding: 0.56rem 0.25rem; font-family: 'Montserrat', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 0.66rem; letter-spacing: 0.03em; color: #8c8c99; transition: color 0.2s ease; border-radius: 9px; cursor: pointer; text-align: center; }
