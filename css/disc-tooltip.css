@@ -578,3 +578,20 @@
         filter: drop-shadow(0 0 6px rgba(215, 247, 12, 0.8));
     }
 }
+.rec-trigger:focus-visible,
+.rec-agent-card:focus-visible {
+    outline: 2px solid #d7f70c;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #disc-tooltip-modal.visible .disc-vinyl-plate,
+    .disc-trigger-text::after {
+        animation: none !important;
+    }
+    #disc-tooltip-modal,
+    #disc-tooltip-overlay,
+    .rec-panel {
+        transition: none !important;
+    }
+}
