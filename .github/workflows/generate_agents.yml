@@ -471,7 +471,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A agents/ sitemap.xml
+          git add -A agents/ sitemap.xml index.html
           if git diff --staged --quiet; then
             echo "Aucune mise à jour nécessaire."
           else
