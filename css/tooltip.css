@@ -42,11 +42,10 @@
     color: #e5e7eb;
     font-family: 'Inter', sans-serif;
 
-    /* Animation d'entrée & couche GPU permanente */
+    /* Animation d'entrée */
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    will-change: transform, opacity;
     transform: translate(-50%, -50%) scale(0.95);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                 opacity 0.25s ease,
@@ -57,6 +56,7 @@
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
+    will-change: transform, opacity;
     transform: translate(-50%, -50%) scale(1);
 }
 
@@ -404,5 +404,22 @@
     [data-engine]:hover .sheen {
         transform: translate3d(400%, 0, 0) skewX(-25deg);
         transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+}
+.tt-close-btn:focus-visible {
+    outline: 2px solid #d7f70c;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #proxy-tooltip.visible .tt-img-wrap img,
+    [data-engine]::after {
+        animation: none !important;
+    }
+    #proxy-tooltip,
+    #proxy-tooltip-overlay,
+    [data-engine],
+    [data-engine] .sheen {
+        transition: none !important;
     }
 }
