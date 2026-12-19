@@ -401,6 +401,7 @@ export function tStats(statStr) {
             'ATK %': 'ATQ %',
             'Defense': 'Défense',
             'Energie Regen': "Réc. d'énergie",
+            'Energy Regen': "Réc. d'énergie",
             'Pen Ratio': 'Taux de PÉN',
             'PEN Ratio': 'Taux de PÉN',
             'Sheer Force': 'Force Transperçante'
