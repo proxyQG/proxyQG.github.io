@@ -25,16 +25,64 @@
       });
     </script>
 
-    <!-- 1. Préchargements prioritaires (Zéro cascade réseau & Décodage anticipé du 1er écran) -->
+    <!-- 1. Préchargements prioritaires (Purge F5, Cache JSON partagé & Décodage anticipé) -->
     <script>
-      window.__preloadedImgs = [];
-      window.__isDirectAgent = /^\/agents\/[^/]+/i.test(window.location.pathname) || new URLSearchParams(window.location.search).has('agent');
-      if (window.__isDirectAgent) {
-        window.__initialAgentDB = fetch('./js/data/agent_database.json').then(function(r) {
+      try {
+        var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (navEntry && navEntry.type === 'reload') {
+          ['zzz_agent_db', 'zzz_mindscapes_db', 'zzz_gameplay_db', 'zzz_engines_db', 'zzz_discs_db'].forEach(function(k) {
+            sessionStorage.removeItem(k);
+          });
+        }
+      } catch (e) {}
+
+      window.__zzzDbPromises = window.__zzzDbPromises || {};
+      window.__zzzDbFetch = function(url, storageKey) {
+        if (storageKey) {
+          try {
+            var raw = sessionStorage.getItem(storageKey);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+                return Promise.resolve(parsed);
+              }
+            }
+          } catch (e) {
+            try { sessionStorage.removeItem(storageKey); } catch (_) {}
+          }
+          if (window.__zzzDbPromises[storageKey]) return window.__zzzDbPromises[storageKey];
+        }
+        var p = fetch(url).then(function(r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.json();
+        }).then(function(data) {
+          if (storageKey && data && typeof data === 'object' && Object.keys(data).length > 0) {
+            try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
+          }
+          return data;
+        }).catch(function(err) {
+          if (storageKey) delete window.__zzzDbPromises[storageKey];
+          throw err;
         });
-      }
+        if (storageKey) window.__zzzDbPromises[storageKey] = p;
+        return p;
+      };
+
+      window.__preloadedImgs = [];
+      (function() {
+        var m = window.location.pathname.match(/^\/agents\/([^/]+)/i);
+        var q = new URLSearchParams(window.location.search).get('agent');
+        var directName = q;
+        if (!directName && m && m[1]) {
+          try { directName = decodeURIComponent(m[1]); } catch (e) { directName = m[1]; }
+        }
+        window.__isDirectAgent = !!directName;
+        if (directName) {
+          window.__initialSingleAgent = fetch('./agents/' + encodeURIComponent(directName) + '/data.json')
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .catch(function() { return null; });
+        }
+      })();
       window.__initialData = Promise.all([
         fetch('./js/data/agents.json').then(function(r) { return r.json(); }).then(function(agents) {
           if (!window.__isDirectAgent) {
@@ -112,8 +160,6 @@
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css" rel="stylesheet">
     <link href="css/styles.css?v=14" rel="stylesheet">
-    <link href="css/tooltip.css" rel="stylesheet" media="print" onload="this.media='all'">
-    <link href="css/disc-tooltip.css" rel="stylesheet" media="print" onload="this.media='all'">
 
     <script>
       (function() {
@@ -745,8 +791,84 @@
     </div>
         
     <script type="module" src="js/app.js"></script>
-    <script src="js/tooltip.js" defer></script>
-    <script src="js/disc-tooltip.js" defer></script>
+    <script>
+    (function () {
+        let tooltipsPromise = null;
+        function loadCssOnce(id, href) {
+            if (document.getElementById(id)) return Promise.resolve();
+            return new Promise((res) => {
+                const l = document.createElement('link');
+                l.id = id;
+                l.rel = 'stylesheet';
+                l.href = href;
+                l.onload = res;
+                l.onerror = res;
+                document.head.appendChild(l);
+            });
+        }
+        function loadJsOnce(id, src) {
+            if (document.getElementById(id)) return Promise.resolve();
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.id = id;
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = (err) => { s.remove(); reject(err); };
+                document.body.appendChild(s);
+            });
+        }
+        window.__ensureTooltips = function () {
+            if (window.__zzzTooltipsLoaded) return Promise.resolve();
+            if (!tooltipsPromise) {
+                tooltipsPromise = Promise.all([
+                    loadCssOnce('zzz-tooltip-css', 'css/tooltip.css?v=2'),
+                    loadCssOnce('zzz-disc-tooltip-css', 'css/disc-tooltip.css?v=2'),
+                    loadJsOnce('zzz-tooltip-js', 'js/tooltip.js?v=2'),
+                    loadJsOnce('zzz-disc-tooltip-js', 'js/disc-tooltip.js?v=2')
+                ]).then(() => {
+                    window.__zzzTooltipsLoaded = true;
+                }).catch((err) => {
+                    tooltipsPromise = null;
+                    throw err;
+                });
+            }
+            return tooltipsPromise;
+        };
+        const stubEngine = function (key) {
+            return window.__ensureTooltips().then(() => {
+                if (typeof window.showEngineTooltip === 'function' && window.showEngineTooltip !== stubEngine) {
+                    window.showEngineTooltip(key);
+                }
+            }).catch(() => {});
+        };
+        const stubDisc = function (key) {
+            return window.__ensureTooltips().then(() => {
+                if (typeof window.showDiscTooltip === 'function' && window.showDiscTooltip !== stubDisc) {
+                    window.showDiscTooltip(key);
+                }
+            }).catch(() => {});
+        };
+        window.showEngineTooltip = stubEngine;
+        window.showDiscTooltip = stubDisc;
+
+        document.addEventListener('click', (e) => {
+            if (window.__zzzTooltipsLoaded) return;
+            const eng = e.target.closest('[data-engine]');
+            if (eng) {
+                e.preventDefault();
+                e.stopPropagation();
+                stubEngine(eng.getAttribute('data-engine'));
+                return;
+            }
+            const disc = e.target.closest('[data-disc]');
+            if (disc) {
+                e.preventDefault();
+                e.stopPropagation();
+                stubDisc(disc.getAttribute('data-disc'));
+            }
+        });
+    })();
+    </script>
     <script>
     (function () {
         const KEY = 'zzz_proxyqg_gacha_v1';
@@ -917,6 +1039,7 @@
 
         // Chargement à la demande uniquement au clic sur "Recherche Signal" (1 seule vague parallèle)
         window.openGachaModal = function () {
+            if (window.__ensureTooltips) window.__ensureTooltips();
             const showLoader = !window.__zzzGachaLoaded;
             if (showLoader) setGachaButtonsLoading(true);
 
