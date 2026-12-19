@@ -384,7 +384,11 @@
 
         async function ensureExternalDataLoaded() {
             if (EXT_DATA.loaded) return;
-            const shared = window.ZZZGachaBridge?.getExtData?.();
+            const bridge = window.ZZZGachaBridge;
+            let shared = bridge?.getExtData?.();
+            if ((!shared || !shared.loaded) && typeof bridge?.ensureExtData === 'function') {
+                shared = await bridge.ensureExtData();
+            }
             if (shared && shared.loaded) {
                 EXT_DATA.guides = shared.guides;
                 EXT_DATA.discs = shared.discs;
@@ -2490,10 +2494,9 @@
                                 <button type="button" class="zzz-action-pill ${canEnhanceSelected ? 'primary-highlight' : ''}" id="zzz-btn-enhance" ${!canEnhanceSelected ? 'disabled' : ''}>
                                     <span class="zzz-ico-inline">${!isEngineMode && selectedObj && selectedObj.level < 15 ? `${t.enhanceBtn} (+${selectedObj.level + 3} • 4 ${rIco(13)})` : t.enhanceBtn}</span>
                                 </button>
-                                ${stepsToMax >= 2 ? `
-                                <button type="button" class="zzz-action-pill max-enhance" id="zzz-btn-enhance-max" ${!canEnhanceMax ? 'disabled' : ''}>
+                                <button type="button" class="zzz-action-pill max-enhance" id="zzz-btn-enhance-max" ${!canEnhanceMax ? 'disabled' : ''} style="${stepsToMax >= 2 ? '' : 'display:none;'}">
                                     <span class="zzz-ico-inline">+15 MAX (${maxEnhanceCost} ${rIco(13)})</span>
-                                </button>` : ''}
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -2689,7 +2692,7 @@
             }
 
             bindRosterAndSubViewEvents(mount, ownedAgents);
-            bindZZZEquipmentEvents(mount, st, pool, bs, agent, ab, selectedObj, isEngineMode, slotNum, batchTrashDiscs, allMobLv0Discs);
+            bindZZZEquipmentEvents(mount, st, pool, bs, agent, ab, selectedObj, isEngineMode, slotNum, batchTrashDiscs, allMobLv0Discs, gridItems, prof);
         }
 
         function switchBuildAgent(mount, newAgentKey) {
@@ -3085,9 +3088,186 @@
             });
         }
 
-        function bindZZZEquipmentEvents(mount, st, pool, bs, agent, ab, selectedObj, isEngineMode, slotNum, batchTrashDiscs = [], allMobLv0Discs = []) {
+        function bindZZZEquipmentEvents(mount, st, pool, bs, agent, ab, selectedObj, isEngineMode, slotNum, batchTrashDiscs = [], allMobLv0Discs = [], gridItems = [], prof = null) {
             const bridge = window.ZZZGachaBridge;
             const portal = document.getElementById('zzz-builds-portal');
+            const isLangEn = (bridge.getLang?.() || 'fr') === 'en';
+            const t = B();
+            const rIco = (sz = 13) => (bridge.resIconHTML ? bridge.resIconHTML(sz) : '✦');
+            const activeProf = prof || getGuideProfile(agent.rawKey);
+            let curSelected = selectedObj;
+            let curBatchTrashDiscs = batchTrashDiscs;
+
+            function resolveSelected(pickId) {
+                if (!pickId) return null;
+                return isEngineMode
+                    ? (gridItems.find(e => e.rawKey === pickId) || null)
+                    : (bs.craftedDiscs.find(d => d.uid === pickId) || null);
+            }
+
+            function patchPCSelectionDOM(clickedEl) {
+                curSelected = resolveSelected(selectedItemId);
+                const pcGridEl = mount.querySelector('.zzz-left-grid');
+                if (pcGridEl && clickedEl) {
+                    pcGridEl.querySelector('.zzz-case-item.selected')?.classList.remove('selected');
+                    clickedEl.classList.add('selected');
+                }
+
+                const effectiveSlot = (!isEngineMode && curSelected) ? (curSelected.slot || slotNum) : slotNum;
+                const equippedObj = isEngineMode
+                    ? (ab.engineKey ? pool.allCatalog.find(i => i.type === 'engine' && i.rawKey === ab.engineKey) : null)
+                    : (ab.discs[effectiveSlot] ? bs.craftedDiscs.find(d => d.uid === ab.discs[effectiveSlot]) : null);
+
+                const inspWrap = mount.querySelector('.zzz-center-inspector-wrap');
+                if (inspWrap) {
+                    const showSplit = isCompareMode && curSelected && equippedObj && (
+                        (isEngineMode && curSelected.rawKey !== equippedObj.rawKey) ||
+                        (!isEngineMode && curSelected.uid !== equippedObj.uid)
+                    );
+                    inspWrap.classList.toggle('compare-split', !!showSplit);
+                    inspWrap.innerHTML = showSplit
+                        ? `${buildInspectorPaneHTML(st, pool, agent, curSelected, isEngineMode, t.currentSelection, isLangEn, t, bridge, activeProf)}${buildInspectorPaneHTML(st, pool, agent, equippedObj, isEngineMode, t.currentlyEquipped, isLangEn, t, bridge, activeProf)}`
+                        : buildInspectorPaneHTML(st, pool, agent, curSelected, isEngineMode, isCompareMode ? t.currentSelection : '', isLangEn, t, bridge, activeProf);
+                    inspWrap.scrollTop = 0;
+                }
+
+                const engTotalOwned = (isEngineMode && curSelected) ? (st.inventory[curSelected.id]?.count || 0) : 0;
+                const engUsedCount = (isEngineMode && curSelected) ? getEngineOwnersList(st, curSelected.rawKey).length : 0;
+                const canTrashNow = isEngineMode
+                    ? !!(curSelected && engTotalOwned > engUsedCount)
+                    : !!(curSelected && !curSelected.locked && !getDiscOwner(st, curSelected.uid));
+
+                const trashBtn = document.getElementById('zzz-btn-trash-one');
+                if (trashBtn) trashBtn.disabled = !canTrashNow;
+
+                const lockBtn = document.getElementById('zzz-btn-lock-one');
+                if (lockBtn) {
+                    lockBtn.disabled = !curSelected;
+                    lockBtn.classList.toggle('locked-active', !!curSelected?.locked);
+                }
+
+                if (isEngineMode) {
+                    const batchBtn = document.getElementById('zzz-btn-batch-dismantle');
+                    if (batchBtn) {
+                        batchTrashConfirmArmed = false;
+                        clearTimeout(batchTrashConfirmTimer);
+                        batchBtn.classList.remove('confirm-danger');
+                        const spareCnt = Math.max(0, engTotalOwned - engUsedCount);
+                        const uGain = curSelected ? (curSelected.rank === 'S' ? 40 : (curSelected.rank === 'A' ? 10 : 3)) : 0;
+                        batchBtn.disabled = spareCnt <= 0;
+                        const icoSpan = batchBtn.querySelector('.zzz-ico-inline');
+                        if (icoSpan) {
+                            icoSpan.innerHTML = spareCnt > 0
+                                ? `${t.dismantleBtn} ×${spareCnt} (+${spareCnt * uGain} ${rIco(13)})`
+                                : t.dismantleBtn;
+                        }
+                    }
+                }
+
+                const isEqHere = isEngineMode
+                    ? !!(curSelected && ab.engineKey === curSelected.rawKey)
+                    : !!(curSelected && ab.discs[effectiveSlot] === curSelected.uid);
+                const hasEqSlot = isEngineMode ? !!ab.engineKey : !!ab.discs[effectiveSlot];
+                const eqBtn = document.getElementById('zzz-btn-equip-or-remove');
+                if (eqBtn) {
+                    eqBtn.disabled = !curSelected;
+                    eqBtn.classList.toggle('primary-highlight', !isEqHere && !!curSelected);
+                    eqBtn.textContent = isEqHere ? t.removeBtn : (hasEqSlot ? t.replaceBtn : t.equipBtn);
+                }
+
+                const canEnh = !isEngineMode && curSelected && curSelected.level < 15 && st.residual >= 4;
+                const enhBtn = document.getElementById('zzz-btn-enhance');
+                if (enhBtn) {
+                    enhBtn.disabled = !canEnh;
+                    enhBtn.classList.toggle('primary-highlight', !!canEnh);
+                    const enhSpan = enhBtn.querySelector('.zzz-ico-inline');
+                    if (enhSpan) {
+                        enhSpan.innerHTML = !isEngineMode && curSelected && curSelected.level < 15
+                            ? `${t.enhanceBtn} (+${curSelected.level + 3} • 4 ${rIco(13)})`
+                            : t.enhanceBtn;
+                    }
+                }
+
+                const maxBtn = document.getElementById('zzz-btn-enhance-max');
+                if (maxBtn) {
+                    const steps = (!isEngineMode && curSelected && curSelected.level < 12)
+                        ? Math.ceil((15 - curSelected.level) / 3)
+                        : 0;
+                    const maxCost = steps * 4;
+                    if (steps >= 2) {
+                        maxBtn.style.display = '';
+                        maxBtn.disabled = st.residual < maxCost;
+                        const maxSpan = maxBtn.querySelector('.zzz-ico-inline');
+                        if (maxSpan) maxSpan.innerHTML = `+15 MAX (${maxCost} ${rIco(13)})`;
+                    } else {
+                        maxBtn.style.display = 'none';
+                    }
+                }
+            }
+
+            function patchMultiDismantleDOM(scopeRoot, clickedEl, uid) {
+                const checked = multiDismantleIds.has(uid);
+                if (clickedEl) {
+                    clickedEl.classList.toggle('is-md-checked', checked);
+                    const badge = clickedEl.querySelector('.zzz-md-check');
+                    if (badge) {
+                        badge.classList.toggle('checked', checked);
+                        badge.textContent = checked ? '✓' : '';
+                    }
+                }
+                const selList = bs.craftedDiscs.filter(d => multiDismantleIds.has(d.uid));
+                const totalGain = selList.reduce((acc, d) => acc + calcDiscDismantleGain(d), 0);
+                const bar = scopeRoot.querySelector('.zzz-dismantle-bar');
+                if (bar) {
+                    const cntEl = bar.querySelector('.zzz-md-count');
+                    if (cntEl) cntEl.textContent = t.selectedCount.replace('{n}', selList.length);
+                    const gainEl = bar.querySelector('.zzz-md-gain strong');
+                    if (gainEl) gainEl.textContent = `+${totalGain}`;
+                    const clearBtn = bar.querySelector('[data-md-action="clear"]');
+                    if (clearBtn) clearBtn.disabled = selList.length === 0;
+                    const confirmBtn = bar.querySelector('[data-md-action="confirm"]');
+                    if (confirmBtn) {
+                        confirmBtn.disabled = selList.length === 0;
+                        confirmBtn.textContent = t.dismantleConfirmBtn.replace('{n}', selList.length);
+                    }
+                }
+                const multiBtn = document.getElementById('zzz-btn-multi-select');
+                if (multiBtn) {
+                    const sp = multiBtn.querySelector('span:last-child');
+                    if (sp) sp.textContent = `${t.selectBtn}${selList.length > 0 ? ` (${selList.length})` : ''}`;
+                }
+            }
+
+            function patchPCLockDOM() {
+                if (!curSelected || isEngineMode) return;
+                const lockBtn = document.getElementById('zzz-btn-lock-one');
+                if (lockBtn) lockBtn.classList.toggle('locked-active', !!curSelected.locked);
+                const trashBtn = document.getElementById('zzz-btn-trash-one');
+                if (trashBtn) trashBtn.disabled = !!(curSelected.locked || getDiscOwner(st, curSelected.uid));
+
+                const rarBox = mount.querySelector('.zzz-left-grid .zzz-case-item.selected .zzz-case-rarity-lock');
+                if (rarBox) {
+                    rarBox.innerHTML = `<span class="r-s">S</span>${curSelected.locked ? `<span style="color:#facc15;display:inline-flex;">${UI_SVGS.lockMini}</span>` : ''}`;
+                }
+
+                if (curSelected.level === 0) {
+                    curBatchTrashDiscs = gridItems.filter(d => d.level === 0 && !d.locked && !getDiscOwner(st, d.uid));
+                    const batchBtn = document.getElementById('zzz-btn-batch-dismantle');
+                    if (batchBtn) {
+                        batchTrashConfirmArmed = false;
+                        clearTimeout(batchTrashConfirmTimer);
+                        batchBtn.classList.remove('confirm-danger');
+                        const bGain = curBatchTrashDiscs.reduce((acc, d) => acc + calcDiscDismantleGain(d), 0);
+                        batchBtn.disabled = curBatchTrashDiscs.length === 0;
+                        const icoSpan = batchBtn.querySelector('.zzz-ico-inline');
+                        if (icoSpan) {
+                            icoSpan.innerHTML = curBatchTrashDiscs.length > 0
+                                ? `${isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0'} (×${curBatchTrashDiscs.length} • +${bGain} ${rIco(13)})`
+                                : (isLangEn ? 'Dismantle Lv.0' : 'Démanteler Niv. 0');
+                        }
+                    }
+                }
+            }
 
             mount.querySelectorAll('[data-wheel-pick]').forEach(el => {
                 el.addEventListener('click', () => {
@@ -3143,13 +3323,14 @@
 
             function handleMultiSelectToggle(uid) {
                 const disc = bs.craftedDiscs.find(x => x.uid === uid);
-                if (!disc) return;
+                if (!disc) return false;
                 if (disc.locked || getDiscOwner(st, uid)) {
                     bridge.showToast?.(B().cantSelectDisc, 'warn');
-                    return;
+                    return false;
                 }
                 if (multiDismantleIds.has(uid)) multiDismantleIds.delete(uid);
                 else multiDismantleIds.add(uid);
+                return true;
             }
 
             const pcGrid = mount.querySelector('.zzz-left-grid');
@@ -3160,9 +3341,13 @@
                     const pickId = el.getAttribute('data-grid-pick');
                     selectedItemId = pickId;
                     if (isMultiDismantleMode && !isEngineMode) {
-                        handleMultiSelectToggle(pickId);
+                        if (handleMultiSelectToggle(pickId)) {
+                            patchMultiDismantleDOM(mount, el, pickId);
+                        }
+                        patchPCSelectionDOM(el);
+                        return;
                     }
-                    renderBuildsTab(mount);
+                    patchPCSelectionDOM(el);
                 });
                 pcGrid.addEventListener('dblclick', (e) => {
                     if (isMultiDismantleMode) return;
@@ -3184,7 +3369,7 @@
                 btn.addEventListener('click', () => {
                     const act = btn.getAttribute('data-md-action');
                     if (act === 'select-lv0') {
-                        batchTrashDiscs.forEach(d => multiDismantleIds.add(d.uid));
+                        curBatchTrashDiscs.forEach(d => multiDismantleIds.add(d.uid));
                         renderBuildsTab(mount);
                     } else if (act === 'clear') {
                         multiDismantleIds.clear();
@@ -3281,25 +3466,28 @@
             });
 
             document.getElementById('zzz-btn-lock-one')?.addEventListener('click', () => {
-                if (!isEngineMode && selectedObj) {
-                    const t = B();
-                    selectedObj.locked = !selectedObj.locked;
+                if (!isEngineMode && curSelected) {
+                    curSelected.locked = !curSelected.locked;
                     bridge.saveState(st);
-                    bridge.showToast?.(selectedObj.locked ? t.toastLocked : t.toastUnlocked);
-                    renderBuildsTab(mount);
+                    bridge.showToast?.(curSelected.locked ? t.toastLocked : t.toastUnlocked);
+                    if (!isMultiDismantleMode && !mobileSlotDrawerOpen) {
+                        patchPCLockDOM();
+                    } else {
+                        renderBuildsTab(mount);
+                    }
                 }
             });
 
             // Démantèle 1 exemplaire du Moteur-Ampli sélectionné OU le Disque sélectionné
             function dismantleSelectedItem() {
-                if (isEngineMode && selectedObj) {
-                    const cnt = st.inventory[selectedObj.id]?.count || 0;
-                    const usedCount = getEngineOwnersList(st, selectedObj.rawKey).length;
+                if (isEngineMode && curSelected) {
+                    const cnt = st.inventory[curSelected.id]?.count || 0;
+                    const usedCount = getEngineOwnersList(st, curSelected.rawKey).length;
                     if (cnt > usedCount) {
-                        const gain = selectedObj.rank === 'S' ? 40 : (selectedObj.rank === 'A' ? 10 : 3);
-                        st.inventory[selectedObj.id].count -= 1;
-                        if (st.inventory[selectedObj.id].count <= 0) {
-                            delete st.inventory[selectedObj.id];
+                        const gain = curSelected.rank === 'S' ? 40 : (curSelected.rank === 'A' ? 10 : 3);
+                        st.inventory[curSelected.id].count -= 1;
+                        if (st.inventory[curSelected.id].count <= 0) {
+                            delete st.inventory[curSelected.id];
                             selectedItemId = null;
                         }
                         st.residual += gain;
@@ -3308,10 +3496,10 @@
                         bridge.showToast?.(B().toastDismantledOne.replace('{g}', gain));
                         renderBuildsTab(mount);
                     }
-                } else if (!isEngineMode && selectedObj && !selectedObj.locked && !getDiscOwner(st, selectedObj.uid)) {
-                    const idx = bs.craftedDiscs.findIndex(x => x.uid === selectedObj.uid);
+                } else if (!isEngineMode && curSelected && !curSelected.locked && !getDiscOwner(st, curSelected.uid)) {
+                    const idx = bs.craftedDiscs.findIndex(x => x.uid === curSelected.uid);
                     if (idx !== -1) {
-                        const gain = calcDiscDismantleGain(selectedObj);
+                        const gain = calcDiscDismantleGain(curSelected);
                         bs.craftedDiscs.splice(idx, 1);
                         st.residual += gain;
                         st.totalDupesRes = (st.totalDupesRes || 0) + gain;
@@ -3340,16 +3528,16 @@
                 batchTrashConfirmArmed = false;
                 clearTimeout(batchTrashConfirmTimer);
 
-                if (isEngineMode && selectedObj) {
-                    const cnt = st.inventory[selectedObj.id]?.count || 0;
-                    const usedCount = getEngineOwnersList(st, selectedObj.rawKey).length;
+                if (isEngineMode && curSelected) {
+                    const cnt = st.inventory[curSelected.id]?.count || 0;
+                    const usedCount = getEngineOwnersList(st, curSelected.rawKey).length;
                     const spare = Math.max(0, cnt - usedCount);
                     if (spare > 0) {
-                        const unitGain = selectedObj.rank === 'S' ? 40 : (selectedObj.rank === 'A' ? 10 : 3);
+                        const unitGain = curSelected.rank === 'S' ? 40 : (curSelected.rank === 'A' ? 10 : 3);
                         const gain = spare * unitGain;
-                        st.inventory[selectedObj.id].count -= spare;
-                        if (st.inventory[selectedObj.id].count <= 0) {
-                            delete st.inventory[selectedObj.id];
+                        st.inventory[curSelected.id].count -= spare;
+                        if (st.inventory[curSelected.id].count <= 0) {
+                            delete st.inventory[curSelected.id];
                             selectedItemId = null;
                         }
                         st.residual += gain;
@@ -3358,8 +3546,8 @@
                         bridge.showToast?.(B().toastDismantledBatch.replace('{n}', spare).replace('{g}', gain));
                         renderBuildsTab(mount);
                     }
-                } else if (!isEngineMode && batchTrashDiscs.length > 0) {
-                    const uidSet = new Set(batchTrashDiscs.map(d => d.uid));
+                } else if (!isEngineMode && curBatchTrashDiscs.length > 0) {
+                    const uidSet = new Set(curBatchTrashDiscs.map(d => d.uid));
                     let totalGain = 0;
                     bs.craftedDiscs = bs.craftedDiscs.filter(d => {
                         if (uidSet.has(d.uid)) {
@@ -3569,20 +3757,20 @@
             });
 
             document.getElementById('zzz-btn-equip-or-remove')?.addEventListener('click', () => {
-                if (!selectedObj) return;
+                if (!curSelected) return;
                 resetConfirmStates();
                 if (isEngineMode) {
-                    if (ab.engineKey === selectedObj.rawKey) {
+                    if (ab.engineKey === curSelected.rawKey) {
                         ab.engineKey = null;
                     } else {
-                        equipEngineUnique(st, agent.rawKey, selectedObj.rawKey);
+                        equipEngineUnique(st, agent.rawKey, curSelected.rawKey);
                     }
                 } else {
-                    const targetSlot = selectedObj.slot || slotNum;
-                    if (ab.discs[targetSlot] === selectedObj.uid) {
+                    const targetSlot = curSelected.slot || slotNum;
+                    if (ab.discs[targetSlot] === curSelected.uid) {
                         ab.discs[targetSlot] = null;
                     } else {
-                        equipDiscUnique(st, agent.rawKey, targetSlot, selectedObj.uid);
+                        equipDiscUnique(st, agent.rawKey, targetSlot, curSelected.uid);
                         activeWheelTarget = targetSlot;
                     }
                 }
@@ -3591,24 +3779,24 @@
             });
 
             document.getElementById('zzz-btn-enhance')?.addEventListener('click', () => {
-                if (!isEngineMode && selectedObj && selectedObj.level < 15 && st.residual >= 4) {
+                if (!isEngineMode && curSelected && curSelected.level < 15 && st.residual >= 4) {
                     resetConfirmStates();
                     st.residual -= 4;
-                    upgradeDiscOneStep(selectedObj);
+                    upgradeDiscOneStep(curSelected);
                     bridge.saveState(st);
                     renderBuildsTab(mount);
                 }
             });
 
             const executeEnhanceMax = () => {
-                if (isEngineMode || !selectedObj || selectedObj.level >= 15) return;
-                const steps = Math.ceil((15 - selectedObj.level) / 3);
+                if (isEngineMode || !curSelected || curSelected.level >= 15) return;
+                const steps = Math.ceil((15 - curSelected.level) / 3);
                 const cost = steps * 4;
                 if (st.residual < cost) return;
                 resetConfirmStates();
                 st.residual -= cost;
-                while (selectedObj.level < 15) {
-                    upgradeDiscOneStep(selectedObj);
+                while (curSelected.level < 15) {
+                    upgradeDiscOneStep(curSelected);
                 }
                 bridge.saveState(st);
                 bridge.showToast?.(B().toastEnhancedMax);
@@ -3698,8 +3886,9 @@
                         const pickId = el.getAttribute('data-grid-pick');
                         selectedItemId = pickId;
                         if (isMultiDismantleMode && !isEngineMode) {
-                            handleMultiSelectToggle(pickId);
-                            renderBuildsTab(mount);
+                            if (handleMultiSelectToggle(pickId)) {
+                                patchMultiDismantleDOM(portal, el, pickId);
+                            }
                             return;
                         }
                         const now = Date.now();
