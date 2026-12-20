@@ -1590,15 +1590,6 @@ window.closeModal = function(id, updateUrl = true) {
         clearDirectHydrating();
         document.documentElement.classList.remove('direct-agent-load');
 
-        if (updateUrl) {
-            if (window.history.state?.agentModal) {
-                const stepsBack = (window.history.state.teammateDepth || 0) + 1;
-                window.__ignoreNextPopstate = true;
-                window.history.go(-stepsBack);
-            } else {
-                window.history.replaceState({}, '', '/');
-            }
-        }
         State.modalIndex = -1;
         State.currentAgent = null;
         State.agentHistory = [];
@@ -1606,9 +1597,6 @@ window.closeModal = function(id, updateUrl = true) {
         document.title = 'ProxyQG - Zenless Zone Zero Guides';
         const canonical = document.querySelector('link[rel="canonical"]');
         if (canonical) canonical.setAttribute('href', 'https://proxyqg.github.io/');
-    } else if (updateUrl && window.history.state?.modalId === id) {
-        window.__ignoreNextPopstate = true;
-        window.history.back();
     }
 
     m.classList.add('pointer-events-none');
@@ -1632,6 +1620,20 @@ window.closeModal = function(id, updateUrl = true) {
                 if (guideEl) {
                     guideEl.style.transition = 'none';
                     guideEl.style.opacity = '0';
+                }
+            }
+            if (updateUrl) {
+                if (id === 'agentDetailModal') {
+                    if (window.history.state?.agentModal) {
+                        const stepsBack = (window.history.state.teammateDepth || 0) + 1;
+                        window.__ignoreNextPopstate = true;
+                        window.history.go(-stepsBack);
+                    } else if (window.location.pathname !== '/') {
+                        window.history.replaceState({}, '', '/');
+                    }
+                } else if (window.history.state?.modalId === id) {
+                    window.__ignoreNextPopstate = true;
+                    window.history.back();
                 }
             }
         }
@@ -1701,7 +1703,11 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
         const hadAgentModal = window.history.state?.agentModal === true;
         const currentDepth = window.history.state?.teammateDepth || 0;
         if (modalWasHidden) {
-            window.history.pushState({ agentModal: true, teammateDepth: 0 }, '', `/agents/${encodeURIComponent(agentName)}/`);
+            if (hadAgentModal) {
+                window.history.replaceState({ agentModal: true, teammateDepth: currentDepth }, '', `/agents/${encodeURIComponent(agentName)}/`);
+            } else {
+                window.history.pushState({ agentModal: true, teammateDepth: 0 }, '', `/agents/${encodeURIComponent(agentName)}/`);
+            }
         } else if (fromTeammate) {
             window.history.pushState({ agentModal: hadAgentModal, teammateDepth: currentDepth + 1 }, '', `/agents/${encodeURIComponent(agentName)}/`);
         } else {
