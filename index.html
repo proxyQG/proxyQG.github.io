@@ -157,7 +157,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=16" rel="stylesheet">
+    <link href="css/styles.css?v=17" rel="stylesheet">
 
     <script>
       (function() {
@@ -171,7 +171,10 @@
           }
           if (agentParam) {
               const alreadyStatic = document.documentElement.classList.contains('direct-agent-load');
-              document.documentElement.classList.add('direct-agent-load');
+              document.documentElement.classList.add('direct-agent-load', 'direct-hydrating');
+              window.__directHydrateTimer = setTimeout(function() {
+                  document.documentElement.classList.remove('direct-hydrating');
+              }, 2500);
               if (queryAgent || !alreadyStatic) {
                   const seoNames = { sunbringer: "Dame de l'Aurore (Sunbringer)", jane: 'Jane Doe' };
                   const displayName = seoNames[agentParam.toLowerCase()] || agentParam;
@@ -854,6 +857,10 @@
         };
         window.showEngineTooltip = stubEngine;
         window.showDiscTooltip = stubDisc;
+
+        if (window.__isDirectAgent) {
+            window.__ensureTooltips().catch(() => {});
+        }
 
         document.addEventListener('click', (e) => {
             if (window.__zzzTooltipsLoaded) return;
