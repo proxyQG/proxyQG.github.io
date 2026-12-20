@@ -211,6 +211,18 @@ const dataPromise = window.__initialData || Promise.all([
     fetch('./js/data/factions.json').then(r => r.json())
 ]);
 
+const directGuideModulePromise = window.__isDirectAgent
+    ? import('./guides/index.js').catch(() => null)
+    : null;
+
+function clearDirectHydrating() {
+    if (window.__directHydrateTimer) {
+        clearTimeout(window.__directHydrateTimer);
+        window.__directHydrateTimer = null;
+    }
+    document.documentElement.classList.remove('direct-hydrating');
+}
+
 const INITIAL_EAGER_CARDS = window.innerWidth < 640 ? 6 : (window.innerWidth < 1024 ? 12 : 18);
 let homeGridBuilt = false;
 
@@ -262,6 +274,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             await Promise.race([Promise.all(decodes), new Promise(r => setTimeout(r, 60))]);
         }
         ensureHomeInitialized();
+        clearDirectHydrating();
         document.documentElement.classList.remove('direct-agent-load');
     }
 
@@ -1560,6 +1573,7 @@ window.closeModal = function(id, updateUrl = true) {
         // Construit la grille et la sidebar si on venait d'un lien direct /agents/*/
         ensureHomeInitialized();
         // Rétablit l'affichage de la grille principale
+        clearDirectHydrating();
         document.documentElement.classList.remove('direct-agent-load');
 
         if (updateUrl) {
@@ -1667,14 +1681,21 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute('href', `https://proxyqg.github.io/agents/${encodeURIComponent(agentName)}/`);
 
+    const expectedSplash = `assets/splash/${agentName}.webp`;
+    let currentSplashSrc = splashImg ? (splashImg.getAttribute('src') || '') : '';
+    try { currentSplashSrc = decodeURIComponent(currentSplashSrc); } catch (e) {}
+    const isDirectSplashPreset = isDirectInitialLoad && !!splashImg && currentSplashSrc === expectedSplash;
+
     // Si on a défilé vers le bas sur mobile, on coupe l'ancien splash en 0ms avant de remonter
-    const shouldAnimateFadeOut = !!splashImg && splashImg.style.opacity === '1' && !isScrolledDown;
+    const shouldAnimateFadeOut = !!splashImg && splashImg.style.opacity === '1' && !isScrolledDown && !isDirectSplashPreset;
     if (splashImg) {
         splashImg.alt = tAgentName(agentName);
         splashImg.loading = 'eager';
         splashImg.fetchPriority = 'high';
-        splashImg.style.transitionDuration = shouldAnimateFadeOut ? `${SPLASH_FADE_OUT_MS}ms` : '0ms';
-        splashImg.style.opacity = '0';
+        if (!isDirectSplashPreset) {
+            splashImg.style.transitionDuration = shouldAnimateFadeOut ? `${SPLASH_FADE_OUT_MS}ms` : '0ms';
+            splashImg.style.opacity = '0';
+        }
     }
     if (giantName) giantName.textContent = tAgentName(agentName);
 
@@ -1706,7 +1727,10 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     // 2bis. Charge le splash UNIQUEMENT sur PC (>= 768px), zéro téléchargement sur mobile
     const isDesktop = window.innerWidth >= 768;
     if (isDesktop && splashImg) {
-        (async () => {
+        if (isDirectSplashPreset) {
+            splashImg.dataset.fallbackHide = '1';
+            splashImg.style.opacity = '1';
+        } else (async () => {
             if (!isDirectInitialLoad) {
                 await Promise.all([
                     Promise.race([window.preloadSplash(agentName, true, false), wait(SPLASH_DECODE_TIMEOUT_MS)]),
@@ -1716,7 +1740,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
             }
 
             splashImg.dataset.fallbackHide = '1';
-            splashImg.src = `assets/splash/${agentName}.webp`;
+            splashImg.src = expectedSplash;
 
             const decoded = splashImg.decode ? splashImg.decode().catch(() => {}) : Promise.resolve();
             await Promise.race([decoded, wait(SPLASH_DECODE_TIMEOUT_MS)]);
@@ -1741,7 +1765,9 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
             guideContainer.style.opacity = '0';
         }
         try {
-            const { getGuideHTML } = await import('./guides/index.js');
+            const guideMod = (isDirectInitialLoad && directGuideModulePromise ? await directGuideModulePromise : null)
+                || await import('./guides/index.js');
+            const { getGuideHTML } = guideMod;
             const agentMeta = agentsData.find(a => a.name === agentName);
             const guideHTML = await getGuideHTML(agentName, agentMeta);
             if (token !== openAgentToken) return; // un autre agent a été demandé entre-temps
@@ -1750,6 +1776,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
                 if (token !== openAgentToken) return;
             }
             guideContainer.innerHTML = guideHTML;
+            clearDirectHydrating();
             guideContainer.scrollTo(0, 0);
             if (isDirectInitialLoad) {
                 guideContainer.style.transition = '';
@@ -1776,6 +1803,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
                 });
             }
         } catch (err) {
+            clearDirectHydrating();
             guideContainer.style.opacity = '1';
             console.error("Erreur lors du chargement du guide :", err);
         }
@@ -2076,6 +2104,7 @@ async function checkUrlForAgent() {
         }
     }
     // Si aucun agent n'est demandé ou s'il est introuvable, on réactive la grille
+    clearDirectHydrating();
     document.documentElement.classList.remove('direct-agent-load');
 }
 
