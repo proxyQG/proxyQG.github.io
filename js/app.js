@@ -1567,7 +1567,45 @@ window.goBackToPreviousAgent = function() {
 window.closeModal = function(id, updateUrl = true) {
     const m = document.getElementById(id);
     if (!m || m.classList.contains('hidden') || !m.classList.contains('opacity-100')) return;
+
+    // Délègue la fermeture à l'historique natif tant que la modale est encore 100 % opaque
+    // (identique au bouton Retour Android : popstate lance ensuite le fondu sans flash GPU)
+    if (updateUrl) {
+        const isAgentHistory = id === 'agentDetailModal' && window.history.state?.agentModal === true;
+        const isSubModalHistory = (id === 'factionModal' || id === 'mobileFilterModal') && window.history.state?.modalId === id;
+
+        if (isAgentHistory || isSubModalHistory) {
+            if (m.dataset.closingViaHistory === '1') return;
+            m.dataset.closingViaHistory = '1';
+            m.classList.add('pointer-events-none');
+            if (document.activeElement && m.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
+            if (isAgentHistory) {
+                openAgentToken++;
+                if (typeof window.hideTooltip === 'function') window.hideTooltip(true);
+                if (typeof window.hideDiscTooltip === 'function') window.hideDiscTooltip(true);
+            }
+            const stepsBack = isAgentHistory ? ((window.history.state.teammateDepth || 0) + 1) : 1;
+            const safetyTimer = setTimeout(() => {
+                delete m.dataset.closingViaHistory;
+                modalCloseCleanups.delete(id);
+                window.closeModal(id, false);
+                if (isAgentHistory && window.location.pathname !== '/') {
+                    window.history.replaceState({}, '', '/');
+                }
+            }, 300);
+            modalCloseCleanups.set(id, () => {
+                clearTimeout(safetyTimer);
+                delete m.dataset.closingViaHistory;
+            });
+            window.history.go(-stepsBack);
+            return;
+        }
+    }
+
     cancelModalClose(id);
+    delete m.dataset.closingViaHistory;
 
     // Lecture des styles AVANT toute mutation DOM (zéro reflow parasite)
     const cs = getComputedStyle(m);
@@ -1622,19 +1660,8 @@ window.closeModal = function(id, updateUrl = true) {
                     guideEl.style.opacity = '0';
                 }
             }
-            if (updateUrl) {
-                if (id === 'agentDetailModal') {
-                    if (window.history.state?.agentModal) {
-                        const stepsBack = (window.history.state.teammateDepth || 0) + 1;
-                        window.__ignoreNextPopstate = true;
-                        window.history.go(-stepsBack);
-                    } else if (window.location.pathname !== '/') {
-                        window.history.replaceState({}, '', '/');
-                    }
-                } else if (window.history.state?.modalId === id) {
-                    window.__ignoreNextPopstate = true;
-                    window.history.back();
-                }
+            if (updateUrl && id === 'agentDetailModal' && window.location.pathname !== '/') {
+                window.history.replaceState({}, '', '/');
             }
         }
         const aModal = document.getElementById('agentDetailModal');
@@ -1659,7 +1686,6 @@ window.closeModal = function(id, updateUrl = true) {
         });
     }
 };
-
 window.handleAgentLinkClick = function(e, agentName, fromTeammate = false) {
     if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0)) return;
     if (e) e.preventDefault();
