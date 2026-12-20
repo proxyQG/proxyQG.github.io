@@ -30,7 +30,7 @@
       try {
         var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
         if (navEntry && navEntry.type === 'reload') {
-          ['zzz_agent_db', 'zzz_mindscapes_db', 'zzz_gameplay_db', 'zzz_engines_db', 'zzz_discs_db'].forEach(function(k) {
+          ['zzz_agent_db', 'zzz_mindscapes_db', 'zzz_gameplay_db', 'zzz_engines_db', 'zzz_discs_db', 'zzz_agent_stats_db'].forEach(function(k) {
             sessionStorage.removeItem(k);
           });
         }
@@ -277,7 +277,7 @@
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
                             <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                         </svg>
-                        <span class="hdr-dock-label">Académie</span>
+                        <span data-i18n="academie" class="hdr-dock-label">Académie</span>
                     </button>
                 </nav>
             </div>
@@ -932,8 +932,7 @@
                 }
                 if (!Array.isArray(st.daily.guidesOpened)) st.daily.guidesOpened = [];
                 if (!Array.isArray(st.daily.itemsInspected)) st.daily.itemsInspected = [];
-                if (cb) {
-                    cb(st);
+                if (cb && cb(st) === true) {
                     dirty = true;
                 }
                 if (dirty) {
@@ -953,7 +952,9 @@
                 if (!exists && st.daily.guidesOpened.length < 10) {
                     st.daily.guidesOpened.push(name);
                     st.totalGuidesRead = (st.totalGuidesRead || 0) + 1;
+                    return true;
                 }
+                return false;
             });
         }
 
@@ -1002,7 +1003,11 @@
             if (eq) {
                 const k = eq.getAttribute('data-engine') || eq.getAttribute('data-disc');
                 if (k && k.toLowerCase() !== 'nothing') updateSilentTracker(st => {
-                    if (!st.daily.itemsInspected.includes(k)) st.daily.itemsInspected.push(k);
+                    if (!st.daily.itemsInspected.includes(k)) {
+                        st.daily.itemsInspected.push(k);
+                        return true;
+                    }
+                    return false;
                 });
             }
         }, true);
