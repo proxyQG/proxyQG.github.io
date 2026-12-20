@@ -1504,15 +1504,20 @@ window.preloadSplash = function(agentName, isPriority = false, includeGuideAsset
 };
 // -------------------------------------------------------------------------
 
-const modalCloseTimers = new Map();
+const modalCloseCleanups = new Map();
+
+function cancelModalClose(id) {
+    const cancel = modalCloseCleanups.get(id);
+    if (cancel) {
+        cancel();
+        modalCloseCleanups.delete(id);
+    }
+}
 
 window.openModal = function(id) {
     const m = document.getElementById(id);
     if (!m) return;
-    if (modalCloseTimers.has(id)) {
-        clearTimeout(modalCloseTimers.get(id));
-        modalCloseTimers.delete(id);
-    }
+    cancelModalClose(id);
     // Si l'utilisateur ouvre la modale des factions, on peuple les cartes à la volée
     if (id === 'factionModal' && typeof window.renderModalFactions === 'function') {
         window.renderModalFactions(true);
@@ -1562,10 +1567,19 @@ window.goBackToPreviousAgent = function() {
 window.closeModal = function(id, updateUrl = true) {
     const m = document.getElementById(id);
     if (!m || m.classList.contains('hidden') || !m.classList.contains('opacity-100')) return;
-    if (modalCloseTimers.has(id)) {
-        clearTimeout(modalCloseTimers.get(id));
-        modalCloseTimers.delete(id);
-    }
+    cancelModalClose(id);
+
+    // Lecture des styles AVANT toute mutation DOM (zéro reflow parasite)
+    const cs = getComputedStyle(m);
+    const curOp = parseFloat(cs.opacity);
+    const maxDurMs = Math.max(
+        0,
+        ...cs.transitionDuration.split(',').map(s => {
+            const v = parseFloat(s) || 0;
+            return s.trim().endsWith('ms') ? v : v * 1000;
+        })
+    );
+
     if (id === 'agentDetailModal') {
         openAgentToken++; // annule les ouvertures encore en attente (splash / guide)
         if (typeof window.hideTooltip === 'function') window.hideTooltip(true);
@@ -1596,10 +1610,15 @@ window.closeModal = function(id, updateUrl = true) {
         window.__ignoreNextPopstate = true;
         window.history.back();
     }
+
     m.classList.add('pointer-events-none');
     m.classList.remove('opacity-100');
-    const timerId = setTimeout(() => {
-        modalCloseTimers.delete(id);
+
+    let done = false;
+    const finalizeClose = () => {
+        if (done) return;
+        done = true;
+        cancelModalClose(id);
         if (!m.classList.contains('opacity-100')) {
             m.classList.add('hidden');
             m.classList.remove('pointer-events-none');
@@ -1620,10 +1639,23 @@ window.closeModal = function(id, updateUrl = true) {
         const fModal = document.getElementById('factionModal');
         if ((!aModal || aModal.classList.contains('hidden')) && (!fModal || fModal.classList.contains('hidden'))) {
             document.body.classList.remove('modal-open');
-            if (typeof window.refreshPatchTimerLang === 'function') window.refreshPatchTimerLang();
+            if (typeof window.syncPatchTimer === 'function') window.syncPatchTimer();
         }
-    }, 300);
-    modalCloseTimers.set(id, timerId);
+    };
+
+    if (maxDurMs <= 0 || curOp <= 0.01) {
+        finalizeClose();
+    } else {
+        const onTransitionEnd = (e) => {
+            if (e.target === m && e.propertyName === 'opacity') finalizeClose();
+        };
+        const fallbackTimer = setTimeout(finalizeClose, Math.ceil(maxDurMs) + 60);
+        m.addEventListener('transitionend', onTransitionEnd);
+        modalCloseCleanups.set(id, () => {
+            clearTimeout(fallbackTimer);
+            m.removeEventListener('transitionend', onTransitionEnd);
+        });
+    }
 };
 
 window.handleAgentLinkClick = function(e, agentName, fromTeammate = false) {
@@ -2666,6 +2698,7 @@ async function initPatchCountdown() {
     };
 
     window.refreshPatchTimerLang = () => updateTimer(true);
+    window.syncPatchTimer = () => updateTimer(false);
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) updateTimer(false);
     });
