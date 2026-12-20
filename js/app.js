@@ -724,8 +724,8 @@ function updateDropdownUI(query) {
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchSelect('${agent.name.replace(/'/g, "\\'")}')">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${agent.name}.webp" loading="lazy" decoding="async" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="ffffff" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"></div>
-                    <div class="flex flex-col min-w-0"><span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${displayName}</span><div class="flex items-center gap-1.5 mt-0.5"><img src="assets/Icone/${iconFile}" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain opacity-80"><span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest">${tTerm(agent.element)}</span></div></div>
+                    <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${agent.name}.webp" width="40" height="40" loading="lazy" decoding="async" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="ffffff" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="flex flex-col min-w-0"><span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${displayName}</span><div class="flex items-center gap-1.5 mt-0.5"><img src="assets/Icone/${iconFile}" width="14" height="14" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain opacity-80"><span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest">${tTerm(agent.element)}</span></div></div>
                 </div>
                 <svg class="w-4 h-4 text-zinc-600 group-hover:text-[#d7f70c] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
             </div>`;
@@ -741,7 +741,7 @@ function updateDropdownUI(query) {
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchItemSelect('disc', '${jsSafeKey}')">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-full bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Disque/${disc.img}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="w-10 h-10 rounded-full bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Disque/${disc.img}" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0">
                         <span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${disc.displayName}</span>
                         <span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest mt-0.5">${isEn ? 'Drive Disc Set' : 'Set de disques'}</span>
@@ -762,7 +762,7 @@ function updateDropdownUI(query) {
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchItemSelect('engine', '${jsSafeKey}')">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors p-0.5"><img src="assets/W-Engine/${eng.img}" loading="lazy" decoding="async" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="w-10 h-10 rounded-lg bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors p-0.5"><img src="assets/W-Engine/${eng.img}" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0">
                         <span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${eng.displayName}</span>
                         <div class="flex items-center gap-1.5 mt-0.5">
@@ -988,7 +988,7 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
                 ${agentCount}
             </div>
             <div class="fm-card-icon w-20 h-20 sm:w-32 sm:h-32 md:w-48 md:h-48 transition-all duration-500 group-hover:scale-110 relative z-10 flex-shrink-0 flex items-center justify-center mt-1 sm:mt-0">
-                <img src="${imgPath}" loading="lazy" decoding="async" alt="${faction}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c" class="w-full h-full object-contain">
+                <img src="${imgPath}" width="192" height="192" loading="lazy" decoding="async" alt="${faction}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c" class="w-full h-full object-contain">
             </div>
             <div class="fm-card-label mt-auto bg-black/80 px-2 py-2.5 sm:px-5 sm:py-3 rounded-xl text-[9px] sm:text-xs md:text-sm font-black w-full text-center border ${isActive ? 'border-[#d7f70c] text-[#d7f70c]' : 'border-zinc-800 text-zinc-300'} group-hover:border-yellow-400 shadow-inner group-hover:text-yellow-400 transition-colors duration-300 uppercase tracking-wider relative z-10 flex flex-col justify-center items-center">
                 ${displayName}${subName ? `<span class="block text-[7.5px] sm:text-[10px] text-zinc-500 mt-1 leading-tight">${subName}</span>` : ''}
@@ -1038,7 +1038,7 @@ function generateEmptyFactionCardHTML() {
     return `
     <div aria-hidden="true" class="bg-[#121212]/70 border-2 border-zinc-800/70 rounded-2xl sm:rounded-[2rem] p-3 sm:p-6 flex flex-col items-center justify-start gap-3 sm:gap-6 select-none pointer-events-none shadow-inner relative overflow-hidden h-full">
         <div class="fm-card-icon w-20 h-20 sm:w-32 sm:h-32 md:w-48 md:h-48 relative z-10 flex-shrink-0 flex items-center justify-center mt-1 sm:mt-0">
-            <img src="assets/Faction/unknown.webp" loading="lazy" decoding="async" alt="" class="w-full h-full object-contain opacity-75">
+            <img src="assets/Faction/unknown.webp" width="192" height="192" loading="lazy" decoding="async" alt="" class="w-full h-full object-contain opacity-75">
         </div>
         <div class="fm-card-label mt-auto bg-black/50 px-2 py-2.5 sm:px-5 sm:py-3 rounded-xl text-[9px] sm:text-xs md:text-sm font-black w-full text-center border border-zinc-800/70 text-zinc-600 uppercase tracking-widest relative z-10 flex flex-col justify-center items-center">
             EMPTY
