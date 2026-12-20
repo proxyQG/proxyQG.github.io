@@ -291,9 +291,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (sidebarList && sidebarList.children.length === 0) renderFactions();
             }
         }
-        if (DOM.dropdowns.some(d => d && !d.classList.contains('hidden'))) {
-            const activeIdx = window.innerWidth >= 768 ? 0 : 1;
-            DOM.dropdowns.forEach((drop, idx) => { if (drop) drop.classList.toggle('hidden', idx !== activeIdx); });
+        const activeIdx = window.innerWidth >= 768 ? 0 : 1;
+        const inactiveDrop = DOM.dropdowns[1 - activeIdx];
+        if (inactiveDrop && !inactiveDrop.classList.contains('hidden')) {
+            inactiveDrop.classList.add('hidden');
+            if (DOM.dropdowns[activeIdx]) DOM.dropdowns[activeIdx].classList.remove('hidden');
             updateDropdownUI(State.search);
         }
         const fModal = document.getElementById('factionModal');
@@ -412,6 +414,7 @@ function initFilters(selector, filterType) {
 }
 
 window.resetAllFilters = function() {
+    clearTimeout(searchTimeout);
     State.filters = { element: 'All', role: 'All', version: 'All' };
     State.search = '';
     State.faction = null;
@@ -521,7 +524,13 @@ function initSearch() {
             ensureSearchDatabases();
             if (shortcutHint && input.id === 'searchInput') shortcutHint.classList.add('hidden');
             clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => handleSearch(e.target.value), 120);
+            if (e.target.value === State.search) {
+                const activeDropIdx = window.innerWidth >= 768 ? 0 : 1;
+                DOM.dropdowns.forEach((drop, idx) => { if (drop) drop.classList.toggle('hidden', idx !== activeDropIdx); });
+                updateDropdownUI(State.search);
+            } else {
+                handleSearch(e.target.value);
+            }
         });
         input.addEventListener('blur', () => {
             if (shortcutHint && input.id === 'searchInput' && !input.value) shortcutHint.classList.remove('hidden');
@@ -626,6 +635,7 @@ function highlightSearchItem(drop) {
 }
 
 function clearSearch() {
+    clearTimeout(searchTimeout);
     State.search = '';
     firstSearchMatch = null;
     searchMatches = [];
@@ -774,6 +784,7 @@ function updateDropdownUI(query) {
 }
 
 window.triggerSearchSelect = function(agentName) {
+    clearTimeout(searchTimeout);
     DOM.dropdowns.forEach(drop => { if (drop) drop.classList.add('hidden'); });
     DOM.searchInputs.forEach(input => { if (input) input.blur(); });
     window.openAgentDetail(agentName);
@@ -2054,7 +2065,7 @@ window.addEventListener('popstate', (e) => {
     const mobileFilterModal = document.getElementById('mobileFilterModal');
 
     // 1. Si la vidéo est ouverte, le retour mobile ferme uniquement la vidéo
-    if (videoModal && !videoModal.classList.contains('hidden')) {
+    if (videoModal && !videoModal.classList.contains('hidden') && videoModal.classList.contains('opacity-100')) {
         e.stopImmediatePropagation();
         window.closeVideoModal(true);
         return;
@@ -2265,11 +2276,11 @@ modal.classList.remove('hidden');
 
 // Fonction pour fermer la vidéo
 window.closeVideoModal = function(fromPopstate = false) {
-    videoSessionToken++;
     const modal = document.getElementById('videoModal');
     const container = document.getElementById('youtubeContainer');
     const content = document.getElementById('videoModalContent');
-    if (!modal || modal.classList.contains('hidden')) return;
+    if (!modal || modal.classList.contains('hidden') || !modal.classList.contains('opacity-100')) return;
+    videoSessionToken++;
 
     // Coupe le son immédiatement dès l'appui sur fermer (sans attendre les 300ms)
     if (currentPlayer && typeof currentPlayer.stopVideo === 'function') {
