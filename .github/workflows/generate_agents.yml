@@ -365,6 +365,7 @@ jobs:
               agent_preloads = (
                   '<link rel="modulepreload" href="./js/guides/index.js">\n'
                   '    <link rel="modulepreload" href="./js/guides/template.js">\n'
+                  '    <link rel="modulepreload" href="./js/guides/generic.js">\n'
                   f'    <link rel="preload" href="assets/Agents/{encoded}.webp" as="image" fetchpriority="high">\n'
                   f'    <link rel="preload" href="assets/splash/{encoded}.webp" as="image" media="(min-width: 768px)" fetchpriority="high">'
               )
