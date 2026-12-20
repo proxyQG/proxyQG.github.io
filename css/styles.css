@@ -111,7 +111,8 @@ main {
 }
 /* Pause automatique des animations d'arrière-plan quand une modale plein écran est ouverte */
 body.modal-open .marquee-track-vertical,
-body.modal-open .laser-beam {
+body.modal-open .laser-beam,
+body.modal-open .zzz-new-glyph {
     animation-play-state: paused !important;
 }
 
@@ -120,6 +121,7 @@ body.modal-open .laser-beam {
     border-top-left-radius: 12px; border-top-right-radius: 12px; padding: 2.5px; position: relative; overflow: hidden; 
     transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1), background-color 0.25s ease;
     transform-origin: center bottom;
+    contain: layout paint;
 }
 .agent-shape-inner {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 28px 100%, 0 calc(100% - 28px));
@@ -339,11 +341,6 @@ body.modal-open .laser-beam {
     /* 6. Supprime le flash bleu/gris natif au tap sur les cartes */
     .agent-card-container a {
         -webkit-tap-highlight-color: transparent;
-    }
-
-    /* 7. Supprime le RenderSurface GPU du drop-shadow sur les badges NEW! animés */
-    .zzz-new-badge {
-        filter: none !important;
     }
 }
 
