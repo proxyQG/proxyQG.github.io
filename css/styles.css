@@ -176,18 +176,17 @@ body.modal-open .laser-beam {
     }
 }
 
-.agent-shape-wrapper::after {
-    content: ''; position: absolute; top: 0; left: 0; width: 50%; height: 100%;
-    background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
-    transform: translate3d(-300%, 0, 0) skewX(-25deg); transition: none; z-index: 10; pointer-events: none;
-}
 @media (hover: hover) {
+    .agent-shape-wrapper::after {
+        content: ''; position: absolute; top: 0; left: 0; width: 50%; height: 100%;
+        background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+        transform: translate3d(-300%, 0, 0) skewX(-25deg); transition: none; z-index: 10; pointer-events: none;
+    }
     .agent-card-container:hover .agent-shape-wrapper::after { 
         transform: translate3d(400%, 0, 0) skewX(-25deg); 
         transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); 
     }
 }
-
 /* --- SCROLLBAR PC --- */
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.5); border-left: 1px solid #1a1a1a; }
@@ -226,6 +225,11 @@ body.modal-open .laser-beam {
 /* ========================================================
    CORRECTION OVERFLOW MOBILE & SUPPRESSION BARRE HORIZONTALE
 ======================================================== */
+
+/* 0. Prépare la couche d'opacité uniquement quand la modale est ouverte (0 VRAM fermée) */
+#agentDetailModal:not(.hidden) {
+    will-change: opacity;
+}
 
 /* 1. Bloque tout décalage horizontal sur la modale et son contenu */
 #agentDetailModal,
