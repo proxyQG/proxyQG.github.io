@@ -3,6 +3,7 @@
 // ==========================================================================
 (function () {
     const STORAGE_KEY = 'zzz_proxyqg_profile_v1';
+    const MAX_FAV_AGENTS = 6;
 
     const ACCENT_THEMES = {
         auto:   { color: null,      fr: 'Auto (Élément)', en: 'Auto (Element)' },
@@ -15,13 +16,13 @@
         wind:   { color: '#4da2f8', fr: 'Vent Azur',      en: 'Azure Wind' }
     };
 
-    const STATUS_LIST = [
-        { id: 'online',     color: '#22c55e', pulse: true,  fr: 'En ligne',      en: 'Online' },
-        { id: 'farming',    color: '#38bdf8', pulse: true,  fr: 'En farm',       en: 'Farming' },
-        { id: 'endgame',    color: '#f59e0b', pulse: true,  fr: 'Focus Endgame', en: 'Endgame Push' },
-        { id: 'recruiting', color: '#f23c8a', pulse: false, fr: 'Cercle / Coop', en: 'Circle / Social' },
-        { id: 'afk',        color: '#a1a1aa', pulse: false, fr: 'Pause',         en: 'Away' },
-        { id: 'none',       color: '#52525b', pulse: false, fr: 'Masqué',        en: 'Hidden' }
+    const FRIEND_CATEGORIES = [
+        { id: 'friend',   color: '#d7f70c', fr: 'Ami',      en: 'Friend' },
+        { id: 'circle',   color: '#38bdf8', fr: 'Cercle',   en: 'Circle' },
+        { id: 'discord',  color: '#818cf8', fr: 'Discord',  en: 'Discord' },
+        { id: 'streamer', color: '#f23c8a', fr: 'Streamer', en: 'Streamer' },
+        { id: 'endgame',  color: '#f59e0b', fr: 'Endgame',  en: 'Endgame' },
+        { id: 'none',     color: '#71717a', fr: 'Aucune',   en: 'None' }
     ];
 
     const ELEM_COLORS = {
@@ -50,34 +51,44 @@
             uidLabel: 'UID EN JEU (LIEN ZFAE)',
             uidEmpty: 'Aucun UID renseigné',
             pseudoEmpty: 'Proxy sans nom',
-            tagEmpty: 'Ajoute un statut ou une petite bio...',
+            tagEmpty: 'Ajoute un tag ou une bio courte...',
+            circlePrefix: 'CERCLE',
             copyUid: 'Copier UID',
+            copyCircleTitle: 'Copier l’ID de Cercle',
             copied: 'Copié !',
+            favAgentsShowcase: 'Agents préférés',
             openFae: 'Voir mes builds FAE',
             shareProfile: 'Partager mon profil',
             localNote: 'Stockage 100 % local sur cet appareil (aucun compte requis). Utilise le bouton Transfert en haut pour synchroniser ton profil et tes amis entre PC et téléphone.',
             editTitle: 'Configurer mon profil',
             pseudoLbl: 'Pseudo / Nom Proxy',
             pseudoPh: 'Ex : LilToxic',
-            ikLbl: 'Niv. Inter-Nœud',
-            ikPh: '1–60',
+            circleLbl: 'ID de Cercle',
+            circleOpt: 'Facultatif',
+            circlePh: 'Ex : 12345',
             uidFieldLbl: 'UID Zenless Zone Zero',
-            uidPh: 'Ex : 1501142769',
+            uidPh: 'Ex : 1501142769 ou lien ZFAE',
             uidHintEmpty: '10 chiffres',
             uidHintBad: 'Entre 9 et 12 chiffres',
             avatarLbl: 'Avatar Agent',
             chooseAvatar: 'Choisir un agent',
             noAvatar: 'Aucun (Icône Proxy)',
-            statusLbl: 'Statut',
+            favAgentsLbl: 'Agents préférés (vitrine partagée)',
+            favAgentsPickerTitle: 'Choisir jusqu’à 6 agents préférés',
+            favAgentsMaxToast: '6 agents préférés maximum',
+            favAgentsSelected: 'sélectionnés',
+            clearBtn: 'Vider',
+            validateBtn: 'Valider',
+            categoryLbl: 'Catégorie',
             tagLbl: 'Tag / Bio courte',
-            tagPh: 'Ex : Main Miyabi • F2P • Cercle 44183',
+            tagPh: 'Ex : Main Miyabi • F2P',
             accentLbl: 'Couleur de licence',
             saveBtn: 'Enregistrer',
             savedToast: 'Profil enregistré et lien FAE mis à jour',
             resetBtn: 'Effacer',
             resetConfirm: 'Confirmer ?',
             resetToast: 'Profil réinitialisé',
-            friendsSearchPh: 'Rechercher un ami, UID, tag...',
+            friendsSearchPh: 'Rechercher un ami, UID, cercle, tag...',
             filterAll: 'Tous',
             filterPinned: 'Épinglés',
             addFriendBtn: 'Ajouter un ami',
@@ -99,12 +110,13 @@
             avatarPickerTitle: 'Choisir un avatar Agent',
             avatarSearchPh: 'Rechercher un agent...',
             inviteTitle: 'Signal Proxy reçu',
+            inviteCatLbl: 'Classer dans ton carnet',
             inviteAdd: 'Ajouter à mes amis',
             inviteUpdate: 'Mettre à jour sa fiche',
             inviteViewFae: 'Voir ses builds FAE',
-            inviteIgnore: 'Ignorer',
+            inviteIgnore: 'Annuler',
             inviteSelfMsg: 'Ce lien correspond à ton propre UID enregistré.',
-            inviteExistsMsg: 'Cet UID est déjà dans ton carnet : clique ci-dessous pour actualiser son pseudo, avatar et statut.',
+            inviteExistsMsg: 'Cet UID est déjà dans ton carnet : clique ci-dessous pour actualiser son pseudo, avatar, cercle et ses agents préférés.',
             inviteNewMsg: 'Ajoute ce Proxy à ton carnet pour accéder à ses builds ZFAE en 1 clic.',
             inviteAddedToast: '{name} ajouté à tes amis !',
             inviteUpdatedToast: 'Fiche de {name} mise à jour !',
@@ -135,34 +147,44 @@
             uidLabel: 'IN-GAME UID (ZFAE LINK)',
             uidEmpty: 'No UID linked yet',
             pseudoEmpty: 'Unnamed Proxy',
-            tagEmpty: 'Add a status or short bio...',
+            tagEmpty: 'Add a tag or short bio...',
+            circlePrefix: 'CIRCLE',
             copyUid: 'Copy UID',
+            copyCircleTitle: 'Copy Circle ID',
             copied: 'Copied!',
+            favAgentsShowcase: 'Favorite Agents',
             openFae: 'View my FAE builds',
             shareProfile: 'Share my profile',
             localNote: '100% local storage on this device (no account required). Use the Transfer button above to sync your profile and friends between PC and phone.',
             editTitle: 'Configure my profile',
             pseudoLbl: 'Proxy Name / Handle',
             pseudoPh: 'e.g. LilToxic',
-            ikLbl: 'Inter-Knot Lv.',
-            ikPh: '1–60',
+            circleLbl: 'Circle ID',
+            circleOpt: 'Optional',
+            circlePh: 'e.g. 12345',
             uidFieldLbl: 'Zenless Zone Zero UID',
-            uidPh: 'e.g. 1501142769',
+            uidPh: 'e.g. 1501142769 or ZFAE URL',
             uidHintEmpty: '10 digits',
             uidHintBad: '9 to 12 digits required',
             avatarLbl: 'Agent Avatar',
             chooseAvatar: 'Pick an agent',
             noAvatar: 'None (Proxy Icon)',
-            statusLbl: 'Status',
+            favAgentsLbl: 'Favorite Agents (shared showcase)',
+            favAgentsPickerTitle: 'Pick up to 6 favorite agents',
+            favAgentsMaxToast: 'Maximum 6 favorite agents',
+            favAgentsSelected: 'selected',
+            clearBtn: 'Clear',
+            validateBtn: 'Confirm',
+            categoryLbl: 'Category',
             tagLbl: 'Tag / Short Bio',
-            tagPh: 'e.g. Miyabi Main • F2P • Circle 44183',
+            tagPh: 'e.g. Miyabi Main • F2P',
             accentLbl: 'License Accent',
             saveBtn: 'Save Profile',
             savedToast: 'Profile saved & FAE link updated',
             resetBtn: 'Reset',
             resetConfirm: 'Confirm?',
             resetToast: 'Profile cleared',
-            friendsSearchPh: 'Search friend, UID, tag...',
+            friendsSearchPh: 'Search friend, UID, circle, tag...',
             filterAll: 'All',
             filterPinned: 'Pinned',
             addFriendBtn: 'Add Friend',
@@ -184,12 +206,13 @@
             avatarPickerTitle: 'Pick an Agent Avatar',
             avatarSearchPh: 'Search an agent...',
             inviteTitle: 'Incoming Proxy Signal',
+            inviteCatLbl: 'Category in your roster',
             inviteAdd: 'Add to my friends',
             inviteUpdate: 'Update friend card',
             inviteViewFae: 'View FAE builds',
-            inviteIgnore: 'Dismiss',
+            inviteIgnore: 'Cancel',
             inviteSelfMsg: 'This link matches your own saved UID.',
-            inviteExistsMsg: 'This UID is already in your roster: click below to refresh their name, avatar, and status.',
+            inviteExistsMsg: 'This UID is already in your roster: click below to refresh their name, avatar, circle, and favorite agents.',
             inviteNewMsg: 'Add this Proxy to your roster for 1-click access to their ZFAE builds.',
             inviteAddedToast: '{name} added to your friends!',
             inviteUpdatedToast: '{name}’s card updated!',
@@ -224,7 +247,8 @@
         star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
         starFill: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
         ext: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>',
-        close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+        close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+        closeSm: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
         search: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
         sync: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
         shield: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
@@ -243,11 +267,16 @@
 
     let activeTab = 'profile'; // 'profile' | 'friends'
     let friendSearch = '';
-    let friendRegionFilter = 'all'; // 'all' | 'pinned' | 'EU' | 'NA' | 'ASIA' | 'TW/HK'
+    let friendCatFilter = 'all'; // 'all' | 'pinned' | category id
+    let friendRegionFilter = 'all'; // 'all' | 'EU' | 'NA' | 'ASIA' | 'TW/HK'
     let draftMe = null;
-    let openSubType = null; // null | 'avatar' | 'friend' | 'invite' | 'backup'
+
+    let openSubType = null; // null | 'avatar' | 'favAgents' | 'friend' | 'invite' | 'backup'
     let avatarTargetCallback = null;
+    let favPickerSelection = [];
+    let favPickerCallback = null;
     let friendFormState = null;
+    let friendFormIsEdit = false;
 
     let openedAt = 0;
     let ignoreNextPop = false;
@@ -276,6 +305,13 @@
 
     function sanitizeUid(raw) {
         return String(raw || '').replace(/\D/g, '').slice(0, 12);
+    }
+
+    function extractUidFromInput(raw) {
+        const str = String(raw || '').trim();
+        const urlMatch = str.match(/\/uid\/(\d{9,12})/i);
+        if (urlMatch && urlMatch[1]) return urlMatch[1];
+        return sanitizeUid(str);
     }
 
     function isValidUid(uid) {
@@ -308,22 +344,36 @@
     function sanitizeAvatar(raw) {
         const clean = String(raw || '').trim();
         if (!clean || clean.length > 48 || !/^[a-zA-Z0-9 _.'-]+$/.test(clean)) return '';
-        if (agentsLoaded && agentsMap.size > 0 && !agentsMap.has(clean.toLowerCase())) return '';
-        return agentsLoaded ? (agentsMap.get(clean.toLowerCase())?.name || '') : clean;
+        if (agentsLoaded && agentsMap.size > 0) {
+            return agentsMap.get(clean.toLowerCase())?.name || '';
+        }
+        return clean;
     }
 
-    function sanitizeStatus(raw) {
-        return STATUS_LIST.some(s => s.id === raw) ? raw : 'online';
+    function sanitizeFavAgents(raw) {
+        if (!Array.isArray(raw)) return [];
+        const out = [];
+        const seen = new Set();
+        for (let i = 0; i < raw.length && out.length < MAX_FAV_AGENTS; i++) {
+            const clean = sanitizeAvatar(raw[i]);
+            if (clean && !seen.has(clean.toLowerCase())) {
+                seen.add(clean.toLowerCase());
+                out.push(clean);
+            }
+        }
+        return out;
+    }
+
+    function sanitizeCategory(raw) {
+        return FRIEND_CATEGORIES.some(c => c.id === raw) ? raw : 'friend';
     }
 
     function sanitizeAccent(raw) {
         return Object.prototype.hasOwnProperty.call(ACCENT_THEMES, raw) ? raw : 'auto';
     }
 
-    function sanitizeIk(raw) {
-        const n = parseInt(String(raw || '').replace(/\D/g, ''), 10);
-        if (!Number.isFinite(n) || n < 1) return '';
-        return String(Math.min(60, n));
+    function sanitizeCircleId(raw) {
+        return String(raw || '').replace(/\D/g, '').slice(0, 10);
     }
 
     function sanitizeProfileEntry(raw, isFriend = false) {
@@ -332,26 +382,31 @@
             pseudo: String(src.pseudo || '').trim().slice(0, 24),
             uid: sanitizeUid(src.uid),
             avatar: sanitizeAvatar(src.avatar),
-            status: sanitizeStatus(src.status),
             tag: String(src.tag || '').trim().slice(0, 64),
-            ikLevel: sanitizeIk(src.ikLevel),
+            circleId: sanitizeCircleId(src.circleId),
+            favAgents: sanitizeFavAgents(src.favAgents),
             accent: sanitizeAccent(src.accent)
         };
         if (isFriend) {
             entry.id = (typeof src.id === 'string' && src.id.length <= 40) ? src.id : `f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            entry.category = sanitizeCategory(src.category);
             entry.pinned = Boolean(src.pinned);
             entry.addedAt = Number.isFinite(Number(src.addedAt)) ? Number(src.addedAt) : Date.now();
         }
         return entry;
     }
 
+    function getAgentColor(agentName) {
+        if (!agentName) return '#3a3e57';
+        const ag = agentsMap.get(agentName.toLowerCase());
+        return (ag && ELEM_COLORS[ag.element]) || '#d7f70c';
+    }
+
     function resolveAccentColor(entry) {
         const acc = sanitizeAccent(entry?.accent);
         if (acc !== 'auto' && ACCENT_THEMES[acc]?.color) return ACCENT_THEMES[acc].color;
-        const av = entry?.avatar;
-        if (av && agentsMap.has(av.toLowerCase())) {
-            const ag = agentsMap.get(av.toLowerCase());
-            return ELEM_COLORS[ag.element] || '#d7f70c';
+        if (entry?.avatar && agentsMap.has(entry.avatar.toLowerCase())) {
+            return getAgentColor(entry.avatar);
         }
         return '#d7f70c';
     }
@@ -363,8 +418,8 @@
         return raw;
     }
 
-    function getStatusInfo(statusId) {
-        return STATUS_LIST.find(s => s.id === statusId) || STATUS_LIST[0];
+    function getCategoryInfo(catId) {
+        return FRIEND_CATEGORIES.find(c => c.id === catId) || FRIEND_CATEGORIES[0];
     }
 
     // --- STOCKAGE LOCAL ---
@@ -375,7 +430,7 @@
                 const parsed = JSON.parse(raw);
                 if (parsed && typeof parsed === 'object') {
                     return {
-                        version: 1,
+                        version: 2,
                         updatedAt: Number(parsed.updatedAt) || Date.now(),
                         me: sanitizeProfileEntry(parsed.me, false),
                         friends: Array.isArray(parsed.friends)
@@ -388,7 +443,7 @@
             }
         } catch (e) {}
         return {
-            version: 1,
+            version: 2,
             updatedAt: Date.now(),
             me: sanitizeProfileEntry({}, false),
             friends: []
@@ -424,7 +479,6 @@
         try {
             let clean = String(str || '').trim();
             if (!clean) return null;
-            // Accepte aussi un lien complet https://proxyqg.github.io/?proxy=...
             const m = clean.match(/[?&]proxy=([A-Za-z0-9_-]+)/);
             if (m && m[1]) clean = m[1];
             clean = clean.replace(/-/g, '+').replace(/_/g, '/');
@@ -443,13 +497,12 @@
             n: entry.pseudo,
             u: entry.uid,
             a: entry.avatar || undefined,
-            s: entry.status && entry.status !== 'online' ? entry.status : undefined,
             t: entry.tag || undefined,
-            k: entry.ikLevel || undefined,
+            g: entry.circleId || undefined,
+            f: Array.isArray(entry.favAgents) && entry.favAgents.length ? entry.favAgents.slice(0, MAX_FAV_AGENTS) : undefined,
             c: entry.accent && entry.accent !== 'auto' ? entry.accent : undefined
         };
-        const code = encodePayload(compact);
-        return `${window.location.origin}/?proxy=${code}`;
+        return `${window.location.origin}/?proxy=${encodePayload(compact)}`;
     }
 
     function parseSharedFriendCode(raw) {
@@ -459,10 +512,11 @@
             pseudo: obj.n ?? obj.pseudo,
             uid: obj.u ?? obj.uid,
             avatar: obj.a ?? obj.avatar,
-            status: obj.s ?? obj.status ?? 'online',
             tag: obj.t ?? obj.tag,
-            ikLevel: obj.k ?? obj.ikLevel,
-            accent: obj.c ?? obj.accent ?? 'auto'
+            circleId: obj.g ?? obj.circleId,
+            favAgents: obj.f ?? obj.favAgents,
+            accent: obj.c ?? obj.accent ?? 'auto',
+            category: 'friend'
         }, true);
         if (!candidate.pseudo || !isValidUid(candidate.uid)) return null;
         return candidate;
@@ -605,19 +659,41 @@
         });
     }
 
-    // --- RENDU CARTE LICENCE (UTILISÉE EN LIVE DANS MON PROFIL & INVITATIONS) ---
-    function renderLicenseCardHTML(entry, { interactiveAvatar = false, showActions = true, compact = false } = {}) {
+    // --- COMPOSANT RÉUTILISABLE : ÉDITEUR 6 AGENTS PRÉFÉRÉS ---
+    function buildFavEditorGridHTML(favs, mode) {
+        const list = Array.isArray(favs) ? favs.slice(0, MAX_FAV_AGENTS) : [];
+        let html = '';
+        for (let i = 0; i < MAX_FAV_AGENTS; i++) {
+            const ag = list[i];
+            if (ag) {
+                const col = getAgentColor(ag);
+                const disp = displayAgentName(ag);
+                html += `
+                <div class="pxp-fav-slot is-filled" style="--el-col:${col};" title="${escapeHTML(disp)}" data-pxp-open-fav-picker="${mode}">
+                    <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" loading="lazy" decoding="async">
+                    <button type="button" class="pxp-fav-slot-rm" data-pxp-rm-fav="${mode}" data-pxp-rm-idx="${i}" aria-label="Retirer ${escapeHTML(disp)}">${ICONS.closeSm}</button>
+                </div>`;
+            } else {
+                html += `
+                <button type="button" class="pxp-fav-slot" data-pxp-open-fav-picker="${mode}" aria-label="Ajouter un agent préféré">
+                    ${ICONS.plus}
+                </button>`;
+            }
+        }
+        return html;
+    }
+
+    // --- RENDU CARTE LICENCE (MON PROFIL, APERÇU AMI & INVITATION PARTAGÉE) ---
+    function renderLicenseCardHTML(entry, { interactiveAvatar = false, showActions = true, compact = false, showCategory = false } = {}) {
         const t = T();
         const isEn = getLang() === 'en';
         const accent = resolveAccentColor(entry);
         const srv = detectServer(entry.uid);
         const uidOk = isValidUid(entry.uid);
-        const stInfo = getStatusInfo(entry.status);
-        const stLabel = isEn ? stInfo.en : stInfo.fr;
         const displayPseudo = entry.pseudo || t.pseudoEmpty;
         const displayTag = entry.tag || t.tagEmpty;
         const avaImg = entry.avatar
-            ? `<img src="assets/Agents/${encodeURIComponent(entry.avatar)}.webp" alt="${escapeHTML(displayAgentName(entry.avatar))}" width="92" height="92" decoding="async">`
+            ? `<img src="assets/Agents/${encodeURIComponent(entry.avatar)}.webp" alt="${escapeHTML(displayAgentName(entry.avatar))}" width="90" height="90" decoding="async">`
             : ICONS.user;
 
         const avaBlock = interactiveAvatar
@@ -629,12 +705,31 @@
                    <span class="pxp-ava-inner">${avaImg}</span>
                </div>`;
 
-        const statusHTML = entry.status !== 'none'
-            ? `<span class="pxp-status-pill ${stInfo.pulse ? 'is-pulse' : ''}" style="--st-col:${stInfo.color};">
-                   <span class="pxp-status-dot" aria-hidden="true"></span>
-                   <span>${escapeHTML(stLabel)}</span>
-               </span>`
+        const catInfo = showCategory && entry.category && entry.category !== 'none' ? getCategoryInfo(entry.category) : null;
+        const catHTML = catInfo
+            ? `<span class="pxp-cat-badge" style="--cat-col:${catInfo.color};"><i aria-hidden="true"></i><span>${escapeHTML(isEn ? catInfo.en : catInfo.fr)}</span></span>`
             : '';
+
+        const favList = Array.isArray(entry.favAgents) ? entry.favAgents.slice(0, MAX_FAV_AGENTS) : [];
+        const favShowcaseHTML = favList.length > 0 ? `
+            <div class="pxp-favs-showcase">
+                <div class="pxp-favs-showcase-head">
+                    <span class="pxp-favs-showcase-lbl">${escapeHTML(t.favAgentsShowcase)}</span>
+                </div>
+                <div class="pxp-favs-showcase-grid">
+                    ${favList.map(ag => {
+                        const col = getAgentColor(ag);
+                        const disp = displayAgentName(ag);
+                        return `
+                        <div class="pxp-fav-portrait" style="--el-col:${col};" title="${escapeHTML(disp)}">
+                            <div class="pxp-fav-portrait-frame">
+                                <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" loading="lazy" decoding="async">
+                            </div>
+                            <span class="pxp-fav-portrait-name">${escapeHTML(disp)}</span>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>` : '';
 
         const actionsHTML = showActions ? `
             <div class="pxp-license-actions">
@@ -662,7 +757,7 @@
                         <span class="pxp-license-kicker"><i></i><span>${escapeHTML(t.licenseKicker)}</span></span>
                         <div class="pxp-license-badges">
                             ${srv ? `<span class="pxp-region-pill" style="border-color:${srv.color}66;color:${srv.color};">${srv.code}</span>` : ''}
-                            ${entry.ikLevel ? `<span class="pxp-ik-pill">IK ${escapeHTML(entry.ikLevel)}</span>` : ''}
+                            ${entry.circleId ? `<button type="button" class="pxp-circle-pill" data-pxp-copy-circle="${escapeHTML(entry.circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span>${escapeHTML(t.circlePrefix)} #${escapeHTML(entry.circleId)}</span></button>` : ''}
                         </div>
                     </div>
 
@@ -670,12 +765,12 @@
                         ${avaBlock}
                         <div class="pxp-id-meta">
                             <h3 class="pxp-id-name ${entry.pseudo ? '' : 'is-placeholder'}">${escapeHTML(displayPseudo)}</h3>
-                            ${statusHTML}
+                            ${catHTML}
                             <p class="pxp-id-tag ${entry.tag ? '' : 'is-empty'}">${escapeHTML(displayTag)}</p>
                         </div>
                     </div>
 
-                    <div class="pxp-uid-strip">
+                    <div class="pxp-uid-strip" ${!favShowcaseHTML && !showActions ? 'style="margin-bottom:0;"' : ''}>
                         <div class="pxp-uid-left">
                             <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
                             <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
@@ -686,6 +781,7 @@
                         </button>
                     </div>
 
+                    ${favShowcaseHTML}
                     ${actionsHTML}
                 </div>
             </div>
@@ -698,7 +794,7 @@
         if (!stage) return;
         const t = T();
         const isEn = getLang() === 'en';
-        if (!draftMe) draftMe = { ...Store.me };
+        if (!draftMe) draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
         syncModalTheme();
 
         const uidLen = draftMe.uid.length;
@@ -711,15 +807,9 @@
                 : t.uidHintBad);
         const uidHintCls = uidLen === 0 ? '' : (uidValid ? 'is-ok' : 'is-err');
 
-        const statusButtonsHTML = STATUS_LIST.map(s => `
-            <button type="button" class="pxp-st-opt ${draftMe.status === s.id ? 'is-active' : ''}" data-pxp-me-status="${s.id}" style="--st-col:${s.color};">
-                <i aria-hidden="true"></i>
-                <span>${escapeHTML(isEn ? s.en : s.fr)}</span>
-            </button>`).join('');
-
         const accentButtonsHTML = Object.entries(ACCENT_THEMES).map(([id, cfg]) => {
             if (id === 'auto') {
-                return `<button type="button" class="pxp-accent-dot is-auto ${draftMe.accent === 'auto' ? 'is-active' : ''}" data-pxp-me-accent="auto" style="--dot-col:${resolveAccentColor({ ...draftMe, accent: 'auto' })};">${escapeHTML(isEn ? 'Auto' : 'Auto')}</button>`;
+                return `<button type="button" class="pxp-accent-dot is-auto ${draftMe.accent === 'auto' ? 'is-active' : ''}" data-pxp-me-accent="auto" style="--dot-col:${resolveAccentColor({ ...draftMe, accent: 'auto' })};">Auto</button>`;
             }
             return `<button type="button" class="pxp-accent-dot ${draftMe.accent === id ? 'is-active' : ''}" data-pxp-me-accent="${id}" style="--dot-col:${cfg.color};" aria-label="${escapeHTML(isEn ? cfg.en : cfg.fr)}" title="${escapeHTML(isEn ? cfg.en : cfg.fr)}"></button>`;
         }).join('');
@@ -728,7 +818,7 @@
             ? `<img src="assets/Agents/${encodeURIComponent(draftMe.avatar)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(draftMe.avatar))}</span>`
             : `<span>${escapeHTML(t.noAvatar)}</span>`;
 
-        const hasSavedProfile = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag);
+        const hasSavedProfile = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag || Store.me.circleId || Store.me.favAgents?.length);
 
         stage.innerHTML = `
             <div class="pxp-profile-layout pxp-view-anim">
@@ -756,10 +846,10 @@
                             </div>
                             <div class="pxp-field">
                                 <div class="pxp-label-row">
-                                    <label class="pxp-label" for="pxp-me-ik">${escapeHTML(t.ikLbl)}</label>
-                                    <span class="pxp-hint">1–60</span>
+                                    <label class="pxp-label" for="pxp-me-circle">${escapeHTML(t.circleLbl)}</label>
+                                    <span class="pxp-hint">${escapeHTML(t.circleOpt)}</span>
                                 </div>
-                                <input type="text" id="pxp-me-ik" inputmode="numeric" class="pxp-input is-mono" maxlength="2" value="${escapeHTML(draftMe.ikLevel)}" placeholder="${escapeHTML(t.ikPh)}">
+                                <input type="text" id="pxp-me-circle" inputmode="numeric" class="pxp-input is-mono" maxlength="10" value="${escapeHTML(draftMe.circleId)}" placeholder="${escapeHTML(t.circlePh)}">
                             </div>
                         </div>
 
@@ -768,7 +858,7 @@
                                 <label class="pxp-label" for="pxp-me-uid">${escapeHTML(t.uidFieldLbl)}</label>
                                 <span class="pxp-hint ${uidHintCls}" id="pxp-me-uid-hint">${escapeHTML(uidHintText)}</span>
                             </div>
-                            <input type="text" id="pxp-me-uid" inputmode="numeric" class="pxp-input is-mono ${uidLen ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="12" value="${escapeHTML(draftMe.uid)}" placeholder="${escapeHTML(t.uidPh)}">
+                            <input type="text" id="pxp-me-uid" class="pxp-input is-mono ${uidLen ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(draftMe.uid)}" placeholder="${escapeHTML(t.uidPh)}">
                         </div>
 
                         <div class="pxp-field">
@@ -782,8 +872,13 @@
                         </div>
 
                         <div class="pxp-field">
-                            <span class="pxp-label">${escapeHTML(t.statusLbl)}</span>
-                            <div class="pxp-status-grid">${statusButtonsHTML}</div>
+                            <div class="pxp-label-row">
+                                <span class="pxp-label">${escapeHTML(t.favAgentsLbl)}</span>
+                                <span class="pxp-hint" id="pxp-me-favs-cnt">${(draftMe.favAgents || []).length}/${MAX_FAV_AGENTS}</span>
+                            </div>
+                            <div class="pxp-fav-editor-grid" id="pxp-me-favs-grid">
+                                ${buildFavEditorGridHTML(draftMe.favAgents, 'me')}
+                            </div>
                         </div>
 
                         <div class="pxp-field">
@@ -824,7 +919,6 @@
         bindLicenseTilt();
     }
 
-    // Inclinaison 3D fluide + reflet spéculaire au pointeur (PC souris uniquement)
     function bindLicenseTilt() {
         const card = document.getElementById('pxp-live-license');
         if (!card) return;
@@ -860,15 +954,19 @@
     // --- VUE 2 : CARNET D'AMIS ---
     function getFilteredFriends() {
         const q = normStr(friendSearch.trim());
+        const isEn = getLang() === 'en';
         return Store.friends
             .filter(f => {
-                if (friendRegionFilter === 'pinned' && !f.pinned) return false;
-                if (friendRegionFilter !== 'all' && friendRegionFilter !== 'pinned') {
+                if (friendCatFilter === 'pinned' && !f.pinned) return false;
+                if (friendCatFilter !== 'all' && friendCatFilter !== 'pinned' && f.category !== friendCatFilter) return false;
+                if (friendRegionFilter !== 'all') {
                     const srv = detectServer(f.uid);
                     if (!srv || srv.code !== friendRegionFilter) return false;
                 }
                 if (q) {
-                    const hay = normStr(`${f.pseudo} ${f.uid} ${f.tag} ${displayAgentName(f.avatar)}`);
+                    const cat = getCategoryInfo(f.category);
+                    const favNames = (f.favAgents || []).map(a => `${a} ${displayAgentName(a)}`).join(' ');
+                    const hay = normStr(`${f.pseudo} ${f.uid} ${f.circleId} ${f.tag} ${displayAgentName(f.avatar)} ${isEn ? cat.en : cat.fr} ${favNames}`);
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -897,19 +995,26 @@
         }
 
         if (list.length === 0) {
-            return `
-                <div class="pxp-empty">
-                    <p>${escapeHTML(t.emptyFilterDesc)}</p>
-                </div>`;
+            return `<div class="pxp-empty"><p>${escapeHTML(t.emptyFilterDesc)}</p></div>`;
         }
 
         return `<div class="pxp-friends-grid">${list.map((f, idx) => {
             const accent = resolveAccentColor(f);
             const srv = detectServer(f.uid);
-            const st = getStatusInfo(f.status);
+            const cat = f.category && f.category !== 'none' ? getCategoryInfo(f.category) : null;
             const avaHTML = f.avatar
                 ? `<img src="assets/Agents/${encodeURIComponent(f.avatar)}.webp" alt="${escapeHTML(displayAgentName(f.avatar))}" width="54" height="54" loading="lazy" decoding="async">`
                 : ICONS.user;
+
+            const favs = Array.isArray(f.favAgents) ? f.favAgents.slice(0, MAX_FAV_AGENTS) : [];
+            const favsHTML = favs.length > 0 ? `
+                <div class="pxp-fc-favs" aria-label="${escapeHTML(t.favAgentsShowcase)}">
+                    ${favs.map(ag => {
+                        const col = getAgentColor(ag);
+                        const disp = displayAgentName(ag);
+                        return `<div class="pxp-fc-fav-item" style="--el-col:${col};" title="${escapeHTML(disp)}"><img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="42" height="42" loading="lazy" decoding="async"></div>`;
+                    }).join('')}
+                </div>` : '';
 
             return `
             <article class="pxp-friend-card ${f.pinned ? 'is-pinned' : ''}" style="--f-accent:${accent};--stagger:${Math.min(idx, 10)};">
@@ -924,8 +1029,8 @@
                         </div>
                         <div class="pxp-fc-meta">
                             ${srv ? `<span class="pxp-region-pill" style="border-color:${srv.color}55;color:${srv.color};">${srv.code}</span>` : ''}
-                            ${f.ikLevel ? `<span class="pxp-ik-pill" style="--card-accent:${accent};">IK ${escapeHTML(f.ikLevel)}</span>` : ''}
-                            ${f.status !== 'none' ? `<span class="pxp-status-pill" style="--st-col:${st.color};padding:2px 7px;font-size:9px;"><span class="pxp-status-dot"></span><span>${escapeHTML(isEn ? st.en : st.fr)}</span></span>` : ''}
+                            ${cat ? `<span class="pxp-cat-badge" style="--cat-col:${cat.color};"><i aria-hidden="true"></i><span>${escapeHTML(isEn ? cat.en : cat.fr)}</span></span>` : ''}
+                            ${f.circleId ? `<button type="button" class="pxp-circle-pill" style="--card-accent:${accent};" data-pxp-copy-circle="${escapeHTML(f.circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span>#${escapeHTML(f.circleId)}</span></button>` : ''}
                         </div>
                     </div>
                 </div>
@@ -935,7 +1040,8 @@
                     ${ICONS.copy}
                 </button>
 
-                <p class="pxp-fc-tag">${f.tag ? escapeHTML(f.tag) : '&nbsp;'}</p>
+                ${f.tag ? `<p class="pxp-fc-tag">${escapeHTML(f.tag)}</p>` : ''}
+                ${favsHTML}
 
                 <div class="pxp-fc-actions">
                     <a href="${zfaeUrl(f.uid)}" target="_blank" rel="noopener noreferrer" class="pxp-fae-btn pxp-fc-fae">
@@ -957,9 +1063,31 @@
         const stage = document.getElementById('pxp-stage');
         if (!stage) return;
         const t = T();
+        const isEn = getLang() === 'en';
 
+        const presentCatIds = FRIEND_CATEGORIES
+            .filter(c => c.id !== 'none' && Store.friends.some(f => f.category === c.id));
         const presentRegions = [...new Set(Store.friends.map(f => detectServer(f.uid)?.code).filter(Boolean))];
         const hasPinned = Store.friends.some(f => f.pinned);
+
+        if (friendCatFilter === 'pinned' && !hasPinned) friendCatFilter = 'all';
+        if (friendCatFilter !== 'all' && friendCatFilter !== 'pinned' && !presentCatIds.some(c => c.id === friendCatFilter)) {
+            friendCatFilter = 'all';
+        }
+        if (friendRegionFilter !== 'all' && !presentRegions.includes(friendRegionFilter)) {
+            friendRegionFilter = 'all';
+        }
+
+        const catPillsHTML = presentCatIds.map(c => {
+            const cnt = Store.friends.filter(f => f.category === c.id).length;
+            return `<button type="button" class="pxp-fpill ${friendCatFilter === c.id ? 'is-active' : ''}" data-pxp-fcat="${c.id}" style="--pill-col:${c.color};"><i aria-hidden="true"></i><span>${escapeHTML(isEn ? c.en : c.fr)} (${cnt})</span></button>`;
+        }).join('');
+
+        const regionPillsHTML = presentRegions.length > 1
+            ? `<span class="pxp-filter-sep" aria-hidden="true"></span>` + presentRegions.map(r =>
+                `<button type="button" class="pxp-fpill ${friendRegionFilter === r ? 'is-active' : ''}" data-pxp-fregion="${r}">${r}</button>`
+            ).join('')
+            : '';
 
         stage.innerHTML = `
             <div class="pxp-view-anim">
@@ -976,9 +1104,10 @@
                     </div>
                     ${Store.friends.length > 0 ? `
                     <div class="pxp-filter-pills">
-                        <button type="button" class="pxp-fpill ${friendRegionFilter === 'all' ? 'is-active' : ''}" data-pxp-fregion="all">${escapeHTML(t.filterAll)} (${Store.friends.length})</button>
-                        ${hasPinned ? `<button type="button" class="pxp-fpill ${friendRegionFilter === 'pinned' ? 'is-active' : ''}" data-pxp-fregion="pinned">★ ${escapeHTML(t.filterPinned)}</button>` : ''}
-                        ${presentRegions.map(r => `<button type="button" class="pxp-fpill ${friendRegionFilter === r ? 'is-active' : ''}" data-pxp-fregion="${r}">${r}</button>`).join('')}
+                        <button type="button" class="pxp-fpill ${friendCatFilter === 'all' && friendRegionFilter === 'all' ? 'is-active' : ''}" data-pxp-fcat="all">${escapeHTML(t.filterAll)} (${Store.friends.length})</button>
+                        ${hasPinned ? `<button type="button" class="pxp-fpill ${friendCatFilter === 'pinned' ? 'is-active' : ''}" data-pxp-fcat="pinned" style="--pill-col:#facc15;">★ ${escapeHTML(t.filterPinned)}</button>` : ''}
+                        ${catPillsHTML}
+                        ${regionPillsHTML}
                     </div>` : ''}
                 </div>
                 <div id="pxp-friends-list-slot">${buildFriendsGridHTML()}</div>
@@ -1006,12 +1135,15 @@
         if (!subEl) return;
         openSubType = null;
         avatarTargetCallback = null;
+        favPickerCallback = null;
+        favPickerSelection = [];
         friendFormState = null;
+        friendFormIsEdit = false;
         subEl.classList.remove('is-open');
         subEl.setAttribute('aria-hidden', 'true');
     }
 
-    // 1. Sélecteur d'Avatar Agent
+    // 1. Sélecteur d'Avatar Agent (choix unique)
     async function openAvatarPicker(currentAvatar, onSelect) {
         await ensureAgents();
         avatarTargetCallback = onSelect;
@@ -1066,50 +1198,141 @@
         setTimeout(() => inp?.focus(), 60);
     }
 
-    // 2. Modale Ajouter / Modifier un Ami (avec aperçu live + collage lien ?proxy=)
-    function openFriendModal(existingFriend = null) {
+    // 2. Sélecteur Multi-Choix (jusqu'à 6 Agents préférés)
+    async function openFavAgentsPicker(currentFavs, onConfirm) {
+        await ensureAgents();
+        favPickerSelection = sanitizeFavAgents(currentFavs);
+        favPickerCallback = onConfirm;
+        const t = T();
+        let query = '';
+
+        const updateCounter = () => {
+            const cnt = document.getElementById('pxp-fav-pick-count');
+            if (cnt) cnt.textContent = `${favPickerSelection.length} / ${MAX_FAV_AGENTS} ${t.favAgentsSelected}`;
+        };
+
+        const renderGrid = () => {
+            const q = normStr(query.trim());
+            const filtered = agentsList.filter(a =>
+                !q || normStr(a.name).includes(q) || normStr(displayAgentName(a.name)).includes(q)
+            );
+            const grid = document.getElementById('pxp-fav-pick-grid');
+            if (!grid) return;
+
+            grid.innerHTML = filtered.map(a => {
+                const col = ELEM_COLORS[a.element] || '#d7f70c';
+                const disp = displayAgentName(a.name);
+                const idx = favPickerSelection.findIndex(x => x.toLowerCase() === a.name.toLowerCase());
+                const isSel = idx !== -1;
+                return `
+                <button type="button" class="pxp-ava-option ${isSel ? 'is-selected' : ''}" data-pxp-toggle-fav-agent="${escapeHTML(a.name)}" style="--el-col:${col};">
+                    ${isSel ? `<span class="pxp-ava-order-badge">${idx + 1}</span>` : ''}
+                    <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${escapeHTML(disp)}" width="62" height="62" loading="lazy" decoding="async">
+                    <span>${escapeHTML(disp)}</span>
+                </button>`;
+            }).join('');
+            updateCounter();
+        };
+
+        openSubModal('favAgents', `
+            <div class="pxp-sub-head">
+                <h3 class="pxp-sub-title">${escapeHTML(t.favAgentsPickerTitle)}</h3>
+                <button type="button" class="pxp-sub-close" data-pxp-close-sub aria-label="Close">${ICONS.close}</button>
+            </div>
+            <div class="pxp-sub-body custom-scrollbar">
+                <div class="pxp-search-box" style="flex:none;">
+                    ${ICONS.search}
+                    <input type="text" id="pxp-fav-pick-search" class="pxp-search-input" placeholder="${escapeHTML(t.avatarSearchPh)}" autocomplete="off">
+                </div>
+                <div class="pxp-ava-grid" id="pxp-fav-pick-grid"></div>
+            </div>
+            <div class="pxp-sub-foot">
+                <span class="pxp-hint is-ok" id="pxp-fav-pick-count">${favPickerSelection.length} / ${MAX_FAV_AGENTS} ${escapeHTML(t.favAgentsSelected)}</span>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="pxp-btn-secondary" id="pxp-fav-pick-clear">${escapeHTML(t.clearBtn)}</button>
+                    <button type="button" class="pxp-btn-primary" id="pxp-fav-pick-done">${ICONS.check}<span>${escapeHTML(t.validateBtn)}</span></button>
+                </div>
+            </div>
+        `, true);
+
+        renderGrid();
+        const inp = document.getElementById('pxp-fav-pick-search');
+        inp?.addEventListener('input', (e) => {
+            query = e.target.value;
+            renderGrid();
+        });
+        document.getElementById('pxp-fav-pick-clear')?.addEventListener('click', () => {
+            favPickerSelection = [];
+            renderGrid();
+        });
+        document.getElementById('pxp-fav-pick-done')?.addEventListener('click', () => {
+            const cb = favPickerCallback;
+            const res = [...favPickerSelection];
+            cb?.(res);
+        });
+        subEl.querySelector('#pxp-fav-pick-grid')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-pxp-toggle-fav-agent]');
+            if (!btn) return;
+            const name = btn.getAttribute('data-pxp-toggle-fav-agent');
+            const idx = favPickerSelection.findIndex(x => x.toLowerCase() === name.toLowerCase());
+            if (idx !== -1) {
+                favPickerSelection.splice(idx, 1);
+            } else {
+                if (favPickerSelection.length >= MAX_FAV_AGENTS) {
+                    showToast(t.favAgentsMaxToast, true);
+                    return;
+                }
+                favPickerSelection.push(name);
+            }
+            renderGrid();
+        });
+        setTimeout(() => inp?.focus(), 60);
+    }
+
+    // 3. Modale Ajouter / Modifier un Ami (avec pied fixe non coupé)
+    function openFriendModal(existingFriend = null, isEditOverride = null) {
         const t = T();
         const isEn = getLang() === 'en';
-        const isEdit = Boolean(existingFriend);
+        friendFormIsEdit = isEditOverride !== null ? Boolean(isEditOverride) : Boolean(existingFriend);
         friendFormState = existingFriend
-            ? { ...existingFriend }
-            : sanitizeProfileEntry({ status: 'online', accent: 'auto' }, true);
+            ? { ...existingFriend, favAgents: [...(existingFriend.favAgents || [])] }
+            : sanitizeProfileEntry({ category: 'friend', accent: 'auto' }, true);
 
-        const renderBody = () => {
-            const f = friendFormState;
-            const uidValid = isValidUid(f.uid);
-            const srv = detectServer(f.uid);
-            const uidHint = f.uid.length === 0 ? t.uidHintEmpty : (uidValid ? `${srv ? srv.code + ' • ' : ''}OK` : t.uidHintBad);
+        const f = friendFormState;
+        const uidValid = isValidUid(f.uid);
+        const srv = detectServer(f.uid);
+        const uidHint = f.uid.length === 0 ? t.uidHintEmpty : (uidValid ? `${srv ? srv.code + ' • ' : ''}OK` : t.uidHintBad);
 
-            const statusHTML = STATUS_LIST.map(s => `
-                <button type="button" class="pxp-st-opt ${f.status === s.id ? 'is-active' : ''}" data-pxp-fr-status="${s.id}" style="--st-col:${s.color};">
-                    <i aria-hidden="true"></i><span>${escapeHTML(isEn ? s.en : s.fr)}</span>
-                </button>`).join('');
+        const catHTML = FRIEND_CATEGORIES.map(c => `
+            <button type="button" class="pxp-cat-opt ${f.category === c.id ? 'is-active' : ''}" data-pxp-fr-cat="${c.id}" style="--cat-col:${c.color};">
+                <i aria-hidden="true"></i><span>${escapeHTML(isEn ? c.en : c.fr)}</span>
+            </button>`).join('');
 
-            const accentHTML = Object.entries(ACCENT_THEMES).map(([id, cfg]) => {
-                if (id === 'auto') {
-                    return `<button type="button" class="pxp-accent-dot is-auto ${f.accent === 'auto' ? 'is-active' : ''}" data-pxp-fr-accent="auto">Auto</button>`;
-                }
-                return `<button type="button" class="pxp-accent-dot ${f.accent === id ? 'is-active' : ''}" data-pxp-fr-accent="${id}" style="--dot-col:${cfg.color};" aria-label="${escapeHTML(isEn ? cfg.en : cfg.fr)}"></button>`;
-            }).join('');
+        const accentHTML = Object.entries(ACCENT_THEMES).map(([id, cfg]) => {
+            if (id === 'auto') {
+                return `<button type="button" class="pxp-accent-dot is-auto ${f.accent === 'auto' ? 'is-active' : ''}" data-pxp-fr-accent="auto">Auto</button>`;
+            }
+            return `<button type="button" class="pxp-accent-dot ${f.accent === id ? 'is-active' : ''}" data-pxp-fr-accent="${id}" style="--dot-col:${cfg.color};" aria-label="${escapeHTML(isEn ? cfg.en : cfg.fr)}"></button>`;
+        }).join('');
 
-            const avaLbl = f.avatar
-                ? `<img src="assets/Agents/${encodeURIComponent(f.avatar)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(f.avatar))}</span>`
-                : `<span>${escapeHTML(t.noAvatar)}</span>`;
+        const avaLbl = f.avatar
+            ? `<img src="assets/Agents/${encodeURIComponent(f.avatar)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(f.avatar))}</span>`
+            : `<span>${escapeHTML(t.noAvatar)}</span>`;
 
-            return `
-                <div class="pxp-sub-head">
-                    <h3 class="pxp-sub-title">${escapeHTML(isEdit ? t.editFriendTitle : t.addFriendTitle)}</h3>
-                    <button type="button" class="pxp-sub-close" data-pxp-close-sub aria-label="Close">${ICONS.close}</button>
-                </div>
-                <form class="pxp-sub-body custom-scrollbar" id="pxp-friend-form" autocomplete="off">
-                    ${!isEdit ? `
+        const html = `
+            <div class="pxp-sub-head">
+                <h3 class="pxp-sub-title">${escapeHTML(friendFormIsEdit ? t.editFriendTitle : t.addFriendTitle)}</h3>
+                <button type="button" class="pxp-sub-close" data-pxp-close-sub aria-label="Close">${ICONS.close}</button>
+            </div>
+            <form class="pxp-sub-form" id="pxp-friend-form" autocomplete="off">
+                <div class="pxp-sub-body custom-scrollbar">
+                    ${!friendFormIsEdit ? `
                     <div class="pxp-paste-box">
                         <input type="text" id="pxp-paste-link-inp" placeholder="${escapeHTML(t.pasteFriendPh)}">
                         <button type="button" class="pxp-fpill is-active" id="pxp-paste-link-btn">${escapeHTML(t.pasteApply)}</button>
                     </div>` : ''}
 
-                    <div id="pxp-fr-preview-slot">${renderLicenseCardHTML(f, { interactiveAvatar: false, showActions: false, compact: true })}</div>
+                    <div id="pxp-fr-preview-slot">${renderLicenseCardHTML(f, { interactiveAvatar: false, showActions: false, compact: true, showCategory: true })}</div>
 
                     <div class="pxp-form-row-2">
                         <div class="pxp-field">
@@ -1117,8 +1340,11 @@
                             <input type="text" id="pxp-fr-pseudo" class="pxp-input" maxlength="24" value="${escapeHTML(f.pseudo)}" placeholder="${escapeHTML(t.pseudoPh)}" required>
                         </div>
                         <div class="pxp-field">
-                            <label class="pxp-label" for="pxp-fr-ik">${escapeHTML(t.ikLbl)}</label>
-                            <input type="text" id="pxp-fr-ik" inputmode="numeric" class="pxp-input is-mono" maxlength="2" value="${escapeHTML(f.ikLevel)}" placeholder="${escapeHTML(t.ikPh)}">
+                            <div class="pxp-label-row">
+                                <label class="pxp-label" for="pxp-fr-circle">${escapeHTML(t.circleLbl)}</label>
+                                <span class="pxp-hint">${escapeHTML(t.circleOpt)}</span>
+                            </div>
+                            <input type="text" id="pxp-fr-circle" inputmode="numeric" class="pxp-input is-mono" maxlength="10" value="${escapeHTML(f.circleId)}" placeholder="${escapeHTML(t.circlePh)}">
                         </div>
                     </div>
 
@@ -1127,7 +1353,7 @@
                             <label class="pxp-label" for="pxp-fr-uid">${escapeHTML(t.uidFieldLbl)}</label>
                             <span class="pxp-hint ${f.uid.length ? (uidValid ? 'is-ok' : 'is-err') : ''}" id="pxp-fr-uid-hint">${escapeHTML(uidHint)}</span>
                         </div>
-                        <input type="text" id="pxp-fr-uid" inputmode="numeric" class="pxp-input is-mono ${f.uid.length ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="12" value="${escapeHTML(f.uid)}" placeholder="${escapeHTML(t.uidPh)}" required>
+                        <input type="text" id="pxp-fr-uid" class="pxp-input is-mono ${f.uid.length ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(f.uid)}" placeholder="${escapeHTML(t.uidPh)}" required>
                     </div>
 
                     <div class="pxp-field">
@@ -1139,8 +1365,18 @@
                     </div>
 
                     <div class="pxp-field">
-                        <span class="pxp-label">${escapeHTML(t.statusLbl)}</span>
-                        <div class="pxp-status-grid">${statusHTML}</div>
+                        <div class="pxp-label-row">
+                            <span class="pxp-label">${escapeHTML(t.favAgentsLbl)}</span>
+                            <span class="pxp-hint" id="pxp-fr-favs-cnt">${(f.favAgents || []).length}/${MAX_FAV_AGENTS}</span>
+                        </div>
+                        <div class="pxp-fav-editor-grid" id="pxp-fr-favs-grid">
+                            ${buildFavEditorGridHTML(f.favAgents, 'friend')}
+                        </div>
+                    </div>
+
+                    <div class="pxp-field">
+                        <span class="pxp-label">${escapeHTML(t.categoryLbl)}</span>
+                        <div class="pxp-cat-grid">${catHTML}</div>
                     </div>
 
                     <div class="pxp-field">
@@ -1152,27 +1388,29 @@
                         <span class="pxp-label">${escapeHTML(t.accentLbl)}</span>
                         <div class="pxp-accent-row">${accentHTML}</div>
                     </div>
+                </div>
 
-                    <div class="pxp-form-footer">
-                        <button type="button" class="pxp-btn-secondary" data-pxp-close-sub>${escapeHTML(t.inviteIgnore)}</button>
-                        <button type="submit" class="pxp-btn-primary">${ICONS.check}<span>${escapeHTML(t.saveBtn)}</span></button>
-                    </div>
-                </form>`;
-        };
+                <div class="pxp-sub-foot">
+                    <button type="button" class="pxp-btn-secondary" data-pxp-close-sub>${escapeHTML(t.inviteIgnore)}</button>
+                    <button type="submit" class="pxp-btn-primary">${ICONS.check}<span>${escapeHTML(t.saveBtn)}</span></button>
+                </div>
+            </form>`;
 
-        openSubModal('friend', renderBody(), false);
-        bindFriendFormInputs(isEdit);
+        openSubModal('friend', html, false);
+        bindFriendFormInputs();
     }
 
-    function bindFriendFormInputs(isEdit) {
+    function refreshFriendPreviewOnly() {
+        const slot = document.getElementById('pxp-fr-preview-slot');
+        if (slot && friendFormState) {
+            slot.innerHTML = renderLicenseCardHTML(friendFormState, { interactiveAvatar: false, showActions: false, compact: true, showCategory: true });
+        }
+    }
+
+    function bindFriendFormInputs() {
         const form = document.getElementById('pxp-friend-form');
         if (!form || !friendFormState) return;
         const t = T();
-
-        const refreshPreview = () => {
-            const slot = document.getElementById('pxp-fr-preview-slot');
-            if (slot) slot.innerHTML = renderLicenseCardHTML(friendFormState, { interactiveAvatar: false, showActions: false, compact: true });
-        };
 
         document.getElementById('pxp-paste-link-btn')?.addEventListener('click', () => {
             const inp = document.getElementById('pxp-paste-link-inp');
@@ -1181,41 +1419,24 @@
                 showToast(t.pasteBad, true);
                 return;
             }
-            friendFormState = { ...friendFormState, ...parsed, id: friendFormState.id };
-            openFriendModal(isEdit ? friendFormState : null);
-            // Réapplique l'état importé dans une nouvelle ouverture si ajout
-            if (!isEdit) {
-                friendFormState = parsed;
-                const pseudoEl = document.getElementById('pxp-fr-pseudo');
-                const uidEl = document.getElementById('pxp-fr-uid');
-                const tagEl = document.getElementById('pxp-fr-tag');
-                const ikEl = document.getElementById('pxp-fr-ik');
-                if (pseudoEl) pseudoEl.value = parsed.pseudo;
-                if (uidEl) uidEl.value = parsed.uid;
-                if (tagEl) tagEl.value = parsed.tag;
-                if (ikEl) ikEl.value = parsed.ikLevel;
-                const avaLbl = document.getElementById('pxp-fr-ava-label');
-                if (avaLbl && parsed.avatar) {
-                    avaLbl.innerHTML = `<img src="assets/Agents/${encodeURIComponent(parsed.avatar)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(parsed.avatar))}</span>`;
-                }
-                form.querySelectorAll('[data-pxp-fr-status]').forEach(b => b.classList.toggle('is-active', b.getAttribute('data-pxp-fr-status') === parsed.status));
-                form.querySelectorAll('[data-pxp-fr-accent]').forEach(b => b.classList.toggle('is-active', b.getAttribute('data-pxp-fr-accent') === parsed.accent));
-                refreshPreview();
-            }
+            const autoCat = (Store.me.circleId && parsed.circleId && Store.me.circleId === parsed.circleId) ? 'circle' : 'friend';
+            const merged = { ...friendFormState, ...parsed, id: friendFormState.id, category: autoCat };
+            openFriendModal(merged, false);
             showToast(t.pasteOk);
         });
 
         document.getElementById('pxp-fr-pseudo')?.addEventListener('input', (e) => {
             friendFormState.pseudo = e.target.value.slice(0, 24);
-            refreshPreview();
+            refreshFriendPreviewOnly();
         });
-        document.getElementById('pxp-fr-ik')?.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2);
-            friendFormState.ikLevel = sanitizeIk(e.target.value);
-            refreshPreview();
+        document.getElementById('pxp-fr-circle')?.addEventListener('input', (e) => {
+            const clean = sanitizeCircleId(e.target.value);
+            e.target.value = clean;
+            friendFormState.circleId = clean;
+            refreshFriendPreviewOnly();
         });
         document.getElementById('pxp-fr-uid')?.addEventListener('input', (e) => {
-            const clean = sanitizeUid(e.target.value);
+            const clean = extractUidFromInput(e.target.value);
             e.target.value = clean;
             friendFormState.uid = clean;
             const ok = isValidUid(clean);
@@ -1227,11 +1448,11 @@
                 h.textContent = clean.length === 0 ? t.uidHintEmpty : (ok ? `${srv ? srv.code + ' • ' : ''}OK` : t.uidHintBad);
                 h.className = `pxp-hint ${clean.length === 0 ? '' : (ok ? 'is-ok' : 'is-err')}`;
             }
-            refreshPreview();
+            refreshFriendPreviewOnly();
         });
         document.getElementById('pxp-fr-tag')?.addEventListener('input', (e) => {
             friendFormState.tag = e.target.value.slice(0, 64);
-            refreshPreview();
+            refreshFriendPreviewOnly();
         });
 
         form.addEventListener('submit', (e) => {
@@ -1261,10 +1482,11 @@
         });
     }
 
-    // 3. Modale d'Invitation entrante (?proxy=...)
+    // 4. Modale d'Invitation entrante (?proxy=...)
     function openInviteModal(code) {
         const friend = parseSharedFriendCode(code);
         const t = T();
+        const isEn = getLang() === 'en';
         if (!friend) {
             showToast(t.pasteBad, true);
             return;
@@ -1273,7 +1495,21 @@
         const existingIdx = Store.friends.findIndex(f => f.uid === friend.uid);
         const exists = existingIdx !== -1;
 
+        let chosenCat = exists
+            ? Store.friends[existingIdx].category
+            : ((Store.me.circleId && friend.circleId && Store.me.circleId === friend.circleId) ? 'circle' : 'friend');
+
         const infoMsg = isSelf ? t.inviteSelfMsg : (exists ? t.inviteExistsMsg : t.inviteNewMsg);
+        const catPillsHTML = !isSelf ? `
+            <div class="pxp-field">
+                <span class="pxp-label">${escapeHTML(t.inviteCatLbl)}</span>
+                <div class="pxp-cat-grid">
+                    ${FRIEND_CATEGORIES.map(c => `
+                        <button type="button" class="pxp-cat-opt ${chosenCat === c.id ? 'is-active' : ''}" data-pxp-inv-cat="${c.id}" style="--cat-col:${c.color};">
+                            <i aria-hidden="true"></i><span>${escapeHTML(isEn ? c.en : c.fr)}</span>
+                        </button>`).join('')}
+                </div>
+            </div>` : '';
 
         openSubModal('invite', `
             <div class="pxp-sub-head">
@@ -1283,21 +1519,29 @@
             <div class="pxp-sub-body custom-scrollbar">
                 ${renderLicenseCardHTML(friend, { interactiveAvatar: false, showActions: false })}
                 <p style="margin:0;font-size:12.5px;color:#a1a1aa;line-height:1.5;">${escapeHTML(infoMsg)}</p>
-                <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                    ${!isSelf ? `
-                        <button type="button" class="pxp-btn-primary" id="pxp-accept-invite" style="flex:1;">
-                            ${ICONS.plus}<span>${escapeHTML(exists ? t.inviteUpdate : t.inviteAdd)}</span>
-                        </button>` : ''}
-                    <a href="${zfaeUrl(friend.uid)}" target="_blank" rel="noopener noreferrer" class="pxp-fae-btn" style="flex:1;height:42px;">
-                        <span class="pxp-fae-btn-left">
-                            <img src="assets/Icone/LogoZfae.webp" alt="" width="24" height="22" class="pxp-fae-btn-logo">
-                            <span>${escapeHTML(t.inviteViewFae)}</span>
-                        </span>
-                        ${ICONS.ext}
-                    </a>
-                </div>
+                ${catPillsHTML}
+            </div>
+            <div class="pxp-sub-foot" style="flex-wrap:wrap;">
+                ${!isSelf ? `
+                    <button type="button" class="pxp-btn-primary" id="pxp-accept-invite" style="flex:1;">
+                        ${ICONS.plus}<span>${escapeHTML(exists ? t.inviteUpdate : t.inviteAdd)}</span>
+                    </button>` : ''}
+                <a href="${zfaeUrl(friend.uid)}" target="_blank" rel="noopener noreferrer" class="pxp-fae-btn" style="flex:1;height:42px;">
+                    <span class="pxp-fae-btn-left">
+                        <img src="assets/Icone/LogoZfae.webp" alt="" width="24" height="22" class="pxp-fae-btn-logo">
+                        <span>${escapeHTML(t.inviteViewFae)}</span>
+                    </span>
+                    ${ICONS.ext}
+                </a>
             </div>
         `, false);
+
+        subEl.querySelectorAll('[data-pxp-inv-cat]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                chosenCat = sanitizeCategory(btn.getAttribute('data-pxp-inv-cat'));
+                subEl.querySelectorAll('[data-pxp-inv-cat]').forEach(b => b.classList.toggle('is-active', b === btn));
+            });
+        });
 
         document.getElementById('pxp-accept-invite')?.addEventListener('click', () => {
             if (exists) {
@@ -1305,14 +1549,15 @@
                     ...Store.friends[existingIdx],
                     pseudo: friend.pseudo,
                     avatar: friend.avatar,
-                    status: friend.status,
                     tag: friend.tag,
-                    ikLevel: friend.ikLevel,
-                    accent: friend.accent
+                    circleId: friend.circleId,
+                    favAgents: friend.favAgents,
+                    accent: friend.accent,
+                    category: chosenCat
                 };
                 showToast(t.inviteUpdatedToast.replace('{name}', friend.pseudo));
             } else {
-                Store.friends.unshift(friend);
+                Store.friends.unshift({ ...friend, category: chosenCat });
                 showToast(t.inviteAddedToast.replace('{name}', friend.pseudo));
             }
             saveStore(Store);
@@ -1326,7 +1571,7 @@
         });
     }
 
-    // 4. Modale Transfert / Sauvegarde PC ↔ Mobile
+    // 5. Modale Transfert / Sauvegarde PC ↔ Mobile
     function openBackupModal() {
         const t = T();
         const code = encodePayload(Store);
@@ -1388,7 +1633,7 @@
                 });
                 Store.friends = [...byUid.values()];
             }
-            draftMe = { ...Store.me };
+            draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
             saveStore(Store);
             closeSubModal();
             syncTopbarLabels();
@@ -1463,7 +1708,7 @@
                 return;
             }
 
-            // Copier un UID (mon profil ou ami)
+            // Copier un UID
             const copyBtn = e.target.closest('[data-pxp-copy-uid]');
             if (copyBtn && !copyBtn.disabled) {
                 const uid = sanitizeUid(copyBtn.getAttribute('data-pxp-copy-uid'));
@@ -1476,6 +1721,19 @@
                 return;
             }
 
+            // Copier un ID de Cercle
+            const copyCircleBtn = e.target.closest('[data-pxp-copy-circle]');
+            if (copyCircleBtn) {
+                const cid = sanitizeCircleId(copyCircleBtn.getAttribute('data-pxp-copy-circle'));
+                if (!cid) return;
+                copyText(cid, () => {
+                    copyCircleBtn.classList.add('is-copied');
+                    showToast(`${t.circlePrefix} #${cid} — ${t.copied}`);
+                    setTimeout(() => copyCircleBtn.classList.remove('is-copied'), 1400);
+                });
+                return;
+            }
+
             // Partager mon profil
             if (e.target.closest('[data-pxp-share-me]')) {
                 const src = draftMe || Store.me;
@@ -1483,14 +1741,63 @@
                     showToast(t.shareNeedUid, true);
                     return;
                 }
-                const url = buildShareUrl(src);
-                copyText(url, () => showToast(t.shareCopiedToast));
+                copyText(buildShareUrl(src), () => showToast(t.shareCopiedToast));
                 return;
             }
 
-            // Ouvrir sélecteur avatar pour Mon Profil
+            // Retirer un agent préféré directement depuis un slot (×)
+            const rmFavBtn = e.target.closest('[data-pxp-rm-fav]');
+            if (rmFavBtn) {
+                e.stopPropagation();
+                const mode = rmFavBtn.getAttribute('data-pxp-rm-fav');
+                const idx = parseInt(rmFavBtn.getAttribute('data-pxp-rm-idx'), 10);
+                if (mode === 'me' && draftMe && Array.isArray(draftMe.favAgents)) {
+                    draftMe.favAgents.splice(idx, 1);
+                    const g = document.getElementById('pxp-me-favs-grid');
+                    const c = document.getElementById('pxp-me-favs-cnt');
+                    if (g) g.innerHTML = buildFavEditorGridHTML(draftMe.favAgents, 'me');
+                    if (c) c.textContent = `${draftMe.favAgents.length}/${MAX_FAV_AGENTS}`;
+                    refreshLiveLicenseOnly();
+                } else if (mode === 'friend' && friendFormState && Array.isArray(friendFormState.favAgents)) {
+                    friendFormState.favAgents.splice(idx, 1);
+                    const g = document.getElementById('pxp-fr-favs-grid');
+                    const c = document.getElementById('pxp-fr-favs-cnt');
+                    if (g) g.innerHTML = buildFavEditorGridHTML(friendFormState.favAgents, 'friend');
+                    if (c) c.textContent = `${friendFormState.favAgents.length}/${MAX_FAV_AGENTS}`;
+                    refreshFriendPreviewOnly();
+                }
+                return;
+            }
+
+            // Ouvrir le sélecteur multi-choix 6 Agents préférés
+            const favPickTrigger = e.target.closest('[data-pxp-open-fav-picker]');
+            if (favPickTrigger) {
+                const mode = favPickTrigger.getAttribute('data-pxp-open-fav-picker');
+                if (mode === 'me') {
+                    if (!draftMe) draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+                    openFavAgentsPicker(draftMe.favAgents, (pickedList) => {
+                        draftMe.favAgents = pickedList;
+                        closeSubModal();
+                        const g = document.getElementById('pxp-me-favs-grid');
+                        const c = document.getElementById('pxp-me-favs-cnt');
+                        if (g) g.innerHTML = buildFavEditorGridHTML(draftMe.favAgents, 'me');
+                        if (c) c.textContent = `${draftMe.favAgents.length}/${MAX_FAV_AGENTS}`;
+                        refreshLiveLicenseOnly();
+                    });
+                } else if (mode === 'friend' && friendFormState) {
+                    const savedFriend = { ...friendFormState, favAgents: [...(friendFormState.favAgents || [])] };
+                    const wasEdit = friendFormIsEdit;
+                    openFavAgentsPicker(savedFriend.favAgents, (pickedList) => {
+                        savedFriend.favAgents = pickedList;
+                        openFriendModal(savedFriend, wasEdit);
+                    });
+                }
+                return;
+            }
+
+            // Sélecteur avatar Mon Profil
             if (e.target.closest('[data-pxp-pick-me-avatar]')) {
-                if (!draftMe) draftMe = { ...Store.me };
+                if (!draftMe) draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
                 openAvatarPicker(draftMe.avatar, (picked) => {
                     draftMe.avatar = picked;
                     closeSubModal();
@@ -1505,19 +1812,18 @@
                 return;
             }
 
-            // Ouvrir sélecteur avatar pour un Ami (garde friendFormState en vie)
+            // Sélecteur avatar Ami (préserve friendFormIsEdit)
             if (e.target.closest('[data-pxp-pick-fr-avatar]') && friendFormState) {
-                const savedFriend = { ...friendFormState };
-                const wasEdit = Store.friends.some(x => x.id === savedFriend.id);
+                const savedFriend = { ...friendFormState, favAgents: [...(friendFormState.favAgents || [])] };
+                const wasEdit = friendFormIsEdit;
                 openAvatarPicker(savedFriend.avatar, (picked) => {
                     savedFriend.avatar = picked;
-                    openFriendModal(savedFriend);
-                    if (!wasEdit) friendFormState.id = savedFriend.id;
+                    openFriendModal(savedFriend, wasEdit);
                 });
                 return;
             }
 
-            // Choisir un avatar dans la grille
+            // Choix d'un avatar dans la grille
             const avaOpt = e.target.closest('[data-pxp-choose-ava]');
             if (avaOpt && typeof avatarTargetCallback === 'function') {
                 const cb = avatarTargetCallback;
@@ -1525,14 +1831,7 @@
                 return;
             }
 
-            // Statut / Accent Mon Profil
-            const meStatus = e.target.closest('[data-pxp-me-status]');
-            if (meStatus && draftMe) {
-                draftMe.status = sanitizeStatus(meStatus.getAttribute('data-pxp-me-status'));
-                modalEl.querySelectorAll('[data-pxp-me-status]').forEach(b => b.classList.toggle('is-active', b === meStatus));
-                refreshLiveLicenseOnly();
-                return;
-            }
+            // Accent Mon Profil
             const meAccent = e.target.closest('[data-pxp-me-accent]');
             if (meAccent && draftMe) {
                 draftMe.accent = sanitizeAccent(meAccent.getAttribute('data-pxp-me-accent'));
@@ -1541,25 +1840,23 @@
                 return;
             }
 
-            // Statut / Accent Ami
-            const frStatus = e.target.closest('[data-pxp-fr-status]');
-            if (frStatus && friendFormState) {
-                friendFormState.status = sanitizeStatus(frStatus.getAttribute('data-pxp-fr-status'));
-                subEl.querySelectorAll('[data-pxp-fr-status]').forEach(b => b.classList.toggle('is-active', b === frStatus));
-                const slot = document.getElementById('pxp-fr-preview-slot');
-                if (slot) slot.innerHTML = renderLicenseCardHTML(friendFormState, { interactiveAvatar: false, showActions: false, compact: true });
+            // Catégorie / Accent Ami
+            const frCat = e.target.closest('[data-pxp-fr-cat]');
+            if (frCat && friendFormState) {
+                friendFormState.category = sanitizeCategory(frCat.getAttribute('data-pxp-fr-cat'));
+                subEl.querySelectorAll('[data-pxp-fr-cat]').forEach(b => b.classList.toggle('is-active', b === frCat));
+                refreshFriendPreviewOnly();
                 return;
             }
             const frAccent = e.target.closest('[data-pxp-fr-accent]');
             if (frAccent && friendFormState) {
                 friendFormState.accent = sanitizeAccent(frAccent.getAttribute('data-pxp-fr-accent'));
                 subEl.querySelectorAll('[data-pxp-fr-accent]').forEach(b => b.classList.toggle('is-active', b === frAccent));
-                const slot = document.getElementById('pxp-fr-preview-slot');
-                if (slot) slot.innerHTML = renderLicenseCardHTML(friendFormState, { interactiveAvatar: false, showActions: false, compact: true });
+                refreshFriendPreviewOnly();
                 return;
             }
 
-            // Réinitialiser Mon Profil (2 clics sécurisés)
+            // Réinitialiser Mon Profil (2 clics)
             const resetBtn = e.target.closest('[data-pxp-reset-me]');
             if (resetBtn) {
                 if (!resetBtn.classList.contains('is-confirm')) {
@@ -1574,7 +1871,7 @@
                     return;
                 }
                 Store.me = sanitizeProfileEntry({}, false);
-                draftMe = { ...Store.me };
+                draftMe = { ...Store.me, favAgents: [] };
                 saveStore(Store);
                 renderProfileTab();
                 showToast(t.resetToast);
@@ -1589,21 +1886,32 @@
                 refreshFriendsGridOnly();
                 return;
             }
+            const fcatBtn = e.target.closest('[data-pxp-fcat]');
+            if (fcatBtn) {
+                const next = fcatBtn.getAttribute('data-pxp-fcat') || 'all';
+                if (next === 'all') {
+                    friendCatFilter = 'all';
+                    friendRegionFilter = 'all';
+                } else {
+                    friendCatFilter = (friendCatFilter === next) ? 'all' : next;
+                }
+                renderFriendsTab();
+                return;
+            }
             const regBtn = e.target.closest('[data-pxp-fregion]');
             if (regBtn) {
-                friendRegionFilter = regBtn.getAttribute('data-pxp-fregion') || 'all';
-                modalEl.querySelectorAll('[data-pxp-fregion]').forEach(b => b.classList.toggle('is-active', b === regBtn));
-                refreshFriendsGridOnly();
+                const next = regBtn.getAttribute('data-pxp-fregion') || 'all';
+                friendRegionFilter = (friendRegionFilter === next) ? 'all' : next;
+                renderFriendsTab();
                 return;
             }
             if (e.target.closest('[data-pxp-open-add-friend]')) {
-                openFriendModal(null);
+                openFriendModal(null, false);
                 return;
             }
             const pinBtn = e.target.closest('[data-pxp-pin]');
             if (pinBtn) {
-                const id = pinBtn.getAttribute('data-pxp-pin');
-                const f = Store.friends.find(x => x.id === id);
+                const f = Store.friends.find(x => x.id === pinBtn.getAttribute('data-pxp-pin'));
                 if (f) {
                     f.pinned = !f.pinned;
                     saveStore(Store);
@@ -1620,7 +1928,7 @@
             const editFriendBtn = e.target.closest('[data-pxp-edit-friend]');
             if (editFriendBtn) {
                 const f = Store.friends.find(x => x.id === editFriendBtn.getAttribute('data-pxp-edit-friend'));
-                if (f) openFriendModal(f);
+                if (f) openFriendModal(f, true);
                 return;
             }
             const delFriendBtn = e.target.closest('[data-pxp-del-friend]');
@@ -1660,12 +1968,13 @@
                 const c = document.getElementById('pxp-me-pseudo-cnt');
                 if (c) c.textContent = `${draftMe.pseudo.length}/24`;
                 refreshLiveLicenseOnly();
-            } else if (e.target.id === 'pxp-me-ik') {
-                e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2);
-                draftMe.ikLevel = sanitizeIk(e.target.value);
+            } else if (e.target.id === 'pxp-me-circle') {
+                const clean = sanitizeCircleId(e.target.value);
+                e.target.value = clean;
+                draftMe.circleId = clean;
                 refreshLiveLicenseOnly();
             } else if (e.target.id === 'pxp-me-uid') {
-                const clean = sanitizeUid(e.target.value);
+                const clean = extractUidFromInput(e.target.value);
                 e.target.value = clean;
                 draftMe.uid = clean;
                 const ok = isValidUid(clean);
@@ -1697,13 +2006,13 @@
                 return;
             }
             Store.me = cleanMe;
-            draftMe = { ...Store.me };
+            draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
             saveStore(Store);
             renderProfileTab();
             showToast(t.savedToast);
         });
 
-        // Isolation clavier en phase capture (bloque /, F, flèches, Échap de app.js)
+        // Isolation clavier en phase capture
         document.addEventListener('keydown', (e) => {
             if (!modalEl || !modalEl.classList.contains('visible')) return;
             if (e.key === 'Escape') {
@@ -1754,11 +2063,14 @@
         createDOM();
         await ensureAgents();
         Store = loadStore();
-        draftMe = { ...Store.me };
+        draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
         openedAt = Date.now();
 
-        if (opts && opts.tab === 'friends') activeTab = 'friends';
-        else if (!opts || !opts.incomingCode) activeTab = 'profile';
+        if (opts && (opts.tab === 'friends' || opts.tab === 'profile')) {
+            activeTab = opts.tab;
+        } else if (!opts || !opts.incomingCode) {
+            activeTab = (isValidUid(Store.me.uid) && Store.friends.length > 0) ? 'friends' : 'profile';
+        }
 
         syncModalTheme();
         syncTopbarLabels();
