@@ -360,15 +360,45 @@ function buildStats(data, c, txt) {
     </div>`;
 }
 
+const DISC_ARCHETYPES = {
+    armorer: {
+        tagBg: '#241018',
+        tagColor: '#fda4af',
+        tagBorder: 'rgba(244, 63, 94, 0.55)',
+        tagShadow: '0 0 14px rgba(244, 63, 94, 0.25), 0 4px 12px rgba(0, 0, 0, 0.65)',
+        cardBorder: 'rgba(244, 63, 94, 0.45)',
+        icon: 'assets/Rôles/Armorer.webp'
+    }
+};
+
+function getDiscArchetype(disc) {
+    if (!disc) return null;
+    if (disc.archetype && DISC_ARCHETYPES[disc.archetype]) {
+        return DISC_ARCHETYPES[disc.archetype];
+    }
+    const rawTag = typeof disc.tag === 'object'
+        ? `${disc.tag?.fr || ''} ${disc.tag?.en || ''}`
+        : String(disc.tag || '');
+    const rawSet = `${disc.set1 || ''} ${disc.set1Name || ''}`;
+    if (/\b(forge|armorer)\b/i.test(rawTag) || /crimson\s*wing|nocturne/i.test(rawSet)) {
+        return DISC_ARCHETYPES.armorer;
+    }
+    return null;
+}
+
 function buildDiscs(data, c, txt) {
     const { secTag } = getGuideHeadingTags();
     const discsHTML = (data.discs || []).map((disc, index) => {
         const isFirst = index === 0;
-        const tagBg = isFirst ? c : '#181a24';
-        const tagColor = isFirst ? '#050507' : '#e4e4e7';
-        const tagBorder = isFirst ? '#050507' : '#2a2d40';
-        const tagShadow = isFirst ? `0 0 15px ${c}55` : '0 4px 12px rgba(0,0,0,0.65)';
-        const cardBorder = isFirst ? `${c}45` : '#232535';
+        const archetype = !isFirst ? getDiscArchetype(disc) : null;
+        const tagBg = isFirst ? c : (archetype ? archetype.tagBg : '#181a24');
+        const tagColor = isFirst ? '#050507' : (archetype ? archetype.tagColor : '#e4e4e7');
+        const tagBorder = isFirst ? '#050507' : (archetype ? archetype.tagBorder : '#2a2d40');
+        const tagShadow = isFirst ? `0 0 15px ${c}55` : (archetype ? archetype.tagShadow : '0 4px 12px rgba(0,0,0,0.65)');
+        const cardBorder = isFirst ? `${c}45` : (archetype ? archetype.cardBorder : '#232535');
+        const tagIconHTML = archetype?.icon
+            ? `<img src="${archetype.icon}" alt="" width="12" height="12" loading="eager" decoding="sync" onerror="this.style.display='none'" style="width: 12px; height: 12px; margin-right: 5px; object-fit: contain; flex-shrink: 0;">`
+            : '';
         const noteHTML = disc.note ? `<p class="text-[11px] text-zinc-400 mt-2 leading-relaxed">${escapeHTML(tDisc(tData(disc.note)))}</p>` : '';
 
         const isPlaceholder1 = !disc.set1 || String(disc.set1).toLowerCase() === 'nothing';
@@ -382,7 +412,7 @@ function buildDiscs(data, c, txt) {
 
         return `
         <div class="border rounded-xl p-5 transition-all duration-300 relative shadow-xl group flex-1 flex flex-col justify-center" style="background-color: #0b0c12; border-color: ${cardBorder};">
-            <div class="absolute -top-3 right-3 sm:-right-3 text-[10px] font-black px-3 py-1.5 rounded-lg uppercase leading-none" style="background-color: ${tagBg}; color: ${tagColor}; border: ${isFirst ? '2px' : '1px'} solid ${tagBorder}; box-shadow: ${tagShadow};">${formatTag(tData(disc.tag))}</div>
+            <div class="absolute -top-3 right-3 sm:-right-3 inline-flex items-center text-[10px] font-black px-3 py-1.5 rounded-lg uppercase leading-none" style="background-color: ${tagBg}; color: ${tagColor}; border: ${isFirst ? '2px' : '1px'} solid ${tagBorder}; box-shadow: ${tagShadow};">${tagIconHTML}${formatTag(tData(disc.tag))}</div>
             <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-2">
                 <div class="flex -space-x-4 shrink-0">
                     <!-- Disque 4P -->
