@@ -2000,15 +2000,76 @@ body.modal-open .hdr-pt-pulse {
     transform: scale(1);
 }
 
-@media (max-width: 420px) {
-    .hdr-right-zone {
+@media (max-width: 767px) {
+    .hdr-brand-zone {
+        flex-shrink: 1;
+        min-width: 0;
+    }
+    .hdr-profile-btn {
+        height: 36px;
+        padding: 2px;
+        border-radius: 10px;
+    }
+    .hdr-prof-ava {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+    }
+    .hdr-pwa-btn,
+    .lang-switch-wrap {
+        height: 36px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hdr-bar {
+        padding: 0 10px;
         gap: 6px;
     }
+    .hdr-logo {
+        gap: 7px;
+    }
+    .hdr-emblem {
+        width: 34px;
+        height: 34px;
+    }
+    .hdr-emblem-svg {
+        width: 28px;
+        height: 28px;
+    }
+    .hdr-wordmark {
+        font-size: clamp(16px, 4.6vw, 20px);
+        letter-spacing: 0.02em;
+    }
+    .hdr-right-zone {
+        gap: 5px;
+    }
+    .hdr-pwa-btn {
+        padding: 0 9px;
+        gap: 4px;
+    }
+    .lang-switch-wrap {
+        width: 66px;
+        border-radius: 10px;
+    }
+    .lang-option {
+        font-size: 9.5px;
+    }
+}
+
+@media (max-width: 390px) {
     .hdr-tagline {
         display: none;
     }
-    .lang-switch-wrap {
-        width: 72px;
+}
+
+@media (max-width: 350px) {
+    .hdr-pwa-label-short {
+        display: none;
+    }
+    .hdr-pwa-btn {
+        width: 36px;
+        padding: 0;
     }
 }
 
