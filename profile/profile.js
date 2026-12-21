@@ -1753,7 +1753,7 @@
             syncTopbarLabels();
             renderFriendsTab();
             if (window.location.search.includes('proxy=')) {
-                try { window.history.replaceState({ proxyProfileOpen: true }, '', '/'); } catch (e) {}
+                try { window.history.replaceState({}, '', '/'); window.history.pushState({ proxyProfileOpen: true }, '', '/'); } catch (e) {}
             }
         });
     }
