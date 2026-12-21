@@ -161,7 +161,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=23" rel="stylesheet">
+    <link href="css/styles.css?v=24" rel="stylesheet">
 
     <script>
       (function() {
@@ -304,6 +304,18 @@
                 </div>
 
                 <div class="hdr-divider" aria-hidden="true"></div>
+
+                <!-- Bouton Profil Proxy & Amis -->
+                <button type="button" id="hdrProfileBtn" onclick="window.openProfileModal()" class="hdr-profile-btn shrink-0" aria-label="Profil Proxy & Amis" title="Profil Proxy & Amis">
+                    <span class="hdr-prof-ava" id="hdrProfileAva" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
+                    <span class="hdr-prof-copy">
+                        <span class="hdr-prof-name" id="hdrProfileName" data-i18n="profile">Profil</span>
+                        <span class="hdr-prof-sub" id="hdrProfileSub">UID • FAE</span>
+                    </span>
+                    <span class="hdr-prof-dot" aria-hidden="true"></span>
+                </button>
 
                 <!-- Bouton PWA -->
                 <button id="pwa-install-btn" class="hidden hdr-pwa-btn group relative overflow-hidden items-center justify-center gap-1.5 rounded-full font-black uppercase tracking-wider bg-[#121216] border border-[#d7f70c]/45 text-[#d7f70c] transition-all duration-300 hover:border-[#d7f70c] hover:bg-[#d7f70c]/10 hover:shadow-[0_0_18px_rgba(215,247,12,0.3)] active:scale-95 cursor-pointer shrink-0 z-50">
@@ -1216,6 +1228,149 @@
                 document.addEventListener('DOMContentLoaded', () => window.openAcademieModal(targetGuide, true), { once: true });
             } else {
                 window.openAcademieModal(targetGuide, true);
+            }
+        }
+    })();
+    </script>
+    <script>
+    (function () {
+        const KEY = 'zzz_proxyqg_profile_v1';
+        const ACCENTS = { lime: '#d7f70c', indigo: '#818cf8', rose: '#f23c8a', cyan: '#00d5be', fire: '#f05432', gold: '#e8a838', wind: '#4da2f8' };
+        const DEFAULT_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+        let profPromise = null;
+
+        function getLang() {
+            const sw = document.getElementById('langSwitcher');
+            if (sw && sw.getAttribute('data-active')) return sw.getAttribute('data-active');
+            try { return localStorage.getItem('zzz_lang') || 'fr'; } catch (e) { return 'fr'; }
+        }
+
+        function regionOf(uid) {
+            const p = String(uid || '').slice(0, 2);
+            if (p === '10') return 'NA';
+            if (p === '13') return 'ASIA';
+            if (p === '15') return 'EU';
+            if (p === '17') return 'TW/HK';
+            return 'ZZZ';
+        }
+
+        window.__syncProxyProfileUI = function () {
+            let data = null;
+            try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+            const me = (data && data.me && typeof data.me === 'object') ? data.me : {};
+            const friends = Array.isArray(data?.friends) ? data.friends : [];
+            const uid = String(me.uid || '').replace(/\D/g, '').slice(0, 12);
+            const hasUid = /^\d{9,12}$/.test(uid);
+            const pseudo = String(me.pseudo || '').trim().slice(0, 24);
+            const avatar = /^[a-zA-Z0-9 _.'-]{1,48}$/.test(String(me.avatar || '')) ? String(me.avatar) : '';
+            const isEn = getLang() === 'en';
+            const reg = hasUid ? regionOf(uid) : '';
+
+            // 1. Synchro bouton topbar
+            const btn = document.getElementById('hdrProfileBtn');
+            const avaEl = document.getElementById('hdrProfileAva');
+            const nameEl = document.getElementById('hdrProfileName');
+            const subEl = document.getElementById('hdrProfileSub');
+            if (btn) {
+                btn.classList.toggle('is-linked', hasUid);
+                btn.classList.toggle('has-avatar', Boolean(avatar));
+                btn.style.setProperty('--prof-accent', ACCENTS[me.accent] || '#d7f70c');
+                if (avaEl) {
+                    if (avatar) {
+                        const expectedSrc = 'assets/Agents/' + encodeURIComponent(avatar) + '.webp';
+                        const curImg = avaEl.querySelector('img');
+                        if (!curImg || curImg.getAttribute('src') !== expectedSrc) {
+                            avaEl.innerHTML = '<img src="' + expectedSrc + '" alt="" width="30" height="30" decoding="async">';
+                        }
+                    } else if (!avaEl.querySelector('svg')) {
+                        avaEl.innerHTML = DEFAULT_SVG;
+                    }
+                }
+                if (nameEl) nameEl.textContent = pseudo || (isEn ? 'Profile' : 'Profil');
+                if (subEl) {
+                    if (hasUid) {
+                        subEl.textContent = reg + ' • ' + uid;
+                    } else if (friends.length > 0) {
+                        subEl.textContent = friends.length + ' ' + (isEn ? (friends.length > 1 ? 'friends' : 'friend') : (friends.length > 1 ? 'amis' : 'ami'));
+                    } else {
+                        subEl.textContent = 'UID • FAE';
+                    }
+                }
+            }
+
+            // 2. Synchro directe des boutons FAE (sidebar PC + tiroir mobile)
+            document.querySelectorAll('.zfae-cta-btn').forEach(a => {
+                a.href = hasUid ? ('https://zfae.net/uid/' + uid + '/agents') : 'https://zfae.net/';
+                a.classList.toggle('is-linked', hasUid);
+                const subSpan = a.querySelector('[data-i18n="zfaeSub"]');
+                const titleSpan = a.querySelector('[data-i18n="zfaeTitle"]');
+                if (subSpan) {
+                    subSpan.textContent = hasUid
+                        ? ((pseudo ? pseudo + ' • ' : '') + reg + ' • FAE')
+                        : (isEn ? 'In-game UID • FAE' : 'UID en jeu • FAE');
+                }
+                if (titleSpan) {
+                    titleSpan.textContent = hasUid
+                        ? (isEn ? 'My FAE builds' : 'Mes builds FAE')
+                        : (isEn ? 'View my builds' : 'Voir mes builds');
+                }
+            });
+        };
+
+        window.openProfileModal = function (opts) {
+            if (!profPromise) {
+                const cssReady = document.getElementById('zzz-profile-css')
+                    ? Promise.resolve()
+                    : new Promise((res) => {
+                        const l = document.createElement('link');
+                        l.id = 'zzz-profile-css';
+                        l.rel = 'stylesheet';
+                        l.href = 'profile/profile.css?v=1';
+                        l.onload = res;
+                        l.onerror = res;
+                        document.head.appendChild(l);
+                    });
+                const jsReady = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'profile/profile.js?v=1';
+                    s.onload = resolve;
+                    s.onerror = (err) => { s.remove(); profPromise = null; reject(err); };
+                    document.body.appendChild(s);
+                });
+                profPromise = Promise.all([cssReady, jsReady]);
+            }
+            return profPromise.then(() => {
+                if (typeof window.__realOpenProfileModal === 'function') {
+                    return window.__realOpenProfileModal(opts || {});
+                }
+            }).catch(() => { profPromise = null; });
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', window.__syncProxyProfileUI, { once: true });
+        } else {
+            window.__syncProxyProfileUI();
+        }
+
+        // Réapplique la synchro juste après updateStaticUI() lors d'un switch FR/EN
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('#langSwitcher')) {
+                setTimeout(window.__syncProxyProfileUI, 30);
+            }
+        });
+        window.addEventListener('storage', (e) => {
+            if (e.key === KEY) window.__syncProxyProfileUI();
+        });
+
+        // Ouverture automatique sur réception d'un lien partagé ?proxy=...
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('proxy') && params.get('proxy')) {
+            const incomingCode = params.get('proxy');
+            const launchInvite = () => window.openProfileModal({ incomingCode, isAutoOpen: true });
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', launchInvite, { once: true });
+            } else {
+                launchInvite();
             }
         }
     })();
