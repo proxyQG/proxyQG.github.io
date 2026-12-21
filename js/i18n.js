@@ -32,7 +32,8 @@ export const ui = {
         resetFilters: "Réinitialiser",
         zfaeTitle: "Voir mes builds",
         zfaeSub: "UID en jeu • FAE",
-        academie: "Académie"
+        academie: "Académie",
+        profile: "Profil"
     },
     en: {
         searchPlaceholder: "Agent, disc, W-Engine...",
@@ -66,7 +67,8 @@ export const ui = {
         resetFilters: "Reset",
         zfaeTitle: "View my builds",
         zfaeSub: "In-game UID • FAE",
-        academie: "Academy"
+        academie: "Academy",
+        profile: "Profile"
     }
 };
 
