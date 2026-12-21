@@ -367,6 +367,7 @@
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     padding: 14px 12px calc(48px + env(safe-area-inset-bottom, 0px));
 }
@@ -808,7 +809,7 @@
     gap: 5px;
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.18s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
 }
 
 .pxp-copy-uid-btn:disabled {
@@ -1011,7 +1012,7 @@
     justify-content: center;
     gap: 8px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
 }
 
 .pxp-share-btn:disabled {
@@ -1210,7 +1211,7 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .pxp-cat-opt i {
@@ -1346,9 +1347,12 @@
 }
 
 .pxp-avatar-pick-btn {
-    flex: 1;
+    width: 100%;
+    flex: 0 0 auto;
     height: 44px;
+    min-height: 44px;
     padding: 0 12px;
+    border-radius: 11px;
     border-radius: 11px;
     background: #10121b;
     border: 1px solid #292d42;
@@ -1467,7 +1471,7 @@
     justify-content: center;
     gap: 6px;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 @media (hover: hover) {
@@ -1494,7 +1498,7 @@
     align-items: center;
     gap: 5px;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .pxp-btn-danger-ghost.is-confirm {
@@ -1616,7 +1620,7 @@
     align-items: center;
     gap: 5px;
     cursor: pointer;
-    transition: all 0.16s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .pxp-fpill i {
@@ -1773,7 +1777,7 @@
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.18s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .pxp-pin-btn.is-pinned {
@@ -1887,7 +1891,7 @@
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.16s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .pxp-fc-icon-btn.is-confirm {
@@ -2051,7 +2055,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.16s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 @media (hover: hover) {
@@ -2074,6 +2078,7 @@
     padding: 16px 18px 18px;
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior: contain;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -2111,6 +2116,9 @@
     background: #10121b;
     border: 1.5px solid #232638;
     cursor: pointer;
+    contain: layout style paint;
+    content-visibility: auto;
+    contain-intrinsic-size: 84px 104px;
     transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
@@ -2315,9 +2323,15 @@
         gap: 11px;
         margin-bottom: 10px;
     }
+    .pxp-license-card {
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+    .pxp-friend-card {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
     #pxp-fr-preview-slot .pxp-ava-trigger {
-        width: 56px;
-        height: 56px;
+        width: 64px;
+        height: 64px;
     }
     #pxp-fr-preview-slot .pxp-uid-strip {
         padding: 7px 10px;
@@ -2363,10 +2377,14 @@
     }
 }
 
-/* Modale Ajouter/Modifier un ami : densité optimisée pour afficher tout le formulaire */
+/* Modale Ajouter/Modifier un ami : densité optimisée pour afficher tout le formulaire sans couper les couleurs */
 #pxp-friend-form .pxp-sub-body {
     gap: 11px;
     padding: 13px 16px 14px;
+}
+#pxp-friend-form .pxp-fav-editor-grid.is-empty .pxp-fav-slot {
+    aspect-ratio: auto;
+    height: 48px;
 }
 
 /* Petits écrans (360-479px) : 6 agents en 3x2 lisible (1 ligne compacte si 0/6 dans Ami) + 8 couleurs sur 1 ligne */
