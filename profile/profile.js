@@ -1865,10 +1865,12 @@
 
     // --- ÉVÉNEMENTS DÉLÉGUÉS ---
     function bindGlobalEvents() {
+                let pressOnBackdrop = false;
+        modalEl.addEventListener('pointerdown', (e) => { pressOnBackdrop = e.target === subEl; });
         modalEl.addEventListener('click', (e) => {
             const t = T();
 
-            if (e.target === subEl || e.target.closest('[data-pxp-close-sub]')) {
+            if ((e.target === subEl && pressOnBackdrop) || e.target.closest('[data-pxp-close-sub]')) {
                 closeSubModal();
                 return;
             }
