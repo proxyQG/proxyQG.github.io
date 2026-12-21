@@ -663,10 +663,10 @@
         <span class="zfae-cta-content">
             <span class="zfae-cta-text">
                 <span class="zfae-cta-sub">
-    <span data-i18n="zfaeSub">UID en jeu • FAE</span>
+    <span data-pxp-zfae-sub>UID en jeu • FAE</span>
     <svg class="zfae-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
 </span>
-                <span class="zfae-cta-title" data-i18n="zfaeTitle">Voir mes builds</span>
+                <span class="zfae-cta-title" data-pxp-zfae-title>Voir mes builds</span>
             </span>
             <img src="assets/Icone/LogoZfae.webp" alt="" width="32" height="30" loading="lazy" class="zfae-cta-logo">
         </span>
@@ -1333,7 +1333,7 @@
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'profile/profile.js?v=4';
+                    s.src = 'profile/profile.js?v=5';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); profPromise = null; reject(err); };
                     document.body.appendChild(s);
@@ -1363,10 +1363,10 @@
             if (e.key === KEY) window.__syncProxyProfileUI();
         });
 
-        // Ouverture automatique sur réception d'un lien partagé ?proxy=...
+        // Ouverture automatique sur réception d'un lien partagé ?p=... (ou ancien ?proxy=...)
         const params = new URLSearchParams(window.location.search);
-        if (params.has('proxy') && params.get('proxy')) {
-            const incomingCode = params.get('proxy');
+        const incomingCode = params.get('p') || params.get('proxy');
+        if (incomingCode) {
             const launchInvite = () => window.openProfileModal({ incomingCode, isAutoOpen: true });
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', launchInvite, { once: true });
