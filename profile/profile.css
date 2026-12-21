@@ -42,6 +42,14 @@
                 visibility 0s linear 0s;
 }
 
+/* Harmonise le contour clavier avec la couleur de licence choisie */
+#zzz-proxy-profile-modal button:focus-visible,
+#zzz-proxy-profile-modal a:focus-visible,
+#zzz-proxy-profile-modal [role="button"]:focus-visible {
+    outline: 2px solid var(--pxp-accent);
+    outline-offset: 2px;
+}
+
 /* Fond matriciel discret New Eridu */
 .pxp-bg-grid {
     position: absolute;
@@ -249,6 +257,7 @@
     height: 32px;
     padding: 0 12px;
     border: none;
+    border-radius: 9px;
     background: transparent;
     color: #a1a1aa;
     font-family: 'Montserrat', sans-serif;
@@ -322,7 +331,7 @@
 
 @media (hover: hover) {
     .pxp-top-icon-btn:hover {
-        border-color: rgba(215, 247, 12, 0.55);
+        border-color: color-mix(in srgb, var(--pxp-accent) 60%, transparent);
         color: #ffffff;
         background: #181b28;
     }
@@ -440,7 +449,6 @@
     }
 }
 
-/* Reflet holographique suivi pointeur */
 .pxp-license-sheen {
     position: absolute;
     inset: 0;
@@ -457,11 +465,10 @@
     }
 }
 
-/* Filigrane géant en arrière-plan */
 .pxp-license-wm {
     position: absolute;
     right: -10px;
-    top: 44%;
+    top: 42%;
     transform: translateY(-50%) skewX(-10deg);
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
@@ -483,8 +490,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-bottom: 14px;
-    margin-bottom: 18px;
+    padding-bottom: 13px;
+    margin-bottom: 16px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -532,17 +539,67 @@
     color: #ffffff;
 }
 
-.pxp-ik-pill {
+/* Badge ID de Cercle cliquable pour copier */
+.pxp-circle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     padding: 3px 8px;
     border-radius: 6px;
-    font-family: 'Montserrat', sans-serif;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 900;
-    font-style: italic;
     font-size: 10px;
-    letter-spacing: 0.04em;
-    background: color-mix(in srgb, var(--card-accent) 18%, #0c0d14);
-    border: 1px solid color-mix(in srgb, var(--card-accent) 55%, transparent);
-    color: var(--card-accent);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: color-mix(in srgb, var(--card-accent, #d7f70c) 14%, #0c0d14);
+    border: 1px solid color-mix(in srgb, var(--card-accent, #d7f70c) 50%, transparent);
+    color: var(--card-accent, #d7f70c);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.pxp-circle-pill:active {
+    transform: scale(0.95);
+}
+
+.pxp-circle-pill.is-copied {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: #22c55e;
+    color: #4ade80;
+}
+
+@media (hover: hover) {
+    .pxp-circle-pill:hover {
+        background: color-mix(in srgb, var(--card-accent, #d7f70c) 24%, #0c0d14);
+        border-color: var(--card-accent, #d7f70c);
+    }
+}
+
+/* Badge Catégorie d'ami */
+.pxp-cat-badge {
+    --cat-col: #d7f70c;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--cat-col) 15%, #0d0f17);
+    border: 1px solid color-mix(in srgb, var(--cat-col) 46%, transparent);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--cat-col) 80%, #ffffff);
+}
+
+.pxp-cat-badge i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--cat-col);
+    flex-shrink: 0;
 }
 
 .pxp-license-identity {
@@ -551,7 +608,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .pxp-ava-trigger {
@@ -571,8 +628,8 @@
 
 @media (min-width: 640px) {
     .pxp-ava-trigger {
-        width: 92px;
-        height: 92px;
+        width: 90px;
+        height: 90px;
     }
 }
 
@@ -657,44 +714,6 @@
 
 .pxp-id-name.is-placeholder {
     color: #71717a;
-}
-
-/* Badge de statut animé */
-.pxp-status-pill {
-    --st-col: #22c55e;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    width: fit-content;
-    max-width: 100%;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--st-col) 14%, #0d0f17);
-    border: 1px solid color-mix(in srgb, var(--st-col) 42%, transparent);
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--st-col) 80%, #ffffff);
-}
-
-.pxp-status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--st-col);
-    box-shadow: 0 0 8px var(--st-col);
-    flex-shrink: 0;
-}
-
-.pxp-status-pill.is-pulse .pxp-status-dot {
-    animation: pxpStatusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes pxpStatusPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.8); }
 }
 
 .pxp-id-tag {
@@ -794,6 +813,81 @@
     }
 }
 
+/* Vitrine 6 Agents préférés sur la Licence (strictement décorative, non cliquable) */
+.pxp-favs-showcase {
+    position: relative;
+    z-index: 3;
+    padding: 11px 12px 12px;
+    border-radius: 13px;
+    background: rgba(5, 6, 10, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 14px;
+    user-select: none;
+}
+
+.pxp-favs-showcase-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+}
+
+.pxp-favs-showcase-lbl {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8c8c9e;
+}
+
+.pxp-favs-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.pxp-fav-portrait {
+    --el-col: #3a3e57;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    cursor: default;
+}
+
+.pxp-fav-portrait-frame {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    border: 1.5px solid color-mix(in srgb, var(--el-col) 72%, #232638);
+    background: radial-gradient(circle at 50% 35%, #1b1e2e 0%, #090a0f 100%);
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.pxp-fav-portrait-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+}
+
+.pxp-fav-portrait-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 8.5px;
+    text-transform: uppercase;
+    color: #d4d4d8;
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* Boutons d'action de la Licence */
 .pxp-license-actions {
     position: relative;
@@ -809,7 +903,6 @@
     }
 }
 
-/* Bouton FAE signature */
 .pxp-fae-btn {
     position: relative;
     display: flex;
@@ -922,7 +1015,6 @@
     }
 }
 
-/* Note locale rassurante sous la carte */
 .pxp-local-note {
     display: flex;
     align-items: flex-start;
@@ -996,7 +1088,7 @@
 
 @media (min-width: 560px) {
     .pxp-form-row-2 {
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
     }
 }
 
@@ -1078,15 +1170,15 @@
     border-color: rgba(251, 113, 133, 0.65);
 }
 
-/* Sélecteur de statut en pilules */
-.pxp-status-grid {
+/* Sélecteur de catégorie en pilules */
+.pxp-cat-grid {
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
 }
 
-.pxp-st-opt {
-    --st-col: #22c55e;
+.pxp-cat-opt {
+    --cat-col: #d7f70c;
     height: 32px;
     padding: 0 10px;
     border-radius: 9px;
@@ -1105,19 +1197,87 @@
     transition: all 0.18s ease;
 }
 
-.pxp-st-opt i {
+.pxp-cat-opt i {
     width: 7px;
     height: 7px;
     border-radius: 999px;
-    background: var(--st-col);
+    background: var(--cat-col);
     flex-shrink: 0;
 }
 
-.pxp-st-opt.is-active {
-    background: color-mix(in srgb, var(--st-col) 16%, #10121b);
-    border-color: var(--st-col);
+.pxp-cat-opt.is-active {
+    background: color-mix(in srgb, var(--cat-col) 16%, #10121b);
+    border-color: var(--cat-col);
     color: #ffffff;
-    box-shadow: 0 0 12px color-mix(in srgb, var(--st-col) 22%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--cat-col) 22%, transparent);
+}
+
+/* Éditeur 6 Agents préférés (slots compacts) */
+.pxp-fav-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.pxp-fav-slot {
+    --el-col: #2d3147;
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 11px;
+    background: #0c0e16;
+    border: 1.5px dashed #2a2e42;
+    color: #71717a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    padding: 0;
+    transition: border-color 0.16s ease, color 0.16s ease, transform 0.14s ease, background-color 0.16s ease;
+}
+
+.pxp-fav-slot.is-filled {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--el-col) 75%, #2a2e42);
+    background: #07080c;
+}
+
+.pxp-fav-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+}
+
+.pxp-fav-slot-rm {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(5, 6, 10, 0.85);
+    color: #f4f4f5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (hover: hover) {
+    .pxp-fav-slot:not(.is-filled):hover {
+        border-color: var(--pxp-accent);
+        color: var(--pxp-accent);
+        background: #131624;
+    }
+    .pxp-fav-slot-rm:hover {
+        background: #ef4444;
+        color: #ffffff;
+    }
 }
 
 /* Sélecteur de thème couleur */
@@ -1401,7 +1561,15 @@
     gap: 6px;
 }
 
+.pxp-filter-sep {
+    width: 1px;
+    height: 18px;
+    background: #272b40;
+    margin: 0 2px;
+}
+
 .pxp-fpill {
+    --pill-col: var(--pxp-accent);
     height: 30px;
     padding: 0 11px;
     border-radius: 8px;
@@ -1420,10 +1588,18 @@
     transition: all 0.16s ease;
 }
 
+.pxp-fpill i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--pill-col);
+    flex-shrink: 0;
+}
+
 .pxp-fpill.is-active {
-    background: color-mix(in srgb, var(--pxp-accent) 16%, #12141e);
-    border-color: var(--pxp-accent);
-    color: var(--pxp-accent);
+    background: color-mix(in srgb, var(--pill-col) 16%, #12141e);
+    border-color: var(--pill-col);
+    color: #ffffff;
 }
 
 /* Grille des cartes d'amis */
@@ -1461,7 +1637,7 @@
     padding: 15px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
     overflow: hidden;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     animation: pxpCardRise 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1526,7 +1702,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
 }
 
 .pxp-fc-name-row {
@@ -1612,8 +1788,37 @@
     font-size: 11.5px;
     color: #a1a1aa;
     line-height: 1.45;
-    min-height: 17px;
     overflow-wrap: break-word;
+}
+
+/* Mini-vitrine 6 agents préférés sur une carte Ami (strictement non cliquable) */
+.pxp-fc-favs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    padding: 7px;
+    border-radius: 10px;
+    background: rgba(5, 6, 10, 0.55);
+    border: 1px solid #1e2132;
+    user-select: none;
+}
+
+.pxp-fc-fav-item {
+    --el-col: #3a3e57;
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    border: 1.5px solid color-mix(in srgb, var(--el-col) 70%, #232638);
+    background: #08090e;
+    overflow: hidden;
+    cursor: default;
+}
+
+.pxp-fc-fav-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
 }
 
 .pxp-fc-actions {
@@ -1675,7 +1880,7 @@
 .pxp-empty {
     padding: 48px 20px;
     border-radius: 20px;
-    background: radial-gradient(circle at 50% 0%, rgba(215, 247, 12, 0.08) 0%, #0a0b10 62%);
+    background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--pxp-accent) 9%, transparent) 0%, #0a0b10 62%);
     border: 1px dashed #2d3147;
     text-align: center;
     display: flex;
@@ -1714,7 +1919,7 @@
 }
 
 /* ==========================================================================
-   SOUS-MODALES (AVATAR PICKER, AJOUTER AMI, INVITATION, SAUVEGARDE)
+   SOUS-MODALES AVEC PIED DE MODALE FIXE (ZÉRO BOUTON COUPÉ)
 ========================================================================== */
 .pxp-sub-backdrop {
     position: fixed;
@@ -1750,7 +1955,7 @@
 .pxp-sub-dialog {
     width: 100%;
     max-width: 580px;
-    max-height: 90dvh;
+    max-height: 92dvh;
     border-radius: 22px 22px 0 0;
     background: #0d0f17;
     border: 1px solid #2b2f45;
@@ -1765,7 +1970,7 @@
 @media (min-width: 640px) {
     .pxp-sub-dialog {
         border-radius: 20px;
-        max-height: 85dvh;
+        max-height: 88dvh;
     }
     .pxp-sub-dialog.is-wide {
         max-width: 760px;
@@ -1781,7 +1986,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px 18px;
+    padding: 15px 18px;
     border-bottom: 1px solid #1e2132;
     background: #0a0b11;
     flex-shrink: 0;
@@ -1820,17 +2025,37 @@
     }
 }
 
+.pxp-sub-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
 .pxp-sub-body {
-    padding: 16px 18px 20px;
+    padding: 16px 18px 18px;
     overflow-y: auto;
     overflow-x: hidden;
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
 
-/* Grille Avatar Picker */
+.pxp-sub-foot {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid #1e2132;
+    background: #0a0b11;
+}
+
+/* Grille Avatar / Agents préférés Picker */
 .pxp-ava-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
@@ -1839,6 +2064,7 @@
 
 .pxp-ava-option {
     --el-col: #d7f70c;
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1864,6 +2090,25 @@
     }
 }
 
+.pxp-ava-order-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--pxp-accent);
+    color: #050507;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    z-index: 2;
+}
+
 .pxp-ava-option img,
 .pxp-ava-none-box {
     width: 62px;
@@ -1879,7 +2124,7 @@
     color: #9ca3af;
 }
 
-.pxp-ava-option span {
+.pxp-ava-option span:not(.pxp-ava-order-badge):not(.pxp-ava-none-box) {
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
     font-size: 9.5px;
@@ -1898,8 +2143,8 @@
     gap: 8px;
     padding: 9px 11px;
     border-radius: 12px;
-    background: rgba(215, 247, 12, 0.06);
-    border: 1px dashed rgba(215, 247, 12, 0.35);
+    background: color-mix(in srgb, var(--pxp-accent) 7%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--pxp-accent) 40%, transparent);
 }
 
 .pxp-paste-box input {
@@ -1916,7 +2161,6 @@
     color: #9ca3af;
 }
 
-/* Textarea Backup */
 .pxp-textarea {
     width: 100%;
     min-height: 82px;
@@ -1953,7 +2197,7 @@
     font-weight: 800;
     font-size: 11.5px;
     letter-spacing: 0.04em;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 22px rgba(215, 247, 12, 0.24);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 22px color-mix(in srgb, var(--pxp-accent) 26%, transparent);
     transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     white-space: nowrap;
     max-width: calc(100vw - 24px);
@@ -1984,7 +2228,6 @@
     .pxp-license-card,
     .pxp-friend-card,
     .pxp-view-anim,
-    .pxp-status-pill.is-pulse .pxp-status-dot,
     .pxp-sub-dialog,
     .pxp-fae-btn::after {
         animation: none !important;
