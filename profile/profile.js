@@ -91,7 +91,9 @@
             resetBtn: 'Effacer',
             resetConfirm: 'Confirmer ?',
             resetToast: 'Profil réinitialisé',
-            friendsSearchPh: 'Rechercher un ami, UID, cercle, tag...',
+            friendsSearchPh: 'Nom, UID, cercle, tag...',
+            removeFavAria: 'Retirer',
+            addFavAria: 'Ajouter un agent préféré',
             filterAll: 'Tous',
             filterPinned: 'Épinglés',
             addFriendBtn: 'Ajouter un ami',
@@ -190,7 +192,9 @@
             resetBtn: 'Reset',
             resetConfirm: 'Confirm?',
             resetToast: 'Profile cleared',
-            friendsSearchPh: 'Search friend, UID, circle, tag...',
+            friendsSearchPh: 'Name, UID, circle, tag...',
+            removeFavAria: 'Remove',
+            addFavAria: 'Add favorite agent',
             filterAll: 'All',
             filterPinned: 'Pinned',
             addFriendBtn: 'Add Friend',
@@ -285,6 +289,7 @@
     let friendFormIsEdit = false;
     let pendingFriendReturn = null;
     let pickerSearchTimer = null;
+    let friendSearchTimer = null;
 
     let openedAt = 0;
     let ignoreNextPop = false;
@@ -696,6 +701,7 @@
 
     // --- COMPOSANT RÉUTILISABLE : ÉDITEUR 6 AGENTS PRÉFÉRÉS ---
     function buildFavEditorGridHTML(favs, mode) {
+        const t = T();
         const list = Array.isArray(favs) ? favs.slice(0, MAX_FAV_AGENTS) : [];
         let html = '';
         for (let i = 0; i < MAX_FAV_AGENTS; i++) {
@@ -704,13 +710,13 @@
                 const col = getAgentColor(ag);
                 const disp = displayAgentName(ag);
                 html += `
-                <div class="pxp-fav-slot is-filled" style="--el-col:${col};" title="${escapeHTML(disp)}" data-pxp-open-fav-picker="${mode}">
-                    <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" loading="lazy" decoding="async">
-                    <button type="button" class="pxp-fav-slot-rm" data-pxp-rm-fav="${mode}" data-pxp-rm-idx="${i}" aria-label="Retirer ${escapeHTML(disp)}">${ICONS.closeSm}</button>
+                <div class="pxp-fav-slot is-filled" role="button" tabindex="0" style="--el-col:${col};" title="${escapeHTML(disp)}" data-pxp-open-fav-picker="${mode}">
+                    <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async">
+                    <button type="button" class="pxp-fav-slot-rm" data-pxp-rm-fav="${mode}" data-pxp-rm-idx="${i}" aria-label="${escapeHTML(t.removeFavAria)} ${escapeHTML(disp)}">${ICONS.closeSm}</button>
                 </div>`;
             } else {
                 html += `
-                <button type="button" class="pxp-fav-slot" data-pxp-open-fav-picker="${mode}" aria-label="Ajouter un agent préféré">
+                <button type="button" class="pxp-fav-slot" data-pxp-open-fav-picker="${mode}" aria-label="${escapeHTML(t.addFavAria)}">
                     ${ICONS.plus}
                 </button>`;
             }
@@ -719,7 +725,7 @@
     }
 
     // --- RENDU CARTE LICENCE (MON PROFIL, APERÇU AMI & INVITATION PARTAGÉE) ---
-    function renderLicenseCardHTML(entry, { interactiveAvatar = false, showActions = true, compact = false, showCategory = false, hideCopyBtn = false } = {}) {
+    function renderLicenseCardHTML(entry, { interactiveAvatar = false, showActions = true, compact = false, showCategory = false, hideCopyBtn = false, hideEmptyTag = false } = {}) {
         const t = T();
         const isEn = getLang() === 'en';
         const accent = resolveAccentColor(entry);
@@ -758,7 +764,7 @@
                         return `
                         <div class="pxp-fav-portrait" style="--el-col:${col};" title="${escapeHTML(disp)}">
                             <div class="pxp-fav-portrait-frame">
-                                <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" loading="lazy" decoding="async">
+                                <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async">
                             </div>
                             <span class="pxp-fav-portrait-name">${escapeHTML(disp)}</span>
                         </div>`;
@@ -801,7 +807,7 @@
                         <div class="pxp-id-meta">
                             <h3 class="pxp-id-name ${entry.pseudo ? '' : 'is-placeholder'}">${escapeHTML(displayPseudo)}</h3>
                             ${catHTML}
-                            <p class="pxp-id-tag ${entry.tag ? '' : 'is-empty'}">${escapeHTML(displayTag)}</p>
+                            ${hideEmptyTag && !entry.tag ? '' : `<p class="pxp-id-tag ${entry.tag ? '' : 'is-empty'}">${escapeHTML(displayTag)}</p>`}
                         </div>
                     </div>
 
@@ -971,10 +977,22 @@
             nameEl.classList.toggle('is-placeholder', !entry.pseudo);
         }
 
-        const tagEl = card.querySelector('.pxp-id-tag');
+        let tagEl = card.querySelector('.pxp-id-tag');
         if (tagEl) {
-            tagEl.textContent = entry.tag || t.tagEmpty;
-            tagEl.classList.toggle('is-empty', !entry.tag);
+            if (!isLiveMe && !entry.tag) {
+                tagEl.remove();
+            } else {
+                tagEl.textContent = entry.tag || t.tagEmpty;
+                tagEl.classList.toggle('is-empty', !entry.tag);
+            }
+        } else if (!isLiveMe && entry.tag) {
+            const metaEl = card.querySelector('.pxp-id-meta');
+            if (metaEl) {
+                tagEl = document.createElement('p');
+                tagEl.className = 'pxp-id-tag';
+                tagEl.textContent = entry.tag;
+                metaEl.appendChild(tagEl);
+            }
         }
 
         const badgesEl = card.querySelector('.pxp-license-badges');
@@ -1072,7 +1090,7 @@
             });
     }
 
-    function buildFriendsGridHTML() {
+    function buildFriendsGridHTML(animate = false) {
         const t = T();
         const isEn = getLang() === 'en';
         const list = getFilteredFriends();
@@ -1093,7 +1111,7 @@
             return `<div class="pxp-empty"><p>${escapeHTML(t.emptyFilterDesc)}</p></div>`;
         }
 
-        return `<div class="pxp-friends-grid">${list.map((f, idx) => {
+        return `<div class="pxp-friends-grid${animate ? ' is-entering' : ''}">${list.map((f, idx) => {
             const accent = resolveAccentColor(f);
             const srv = detectServer(f.uid);
             const cat = f.category && f.category !== 'none' ? getCategoryInfo(f.category) : null;
@@ -1141,7 +1159,7 @@
                 <div class="pxp-fc-actions">
                     <a href="${zfaeUrl(f.uid)}" target="_blank" rel="noopener noreferrer" class="pxp-fae-btn pxp-fc-fae">
                         <span class="pxp-fae-btn-left">
-                            <img src="assets/Icone/LogoZfae.webp" alt="" width="22" height="20" loading="lazy" class="pxp-fae-btn-logo" style="width:22px;height:20px;">
+                            <img src="assets/Icone/LogoZfae.webp" alt="" width="22" height="20" class="pxp-fae-btn-logo" style="width:22px;height:20px;">
                             <span>${escapeHTML(t.friendFaeBtn)}</span>
                         </span>
                         ${ICONS.ext}
@@ -1154,7 +1172,7 @@
         }).join('')}</div>`;
     }
 
-    function renderFriendsTab() {
+    function renderFriendsTab(animateCards = false) {
         const stage = document.getElementById('pxp-stage');
         if (!stage) return;
         const t = T();
@@ -1197,15 +1215,15 @@
                             ${ICONS.plus}<span class="pxp-add-lbl-full">${escapeHTML(t.addFriendBtn)}</span><span class="pxp-add-lbl-mob">${escapeHTML(t.addFriendShort)}</span>
                         </button>
                     </div>
-                    ${Store.friends.length > 0 ? `
+                    ${(presentCatIds.length > 1 || presentRegions.length > 1 || hasPinned) ? `
                     <div class="pxp-filter-pills">
                         <button type="button" class="pxp-fpill ${friendCatFilter === 'all' && friendRegionFilter === 'all' ? 'is-active' : ''}" data-pxp-fcat="all">${escapeHTML(t.filterAll)} (${Store.friends.length})</button>
                         ${hasPinned ? `<button type="button" class="pxp-fpill ${friendCatFilter === 'pinned' ? 'is-active' : ''}" data-pxp-fcat="pinned" style="--pill-col:#facc15;">★ ${escapeHTML(t.filterPinned)}</button>` : ''}
-                        ${catPillsHTML}
+                        ${presentCatIds.length > 1 ? catPillsHTML : ''}
                         ${regionPillsHTML}
                     </div>` : ''}
                 </div>
-                <div id="pxp-friends-list-slot">${buildFriendsGridHTML()}</div>
+                <div id="pxp-friends-list-slot">${buildFriendsGridHTML(animateCards)}</div>
             </div>
         `;
     }
@@ -1459,7 +1477,7 @@
                         <button type="button" class="pxp-fpill is-active" id="pxp-paste-link-btn">${escapeHTML(t.pasteApply)}</button>
                     </div>` : ''}
 
-                    <div id="pxp-fr-preview-slot">${renderLicenseCardHTML(f, { interactiveAvatar: false, showActions: false, compact: true, showCategory: true, hideCopyBtn: true })}</div>
+                    <div id="pxp-fr-preview-slot">${renderLicenseCardHTML(f, { interactiveAvatar: false, showActions: false, compact: true, showCategory: true, hideCopyBtn: true, hideEmptyTag: true })}</div>
 
                     <div class="pxp-form-row-2">
                         <div class="pxp-field">
@@ -1496,7 +1514,7 @@
                             <span class="pxp-label">${escapeHTML(t.favAgentsLbl)}</span>
                             <span class="pxp-hint" id="pxp-fr-favs-cnt">${(f.favAgents || []).length}/${MAX_FAV_AGENTS}</span>
                         </div>
-                        <div class="pxp-fav-editor-grid" id="pxp-fr-favs-grid">
+                        <div class="pxp-fav-editor-grid ${(f.favAgents || []).length === 0 ? 'is-empty' : ''}" id="pxp-fr-favs-grid">
                             ${buildFavEditorGridHTML(f.favAgents, 'friend')}
                         </div>
                     </div>
@@ -1530,7 +1548,7 @@
     function refreshFriendPreviewOnly() {
         const slot = document.getElementById('pxp-fr-preview-slot');
         if (slot && friendFormState) {
-            slot.innerHTML = renderLicenseCardHTML(friendFormState, { interactiveAvatar: false, showActions: false, compact: true, showCategory: true, hideCopyBtn: true });
+            slot.innerHTML = renderLicenseCardHTML(friendFormState, { interactiveAvatar: false, showActions: false, compact: true, showCategory: true, hideCopyBtn: true, hideEmptyTag: true });
         }
     }
     function bindFriendFormInputs() {
@@ -1538,17 +1556,34 @@
         if (!form || !friendFormState) return;
         const t = T();
 
-        document.getElementById('pxp-paste-link-btn')?.addEventListener('click', () => {
-            const inp = document.getElementById('pxp-paste-link-inp');
-            const parsed = parseSharedFriendCode(inp?.value || '');
+        const applyPasteImport = (rawVal, silentFail = false) => {
+            const parsed = parseSharedFriendCode(rawVal);
             if (!parsed) {
-                showToast(t.pasteBad, true);
+                if (!silentFail) showToast(t.pasteBad, true);
                 return;
             }
             const autoCat = (Store.me.circleId && parsed.circleId && Store.me.circleId === parsed.circleId) ? 'circle' : 'friend';
             const merged = { ...friendFormState, ...parsed, id: friendFormState.id, category: autoCat };
             openFriendModal(merged, false);
             showToast(t.pasteOk);
+        };
+
+        const pasteInp = document.getElementById('pxp-paste-link-inp');
+        document.getElementById('pxp-paste-link-btn')?.addEventListener('click', () => {
+            applyPasteImport(pasteInp?.value || '', false);
+        });
+        pasteInp?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyPasteImport(pasteInp.value, false);
+            }
+        });
+        pasteInp?.addEventListener('paste', (e) => {
+            const text = e.clipboardData?.getData('text') || '';
+            if (text && parseSharedFriendCode(text)) {
+                e.preventDefault();
+                applyPasteImport(text, true);
+            }
         });
 
         document.getElementById('pxp-fr-pseudo')?.addEventListener('input', (e) => {
@@ -1829,7 +1864,7 @@
                     activeTab = next;
                     syncTopbarLabels();
                     if (activeTab === 'profile') renderProfileTab();
-                    else renderFriendsTab();
+                    else renderFriendsTab(true);
                     const sc = document.getElementById('pxp-scroll');
                     if (sc) sc.scrollTop = 0;
                 }
@@ -1862,12 +1897,18 @@
                 return;
             }
 
-            // Partager mon profil
+            // Partager mon profil (sauvegarde automatiquement si des modifs valides sont en cours)
             if (e.target.closest('[data-pxp-share-me]')) {
-                const src = draftMe || Store.me;
+                const src = sanitizeProfileEntry(draftMe || Store.me, false);
                 if (!src.pseudo || !isValidUid(src.uid)) {
                     showToast(t.shareNeedUid, true);
                     return;
+                }
+                if (isProfileDirty()) {
+                    Store.me = src;
+                    draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+                    saveStore(Store);
+                    syncProfileSaveBtn();
                 }
                 copyText(buildShareUrl(src), () => showToast(t.shareCopiedToast));
                 return;
@@ -1891,7 +1932,10 @@
                     friendFormState.favAgents.splice(idx, 1);
                     const g = document.getElementById('pxp-fr-favs-grid');
                     const c = document.getElementById('pxp-fr-favs-cnt');
-                    if (g) g.innerHTML = buildFavEditorGridHTML(friendFormState.favAgents, 'friend');
+                    if (g) {
+                        g.innerHTML = buildFavEditorGridHTML(friendFormState.favAgents, 'friend');
+                        g.classList.toggle('is-empty', friendFormState.favAgents.length === 0);
+                    }
                     if (c) c.textContent = `${friendFormState.favAgents.length}/${MAX_FAV_AGENTS}`;
                     refreshFriendPreviewOnly();
                 }
@@ -1939,6 +1983,8 @@
                             ? `<img src="assets/Agents/${encodeURIComponent(picked)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(picked))}</span>`
                             : `<span>${escapeHTML(t.noAvatar)}</span>`;
                     }
+                    const autoDot = modalEl.querySelector('[data-pxp-me-accent="auto"]');
+                    if (autoDot) autoDot.style.setProperty('--dot-col', resolveAccentColor({ ...draftMe, accent: 'auto' }));
                     refreshLiveLicenseOnly();
                     syncProfileSaveBtn();
                 });
@@ -2089,12 +2135,15 @@
             }
         });
 
-        // Saisie en direct (Mon Profil + Recherche Amis)
+        // Saisie en direct (Mon Profil + Recherche Amis debouncée)
         modalEl.addEventListener('input', (e) => {
             const t = T();
             if (e.target.id === 'pxp-friend-search') {
                 friendSearch = e.target.value;
-                refreshFriendsGridOnly();
+                const clr = document.getElementById('pxp-friend-search-clear');
+                if (clr) clr.classList.toggle('is-hidden', !friendSearch);
+                clearTimeout(friendSearchTimer);
+                friendSearchTimer = setTimeout(refreshFriendsGridOnly, 80);
                 return;
             }
             if (!draftMe) return;
@@ -2161,6 +2210,11 @@
                 else closeProfileModal(false);
                 return;
             }
+            if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches('.pxp-fav-slot.is-filled')) {
+                e.preventDefault();
+                document.activeElement.click();
+                return;
+            }
             const tag = document.activeElement?.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA') return;
             if (e.key === '/' || e.key === 'f' || e.key === 'F' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -2174,7 +2228,7 @@
                 setTimeout(() => {
                     syncTopbarLabels();
                     if (activeTab === 'profile') renderProfileTab();
-                    else renderFriendsTab();
+                    else renderFriendsTab(true);
                 }, 40);
             }
         }, true);
