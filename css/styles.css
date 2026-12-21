@@ -2023,37 +2023,45 @@ body.modal-open .hdr-pt-pulse {
 
 @media (max-width: 480px) {
     .hdr-bar {
-        padding: 0 10px;
-        gap: 6px;
-    }
-    .hdr-logo {
-        gap: 7px;
-    }
-    .hdr-emblem {
-        width: 34px;
-        height: 34px;
-    }
-    .hdr-emblem-svg {
-        width: 28px;
-        height: 28px;
-    }
-    .hdr-wordmark {
-        font-size: clamp(16px, 4.6vw, 20px);
-        letter-spacing: 0.02em;
+        padding: 0 12px;
+        gap: 8px;
     }
     .hdr-right-zone {
-        gap: 5px;
+        gap: 6px;
     }
     .hdr-pwa-btn {
         padding: 0 9px;
         gap: 4px;
     }
     .lang-switch-wrap {
-        width: 66px;
+        width: 68px;
         border-radius: 10px;
     }
     .lang-option {
         font-size: 9.5px;
+    }
+
+    /* Réduction du logo uniquement si le bouton PWA "APP" est visible sur petit écran */
+    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-logo {
+        gap: 7px;
+    }
+    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-emblem {
+        width: 34px;
+        height: 34px;
+    }
+    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-emblem-svg {
+        width: 28px;
+        height: 28px;
+    }
+    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-wordmark {
+        font-size: clamp(16px, 4.6vw, 20px);
+        letter-spacing: 0.02em;
+    }
+}
+
+@media (max-width: 390px) {
+    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-tagline {
+        display: none;
     }
 }
 
