@@ -1672,9 +1672,12 @@
     overflow: hidden;
     contain: layout style paint;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-    animation: pxpCardRise 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--stagger, 0) * 32ms);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.pxp-friends-grid.is-entering .pxp-friend-card {
+    animation: pxpCardRise 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--stagger, 0) * 28ms);
 }
 
 .pxp-friend-card::before {
@@ -1724,6 +1727,7 @@
 .pxp-fc-ava img {
     width: 100%;
     height: 100%;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
     object-position: top;
     display: block;
@@ -1848,6 +1852,7 @@
 .pxp-fc-fav-item img {
     width: 100%;
     height: 100%;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
     object-position: top;
     display: block;
@@ -2146,6 +2151,7 @@
 .pxp-ava-none-box {
     width: 62px;
     height: 62px;
+    aspect-ratio: 1 / 1;
     border-radius: 10px;
     object-fit: cover;
     object-position: top;
@@ -2277,12 +2283,16 @@
         background-image: radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--pxp-accent) 13%, transparent) 0%, transparent 55%);
         background-size: 100% 100%;
     }
-    /* Bloque l'auto-zoom forcé d'iOS Safari sur tous les champs */
+    /* Bloque l'auto-zoom forcé d'iOS Safari tout en gardant des placeholders lisibles */
     .pxp-input,
     .pxp-search-input,
     .pxp-textarea,
     .pxp-paste-box input {
         font-size: 16px;
+    }
+    .pxp-search-input::placeholder,
+    .pxp-paste-box input::placeholder {
+        font-size: 13px;
     }
     .pxp-license-inner {
         padding: 16px;
@@ -2354,12 +2364,22 @@
     }
 }
 
-/* Petits écrans (360-479px) : 6 agents en 3x2 lisible + 8 couleurs sur 1 ligne */
+/* Modale Ajouter/Modifier un ami : densité optimisée pour afficher tout le formulaire */
+#pxp-friend-form .pxp-sub-body {
+    gap: 11px;
+    padding: 13px 16px 14px;
+}
+
+/* Petits écrans (360-479px) : 6 agents en 3x2 lisible (1 ligne compacte si 0/6 dans Ami) + 8 couleurs sur 1 ligne */
 @media (max-width: 479px) {
     .pxp-favs-showcase-grid,
     .pxp-fav-editor-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
+    }
+    #pxp-friend-form .pxp-fav-editor-grid.is-empty {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
     }
     .pxp-fav-portrait-name {
         font-size: 9.5px;
