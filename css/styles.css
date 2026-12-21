@@ -2004,6 +2004,12 @@ body.modal-open .hdr-pt-pulse {
     .hdr-right-zone {
         gap: 6px;
     }
+    .hdr-tagline {
+        display: none;
+    }
+    .lang-switch-wrap {
+        width: 72px;
+    }
 }
 
 @media (min-width: 768px) {
