@@ -161,7 +161,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=24" rel="stylesheet">
+    <link href="css/styles.css?v=25" rel="stylesheet">
 
     <script>
       (function() {
@@ -1274,7 +1274,8 @@
             if (btn) {
                 btn.classList.toggle('is-linked', hasUid);
                 btn.classList.toggle('has-avatar', Boolean(avatar));
-                btn.style.setProperty('--prof-accent', ACCENTS[me.accent] || '#d7f70c');
+                const resolvedAuto = /^#[0-9a-f]{6}$/i.test(String(me.resolvedAccent || '')) ? me.resolvedAccent : '#d7f70c';
+                btn.style.setProperty('--prof-accent', ACCENTS[me.accent] || resolvedAuto);
                 if (avaEl) {
                     if (avatar) {
                         const expectedSrc = 'assets/Agents/' + encodeURIComponent(avatar) + '.webp';
@@ -1325,14 +1326,14 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-profile-css';
                         l.rel = 'stylesheet';
-                        l.href = 'profile/profile.css?v=2';
+                        l.href = 'profile/profile.css?v=3';
                         l.onload = res;
                         l.onerror = res;
                         document.head.appendChild(l);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'profile/profile.js?v=2';
+                    s.src = 'profile/profile.js?v=3';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); profPromise = null; reject(err); };
                     document.body.appendChild(s);
