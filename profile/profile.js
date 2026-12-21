@@ -171,7 +171,7 @@
             uidHintBad: '9–12 digits required',
             uidReady: 'FAE link ready',
             savedBtn: 'Saved',
-            addFriendShort: 'Add',',
+            addFriendShort: 'Add',
             avatarLbl: 'Agent Avatar',
             chooseAvatar: 'Pick an agent',
             noAvatar: 'None (Proxy Icon)',
@@ -1083,9 +1083,9 @@
                     <div class="pxp-empty-ico">${ICONS.users}</div>
                     <h3>${escapeHTML(t.emptyFriendsTitle)}</h3>
                     <p>${escapeHTML(t.emptyFriendsDesc)}</p>
-                    <button type="button" class="pxp-btn-primary" data-pxp-open-add-friend aria-label="${escapeHTML(t.addFriendBtn)}">
-                            ${ICONS.plus}<span class="pxp-add-lbl-full">${escapeHTML(t.addFriendBtn)}</span><span class="pxp-add-lbl-mob">${escapeHTML(t.addFriendShort)}</span>
-                        </button>
+                    <button type="button" class="pxp-btn-primary" data-pxp-open-add-friend>
+                        ${ICONS.plus}<span>${escapeHTML(t.addFriendBtn)}</span>
+                    </button>
                 </div>`;
         }
 
@@ -1193,8 +1193,8 @@
                             <input type="text" id="pxp-friend-search" class="pxp-search-input" value="${escapeHTML(friendSearch)}" placeholder="${escapeHTML(t.friendsSearchPh)}" autocomplete="off">
                             <button type="button" id="pxp-friend-search-clear" class="pxp-search-clear ${friendSearch ? '' : 'is-hidden'}" aria-label="Clear">${ICONS.close}</button>
                         </div>
-                        <button type="button" class="pxp-btn-primary" data-pxp-open-add-friend>
-                            ${ICONS.plus}<span>${escapeHTML(t.addFriendBtn)}</span>
+                        <button type="button" class="pxp-btn-primary" data-pxp-open-add-friend aria-label="${escapeHTML(t.addFriendBtn)}">
+                            ${ICONS.plus}<span class="pxp-add-lbl-full">${escapeHTML(t.addFriendBtn)}</span><span class="pxp-add-lbl-mob">${escapeHTML(t.addFriendShort)}</span>
                         </button>
                     </div>
                     ${Store.friends.length > 0 ? `
