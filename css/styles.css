@@ -2098,7 +2098,7 @@ body.modal-open .hdr-pt-pulse {
 }
 
 /* Entre 1280px et 1399px, garde le bouton compact pour laisser respirer le Patch Timer */
-@media (min-width: 1280px) and (max-width: 1399px) {
+@media (max-width: 1599px) {
     .hdr-prof-copy {
         display: none;
     }
