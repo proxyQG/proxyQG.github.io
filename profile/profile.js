@@ -519,8 +519,21 @@
         try {
             let clean = String(str || '').trim();
             if (!clean) return null;
-            const m = clean.match(/[?&]proxy=([A-Za-z0-9_-]+)/);
+                        const m = clean.match(/[?&]proxy=([^&#\s]+)/);
             if (m && m[1]) clean = m[1];
+            // Format court (les anciens liens ne contiennent jamais de ~)
+            if (/^[\w!-]+~\d{9,12}(~[\w!.~-]*)?$/.test(clean)) {
+                const [n, u, a, f, c, g, t] = clean.split('~');
+                return {
+                    n: unpackText(n),
+                    u,
+                    a: unpackText(a),
+                    f: f ? f.split('.').map(unpackText) : [],
+                    c: c || 'auto',
+                    g: g || '',
+                    t: unpackText(t)
+                };
+            }
             clean = clean.replace(/-/g, '+').replace(/_/g, '/');
             while (clean.length % 4) clean += '=';
             const bin = atob(clean);
@@ -532,17 +545,30 @@
         }
     }
 
+       // Format court : pseudo~uid~avatar~favoris~accent~cercle~tag
+    function packText(s) {
+        return encodeURIComponent(s || '')
+            .replace(/[!'()*~._]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+            .replace(/%20/g, '_')
+            .replace(/%/g, '!');
+    }
+
+    function unpackText(s) {
+        return decodeURIComponent((s || '').replace(/_/g, '%20').replace(/!/g, '%'));
+    }
+
     function buildShareUrl(entry) {
-        const compact = {
-            n: entry.pseudo,
-            u: entry.uid,
-            a: entry.avatar || undefined,
-            t: entry.tag || undefined,
-            g: entry.circleId || undefined,
-            f: Array.isArray(entry.favAgents) && entry.favAgents.length ? entry.favAgents.slice(0, MAX_FAV_AGENTS) : undefined,
-            c: entry.accent && entry.accent !== 'auto' ? entry.accent : undefined
-        };
-        return `${window.location.origin}/?proxy=${encodePayload(compact)}`;
+        const fields = [
+            packText(entry.pseudo),
+            entry.uid,
+            packText(entry.avatar),
+            (entry.favAgents || []).slice(0, MAX_FAV_AGENTS).map(packText).join('.'),
+            entry.accent && entry.accent !== 'auto' ? entry.accent : '',
+            entry.circleId || '',
+            packText(entry.tag)
+        ];
+        while (fields.length > 2 && !fields[fields.length - 1]) fields.pop();
+        return `${window.location.origin}/?proxy=${fields.join('~')}`;
     }
 
     function parseSharedFriendCode(raw) {
