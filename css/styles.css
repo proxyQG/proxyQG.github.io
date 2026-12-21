@@ -1877,3 +1877,172 @@ body.modal-open .hdr-pt-pulse {
         animation: none !important;
     }
 }
+/* ========================================================
+   BOUTON PROFIL PROXY (TOPBAR) + INDICATEUR FAE LIÉ
+======================================================== */
+.hdr-profile-btn {
+    --prof-accent: #d7f70c;
+    position: relative;
+    height: 34px;
+    padding: 3px;
+    border-radius: 11px;
+    background: #0c0d14;
+    border: 1px solid #27293a;
+    color: #f4f4f5;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.hdr-profile-btn:active {
+    transform: scale(0.95);
+}
+
+.hdr-profile-btn.is-linked {
+    border-color: color-mix(in srgb, var(--prof-accent) 45%, #27293a);
+}
+
+@media (hover: hover) {
+    .hdr-profile-btn:hover {
+        border-color: var(--prof-accent);
+        background: #131520;
+        box-shadow: 0 0 16px color-mix(in srgb, var(--prof-accent) 22%, transparent);
+    }
+}
+
+.hdr-prof-ava {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #161824;
+    border: 1px solid #2d3147;
+    color: #d4d4d8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.hdr-profile-btn.has-avatar .hdr-prof-ava {
+    border-color: color-mix(in srgb, var(--prof-accent) 70%, #2d3147);
+}
+
+.hdr-prof-ava img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+}
+
+.hdr-prof-copy {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.05;
+    padding-right: 7px;
+    min-width: 0;
+    max-width: 112px;
+}
+
+.hdr-prof-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.hdr-prof-sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+    color: #8c8c9e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    margin-top: 2px;
+}
+
+.hdr-profile-btn.is-linked .hdr-prof-sub {
+    color: var(--prof-accent);
+}
+
+.hdr-prof-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--prof-accent);
+    border: 1.5px solid #07080c;
+    box-shadow: 0 0 8px var(--prof-accent);
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.hdr-profile-btn.is-linked .hdr-prof-dot {
+    opacity: 1;
+    transform: scale(1);
+}
+
+@media (max-width: 420px) {
+    .hdr-right-zone {
+        gap: 6px;
+    }
+}
+
+@media (min-width: 768px) {
+    .hdr-profile-btn {
+        height: 40px;
+        padding: 4px;
+        border-radius: 12px;
+    }
+    .hdr-prof-ava {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+    }
+    .hdr-prof-copy {
+        display: flex;
+    }
+}
+
+/* Entre 1280px et 1399px, garde le bouton compact pour laisser respirer le Patch Timer */
+@media (min-width: 1280px) and (max-width: 1399px) {
+    .hdr-prof-copy {
+        display: none;
+    }
+}
+
+/* Indicateur discret quand le bouton FAE pointe directement vers l'UID du joueur */
+.zfae-cta-btn.is-linked {
+    border-color: rgba(165, 180, 252, 0.72);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 6px 20px rgba(79, 70, 229, 0.32);
+}
+
+.zfae-cta-btn.is-linked .zfae-cta-sub::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: #d7f70c;
+    box-shadow: 0 0 7px #d7f70c;
+    flex-shrink: 0;
+}
