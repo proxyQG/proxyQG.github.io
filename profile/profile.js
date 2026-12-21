@@ -16,6 +16,9 @@
         wind:   { color: '#4da2f8', fr: 'Vent Azur',      en: 'Azure Wind' }
     };
 
+    const ACCENT_CODES = { lime: 'l', indigo: 'i', rose: 'r', cyan: 'c', fire: 'f', gold: 'g', wind: 'w' };
+    const ACCENT_FROM_CODE = Object.fromEntries(Object.entries(ACCENT_CODES).map(([k, v]) => [v, k]));
+
     const FRIEND_CATEGORIES = [
         { id: 'friend',   color: '#d7f70c', fr: 'Ami',      en: 'Friend' },
         { id: 'circle',   color: '#38bdf8', fr: 'Cercle',   en: 'Circle' },
@@ -103,7 +106,7 @@
             friendFaeBtn: 'Builds FAE',
             editFriendTitle: 'Modifier cet ami',
             addFriendTitle: 'Ajouter un ami',
-            pasteFriendPh: 'Coller un lien ?proxy=... pour pré-remplir automatiquement',
+            pasteFriendPh: 'Coller un lien de profil ProxyQG pour pré-remplir',
             pasteApply: 'Importer',
             pasteOk: 'Profil ami pré-rempli !',
             pasteBad: 'Lien ou code ProxyQG invalide',
@@ -204,7 +207,7 @@
             friendFaeBtn: 'FAE Builds',
             editFriendTitle: 'Edit Friend',
             addFriendTitle: 'Add Friend',
-            pasteFriendPh: 'Paste a ?proxy=... link to auto-fill all fields',
+            pasteFriendPh: 'Paste a ProxyQG profile link to auto-fill all fields',
             pasteApply: 'Fill',
             pasteOk: 'Friend details imported!',
             pasteBad: 'Invalid ProxyQG profile link or code',
@@ -271,6 +274,8 @@
     let toastEl = null;
     let toastTimer = null;
 
+    let agentsRaw = [];
+    let agentIdxByName = new Map();
     let agentsList = [];
     let agentsMap = new Map();
     let agentsLoaded = false;
@@ -515,13 +520,27 @@
         }
     }
 
+    function encodeAgentRef(name) {
+        if (!name) return '';
+        const idx = agentIdxByName.get(String(name).toLowerCase());
+        if (idx === undefined || idx < 0 || idx >= 1296) return '';
+        return idx.toString(36).padStart(2, '0');
+    }
+
+    function decodeAgentRef(code) {
+        if (!/^[0-9a-z]{2}$/i.test(code)) return '';
+        const idx = parseInt(code, 36);
+        return (idx >= 0 && idx < agentsRaw.length) ? agentsRaw[idx].name : '';
+    }
+
     function decodePayload(str) {
         try {
             let clean = String(str || '').trim();
             if (!clean) return null;
-                        const m = clean.match(/[?&]proxy=([^&#\s]+)/);
-            if (m && m[1]) clean = m[1];
-            // Format court (les anciens liens ne contiennent jamais de ~)
+            const m = clean.match(/[?&](?:p|proxy)=([^&#\s]+)/);
+            if (m && m[1]) clean = m[1].replace(/\.+$/, '');
+
+            // Format v2 (rétrocompatibilité ?proxy=pseudo~uid~...)
             if (/^[\w!-]+~\d{9,12}(~[\w!.~-]*)?$/.test(clean)) {
                 const [n, u, a, f, c, g, t] = clean.split('~');
                 return {
@@ -534,6 +553,32 @@
                     t: unpackText(t)
                 };
             }
+
+            // Format v3 compact (?p=pseudo.uid36.aXX.fXXXX.cX.g123.tTag)
+            if (clean.includes('.') && !clean.includes('~') && /^[\w!-]+\.[0-9a-z]{5,9}(\.[\w!-]+)*$/i.test(clean)) {
+                const parts = clean.split('.');
+                const uid = String(parseInt(parts[1], 36));
+                if (!isValidUid(uid)) return null;
+                let a = '', c = 'auto', g = '', t = '';
+                const f = [];
+                for (let i = 2; i < parts.length; i++) {
+                    const seg = parts[i];
+                    const key = seg[0];
+                    const val = seg.slice(1);
+                    if (key === 'a') a = decodeAgentRef(val);
+                    else if (key === 'f') {
+                        for (let j = 0; j + 1 < val.length && f.length < MAX_FAV_AGENTS; j += 2) {
+                            const ag = decodeAgentRef(val.slice(j, j + 2));
+                            if (ag) f.push(ag);
+                        }
+                    } else if (key === 'c') c = ACCENT_FROM_CODE[val] || 'auto';
+                    else if (key === 'g') g = sanitizeCircleId(val);
+                    else if (key === 't') t = unpackText(val);
+                }
+                return { n: unpackText(parts[0]), u: uid, a, f, c, g, t };
+            }
+
+            // Format v1 / Sauvegarde Transfert (Base64URL JSON)
             clean = clean.replace(/-/g, '+').replace(/_/g, '/');
             while (clean.length % 4) clean += '=';
             const bin = atob(clean);
@@ -545,7 +590,7 @@
         }
     }
 
-       // Format court : pseudo~uid~avatar~favoris~accent~cercle~tag
+    // Format v3 : ?p=pseudo.uid36[.aXX][.fXXXX][.cX][.g123][.tTag]
     function packText(s) {
         return encodeURIComponent(s || '')
             .replace(/[!'()*~._]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
@@ -558,17 +603,20 @@
     }
 
     function buildShareUrl(entry) {
-        const fields = [
+        const uidNum = parseInt(sanitizeUid(entry.uid), 10);
+        const parts = [
             packText(entry.pseudo),
-            entry.uid,
-            packText(entry.avatar),
-            (entry.favAgents || []).slice(0, MAX_FAV_AGENTS).map(packText).join('.'),
-            entry.accent && entry.accent !== 'auto' ? entry.accent : '',
-            entry.circleId || '',
-            packText(entry.tag)
+            Number.isFinite(uidNum) ? uidNum.toString(36) : sanitizeUid(entry.uid)
         ];
-        while (fields.length > 2 && !fields[fields.length - 1]) fields.pop();
-        return `${window.location.origin}/?proxy=${fields.join('~')}`;
+        const avaCode = encodeAgentRef(entry.avatar);
+        if (avaCode) parts.push('a' + avaCode);
+        const favCodes = (entry.favAgents || []).slice(0, MAX_FAV_AGENTS).map(encodeAgentRef).filter(Boolean).join('');
+        if (favCodes) parts.push('f' + favCodes);
+        const accCode = ACCENT_CODES[entry.accent];
+        if (accCode) parts.push('c' + accCode);
+        if (entry.circleId) parts.push('g' + entry.circleId);
+        if (entry.tag) parts.push('t' + packText(entry.tag));
+        return `${window.location.origin}/?p=${parts.join('.')}`;
     }
 
     function parseSharedFriendCode(raw) {
@@ -601,6 +649,8 @@
                 raw = await fetch('./js/data/agents.json').then(r => (r.ok ? r.json() : []));
             }
             if (Array.isArray(raw) && raw.length > 0) {
+                agentsRaw = raw;
+                agentIdxByName = new Map(raw.map((a, i) => [a.name.toLowerCase(), i]));
                 agentsList = [...raw].reverse();
                 agentsMap = new Map(agentsList.map(a => [a.name.toLowerCase(), a]));
                 agentsLoaded = true;
@@ -1752,7 +1802,7 @@
             activeTab = 'friends';
             syncTopbarLabels();
             renderFriendsTab();
-            if (window.location.search.includes('proxy=')) {
+            if (/[?&](?:p|proxy)=/.test(window.location.search)) {
                 try { window.history.replaceState({}, '', '/'); window.history.pushState({ proxyProfileOpen: true }, '', '/'); } catch (e) {}
             }
         });
@@ -2326,7 +2376,7 @@
             if (typeof window.syncPatchTimer === 'function') window.syncPatchTimer();
         }
 
-        if (window.location.search.includes('proxy=')) {
+        if (/[?&](?:p|proxy)=/.test(window.location.search)) {
             try { window.history.replaceState({}, '', '/'); } catch (e) {}
         } else if (!fromPopstate && window.history.state?.proxyProfileOpen) {
             try {
