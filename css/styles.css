@@ -2065,12 +2065,6 @@ body.modal-open .hdr-pt-pulse {
     }
 }
 
-@media (max-width: 390px) {
-    .hdr-tagline {
-        display: none;
-    }
-}
-
 @media (max-width: 350px) {
     .hdr-pwa-label-short {
         display: none;
