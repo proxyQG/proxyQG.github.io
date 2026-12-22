@@ -1456,14 +1456,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=15';
+                            l.href = 'tierlist/tierlist-maker.css?v=16';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=15';
+                        s.src = 'tierlist/tierlist-maker.js?v=16';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
