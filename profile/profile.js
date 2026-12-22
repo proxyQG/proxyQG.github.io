@@ -138,6 +138,21 @@
             editTitle: 'Configurer mon profil',
             editBtn: 'Modifier',
             backToShowcase: 'Retour vitrine',
+            previewLive: 'Aperçu en direct',
+            statusSynced: 'Synchronisé',
+            statusUnsaved: 'Non enregistré',
+            secIdentity: 'Identité & compte',
+            secAgents: 'Agents & vitrine',
+            secStyle: 'Couleur de licence',
+            avatarFeaturedLbl: 'Agent vedette (Avatar & Splash)',
+            avatarPickAction: 'Changer',
+            avatarClearAria: 'Retirer l’avatar',
+            customColorBtn: 'Personnalisée',
+            customColorOpen: 'Sélecteur libre',
+            colorHexLbl: 'Code HEX',
+            eyedropperTitle: 'Pipette : prélever une couleur sur l’écran',
+            colorDone: 'OK',
+            cancelDraftBtn: 'Annuler',
             onlinePrefix: 'EN LIGNE',
             quickCopyUid: 'Copier mon UID',
             featuredAgentLbl: 'Agent vedette',
@@ -278,6 +293,21 @@
             editTitle: 'Configure my profile',
             editBtn: 'Edit',
             backToShowcase: 'Back to showcase',
+            previewLive: 'Live Preview',
+            statusSynced: 'Synced',
+            statusUnsaved: 'Unsaved',
+            secIdentity: 'Identity & Account',
+            secAgents: 'Agents & Showcase',
+            secStyle: 'License Accent',
+            avatarFeaturedLbl: 'Featured Agent (Avatar & Splash)',
+            avatarPickAction: 'Change',
+            avatarClearAria: 'Remove avatar',
+            customColorBtn: 'Custom',
+            customColorOpen: 'Custom picker',
+            colorHexLbl: 'HEX Code',
+            eyedropperTitle: 'Eyedropper: pick a color from screen',
+            colorDone: 'Done',
+            cancelDraftBtn: 'Discard',
             onlinePrefix: 'ONLINE',
             quickCopyUid: 'Copy my UID',
             featuredAgentLbl: 'Featured Agent',
@@ -414,6 +444,8 @@
         link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
         grip: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/></svg>',
         copyXs: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        sliders: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="#0d0f18"/><circle cx="15" cy="17" r="2.2" fill="#0d0f18"/></svg>',
+        pipette: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>',
         pqLogo: '<svg class="pxp-pq-svg" width="36" height="27" viewBox="0 0 81 60" fill="none" aria-hidden="true"><path fill="#ffffff" d="M7 0H48L55 9L51 25L41 33H16L10 55H0L12 13H22L17 29L24 25H38L43 21L45 14L42 9H13Z"/><path fill="var(--pxp-accent)" d="M54 0H73L80 9L71 43L64 37L70 13L67 9H60Z"/><path fill="var(--pxp-accent)" d="M28 38H37L36 43L39 46H51L59 51L60 50L48 38H60L80 59H69L63 53L60 55H33L26 46Z"/></svg>'
     };
 
@@ -449,6 +481,8 @@
     let swapState = { me: null, friend: null, vitrine: null };
     let dragState = null;
     let profileEditMode = false;
+    let colorStudioOpen = false;
+    let colorHsv = { h: 334, s: 0.75, v: 0.95 };
     let exportScriptPromise = null;
     let activeExportUrl = null;
 
@@ -542,8 +576,75 @@
         return FRIEND_CATEGORIES.some(c => c.id === raw) ? raw : 'friend';
     }
 
+    function normalizeHexColor(raw) {
+        const s = String(raw || '').trim();
+        const m6 = s.match(/^#?([0-9a-f]{6})$/i);
+        if (m6) return '#' + m6[1].toLowerCase();
+        const m3 = s.match(/^#?([0-9a-f]{3})$/i);
+        if (m3) return '#' + m3[1].split('').map(c => c + c).join('').toLowerCase();
+        return '';
+    }
+
+    function isCustomHexAccent(acc) {
+        return /^#[0-9a-f]{6}$/i.test(String(acc || ''));
+    }
+
     function sanitizeAccent(raw) {
-        return Object.prototype.hasOwnProperty.call(ACCENT_THEMES, raw) ? raw : 'auto';
+        if (Object.prototype.hasOwnProperty.call(ACCENT_THEMES, raw)) return raw;
+        const hex = normalizeHexColor(raw);
+        return hex || 'auto';
+    }
+
+    function hexToRgb(hex) {
+        const c = normalizeHexColor(hex) || '#d7f70c';
+        const n = parseInt(c.slice(1), 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function getContrastInk(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const lin = [r, g, b].map(v => {
+            const x = v / 255;
+            return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+        });
+        const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+        return lum > 0.34 ? '#050507' : '#ffffff';
+    }
+
+    function hexToHsv(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const rn = r / 255, gn = g / 255, bn = b / 255;
+        const max = Math.max(rn, gn, bn);
+        const min = Math.min(rn, gn, bn);
+        const d = max - min;
+        let h = 0;
+        if (d !== 0) {
+            if (max === rn) h = ((gn - bn) / d) % 6;
+            else if (max === gn) h = (bn - rn) / d + 2;
+            else h = (rn - gn) / d + 4;
+            h = Math.round(h * 60);
+            if (h < 0) h += 360;
+        }
+        const s = max === 0 ? 0 : d / max;
+        return { h, s, v: max };
+    }
+
+    function hsvToHex(h, s, v) {
+        const hh = ((Number(h) % 360) + 360) % 360;
+        const ss = Math.max(0, Math.min(1, Number(s)));
+        const vv = Math.max(0, Math.min(1, Number(v)));
+        const c = vv * ss;
+        const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+        const m = vv - c;
+        let r = 0, g = 0, b = 0;
+        if (hh < 60) { r = c; g = x; }
+        else if (hh < 120) { r = x; g = c; }
+        else if (hh < 180) { g = c; b = x; }
+        else if (hh < 240) { g = x; b = c; }
+        else if (hh < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        const toHex = (n) => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
     }
 
     function sanitizeCircleId(raw) {
@@ -667,6 +768,7 @@
 
     function resolveAccentColor(entry) {
         const acc = sanitizeAccent(entry?.accent);
+        if (isCustomHexAccent(acc)) return acc;
         if (acc !== 'auto' && ACCENT_THEMES[acc]?.color) return ACCENT_THEMES[acc].color;
         if (entry?.avatar && agentsMap.has(entry.avatar.toLowerCase())) {
             return getAgentColor(entry.avatar);
@@ -728,13 +830,25 @@
 
     function syncProfileSaveBtn() {
         const btn = document.getElementById('pxp-me-save-btn');
-        if (!btn) return;
         const t = T();
-        const hasAny = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag || Store.me.circleId || Store.me.favAgents?.length);
-        const showSaved = hasAny && !isProfileDirty();
-        btn.classList.toggle('is-saved', showSaved);
-        const span = btn.querySelector('span');
-        if (span) span.textContent = showSaved ? t.savedBtn : t.saveBtn;
+        const hasAny = hasConfiguredProfile(Store.me);
+        const dirty = isProfileDirty();
+        const showSaved = hasAny && !dirty;
+        if (btn) {
+            btn.classList.toggle('is-saved', showSaved);
+            const span = btn.querySelector('span');
+            if (span) span.textContent = showSaved ? t.savedBtn : t.saveBtn;
+        }
+        const statusPill = document.getElementById('pxp-edit-status-pill');
+        if (statusPill) {
+            statusPill.classList.toggle('is-dirty', dirty);
+            const stTxt = statusPill.querySelector('span');
+            if (stTxt) stTxt.textContent = dirty ? t.statusUnsaved : t.statusSynced;
+        }
+        const cancelBtn = document.getElementById('pxp-me-cancel-btn');
+        if (cancelBtn) {
+            cancelBtn.classList.toggle('is-hidden', !(hasAny && dirty));
+        }
     }
 
     function saveStore(store) {
@@ -820,7 +934,7 @@
                             const ag = decodeAgentRef(val.slice(j, j + 2));
                             if (ag) f.push(ag);
                         }
-                    } else if (key === 'c') c = ACCENT_FROM_CODE[val] || 'auto';
+                    } else if (key === 'c') c = ACCENT_FROM_CODE[val] || (/^[0-9a-f]{6}$/i.test(val) ? '#' + val.toLowerCase() : 'auto');
                     else if (key === 'g') g = sanitizeCircleId(val);
                     else if (key === 't') t = unpackText(val);
                 }
@@ -863,6 +977,7 @@
         if (favCodes) parts.push('f' + favCodes);
         const accCode = ACCENT_CODES[entry.accent];
         if (accCode) parts.push('c' + accCode);
+        else if (isCustomHexAccent(entry.accent)) parts.push('c' + entry.accent.slice(1).toLowerCase());
         if (entry.circleId) parts.push('g' + entry.circleId);
         if (entry.tag) parts.push('t' + packText(entry.tag));
         return `${window.location.origin}/?p=${parts.join('.')}`;
@@ -1069,6 +1184,7 @@
         if (!modalEl) return;
         const accent = resolveAccentColor(draftMe || Store.me);
         modalEl.style.setProperty('--pxp-accent', accent);
+        modalEl.style.setProperty('--pxp-on-accent', getContrastInk(accent));
     }
 
     function syncTopbarLabels() {
@@ -1191,7 +1307,7 @@
         if (!exportScriptPromise) {
             exportScriptPromise = new Promise((resolve, reject) => {
                 const s = document.createElement('script');
-                s.src = 'profile/profile-export.js?v=2';
+                s.src = 'profile/profile-export.js?v=3';
                 s.onload = resolve;
                 s.onerror = (err) => { s.remove(); exportScriptPromise = null; reject(err); };
                 document.body.appendChild(s);
@@ -1293,7 +1409,7 @@
         const favShowcaseHTML = favList.length > 0 ? `
             <div class="pxp-favs-showcase">
                 <div class="pxp-favs-showcase-head">
-                    <span class="pxp-favs-showcase-lbl">${escapeHTML(t.favAgentsShowcase)}</span>
+                    <span class="pxp-favs-showcase-lbl">${escapeHTML(t.squadTitle)}</span>
                     ${spectrumHTML}
                 </div>
                 <div class="pxp-favs-showcase-grid">
@@ -1304,6 +1420,7 @@
                         <div class="pxp-fav-portrait" style="--el-col:${col};--p-idx:${idx};" title="${escapeHTML(disp)}">
                             <div class="pxp-fav-portrait-frame">
                                 <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async">
+                                <span class="pxp-fav-portrait-bar" aria-hidden="true"></span>
                             </div>
                             <span class="pxp-fav-portrait-name">${escapeHTML(disp)}</span>
                         </div>`;
@@ -1333,9 +1450,11 @@
 
         const [kickerMain, kickerCity] = String(t.licenseKicker || '').split('•').map(s => s.trim());
 
+        const onAccent = getContrastInk(accent);
+
         return `
         <div class="pxp-license-wrap">
-            <div class="pxp-license-card${animateIn ? ' is-entering' : ''}"${interactiveAvatar === true ? ' id="pxp-live-license"' : ''} style="--card-accent:${accent};">
+            <div class="pxp-license-card${animateIn ? ' is-entering' : ''}"${interactiveAvatar === true ? ' id="pxp-live-license"' : ''} style="--card-accent:${accent};--card-on-accent:${onAccent};">
                 <div class="pxp-license-inner" ${compact ? 'style="padding:16px;"' : ''}>
                     <div class="pxp-license-hud-tex" aria-hidden="true"></div>
                     <div class="pxp-license-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1343,8 +1462,12 @@
                     <div class="pxp-license-scan" aria-hidden="true"></div>
                     <div class="pxp-license-wm" aria-hidden="true">${escapeHTML(entry.pseudo || 'PROXYQG')}</div>
 
-                    <div class="pxp-license-top">
-                        <span class="pxp-license-kicker"><i></i><span>${escapeHTML(kickerMain)}${kickerCity ? `<span class="pxp-kicker-ext"> • ${escapeHTML(kickerCity)}</span>` : ''}</span></span>
+                    <div class="pxp-license-top pxp-hero-top">
+                        <span class="pxp-hero-kicker">
+                            <span class="pxp-hk-bars" aria-hidden="true"><i></i><i></i></span>
+                            <span class="pxp-hk-main">${escapeHTML(kickerMain)}</span>
+                            ${kickerCity && !compact ? `<span class="pxp-kicker-ext"><em aria-hidden="true">//</em>${escapeHTML(kickerCity)}</span>` : ''}
+                        </span>
                         <div class="pxp-license-badges">
                             ${buildRegionBadgeHTML(srv)}
                             ${buildCircleBadgeHTML(entry.circleId, accent, false)}
@@ -1355,21 +1478,25 @@
                         ${avaBlock}
                         <div class="pxp-id-meta">
                             <h3 class="pxp-id-name ${entry.pseudo ? '' : 'is-placeholder'}">${escapeHTML(displayPseudo)}</h3>
+                            <span class="pxp-hero-name-bar" aria-hidden="true"></span>
                             ${catHTML}
-                            ${hideEmptyTag && !entry.tag ? '' : `<p class="pxp-id-tag ${entry.tag ? '' : 'is-empty'}">${escapeHTML(displayTag)}</p>`}
+                            ${hideEmptyTag && !entry.tag ? '' : `<p class="pxp-id-tag pxp-hero-tag ${entry.tag ? '' : 'is-empty'}">${escapeHTML(displayTag)}</p>`}
                         </div>
                     </div>
 
-                    <div class="pxp-uid-strip" ${!favShowcaseHTML && !showActions ? 'style="margin-bottom:0;"' : ''}>
-                        <div class="pxp-uid-left">
-                            <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
+                    <div class="pxp-uid-strip pxp-card-uid" ${!favShowcaseHTML && !showActions ? 'style="margin-bottom:0;"' : ''}>
+                        <div class="pxp-uid-core">
+                            <span class="pxp-uid-prefix" aria-hidden="true"><span>UID</span></span>
+                            <span class="pxp-uid-divider" aria-hidden="true"></span>
                             <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
                         </div>
                         ${hideCopyBtn ? '' : `
-                        <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>
-                            ${ICONS.copy}
-                            <span>${escapeHTML(t.copyUid)}</span>
-                        </button>`}
+                        <div class="pxp-uid-action">
+                            <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>
+                                ${ICONS.copy}
+                                <span>${escapeHTML(t.copyUid)}</span>
+                            </button>
+                        </div>`}
                     </div>
 
                     ${favShowcaseHTML}
@@ -1564,7 +1691,7 @@
         </div>`;
 
         return `
-        <section class="pxp-hero-card${animateIn ? ' is-entering' : ''}" id="pxp-live-license" style="--card-accent:${accent};">
+        <section class="pxp-hero-card${animateIn ? ' is-entering' : ''}" id="pxp-live-license" style="--card-accent:${accent};--card-on-accent:${getContrastInk(accent)};">
             <div class="pxp-hero-inner">
                 <div class="pxp-license-hud-tex" aria-hidden="true"></div>
                 <div class="pxp-license-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1680,7 +1807,179 @@
         hydrateLicenseSplash(document.getElementById('pxp-hero-slot'));
     }
 
-    // --- VUE 1B : MON PROFIL — MODE ÉDITION (CÔTE À CÔTE PC / FORMULAIRE COMPLET MOBILE) ---
+    // --- HELPERS MODE ÉDITION : CARTE AVATAR + STUDIO COULEUR HSV ---
+    function buildAvatarEditorInnerHTML(avatarName) {
+        const t = T();
+        if (!avatarName) {
+            return `
+            <span class="pxp-ava-card-thumb is-empty">${ICONS.user}</span>
+            <span class="pxp-ava-card-copy">
+                <span class="pxp-ava-card-name is-empty">${escapeHTML(t.noAvatar)}</span>
+                <span class="pxp-ava-card-sub">${escapeHTML(t.chooseAvatar)}</span>
+            </span>`;
+        }
+        const ag = getAgentObj(avatarName);
+        const col = getAgentColor(avatarName);
+        const disp = displayAgentName(avatarName);
+        const roleLbl = getAgentRole(avatarName);
+        const roleIco = roleLbl ? getAgentRoleIconSrc(avatarName) : '';
+        const elemLbl = ag?.element ? getElementLabel(ag.element) : '';
+        const elemIco = ag?.element ? getElementIconSrc(ag.element) : '';
+        const facLbl = getAgentFaction(avatarName);
+        return `
+        <span class="pxp-ava-card-thumb" style="--el-col:${col};">
+            <img src="assets/Agents/${encodeURIComponent(avatarName)}.webp" alt="${escapeHTML(disp)}" width="44" height="44" decoding="async">
+        </span>
+        <span class="pxp-ava-card-copy">
+            <span class="pxp-ava-card-name">${escapeHTML(disp)}</span>
+            <span class="pxp-ava-card-meta">
+                ${roleLbl ? `<span class="pxp-acm-item">${roleIco ? `<img src="${roleIco}" alt="" width="12" height="12" class="pxp-role-ico" decoding="async">` : ''}<span>${escapeHTML(roleLbl)}</span></span>` : ''}
+                ${elemLbl ? `<span class="pxp-acm-item is-el" style="--el-col:${col};">${elemIco ? `<img src="${elemIco}" alt="" width="12" height="12" class="pxp-elem-ico" decoding="async">` : ''}<span>${escapeHTML(elemLbl)}</span></span>` : ''}
+                ${facLbl ? `<span class="pxp-acm-fac">${escapeHTML(facLbl)}</span>` : ''}
+            </span>
+        </span>`;
+    }
+
+    function syncColorStudioUI(hex) {
+        const cleanHex = normalizeHexColor(hex) || resolveAccentColor(draftMe || Store.me);
+        const hsv = hexToHsv(cleanHex);
+        // Preserve hue if color is greyscale/black/white so hue slider doesn't jump to 0
+        if (hsv.s > 0.01 && hsv.v > 0.01) colorHsv.h = hsv.h;
+        colorHsv.s = hsv.s;
+        colorHsv.v = hsv.v;
+        updateColorStudioVisuals(cleanHex);
+    }
+
+    function updateColorStudioVisuals(hexOverride = null) {
+        const hex = hexOverride || hsvToHex(colorHsv.h, colorHsv.s, colorHsv.v);
+        const pureHue = hsvToHex(colorHsv.h, 1, 1);
+
+        const pad = document.getElementById('pxp-cs-pad');
+        const padThumb = document.getElementById('pxp-cs-pad-thumb');
+        const hueThumb = document.getElementById('pxp-cs-hue-thumb');
+        const preview = document.getElementById('pxp-cs-preview');
+        const hexInp = document.getElementById('pxp-cs-hex');
+        const trigSw = document.getElementById('pxp-custom-trig-swatch');
+        const trigHex = document.getElementById('pxp-custom-trig-hex');
+        const trigBtn = document.getElementById('pxp-color-trigger');
+
+        if (pad) pad.style.setProperty('--cs-hue', pureHue);
+        if (padThumb) {
+            padThumb.style.left = `${(colorHsv.s * 100).toFixed(2)}%`;
+            padThumb.style.top = `${((1 - colorHsv.v) * 100).toFixed(2)}%`;
+            padThumb.style.backgroundColor = hex;
+        }
+        if (hueThumb) {
+            hueThumb.style.left = `${((colorHsv.h / 360) * 100).toFixed(2)}%`;
+            hueThumb.style.backgroundColor = pureHue;
+        }
+        if (preview) preview.style.backgroundColor = hex;
+        if (hexInp && document.activeElement !== hexInp) {
+            hexInp.value = hex.slice(1).toUpperCase();
+        }
+        if (trigSw) trigSw.style.backgroundColor = hex;
+        if (trigHex) trigHex.textContent = hex.toUpperCase();
+        if (trigBtn && draftMe) {
+            const isCustom = isCustomHexAccent(draftMe.accent);
+            trigBtn.classList.toggle('is-active', isCustom);
+            trigBtn.classList.toggle('is-open', colorStudioOpen);
+        }
+    }
+
+    function applyCustomColorLive(hex) {
+        const clean = normalizeHexColor(hex);
+        if (!clean || !draftMe) return;
+        draftMe.accent = clean;
+        modalEl.querySelectorAll('[data-pxp-me-accent]').forEach(b => b.classList.remove('is-active'));
+        updateColorStudioVisuals(clean);
+        patchLicenseDOM('pxp-live-license-slot', draftMe, true);
+        syncProfileSaveBtn();
+    }
+
+    function bindColorStudioControls() {
+        const pad = document.getElementById('pxp-cs-pad');
+        const hueBar = document.getElementById('pxp-cs-hue');
+        const hexInp = document.getElementById('pxp-cs-hex');
+        const eyeBtn = document.getElementById('pxp-cs-eyedropper');
+
+        const bindPointerDrag = (el, onPoint) => {
+            if (!el) return;
+            let activeId = null;
+            const handle = (ev) => {
+                const rect = el.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+                const y = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+                onPoint(x, y);
+            };
+            el.addEventListener('pointerdown', (ev) => {
+                ev.preventDefault();
+                activeId = ev.pointerId;
+                try { el.setPointerCapture(activeId); } catch (_) {}
+                handle(ev);
+            });
+            el.addEventListener('pointermove', (ev) => {
+                if (activeId !== ev.pointerId) return;
+                handle(ev);
+            });
+            const end = (ev) => {
+                if (activeId !== ev.pointerId) return;
+                try { el.releasePointerCapture(activeId); } catch (_) {}
+                activeId = null;
+            };
+            el.addEventListener('pointerup', end);
+            el.addEventListener('pointercancel', end);
+        };
+
+        bindPointerDrag(pad, (x, y) => {
+            colorHsv.s = x;
+            colorHsv.v = 1 - y;
+            applyCustomColorLive(hsvToHex(colorHsv.h, colorHsv.s, colorHsv.v));
+        });
+
+        bindPointerDrag(hueBar, (x) => {
+            colorHsv.h = Math.round(x * 359);
+            applyCustomColorLive(hsvToHex(colorHsv.h, colorHsv.s, colorHsv.v));
+        });
+
+        hexInp?.addEventListener('input', (ev) => {
+            const clean = ev.target.value.replace(/[^0-9a-fA-F]/g, '').slice(0, 6).toUpperCase();
+            ev.target.value = clean;
+            if (clean.length === 6) {
+                const full = '#' + clean.toLowerCase();
+                const hsv = hexToHsv(full);
+                if (hsv.s > 0.01 && hsv.v > 0.01) colorHsv.h = hsv.h;
+                colorHsv.s = hsv.s;
+                colorHsv.v = hsv.v;
+                applyCustomColorLive(full);
+            }
+        });
+
+        hexInp?.addEventListener('blur', (ev) => {
+            const cur = resolveAccentColor(draftMe || Store.me);
+            ev.target.value = cur.slice(1).toUpperCase();
+        });
+
+        eyeBtn?.addEventListener('click', async () => {
+            if (!('EyeDropper' in window)) return;
+            try {
+                const dropper = new window.EyeDropper();
+                const res = await dropper.open();
+                if (res && res.sRGBHex) {
+                    const hex = normalizeHexColor(res.sRGBHex);
+                    if (hex) {
+                        const hsv = hexToHsv(hex);
+                        if (hsv.s > 0.01 && hsv.v > 0.01) colorHsv.h = hsv.h;
+                        colorHsv.s = hsv.s;
+                        colorHsv.v = hsv.v;
+                        applyCustomColorLive(hex);
+                    }
+                }
+            } catch (_) {}
+        });
+    }
+
+    // --- VUE 1B : MON PROFIL — MODE ÉDITION (APERÇU V8 + ÉDITEUR MODULAIRE + STUDIO COULEUR) ---
     function renderProfileTab(animateIn = false) {
         const stage = document.getElementById('pxp-stage');
         if (!stage) return;
@@ -1707,29 +2006,47 @@
                 : t.uidHintBad);
         const uidHintCls = uidLen === 0 ? '' : (uidValid ? 'is-ok' : 'is-err');
 
+        const activeHex = resolveAccentColor(draftMe);
+        const autoHex = resolveAccentColor({ ...draftMe, accent: 'auto' });
+        const isCustomAcc = isCustomHexAccent(draftMe.accent);
+        const initHsv = hexToHsv(activeHex);
+        if (initHsv.s > 0.01 && initHsv.v > 0.01) colorHsv.h = initHsv.h;
+        colorHsv.s = initHsv.s;
+        colorHsv.v = initHsv.v;
+
         const accentButtonsHTML = Object.entries(ACCENT_THEMES).map(([id, cfg]) => {
             if (id === 'auto') {
-                return `<button type="button" class="pxp-accent-dot is-auto ${draftMe.accent === 'auto' ? 'is-active' : ''}" data-pxp-me-accent="auto" style="--dot-col:${resolveAccentColor({ ...draftMe, accent: 'auto' })};">Auto</button>`;
+                return `<button type="button" class="pxp-accent-dot is-auto ${draftMe.accent === 'auto' ? 'is-active' : ''}" data-pxp-me-accent="auto" style="--dot-col:${autoHex};"><i aria-hidden="true"></i><span>Auto</span></button>`;
             }
             return `<button type="button" class="pxp-accent-dot ${draftMe.accent === id ? 'is-active' : ''}" data-pxp-me-accent="${id}" style="--dot-col:${cfg.color};" aria-label="${escapeHTML(isEn ? cfg.en : cfg.fr)}" title="${escapeHTML(isEn ? cfg.en : cfg.fr)}"></button>`;
         }).join('');
 
-        const avaThumbHTML = draftMe.avatar
-            ? `<img src="assets/Agents/${encodeURIComponent(draftMe.avatar)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(draftMe.avatar))}</span>`
-            : `<span>${escapeHTML(t.noAvatar)}</span>`;
-
         const favCount = (draftMe.favAgents || []).length;
         if (favCount < 2) swapState.me = null;
         const meSwapActive = swapState.me !== null;
+        const siteFavs = getSiteFavorites();
+        const dirty = isProfileDirty();
+        const supportsEyeDropper = typeof window !== 'undefined' && 'EyeDropper' in window;
 
         stage.innerHTML = `
             <div class="pxp-profile-layout pxp-view-anim">
                 <div class="pxp-license-col">
-                    <div id="pxp-live-license-slot">${renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: true, enableSplash: true, animateIn })}</div>
-                    <div class="pxp-local-note">
-                        ${ICONS.shield}
-                        <span class="pxp-local-note-txt">${escapeHTML(t.localNote)}</span>
-                        <button type="button" class="pxp-local-transfer-btn" data-pxp-open-backup>
+                    <div class="pxp-preview-bar">
+                        <span class="pxp-preview-lbl"><i aria-hidden="true"></i><span>${escapeHTML(t.previewLive)}</span></span>
+                        <span class="pxp-edit-status${dirty ? ' is-dirty' : ''}" id="pxp-edit-status-pill"><i aria-hidden="true"></i><span>${escapeHTML(dirty ? t.statusUnsaved : t.statusSynced)}</span></span>
+                    </div>
+
+                    <div id="pxp-live-license-slot">${renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: false, enableSplash: true, animateIn })}</div>
+
+                    <div class="pxp-dock-card pxp-dock-sync">
+                        <div class="pxp-sync-left">
+                            <span class="pxp-sync-ico" aria-hidden="true">${ICONS.shield}</span>
+                            <div class="pxp-sync-copy">
+                                <span class="pxp-sync-title">${escapeHTML(t.localTitle)}</span>
+                                <span class="pxp-sync-sub">${escapeHTML(t.localSub)}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="pxp-sync-cta" data-pxp-open-backup>
                             ${ICONS.sync}<span>${escapeHTML(t.transferShort)}</span>
                         </button>
                     </div>
@@ -1745,68 +2062,126 @@
                     </div>
 
                     <div class="pxp-editor-body">
-                        <div class="pxp-form-grid">
-                            <div class="pxp-form-row-2">
+                        <!-- MODULE 1 : IDENTITÉ & COMPTE -->
+                        <div class="pxp-edit-group">
+                            <div class="pxp-eg-head">
+                                <span class="pxp-eg-slash" aria-hidden="true"></span>
+                                <span class="pxp-eg-title">${escapeHTML(t.secIdentity)}</span>
+                            </div>
+                            <div class="pxp-form-grid">
+                                <div class="pxp-form-row-2">
+                                    <div class="pxp-field">
+                                        <div class="pxp-label-row">
+                                            <label class="pxp-label" for="pxp-me-pseudo">${escapeHTML(t.pseudoLbl)}</label>
+                                            <span class="pxp-hint" id="pxp-me-pseudo-cnt">${draftMe.pseudo.length}/24</span>
+                                        </div>
+                                        <input type="text" id="pxp-me-pseudo" class="pxp-input" maxlength="24" value="${escapeHTML(draftMe.pseudo)}" placeholder="${escapeHTML(t.pseudoPh)}">
+                                    </div>
+                                    <div class="pxp-field">
+                                        <div class="pxp-label-row">
+                                            <label class="pxp-label" for="pxp-me-circle">${escapeHTML(t.circleLbl)}</label>
+                                            <span class="pxp-hint">${escapeHTML(t.circleOpt)}</span>
+                                        </div>
+                                        <input type="text" id="pxp-me-circle" inputmode="numeric" class="pxp-input is-mono" maxlength="10" value="${escapeHTML(draftMe.circleId)}" placeholder="${escapeHTML(t.circlePh)}">
+                                    </div>
+                                </div>
+
                                 <div class="pxp-field">
                                     <div class="pxp-label-row">
-                                        <label class="pxp-label" for="pxp-me-pseudo">${escapeHTML(t.pseudoLbl)}</label>
-                                        <span class="pxp-hint" id="pxp-me-pseudo-cnt">${draftMe.pseudo.length}/24</span>
+                                        <label class="pxp-label" for="pxp-me-uid">${escapeHTML(t.uidFieldLbl)}</label>
+                                        <span class="pxp-hint ${uidHintCls}" id="pxp-me-uid-hint">${escapeHTML(uidHintText)}</span>
                                     </div>
-                                    <input type="text" id="pxp-me-pseudo" class="pxp-input" maxlength="24" value="${escapeHTML(draftMe.pseudo)}" placeholder="${escapeHTML(t.pseudoPh)}">
+                                    <input type="text" id="pxp-me-uid" inputmode="numeric" class="pxp-input is-mono ${uidLen ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(draftMe.uid)}" placeholder="${escapeHTML(t.uidPh)}">
                                 </div>
+
                                 <div class="pxp-field">
                                     <div class="pxp-label-row">
-                                        <label class="pxp-label" for="pxp-me-circle">${escapeHTML(t.circleLbl)}</label>
-                                        <span class="pxp-hint">${escapeHTML(t.circleOpt)}</span>
+                                        <label class="pxp-label" for="pxp-me-tag">${escapeHTML(t.tagLbl)}</label>
+                                        <span class="pxp-hint" id="pxp-me-tag-cnt">${draftMe.tag.length}/64</span>
                                     </div>
-                                    <input type="text" id="pxp-me-circle" inputmode="numeric" class="pxp-input is-mono" maxlength="10" value="${escapeHTML(draftMe.circleId)}" placeholder="${escapeHTML(t.circlePh)}">
+                                    <input type="text" id="pxp-me-tag" class="pxp-input" maxlength="64" value="${escapeHTML(draftMe.tag)}" placeholder="${escapeHTML(t.tagPh)}">
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="pxp-field">
-                                <div class="pxp-label-row">
-                                    <label class="pxp-label" for="pxp-me-uid">${escapeHTML(t.uidFieldLbl)}</label>
-                                    <span class="pxp-hint ${uidHintCls}" id="pxp-me-uid-hint">${escapeHTML(uidHintText)}</span>
+                        <!-- MODULE 2 : AGENTS & VITRINE -->
+                        <div class="pxp-edit-group">
+                            <div class="pxp-eg-head">
+                                <span class="pxp-eg-slash" aria-hidden="true"></span>
+                                <span class="pxp-eg-title">${escapeHTML(t.secAgents)}</span>
+                            </div>
+                            <div class="pxp-form-grid">
+                                <div class="pxp-field">
+                                    <span class="pxp-label">${escapeHTML(t.avatarFeaturedLbl)}</span>
+                                    <div class="pxp-ava-card-wrap">
+                                        <button type="button" class="pxp-ava-card-btn" data-pxp-pick-me-avatar>
+                                            <span class="pxp-ava-card-left" id="pxp-me-ava-label">${buildAvatarEditorInnerHTML(draftMe.avatar)}</span>
+                                            <span class="pxp-ava-card-cta"><span>${escapeHTML(t.avatarPickAction)}</span>${ICONS.chevRight}</span>
+                                        </button>
+                                        <button type="button" id="pxp-me-ava-clear" class="pxp-ava-clear-btn${draftMe.avatar ? '' : ' is-hidden'}" data-pxp-clear-me-avatar aria-label="${escapeHTML(t.avatarClearAria)}" title="${escapeHTML(t.avatarClearAria)}">
+                                            ${ICONS.closeSm}
+                                        </button>
+                                    </div>
                                 </div>
-                                <input type="text" id="pxp-me-uid" inputmode="numeric" class="pxp-input is-mono ${uidLen ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(draftMe.uid)}" placeholder="${escapeHTML(t.uidPh)}">
+
+                                <div class="pxp-field">
+                                    <div class="pxp-label-row">
+                                        <span class="pxp-label">${escapeHTML(t.squadTitle)}</span>
+                                        <div class="pxp-fav-tools">
+                                            ${siteFavs.length > 0 ? `
+                                            <button type="button" class="pxp-swap-btn" data-pxp-import-site-favs-edit title="${escapeHTML(t.importSiteFavs)}">
+                                                ${ICONS.heart}<span>${escapeHTML(t.importSiteFavs)}</span>
+                                            </button>` : ''}
+                                            <button type="button" id="pxp-me-swap-btn" class="pxp-swap-btn${favCount < 2 ? ' is-hidden' : ''}${meSwapActive ? ' is-active' : ''}" data-pxp-toggle-swap="me" aria-pressed="${meSwapActive ? 'true' : 'false'}">
+                                                ${ICONS.swap}<span>${escapeHTML(meSwapActive ? t.swapDone : t.swapBtn)}</span>
+                                            </button>
+                                            <span class="pxp-hint" id="pxp-me-favs-cnt">${favCount}/${MAX_FAV_AGENTS}</span>
+                                        </div>
+                                    </div>
+                                    <div class="pxp-fav-editor-grid ${favCount === 0 ? 'is-empty' : ''}${meSwapActive ? ' is-reordering' : ''}" id="pxp-me-favs-grid">
+                                        ${buildFavEditorGridHTML(draftMe.favAgents, 'me')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODULE 3 : STUDIO COULEUR DE LICENCE -->
+                        <div class="pxp-edit-group">
+                            <div class="pxp-eg-head">
+                                <span class="pxp-eg-slash" aria-hidden="true"></span>
+                                <span class="pxp-eg-title">${escapeHTML(t.secStyle)}</span>
                             </div>
 
-                            <div class="pxp-field">
-                                <span class="pxp-label">${escapeHTML(t.avatarLbl)}</span>
-                                <div class="pxp-avatar-picker-row">
-                                    <button type="button" class="pxp-avatar-pick-btn" data-pxp-pick-me-avatar>
-                                        <span class="pxp-avatar-pick-left" id="pxp-me-ava-label">${avaThumbHTML}</span>
-                                        ${ICONS.chevRight}
+                            <div class="pxp-accent-toolbar">
+                                <div class="pxp-accent-row">${accentButtonsHTML}</div>
+                                <button type="button" id="pxp-color-trigger" class="pxp-color-trigger${isCustomAcc ? ' is-active' : ''}${colorStudioOpen ? ' is-open' : ''}" data-pxp-toggle-color-studio aria-expanded="${colorStudioOpen ? 'true' : 'false'}">
+                                    <span class="pxp-ct-swatch" id="pxp-custom-trig-swatch" style="background-color:${activeHex};"></span>
+                                    <span class="pxp-ct-hex" id="pxp-custom-trig-hex">${activeHex.toUpperCase()}</span>
+                                    <span class="pxp-ct-ico" aria-hidden="true">${ICONS.sliders}</span>
+                                </button>
+                            </div>
+
+                            <div class="pxp-color-studio${colorStudioOpen ? ' is-open' : ''}" id="pxp-color-studio" ${colorStudioOpen ? '' : 'hidden'}>
+                                <div class="pxp-cs-pad" id="pxp-cs-pad" style="--cs-hue:${hsvToHex(colorHsv.h, 1, 1)};">
+                                    <span class="pxp-cs-pad-thumb" id="pxp-cs-pad-thumb" style="left:${(colorHsv.s * 100).toFixed(2)}%;top:${((1 - colorHsv.v) * 100).toFixed(2)}%;background-color:${activeHex};"></span>
+                                </div>
+                                <div class="pxp-cs-hue" id="pxp-cs-hue">
+                                    <span class="pxp-cs-hue-thumb" id="pxp-cs-hue-thumb" style="left:${((colorHsv.h / 360) * 100).toFixed(2)}%;background-color:${hsvToHex(colorHsv.h, 1, 1)};"></span>
+                                </div>
+                                <div class="pxp-cs-controls">
+                                    <span class="pxp-cs-preview" id="pxp-cs-preview" style="background-color:${activeHex};"></span>
+                                    <label class="pxp-cs-hex-box" for="pxp-cs-hex">
+                                        <span class="pxp-cs-hash" aria-hidden="true">#</span>
+                                        <input type="text" id="pxp-cs-hex" class="pxp-cs-hex-inp" maxlength="6" value="${activeHex.slice(1).toUpperCase()}" aria-label="${escapeHTML(t.colorHexLbl)}" spellcheck="false" autocomplete="off">
+                                    </label>
+                                    ${supportsEyeDropper ? `
+                                    <button type="button" id="pxp-cs-eyedropper" class="pxp-cs-icon-btn" title="${escapeHTML(t.eyedropperTitle)}" aria-label="${escapeHTML(t.eyedropperTitle)}">
+                                        ${ICONS.pipette}
+                                    </button>` : ''}
+                                    <button type="button" class="pxp-cs-done-btn" data-pxp-toggle-color-studio>
+                                        ${ICONS.check}<span>${escapeHTML(t.colorDone)}</span>
                                     </button>
                                 </div>
-                            </div>
-
-                            <div class="pxp-field">
-                                <div class="pxp-label-row">
-                                    <span class="pxp-label">${escapeHTML(t.favAgentsLbl)}</span>
-                                    <div class="pxp-fav-tools">
-                                        <button type="button" id="pxp-me-swap-btn" class="pxp-swap-btn${favCount < 2 ? ' is-hidden' : ''}${meSwapActive ? ' is-active' : ''}" data-pxp-toggle-swap="me" aria-pressed="${meSwapActive ? 'true' : 'false'}">
-                                            ${ICONS.swap}<span>${escapeHTML(meSwapActive ? t.swapDone : t.swapBtn)}</span>
-                                        </button>
-                                        <span class="pxp-hint" id="pxp-me-favs-cnt">${favCount}/${MAX_FAV_AGENTS}</span>
-                                    </div>
-                                </div>
-                                <div class="pxp-fav-editor-grid ${favCount === 0 ? 'is-empty' : ''}${meSwapActive ? ' is-reordering' : ''}" id="pxp-me-favs-grid">
-                                    ${buildFavEditorGridHTML(draftMe.favAgents, 'me')}
-                                </div>
-                            </div>
-
-                            <div class="pxp-field">
-                                <div class="pxp-label-row">
-                                    <label class="pxp-label" for="pxp-me-tag">${escapeHTML(t.tagLbl)}</label>
-                                    <span class="pxp-hint" id="pxp-me-tag-cnt">${draftMe.tag.length}/64</span>
-                                </div>
-                                <input type="text" id="pxp-me-tag" class="pxp-input" maxlength="64" value="${escapeHTML(draftMe.tag)}" placeholder="${escapeHTML(t.tagPh)}">
-                            </div>
-
-                            <div class="pxp-field">
-                                <span class="pxp-label">${escapeHTML(t.accentLbl)}</span>
-                                <div class="pxp-accent-row">${accentButtonsHTML}</div>
                             </div>
                         </div>
 
@@ -1814,9 +2189,14 @@
                             <button type="button" class="pxp-btn-danger-ghost${hasSavedProfile ? '' : ' is-hidden'}" data-pxp-reset-me>
                                 ${ICONS.trash}<span>${escapeHTML(t.resetBtn)}</span>
                             </button>
-                            <button type="submit" id="pxp-me-save-btn" class="pxp-btn-primary ${hasSavedProfile && !isProfileDirty() ? 'is-saved' : ''}">
-                                ${ICONS.check}<span>${escapeHTML(hasSavedProfile && !isProfileDirty() ? t.savedBtn : t.saveBtn)}</span>
-                            </button>
+                            <div class="pxp-form-footer-right">
+                                <button type="button" id="pxp-me-cancel-btn" class="pxp-btn-secondary pxp-cancel-draft-btn${hasSavedProfile && dirty ? '' : ' is-hidden'}" data-pxp-discard-draft>
+                                    <span>${escapeHTML(t.cancelDraftBtn)}</span>
+                                </button>
+                                <button type="submit" id="pxp-me-save-btn" class="pxp-btn-primary ${hasSavedProfile && !dirty ? 'is-saved' : ''}">
+                                    ${ICONS.check}<span>${escapeHTML(hasSavedProfile && !dirty ? t.savedBtn : t.saveBtn)}</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </form>
@@ -1824,7 +2204,7 @@
         `;
 
         hydrateLicenseSplash(document.getElementById('pxp-live-license-slot'));
-        bindLicenseTilt();
+        bindColorStudioControls();
     }
 
     // Mise à jour ciblée sans détruire les <img> ni le tilt 3D pendant la frappe
@@ -1840,6 +2220,7 @@
         const uidOk = isValidUid(entry.uid);
 
         card.style.setProperty('--card-accent', accent);
+        card.style.setProperty('--card-on-accent', getContrastInk(accent));
         if (isLiveMe) syncModalTheme();
 
         const wm = card.querySelector('.pxp-license-wm');
@@ -1907,43 +2288,8 @@
         const slot = document.getElementById('pxp-live-license-slot');
         if (!slot || !draftMe) return;
         syncModalTheme();
-        slot.innerHTML = renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: true, enableSplash: true, animateIn: false });
+        slot.innerHTML = renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: false, enableSplash: true, animateIn: false });
         hydrateLicenseSplash(slot);
-        bindLicenseTilt();
-    }
-
-    function bindLicenseTilt() {
-        const card = document.getElementById('pxp-live-license');
-        if (!card) return;
-        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        let raf = 0;
-        let lastEvent = null;
-
-        card.addEventListener('pointermove', (ev) => {
-            lastEvent = ev;
-            if (raf) return;
-            raf = requestAnimationFrame(() => {
-                raf = 0;
-                if (!lastEvent || !card.isConnected) return;
-                const rect = card.getBoundingClientRect();
-                const x = Math.max(0, Math.min(1, (lastEvent.clientX - rect.left) / rect.width));
-                const y = Math.max(0, Math.min(1, (lastEvent.clientY - rect.top) / rect.height));
-                const px = (x - 0.5) * 2;
-                const py = (y - 0.5) * 2;
-                const rotY = px * 5.2;
-                const rotX = -py * 4.2;
-                card.classList.add('is-tilting');
-                card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-            });
-        }, { passive: true });
-
-        card.addEventListener('pointerleave', () => {
-            if (raf) { cancelAnimationFrame(raf); raf = 0; }
-            card.classList.remove('is-tilting');
-            card.style.transform = '';
-        });
     }
 
     // --- VUE 2 : CARNET D'AMIS ---
@@ -2360,12 +2706,20 @@
                 <i aria-hidden="true"></i><span>${escapeHTML(isEn ? c.en : c.fr)}</span>
             </button>`).join('');
 
+        const fAutoHex = resolveAccentColor({ ...f, accent: 'auto' });
+        const fActiveHex = resolveAccentColor(f);
+        const fIsCustom = isCustomHexAccent(f.accent);
         const accentHTML = Object.entries(ACCENT_THEMES).map(([id, cfg]) => {
             if (id === 'auto') {
-                return `<button type="button" class="pxp-accent-dot is-auto ${f.accent === 'auto' ? 'is-active' : ''}" data-pxp-fr-accent="auto" style="--dot-col:${resolveAccentColor({ ...f, accent: 'auto' })};">Auto</button>`;
+                return `<button type="button" class="pxp-accent-dot is-auto ${f.accent === 'auto' ? 'is-active' : ''}" data-pxp-fr-accent="auto" style="--dot-col:${fAutoHex};"><i aria-hidden="true"></i><span>Auto</span></button>`;
             }
             return `<button type="button" class="pxp-accent-dot ${f.accent === id ? 'is-active' : ''}" data-pxp-fr-accent="${id}" style="--dot-col:${cfg.color};" aria-label="${escapeHTML(isEn ? cfg.en : cfg.fr)}"></button>`;
-        }).join('');
+        }).join('') + `
+            <label class="pxp-fr-custom-color${fIsCustom ? ' is-active' : ''}" id="pxp-fr-custom-wrap" title="${escapeHTML(t.customColorBtn)}">
+                <input type="color" id="pxp-fr-color-native" value="${fActiveHex}" aria-label="${escapeHTML(t.customColorBtn)}">
+                <span class="pxp-ct-swatch" id="pxp-fr-custom-sw" style="background-color:${fActiveHex};"></span>
+                <span class="pxp-ct-hex" id="pxp-fr-custom-hex">${fActiveHex.toUpperCase()}</span>
+            </label>`;
 
         const avaLbl = f.avatar
             ? `<img src="assets/Agents/${encodeURIComponent(f.avatar)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(f.avatar))}</span>`
@@ -2525,6 +2879,19 @@
         });
         document.getElementById('pxp-fr-tag')?.addEventListener('input', (e) => {
             friendFormState.tag = e.target.value.slice(0, 64);
+            patchLicenseDOM('pxp-fr-preview-slot', friendFormState, false);
+        });
+        document.getElementById('pxp-fr-color-native')?.addEventListener('input', (e) => {
+            const hex = normalizeHexColor(e.target.value);
+            if (!hex) return;
+            friendFormState.accent = hex;
+            subEl.querySelectorAll('[data-pxp-fr-accent]').forEach(b => b.classList.remove('is-active'));
+            const wrap = document.getElementById('pxp-fr-custom-wrap');
+            const sw = document.getElementById('pxp-fr-custom-sw');
+            const hx = document.getElementById('pxp-fr-custom-hex');
+            if (wrap) wrap.classList.add('is-active');
+            if (sw) sw.style.backgroundColor = hex;
+            if (hx) hx.textContent = hex.toUpperCase();
             patchLicenseDOM('pxp-fr-preview-slot', friendFormState, false);
         });
 
@@ -2928,6 +3295,7 @@
                 draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
                 swapState.vitrine = null;
                 swapState.me = null;
+                colorStudioOpen = false;
                 profileEditMode = true;
                 renderProfileTab(false);
                 const sc = document.getElementById('pxp-scroll');
@@ -2938,10 +3306,66 @@
             if (e.target.closest('[data-pxp-exit-edit]')) {
                 draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
                 swapState.me = null;
+                colorStudioOpen = false;
                 profileEditMode = false;
                 renderProfileTab(false);
                 const sc = document.getElementById('pxp-scroll');
                 if (sc) sc.scrollTop = 0;
+                return;
+            }
+
+            // Annuler les modifications du brouillon en cours (reste en Mode Édition)
+            if (e.target.closest('[data-pxp-discard-draft]')) {
+                draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+                swapState.me = null;
+                colorStudioOpen = false;
+                renderProfileTab(false);
+                return;
+            }
+
+            // Ouvrir / Fermer le Studio Couleur HSV
+            if (e.target.closest('[data-pxp-toggle-color-studio]')) {
+                colorStudioOpen = !colorStudioOpen;
+                const studio = document.getElementById('pxp-color-studio');
+                const trig = document.getElementById('pxp-color-trigger');
+                if (studio) {
+                    studio.hidden = !colorStudioOpen;
+                    studio.classList.toggle('is-open', colorStudioOpen);
+                }
+                if (trig) {
+                    trig.classList.toggle('is-open', colorStudioOpen);
+                    trig.setAttribute('aria-expanded', colorStudioOpen ? 'true' : 'false');
+                }
+                if (colorStudioOpen) syncColorStudioUI(resolveAccentColor(draftMe || Store.me));
+                return;
+            }
+
+            // Importer les Favoris ♥ du site directement dans le brouillon Mode Édition
+            if (e.target.closest('[data-pxp-import-site-favs-edit]')) {
+                const favs = getSiteFavorites();
+                if (favs.length > 0 && draftMe) {
+                    draftMe.favAgents = favs.slice(0, MAX_FAV_AGENTS);
+                    swapState.me = null;
+                    refreshFavEditorUI('me');
+                    refreshLiveLicenseOnly();
+                    syncProfileSaveBtn();
+                    showToast(t.importSiteFavsDone);
+                }
+                return;
+            }
+
+            // Retirer l'avatar directement depuis la carte sélecteur en Mode Édition
+            if (e.target.closest('[data-pxp-clear-me-avatar]')) {
+                if (!draftMe) draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+                draftMe.avatar = '';
+                const lbl = document.getElementById('pxp-me-ava-label');
+                if (lbl) lbl.innerHTML = buildAvatarEditorInnerHTML('');
+                document.getElementById('pxp-me-ava-clear')?.classList.add('is-hidden');
+                const autoDot = modalEl.querySelector('[data-pxp-me-accent="auto"]');
+                if (autoDot) autoDot.style.setProperty('--dot-col', resolveAccentColor({ ...draftMe, accent: 'auto' }));
+                if (draftMe.accent === 'auto') syncColorStudioUI(resolveAccentColor(draftMe));
+                refreshLiveLicenseOnly();
+                syncProfileSaveBtn();
                 return;
             }
 
@@ -3197,13 +3621,11 @@
                     }
                     draftMe.avatar = picked;
                     const lbl = document.getElementById('pxp-me-ava-label');
-                    if (lbl) {
-                        lbl.innerHTML = picked
-                            ? `<img src="assets/Agents/${encodeURIComponent(picked)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(picked))}</span>`
-                            : `<span>${escapeHTML(t.noAvatar)}</span>`;
-                    }
+                    if (lbl) lbl.innerHTML = buildAvatarEditorInnerHTML(picked);
+                    document.getElementById('pxp-me-ava-clear')?.classList.toggle('is-hidden', !picked);
                     const autoDot = modalEl.querySelector('[data-pxp-me-accent="auto"]');
                     if (autoDot) autoDot.style.setProperty('--dot-col', resolveAccentColor({ ...draftMe, accent: 'auto' }));
+                    if (draftMe.accent === 'auto') syncColorStudioUI(resolveAccentColor(draftMe));
                     refreshLiveLicenseOnly();
                     syncProfileSaveBtn();
                 });
@@ -3231,11 +3653,12 @@
                 return;
             }
 
-            // Accent Mon Profil
+            // Accent Mon Profil (préréglages + synchro Studio Couleur)
             const meAccent = e.target.closest('[data-pxp-me-accent]');
             if (meAccent && draftMe) {
                 draftMe.accent = sanitizeAccent(meAccent.getAttribute('data-pxp-me-accent'));
                 modalEl.querySelectorAll('[data-pxp-me-accent]').forEach(b => b.classList.toggle('is-active', b === meAccent));
+                syncColorStudioUI(resolveAccentColor(draftMe));
                 patchLicenseDOM('pxp-live-license-slot', draftMe, true);
                 syncProfileSaveBtn();
                 return;
@@ -3253,6 +3676,14 @@
             if (frAccent && friendFormState) {
                 friendFormState.accent = sanitizeAccent(frAccent.getAttribute('data-pxp-fr-accent'));
                 subEl.querySelectorAll('[data-pxp-fr-accent]').forEach(b => b.classList.toggle('is-active', b === frAccent));
+                const fHex = resolveAccentColor(friendFormState);
+                document.getElementById('pxp-fr-custom-wrap')?.classList.remove('is-active');
+                const fSw = document.getElementById('pxp-fr-custom-sw');
+                const fHx = document.getElementById('pxp-fr-custom-hex');
+                const fNat = document.getElementById('pxp-fr-color-native');
+                if (fSw) fSw.style.backgroundColor = fHex;
+                if (fHx) fHx.textContent = fHex.toUpperCase();
+                if (fNat) fNat.value = fHex;
                 patchLicenseDOM('pxp-fr-preview-slot', friendFormState, false);
                 return;
             }
@@ -3505,6 +3936,7 @@
             draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
             swapState.me = null;
             swapState.vitrine = null;
+            colorStudioOpen = false;
             saveStore(Store);
             const hasAny = hasConfiguredProfile(Store.me);
             if (hasAny) {
@@ -3528,6 +3960,14 @@
                 e.stopImmediatePropagation();
                 if (openSubType) closeSubModal();
                 else closeProfileModal(false);
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                if (!openSubType && activeTab === 'profile' && profileEditMode) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    document.getElementById('pxp-me-form')?.requestSubmit();
+                }
                 return;
             }
             const tag = document.activeElement?.tagName;
@@ -3576,6 +4016,7 @@
         Store = loadStore();
         draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
         swapState = { me: null, friend: null, vitrine: null };
+        colorStudioOpen = false;
         profileEditMode = !hasConfiguredProfile(Store.me);
         openedAt = Date.now();
 

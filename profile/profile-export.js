@@ -45,6 +45,17 @@
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+    function getContrastInk(hex) {
+        const c = String(hex || '#d7f70c').replace('#', '');
+        const f = c.length === 3 ? c.split('').map(x => x + x).join('') : c.padEnd(6, '0').slice(0, 6);
+        const n = parseInt(f, 16);
+        const lin = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
+            const x = v / 255;
+            return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+        });
+        return (0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]) > 0.34 ? '#050507' : '#ffffff';
+    }
+
     function mixHex(hex1, hex2, weight) {
         const parse = (h) => {
             const c = String(h || '#ffffff').replace('#', '');
@@ -599,7 +610,7 @@
             ctx.stroke();
 
             ctx.font = '900 10px Montserrat, sans-serif';
-            ctx.fillStyle = '#050507';
+            ctx.fillStyle = getContrastInk(accent);
             ctx.textAlign = 'center';
             ctx.fillText(kTxt, bx + kw / 2 + bSkew / 2, topY + 0.5);
 
