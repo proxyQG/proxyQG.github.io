@@ -113,31 +113,7 @@
     pointer-events: none;
 }
 
-/* Faisceau lumineux qui balaie le rail bas au changement d'onglet / sauvegarde */
-.pxp-topbar-pulse {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 34%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pxp-accent) 75%, #ffffff), #ffffff, transparent);
-    box-shadow: 0 0 14px var(--pxp-accent);
-    transform: translate3d(-120%, 0, 0);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 2;
-}
-
-@keyframes pxpRailSweep {
-    0%   { opacity: 0; transform: translate3d(-110%, 0, 0); }
-    18%  { opacity: 1; }
-    82%  { opacity: 0.9; }
-    100% { opacity: 0; transform: translate3d(330%, 0, 0); }
-}
-
-.pxp-topbar.is-pulsing .pxp-topbar-pulse {
-    animation: pxpRailSweep 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
+/* Rail supérieur net sans flash au changement d'onglet */
 
 .pxp-topbar-inner {
     position: relative;
@@ -659,6 +635,7 @@
 @media (min-width: 768px) {
     .pxp-scroll {
         padding: 28px 28px 56px;
+        scrollbar-gutter: stable;
     }
 }
 
@@ -669,12 +646,12 @@
 }
 
 @keyframes pxpViewIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0.92; }
+    to { opacity: 1; }
 }
 
 .pxp-view-anim {
-    animation: pxpViewIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: pxpViewIn 0.12s ease-out both;
 }
 
 /* ==========================================================================
@@ -714,31 +691,14 @@
 
 .pxp-license-card {
     --card-accent: var(--pxp-accent);
-    --mx: 50%;
-    --my: 50%;
     --px: 0;
     --py: 0;
     position: relative;
     border-radius: 22px;
     padding: 1.5px;
-    background: linear-gradient(140deg, color-mix(in srgb, var(--card-accent) 70%, #ffffff) 0%, #272a3d 42%, rgba(99, 102, 241, 0.45) 100%);
-    box-shadow:
-        0 24px 55px rgba(0, 0, 0, 0.78),
-        0 0 34px color-mix(in srgb, var(--card-accent) 16%, transparent);
-    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
-}
-
-/* Liseré lumineux réactif au curseur (couche GPU en opacity uniquement) */
-.pxp-license-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 22px;
-    background: radial-gradient(280px circle at var(--mx) var(--my), color-mix(in srgb, var(--card-accent) 95%, #ffffff) 0%, transparent 65%);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 0;
-    transition: opacity 0.24s ease;
+    background: linear-gradient(140deg, color-mix(in srgb, var(--card-accent) 62%, #2b2f45) 0%, #272a3d 48%, #2a2e45 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background-color 0.24s ease;
 }
 
 .pxp-license-card.is-tilting {
@@ -747,8 +707,9 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .pxp-license-card:hover::before {
-        opacity: 1;
+    #pxp-live-license:hover {
+        background: linear-gradient(140deg, color-mix(in srgb, var(--card-accent) 82%, #2b2f45) 0%, #323650 50%, #343957 100%);
+        box-shadow: 0 26px 56px rgba(0, 0, 0, 0.86);
     }
 }
 
@@ -759,9 +720,8 @@
     overflow: hidden;
     padding: 20px;
     background:
-        radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--card-accent) 18%, transparent) 0%, transparent 56%),
-        radial-gradient(circle at 92% 88%, rgba(99, 102, 241, 0.16) 0%, transparent 54%),
-        linear-gradient(155deg, #121420 0%, #0b0c12 58%, #08090e 100%);
+        radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--card-accent) 8%, transparent) 0%, transparent 52%),
+        linear-gradient(155deg, #11131e 0%, #0b0c12 58%, #08090e 100%);
 }
 
 @media (min-width: 640px) {
@@ -840,25 +800,6 @@
 
 .pxp-license-splash img.is-loaded {
     opacity: 0.34;
-}
-
-/* Reflet métallique teinté par l'accent */
-.pxp-license-sheen {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 2;
-    opacity: 0;
-    background:
-        radial-gradient(300px circle at var(--mx) var(--my), color-mix(in srgb, var(--card-accent) 18%, rgba(255, 255, 255, 0.16)), transparent 58%),
-        linear-gradient(125deg, transparent 36%, color-mix(in srgb, var(--card-accent) 10%, rgba(255, 255, 255, 0.08)) 50%, transparent 64%);
-    transition: opacity 0.24s ease;
-}
-
-@media (hover: hover) {
-    .pxp-license-card:hover .pxp-license-sheen {
-        opacity: 1;
-    }
 }
 
 /* Faisceau de scan diagonal à la sauvegarde */
@@ -3069,6 +3010,15 @@
     }
 }
 
+/* Aperçu Ami mat et net (aucun halo) */
+#pxp-fr-preview-slot .pxp-license-card {
+    background: linear-gradient(140deg, color-mix(in srgb, var(--card-accent) 42%, #26293d) 0%, #24273a 100%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+#pxp-fr-preview-slot .pxp-license-inner {
+    background: linear-gradient(155deg, #11131e 0%, #0a0b10 100%);
+}
+
 /* Modale Ajouter/Modifier un ami : densité optimisée pour afficher tout le formulaire sans couper les couleurs */
 #pxp-friend-form .pxp-sub-body {
     gap: 11px;
@@ -3134,13 +3084,11 @@
 
 @media (prefers-reduced-motion: reduce) {
     #zzz-proxy-profile-modal,
-    .pxp-topbar-pulse,
     .pxp-brand-tag::after,
     .pxp-live-dot,
     .pxp-top-icon-btn svg,
     .pxp-tab-slider,
     .pxp-license-card,
-    .pxp-license-card::before,
     .pxp-license-splash,
     .pxp-license-splash img,
     .pxp-license-wm,
