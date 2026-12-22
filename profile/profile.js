@@ -97,6 +97,8 @@
             friendsSearchPh: 'Nom, UID, cercle, tag...',
             removeFavAria: 'Retirer',
             addFavAria: 'Ajouter un agent préféré',
+            pinAria: 'Épingler',
+            unpinAria: 'Retirer des épinglés',
             filterAll: 'Tous',
             filterPinned: 'Épinglés',
             addFriendBtn: 'Ajouter un ami',
@@ -198,6 +200,8 @@
             friendsSearchPh: 'Name, UID, circle, tag...',
             removeFavAria: 'Remove',
             addFavAria: 'Add favorite agent',
+            pinAria: 'Pin',
+            unpinAria: 'Unpin',
             filterAll: 'All',
             filterPinned: 'Pinned',
             addFriendBtn: 'Add Friend',
@@ -539,6 +543,9 @@
             if (!clean) return null;
             const m = clean.match(/[?&](?:p|proxy)=([^&#\s]+)/);
             if (m && m[1]) clean = m[1].replace(/\.+$/, '');
+            if (clean.includes('%')) {
+                try { clean = decodeURIComponent(clean); } catch (_) {}
+            }
 
             // Format v2 (rétrocompatibilité ?proxy=pseudo~uid~...)
             if (/^[\w!-]+~\d{9,12}(~[\w!.~-]*)?$/.test(clean)) {
@@ -813,8 +820,9 @@
             ? `<img src="assets/Agents/${encodeURIComponent(entry.avatar)}.webp" alt="${escapeHTML(displayAgentName(entry.avatar))}" width="90" height="90" decoding="async">`
             : ICONS.user;
 
+        const avaAttr = interactiveAvatar === 'friend' ? 'data-pxp-pick-fr-avatar' : 'data-pxp-pick-me-avatar';
         const avaBlock = interactiveAvatar
-            ? `<button type="button" class="pxp-ava-trigger" data-pxp-pick-me-avatar aria-label="${escapeHTML(t.chooseAvatar)}" title="${escapeHTML(t.chooseAvatar)}">
+            ? `<button type="button" class="pxp-ava-trigger" ${avaAttr} aria-label="${escapeHTML(t.chooseAvatar)}" title="${escapeHTML(t.chooseAvatar)}">
                    <span class="pxp-ava-inner">${avaImg}</span>
                    <span class="pxp-ava-edit-badge" aria-hidden="true">${ICONS.edit}</span>
                </button>`
@@ -976,7 +984,7 @@
                                 <label class="pxp-label" for="pxp-me-uid">${escapeHTML(t.uidFieldLbl)}</label>
                                 <span class="pxp-hint ${uidHintCls}" id="pxp-me-uid-hint">${escapeHTML(uidHintText)}</span>
                             </div>
-                            <input type="text" id="pxp-me-uid" class="pxp-input is-mono ${uidLen ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(draftMe.uid)}" placeholder="${escapeHTML(t.uidPh)}">
+                            <input type="text" id="pxp-me-uid" inputmode="numeric" class="pxp-input is-mono ${uidLen ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(draftMe.uid)}" placeholder="${escapeHTML(t.uidPh)}">
                         </div>
 
                         <div class="pxp-field">
@@ -1132,7 +1140,7 @@
                 card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
                 card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
             });
-        });
+        }, { passive: true });
 
         card.addEventListener('pointerleave', () => {
             if (raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -1212,7 +1220,7 @@
                     <div class="pxp-fc-id">
                         <div class="pxp-fc-name-row">
                             <h3 class="pxp-fc-name" title="${escapeHTML(f.pseudo)}">${escapeHTML(f.pseudo)}</h3>
-                            <button type="button" class="pxp-pin-btn ${f.pinned ? 'is-pinned' : ''}" data-pxp-pin="${escapeHTML(f.id)}" aria-label="Pin" title="Pin">
+                            <button type="button" class="pxp-pin-btn ${f.pinned ? 'is-pinned' : ''}" data-pxp-pin="${escapeHTML(f.id)}" aria-label="${escapeHTML(f.pinned ? t.unpinAria : t.pinAria)}" title="${escapeHTML(f.pinned ? t.unpinAria : t.pinAria)}">
                                 ${f.pinned ? ICONS.starFill : ICONS.star}
                             </button>
                         </div>
@@ -1327,6 +1335,9 @@
             pendingFriendReturn = null;
             openFriendModal(ret.state, ret.isEdit);
             return;
+        }
+        if (openSubType === 'invite' && /[?&](?:p|proxy)=/.test(window.location.search)) {
+            try { window.history.replaceState({}, '', '/'); } catch (e) {}
         }
         pendingFriendReturn = null;
         clearTimeout(pickerSearchTimer);
@@ -1531,7 +1542,7 @@
 
         const accentHTML = Object.entries(ACCENT_THEMES).map(([id, cfg]) => {
             if (id === 'auto') {
-                return `<button type="button" class="pxp-accent-dot is-auto ${f.accent === 'auto' ? 'is-active' : ''}" data-pxp-fr-accent="auto">Auto</button>`;
+                return `<button type="button" class="pxp-accent-dot is-auto ${f.accent === 'auto' ? 'is-active' : ''}" data-pxp-fr-accent="auto" style="--dot-col:${resolveAccentColor({ ...f, accent: 'auto' })};">Auto</button>`;
             }
             return `<button type="button" class="pxp-accent-dot ${f.accent === id ? 'is-active' : ''}" data-pxp-fr-accent="${id}" style="--dot-col:${cfg.color};" aria-label="${escapeHTML(isEn ? cfg.en : cfg.fr)}"></button>`;
         }).join('');
@@ -1553,7 +1564,7 @@
                         <button type="button" class="pxp-fpill is-active" id="pxp-paste-link-btn">${escapeHTML(t.pasteApply)}</button>
                     </div>` : ''}
 
-                    <div id="pxp-fr-preview-slot">${renderLicenseCardHTML(f, { interactiveAvatar: false, showActions: false, compact: true, showCategory: true, hideCopyBtn: true, hideEmptyTag: true })}</div>
+                    <div id="pxp-fr-preview-slot">${renderLicenseCardHTML(f, { interactiveAvatar: 'friend', showActions: false, compact: true, showCategory: true, hideCopyBtn: true, hideEmptyTag: true })}</div>
 
                     <div class="pxp-form-row-2">
                         <div class="pxp-field">
@@ -1574,7 +1585,7 @@
                             <label class="pxp-label" for="pxp-fr-uid">${escapeHTML(t.uidFieldLbl)}</label>
                             <span class="pxp-hint ${f.uid.length ? (uidValid ? 'is-ok' : 'is-err') : ''}" id="pxp-fr-uid-hint">${escapeHTML(uidHint)}</span>
                         </div>
-                        <input type="text" id="pxp-fr-uid" class="pxp-input is-mono ${f.uid.length ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(f.uid)}" placeholder="${escapeHTML(t.uidPh)}" required>
+                        <input type="text" id="pxp-fr-uid" inputmode="numeric" class="pxp-input is-mono ${f.uid.length ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(f.uid)}" placeholder="${escapeHTML(t.uidPh)}" required>
                     </div>
 
                     <div class="pxp-field">
@@ -1624,7 +1635,7 @@
     function refreshFriendPreviewOnly() {
         const slot = document.getElementById('pxp-fr-preview-slot');
         if (slot && friendFormState) {
-            slot.innerHTML = renderLicenseCardHTML(friendFormState, { interactiveAvatar: false, showActions: false, compact: true, showCategory: true, hideCopyBtn: true, hideEmptyTag: true });
+            slot.innerHTML = renderLicenseCardHTML(friendFormState, { interactiveAvatar: 'friend', showActions: false, compact: true, showCategory: true, hideCopyBtn: true, hideEmptyTag: true });
         }
     }
     function bindFriendFormInputs() {
@@ -2146,6 +2157,15 @@
                 refreshFriendsGridOnly();
                 return;
             }
+            const syncFilterPillsUI = () => {
+                modalEl.querySelectorAll('[data-pxp-fcat]').forEach(b => {
+                    const v = b.getAttribute('data-pxp-fcat');
+                    b.classList.toggle('is-active', v === 'all' ? (friendCatFilter === 'all' && friendRegionFilter === 'all') : friendCatFilter === v);
+                });
+                modalEl.querySelectorAll('[data-pxp-fregion]').forEach(b => {
+                    b.classList.toggle('is-active', b.getAttribute('data-pxp-fregion') === friendRegionFilter);
+                });
+            };
             const fcatBtn = e.target.closest('[data-pxp-fcat]');
             if (fcatBtn) {
                 const next = fcatBtn.getAttribute('data-pxp-fcat') || 'all';
@@ -2155,14 +2175,16 @@
                 } else {
                     friendCatFilter = (friendCatFilter === next) ? 'all' : next;
                 }
-                renderFriendsTab();
+                syncFilterPillsUI();
+                refreshFriendsGridOnly();
                 return;
             }
             const regBtn = e.target.closest('[data-pxp-fregion]');
             if (regBtn) {
                 const next = regBtn.getAttribute('data-pxp-fregion') || 'all';
                 friendRegionFilter = (friendRegionFilter === next) ? 'all' : next;
-                renderFriendsTab();
+                syncFilterPillsUI();
+                refreshFriendsGridOnly();
                 return;
             }
             if (e.target.closest('[data-pxp-open-add-friend]')) {
@@ -2173,9 +2195,12 @@
             if (pinBtn) {
                 const f = Store.friends.find(x => x.id === pinBtn.getAttribute('data-pxp-pin'));
                 if (f) {
+                    const hadPinned = Store.friends.some(x => x.pinned);
                     f.pinned = !f.pinned;
+                    const hasPinnedNow = Store.friends.some(x => x.pinned);
                     saveStore(Store);
-                    renderFriendsTab();
+                    if (hadPinned !== hasPinnedNow) renderFriendsTab(false);
+                    else refreshFriendsGridOnly();
                 }
                 return;
             }
@@ -2306,7 +2331,7 @@
                 setTimeout(() => {
                     syncTopbarLabels();
                     if (activeTab === 'profile') renderProfileTab();
-                    else renderFriendsTab(true);
+                    else renderFriendsTab(false);
                 }, 40);
             }
         }, true);
@@ -2347,7 +2372,7 @@
         syncModalTheme();
         syncTopbarLabels();
         if (activeTab === 'profile') renderProfileTab();
-        else renderFriendsTab();
+        else renderFriendsTab(true);
 
         document.body.classList.add('modal-open');
         modalEl.setAttribute('aria-hidden', 'false');
