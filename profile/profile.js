@@ -62,8 +62,19 @@
             favAgentsShowcase: 'Agents préférés',
             openFae: 'Voir mes builds FAE',
             shareProfile: 'Partager mon profil',
+            shareShort: 'Partager',
+            exportBtn: 'PNG',
+            exportBtnMob: 'Carte PNG',
+            exportBtnTitle: 'Exporter la carte collector en PNG',
+            exportModalTitle: 'Carte Collector HD',
+            exportLoading: 'Génération de la carte HD...',
+            exportCopyImg: 'Copier l’image',
+            exportDownload: 'Télécharger .png',
+            exportImgCopied: 'Image copiée ! Colle-la direct sur Discord',
+            exportCopyFallback: 'Copie image non supportée — utilise Télécharger .png',
+            exportTaintedErr: 'Export PNG disponible uniquement sur le site en ligne',
+            exportGenErr: 'Impossible de générer l’image PNG',
             localNote: 'Stockage 100 % local sur cet appareil (aucun compte requis). Utilise le bouton Transfert en haut pour synchroniser ton profil et tes amis entre PC et téléphone.',
-            editTitle: 'Configurer mon profil',
             pseudoLbl: 'Pseudo / Nom Proxy',
             pseudoPh: 'Ex : LilToxic',
             circleLbl: 'ID de Cercle',
@@ -79,7 +90,10 @@
             avatarLbl: 'Avatar Agent',
             chooseAvatar: 'Choisir un agent',
             noAvatar: 'Aucun (Icône Proxy)',
-            favAgentsLbl: 'Agents préférés (vitrine partagée)',
+            favAgentsLbl: 'Agents préférés',
+            swapBtn: 'Ordre',
+            swapDone: 'Terminer',
+            swapHintToast: 'Touche 2 agents pour échanger leur ordre',
             favAgentsPickerTitle: 'Choisir jusqu’à 6 agents préférés',
             favAgentsMaxToast: '6 agents préférés maximum',
             favAgentsSelected: 'sélectionnés',
@@ -165,8 +179,19 @@
             favAgentsShowcase: 'Favorite Agents',
             openFae: 'View my FAE builds',
             shareProfile: 'Share my profile',
+            shareShort: 'Share',
+            exportBtn: 'PNG',
+            exportBtnMob: 'PNG Card',
+            exportBtnTitle: 'Export Collector Card as PNG',
+            exportModalTitle: 'HD Collector Card',
+            exportLoading: 'Rendering HD card...',
+            exportCopyImg: 'Copy Image',
+            exportDownload: 'Download .png',
+            exportImgCopied: 'Image copied! Paste directly into Discord',
+            exportCopyFallback: 'Image copy unsupported — use Download .png',
+            exportTaintedErr: 'PNG export requires the live website (HTTP/HTTPS)',
+            exportGenErr: 'Failed to generate PNG card',
             localNote: '100% local storage on this device (no account required). Use the Transfer button above to sync your profile and friends between PC and phone.',
-            editTitle: 'Configure my profile',
             pseudoLbl: 'Proxy Name / Handle',
             pseudoPh: 'e.g. LilToxic',
             circleLbl: 'Circle ID',
@@ -182,7 +207,10 @@
             avatarLbl: 'Agent Avatar',
             chooseAvatar: 'Pick an agent',
             noAvatar: 'None (Proxy Icon)',
-            favAgentsLbl: 'Favorite Agents (shared showcase)',
+            favAgentsLbl: 'Favorite Agents',
+            swapBtn: 'Order',
+            swapDone: 'Done',
+            swapHintToast: 'Tap 2 agents to swap their positions',
             favAgentsPickerTitle: 'Pick up to 6 favorite agents',
             favAgentsMaxToast: 'Maximum 6 favorite agents',
             favAgentsSelected: 'selected',
@@ -269,7 +297,11 @@
         search: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
         sync: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
         shield: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-        chevRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>'
+        chevRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>',
+        chevDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+        image: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+        swap: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>',
+        download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
     };
 
     // État du module
@@ -299,6 +331,12 @@
     let pendingFriendReturn = null;
     let pickerSearchTimer = null;
     let friendSearchTimer = null;
+
+    let swapState = { me: null, friend: null };
+    let dragState = null;
+    let mobileEditorExpanded = null;
+    let exportScriptPromise = null;
+    let activeExportUrl = null;
 
     let openedAt = 0;
     let ignoreNextPop = false;
@@ -782,20 +820,96 @@
         });
     }
 
-    // --- COMPOSANT RÉUTILISABLE : ÉDITEUR 6 AGENTS PRÉFÉRÉS ---
+    // --- HELPERS VISUELS & TECHNIQUES (CODE-BARRES, SPLASH PC, SCAN, EXPORT LAZY) ---
+    function buildUidBarcodeSVG(uid) {
+        const clean = sanitizeUid(uid);
+        if (!isValidUid(clean)) return '';
+        let seed = 2166136261;
+        for (let i = 0; i < clean.length; i++) {
+            seed ^= clean.charCodeAt(i);
+            seed = Math.imul(seed, 16777619) >>> 0;
+        }
+        let rects = '';
+        const count = 20;
+        for (let i = 0; i < count; i++) {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            const guard = i === 0 || i === count - 1;
+            const w = guard ? 2.2 : ((seed & 3) === 0 ? 2.8 : ((seed & 1) ? 1.8 : 1.1));
+            const h = guard ? 22 : (13 + ((seed >>> 4) % 9));
+            const y = ((22 - h) / 2).toFixed(1);
+            const op = guard ? '0.85' : (0.3 + ((seed >>> 10) % 55) / 100).toFixed(2);
+            rects += `<rect x="${(i * 4.2).toFixed(1)}" y="${y}" width="${w}" height="${h}" rx="0.6" fill="currentColor" opacity="${op}"/>`;
+        }
+        return `<svg width="84" height="22" viewBox="0 0 84 22" aria-hidden="true">${rects}</svg>`;
+    }
+
+    function shouldLoadSplash() {
+        if (window.innerWidth < 768) return false;
+        if (navigator.connection && navigator.connection.saveData) return false;
+        return true;
+    }
+
+    function hydrateLicenseSplash(container) {
+        const img = container?.querySelector('.pxp-license-splash img');
+        if (!img) return;
+        const markLoaded = () => img.classList.add('is-loaded');
+        const onFail = () => img.closest('.pxp-license-splash')?.remove();
+        if (img.complete) {
+            if (img.naturalWidth > 0) markLoaded();
+            else onFail();
+        } else {
+            img.addEventListener('load', markLoaded, { once: true });
+            img.addEventListener('error', onFail, { once: true });
+        }
+    }
+
+    function triggerLicenseScan() {
+        const card = document.getElementById('pxp-live-license');
+        if (!card) return;
+        card.classList.remove('is-scanning');
+        void card.offsetWidth;
+        card.classList.add('is-scanning');
+        setTimeout(() => card.classList.remove('is-scanning'), 680);
+    }
+
+    function ensureMobileEditorOpen() {
+        mobileEditorExpanded = true;
+        const form = document.getElementById('pxp-me-form');
+        const toggle = document.getElementById('pxp-me-acc-toggle');
+        if (form) form.classList.remove('is-collapsed');
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    }
+
+    function ensureExportModule() {
+        if (typeof window.__renderProxyLicensePNG === 'function') return Promise.resolve();
+        if (!exportScriptPromise) {
+            exportScriptPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'profile/profile-export.js?v=1';
+                s.onload = resolve;
+                s.onerror = (err) => { s.remove(); exportScriptPromise = null; reject(err); };
+                document.body.appendChild(s);
+            });
+        }
+        return exportScriptPromise;
+    }
+
+    // --- COMPOSANT RÉUTILISABLE : ÉDITEUR 6 AGENTS PRÉFÉRÉS (DRAG & DROP + ÉCHANGE ⇄) ---
     function buildFavEditorGridHTML(favs, mode) {
         const t = T();
         const list = Array.isArray(favs) ? favs.slice(0, MAX_FAV_AGENTS) : [];
+        const swapSrc = swapState[mode];
         let html = '';
         for (let i = 0; i < MAX_FAV_AGENTS; i++) {
             const ag = list[i];
             if (ag) {
                 const col = getAgentColor(ag);
                 const disp = displayAgentName(ag);
+                const isSrc = swapSrc === i;
                 html += `
-                <div class="pxp-fav-slot is-filled" style="--el-col:${col};" title="${escapeHTML(disp)}">
-                    <button type="button" class="pxp-fav-slot-hit" data-pxp-open-fav-picker="${mode}" aria-label="${escapeHTML(disp)}">
-                        <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async">
+                <div class="pxp-fav-slot is-filled${isSrc ? ' is-swap-src' : ''}" draggable="true" data-pxp-drag-mode="${mode}" data-pxp-drag-idx="${i}" style="--el-col:${col};" title="${escapeHTML(disp)}">
+                    <button type="button" class="pxp-fav-slot-hit" data-pxp-open-fav-picker="${mode}" data-pxp-swap-idx="${i}" aria-label="${escapeHTML(disp)}" aria-pressed="${isSrc ? 'true' : 'false'}">
+                        <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async" draggable="false">
                     </button>
                     <button type="button" class="pxp-fav-slot-rm" data-pxp-rm-fav="${mode}" data-pxp-rm-idx="${i}" aria-label="${escapeHTML(t.removeFavAria)} ${escapeHTML(disp)}">${ICONS.closeSm}</button>
                 </div>`;
@@ -809,8 +923,33 @@
         return html;
     }
 
+    function refreshFavEditorUI(mode) {
+        const t = T();
+        const isMe = mode === 'me';
+        const list = isMe ? (draftMe?.favAgents || []) : (friendFormState?.favAgents || []);
+        if (list.length < 2) swapState[mode] = null;
+
+        const g = document.getElementById(isMe ? 'pxp-me-favs-grid' : 'pxp-fr-favs-grid');
+        const c = document.getElementById(isMe ? 'pxp-me-favs-cnt' : 'pxp-fr-favs-cnt');
+        const sw = document.getElementById(isMe ? 'pxp-me-swap-btn' : 'pxp-fr-swap-btn');
+        if (g) {
+            g.innerHTML = buildFavEditorGridHTML(list, mode);
+            g.classList.toggle('is-empty', list.length === 0);
+            g.classList.toggle('is-reordering', swapState[mode] !== null);
+        }
+        if (c) c.textContent = `${list.length}/${MAX_FAV_AGENTS}`;
+        if (sw) {
+            const active = swapState[mode] !== null;
+            sw.classList.toggle('is-hidden', list.length < 2);
+            sw.classList.toggle('is-active', active);
+            sw.setAttribute('aria-pressed', active ? 'true' : 'false');
+            const lbl = sw.querySelector('span');
+            if (lbl) lbl.textContent = active ? t.swapDone : t.swapBtn;
+        }
+    }
+
     // --- RENDU CARTE LICENCE (MON PROFIL, APERÇU AMI & INVITATION PARTAGÉE) ---
-    function renderLicenseCardHTML(entry, { interactiveAvatar = false, showActions = true, compact = false, showCategory = false, hideCopyBtn = false, hideEmptyTag = false } = {}) {
+    function renderLicenseCardHTML(entry, { interactiveAvatar = false, showActions = true, compact = false, showCategory = false, hideCopyBtn = false, hideEmptyTag = false, enableSplash = false, animateIn = false } = {}) {
         const t = T();
         const isEn = getLang() === 'en';
         const accent = resolveAccentColor(entry);
@@ -821,6 +960,10 @@
         const avaImg = entry.avatar
             ? `<img src="assets/Agents/${encodeURIComponent(entry.avatar)}.webp" alt="${escapeHTML(displayAgentName(entry.avatar))}" width="90" height="90" decoding="async">`
             : ICONS.user;
+
+        const splashHTML = (enableSplash && entry.avatar && shouldLoadSplash())
+            ? `<div class="pxp-license-splash" aria-hidden="true"><img src="assets/splash/${encodeURIComponent(entry.avatar)}.webp" alt="" decoding="async" fetchpriority="low"></div>`
+            : '';
 
         const avaAttr = interactiveAvatar === 'friend' ? 'data-pxp-pick-fr-avatar' : 'data-pxp-pick-me-avatar';
         const avaBlock = interactiveAvatar
@@ -838,17 +981,21 @@
             : '';
 
         const favList = Array.isArray(entry.favAgents) ? entry.favAgents.slice(0, MAX_FAV_AGENTS) : [];
+        const spectrumHTML = favList.length > 0
+            ? `<div class="pxp-favs-spectrum" aria-hidden="true">${favList.map(ag => `<i style="--el-col:${getAgentColor(ag)};"></i>`).join('')}</div>`
+            : '';
         const favShowcaseHTML = favList.length > 0 ? `
             <div class="pxp-favs-showcase">
                 <div class="pxp-favs-showcase-head">
                     <span class="pxp-favs-showcase-lbl">${escapeHTML(t.favAgentsShowcase)}</span>
+                    ${spectrumHTML}
                 </div>
                 <div class="pxp-favs-showcase-grid">
-                    ${favList.map(ag => {
+                    ${favList.map((ag, idx) => {
                         const col = getAgentColor(ag);
                         const disp = displayAgentName(ag);
                         return `
-                        <div class="pxp-fav-portrait" style="--el-col:${col};" title="${escapeHTML(disp)}">
+                        <div class="pxp-fav-portrait" style="--el-col:${col};--p-idx:${idx};" title="${escapeHTML(disp)}">
                             <div class="pxp-fav-portrait-frame">
                                 <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async">
                             </div>
@@ -867,9 +1014,14 @@
                     </span>
                     ${ICONS.ext}
                 </a>
-                <button type="button" class="pxp-share-btn" data-pxp-share-me ${uidOk && entry.pseudo ? '' : 'disabled'}>
+                <button type="button" class="pxp-share-btn" data-pxp-share-me aria-label="${escapeHTML(t.shareProfile)}" title="${escapeHTML(t.shareProfile)}" ${uidOk && entry.pseudo ? '' : 'disabled'}>
                     ${ICONS.share}
-                    <span>${escapeHTML(t.shareProfile)}</span>
+                    <span>${escapeHTML(t.shareShort)}</span>
+                </button>
+                <button type="button" class="pxp-export-btn" data-pxp-export-card aria-label="${escapeHTML(t.exportBtnTitle)}" title="${escapeHTML(t.exportBtnTitle)}" ${uidOk && entry.pseudo ? '' : 'disabled'}>
+                    ${ICONS.image}
+                    <span class="pxp-export-lbl-desk">${escapeHTML(t.exportBtn)}</span>
+                    <span class="pxp-export-lbl-mob">${escapeHTML(t.exportBtnMob)}</span>
                 </button>
             </div>` : '';
 
@@ -877,9 +1029,13 @@
 
         return `
         <div class="pxp-license-wrap">
-            <div class="pxp-license-card"${interactiveAvatar === true ? ' id="pxp-live-license"' : ''} style="--card-accent:${accent};">
+            <div class="pxp-license-card${animateIn ? ' is-entering' : ''}"${interactiveAvatar === true ? ' id="pxp-live-license"' : ''} style="--card-accent:${accent};">
                 <div class="pxp-license-inner" ${compact ? 'style="padding:16px;"' : ''}>
+                    <div class="pxp-license-hud-tex" aria-hidden="true"></div>
+                    <div class="pxp-license-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                    ${splashHTML}
                     <div class="pxp-license-sheen" aria-hidden="true"></div>
+                    <div class="pxp-license-scan" aria-hidden="true"></div>
                     <div class="pxp-license-wm" aria-hidden="true">${escapeHTML(entry.pseudo || 'PROXYQG')}</div>
 
                     <div class="pxp-license-top">
@@ -904,6 +1060,7 @@
                             <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
                             <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
                         </div>
+                        <div class="pxp-uid-barcode" aria-hidden="true">${uidOk ? buildUidBarcodeSVG(entry.uid) : ''}</div>
                         ${hideCopyBtn ? '' : `
                         <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>
                             ${ICONS.copy}
@@ -919,7 +1076,7 @@
     }
 
     // --- VUE 1 : MON PROFIL ---
-    function renderProfileTab() {
+    function renderProfileTab(animateIn = false) {
         const stage = document.getElementById('pxp-stage');
         if (!stage) return;
         const t = T();
@@ -949,95 +1106,109 @@
             : `<span>${escapeHTML(t.noAvatar)}</span>`;
 
         const hasSavedProfile = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag || Store.me.circleId || Store.me.favAgents?.length);
+        if (mobileEditorExpanded === null) mobileEditorExpanded = !hasSavedProfile;
+        const favCount = (draftMe.favAgents || []).length;
+        if (favCount < 2) swapState.me = null;
+        const meSwapActive = swapState.me !== null;
 
         stage.innerHTML = `
             <div class="pxp-profile-layout pxp-view-anim">
                 <div class="pxp-license-col">
-                    <div id="pxp-live-license-slot">${renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: true })}</div>
+                    <div id="pxp-live-license-slot">${renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: true, enableSplash: true, animateIn })}</div>
                     <div class="pxp-local-note">
                         ${ICONS.shield}
                         <span>${escapeHTML(t.localNote)}</span>
                     </div>
                 </div>
 
-                <form class="pxp-editor-card" id="pxp-me-form" autocomplete="off">
+                <form class="pxp-editor-card${!mobileEditorExpanded ? ' is-collapsed' : ''}" id="pxp-me-form" autocomplete="off">
                     <div class="pxp-section-head">
-                        <h2 class="pxp-section-title">${escapeHTML(t.editTitle)}</h2>
-                    </div>
-
-                    <div class="pxp-form-grid">
-                        <div class="pxp-form-row-2">
-                            <div class="pxp-field">
-                                <div class="pxp-label-row">
-                                    <label class="pxp-label" for="pxp-me-pseudo">${escapeHTML(t.pseudoLbl)}</label>
-                                    <span class="pxp-hint" id="pxp-me-pseudo-cnt">${draftMe.pseudo.length}/24</span>
-                                </div>
-                                <input type="text" id="pxp-me-pseudo" class="pxp-input" maxlength="24" value="${escapeHTML(draftMe.pseudo)}" placeholder="${escapeHTML(t.pseudoPh)}">
-                            </div>
-                            <div class="pxp-field">
-                                <div class="pxp-label-row">
-                                    <label class="pxp-label" for="pxp-me-circle">${escapeHTML(t.circleLbl)}</label>
-                                    <span class="pxp-hint">${escapeHTML(t.circleOpt)}</span>
-                                </div>
-                                <input type="text" id="pxp-me-circle" inputmode="numeric" class="pxp-input is-mono" maxlength="10" value="${escapeHTML(draftMe.circleId)}" placeholder="${escapeHTML(t.circlePh)}">
-                            </div>
-                        </div>
-
-                        <div class="pxp-field">
-                            <div class="pxp-label-row">
-                                <label class="pxp-label" for="pxp-me-uid">${escapeHTML(t.uidFieldLbl)}</label>
-                                <span class="pxp-hint ${uidHintCls}" id="pxp-me-uid-hint">${escapeHTML(uidHintText)}</span>
-                            </div>
-                            <input type="text" id="pxp-me-uid" inputmode="numeric" class="pxp-input is-mono ${uidLen ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(draftMe.uid)}" placeholder="${escapeHTML(t.uidPh)}">
-                        </div>
-
-                        <div class="pxp-field">
-                            <span class="pxp-label">${escapeHTML(t.avatarLbl)}</span>
-                            <div class="pxp-avatar-picker-row">
-                                <button type="button" class="pxp-avatar-pick-btn" data-pxp-pick-me-avatar>
-                                    <span class="pxp-avatar-pick-left" id="pxp-me-ava-label">${avaThumbHTML}</span>
-                                    ${ICONS.chevRight}
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="pxp-field">
-                            <div class="pxp-label-row">
-                                <span class="pxp-label">${escapeHTML(t.favAgentsLbl)}</span>
-                                <span class="pxp-hint" id="pxp-me-favs-cnt">${(draftMe.favAgents || []).length}/${MAX_FAV_AGENTS}</span>
-                            </div>
-                            <div class="pxp-fav-editor-grid ${(draftMe.favAgents || []).length === 0 ? 'is-empty' : ''}" id="pxp-me-favs-grid">
-                                ${buildFavEditorGridHTML(draftMe.favAgents, 'me')}
-                            </div>
-                        </div>
-
-                        <div class="pxp-field">
-                            <div class="pxp-label-row">
-                                <label class="pxp-label" for="pxp-me-tag">${escapeHTML(t.tagLbl)}</label>
-                                <span class="pxp-hint" id="pxp-me-tag-cnt">${draftMe.tag.length}/64</span>
-                            </div>
-                            <input type="text" id="pxp-me-tag" class="pxp-input" maxlength="64" value="${escapeHTML(draftMe.tag)}" placeholder="${escapeHTML(t.tagPh)}">
-                        </div>
-
-                        <div class="pxp-field">
-                            <span class="pxp-label">${escapeHTML(t.accentLbl)}</span>
-                            <div class="pxp-accent-row">${accentButtonsHTML}</div>
-                        </div>
-                    </div>
-
-                    <div class="pxp-form-footer">
-                        ${hasSavedProfile ? `
-                            <button type="button" class="pxp-btn-danger-ghost" data-pxp-reset-me>
-                                ${ICONS.trash}<span>${escapeHTML(t.resetBtn)}</span>
-                            </button>` : '<span></span>'}
-                        <button type="submit" id="pxp-me-save-btn" class="pxp-btn-primary ${hasSavedProfile && !isProfileDirty() ? 'is-saved' : ''}">
-                            ${ICONS.check}<span>${escapeHTML(hasSavedProfile && !isProfileDirty() ? t.savedBtn : t.saveBtn)}</span>
+                        <button type="button" class="pxp-accordion-toggle" id="pxp-me-acc-toggle" aria-expanded="${mobileEditorExpanded ? 'true' : 'false'}">
+                            <h2 class="pxp-section-title">${escapeHTML(t.editTitle)}</h2>
+                            <span class="pxp-acc-chev" aria-hidden="true">${ICONS.chevDown}</span>
                         </button>
+                    </div>
+
+                    <div class="pxp-editor-body">
+                        <div class="pxp-form-grid">
+                            <div class="pxp-form-row-2">
+                                <div class="pxp-field">
+                                    <div class="pxp-label-row">
+                                        <label class="pxp-label" for="pxp-me-pseudo">${escapeHTML(t.pseudoLbl)}</label>
+                                        <span class="pxp-hint" id="pxp-me-pseudo-cnt">${draftMe.pseudo.length}/24</span>
+                                    </div>
+                                    <input type="text" id="pxp-me-pseudo" class="pxp-input" maxlength="24" value="${escapeHTML(draftMe.pseudo)}" placeholder="${escapeHTML(t.pseudoPh)}">
+                                </div>
+                                <div class="pxp-field">
+                                    <div class="pxp-label-row">
+                                        <label class="pxp-label" for="pxp-me-circle">${escapeHTML(t.circleLbl)}</label>
+                                        <span class="pxp-hint">${escapeHTML(t.circleOpt)}</span>
+                                    </div>
+                                    <input type="text" id="pxp-me-circle" inputmode="numeric" class="pxp-input is-mono" maxlength="10" value="${escapeHTML(draftMe.circleId)}" placeholder="${escapeHTML(t.circlePh)}">
+                                </div>
+                            </div>
+
+                            <div class="pxp-field">
+                                <div class="pxp-label-row">
+                                    <label class="pxp-label" for="pxp-me-uid">${escapeHTML(t.uidFieldLbl)}</label>
+                                    <span class="pxp-hint ${uidHintCls}" id="pxp-me-uid-hint">${escapeHTML(uidHintText)}</span>
+                                </div>
+                                <input type="text" id="pxp-me-uid" inputmode="numeric" class="pxp-input is-mono ${uidLen ? (uidValid ? 'is-valid' : 'is-invalid') : ''}" maxlength="80" value="${escapeHTML(draftMe.uid)}" placeholder="${escapeHTML(t.uidPh)}">
+                            </div>
+
+                            <div class="pxp-field">
+                                <span class="pxp-label">${escapeHTML(t.avatarLbl)}</span>
+                                <div class="pxp-avatar-picker-row">
+                                    <button type="button" class="pxp-avatar-pick-btn" data-pxp-pick-me-avatar>
+                                        <span class="pxp-avatar-pick-left" id="pxp-me-ava-label">${avaThumbHTML}</span>
+                                        ${ICONS.chevRight}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="pxp-field">
+                                <div class="pxp-label-row">
+                                    <span class="pxp-label">${escapeHTML(t.favAgentsLbl)}</span>
+                                    <div class="pxp-fav-tools">
+                                        <button type="button" id="pxp-me-swap-btn" class="pxp-swap-btn${favCount < 2 ? ' is-hidden' : ''}${meSwapActive ? ' is-active' : ''}" data-pxp-toggle-swap="me" aria-pressed="${meSwapActive ? 'true' : 'false'}">
+                                            ${ICONS.swap}<span>${escapeHTML(meSwapActive ? t.swapDone : t.swapBtn)}</span>
+                                        </button>
+                                        <span class="pxp-hint" id="pxp-me-favs-cnt">${favCount}/${MAX_FAV_AGENTS}</span>
+                                    </div>
+                                </div>
+                                <div class="pxp-fav-editor-grid ${favCount === 0 ? 'is-empty' : ''}${meSwapActive ? ' is-reordering' : ''}" id="pxp-me-favs-grid">
+                                    ${buildFavEditorGridHTML(draftMe.favAgents, 'me')}
+                                </div>
+                            </div>
+
+                            <div class="pxp-field">
+                                <div class="pxp-label-row">
+                                    <label class="pxp-label" for="pxp-me-tag">${escapeHTML(t.tagLbl)}</label>
+                                    <span class="pxp-hint" id="pxp-me-tag-cnt">${draftMe.tag.length}/64</span>
+                                </div>
+                                <input type="text" id="pxp-me-tag" class="pxp-input" maxlength="64" value="${escapeHTML(draftMe.tag)}" placeholder="${escapeHTML(t.tagPh)}">
+                            </div>
+
+                            <div class="pxp-field">
+                                <span class="pxp-label">${escapeHTML(t.accentLbl)}</span>
+                                <div class="pxp-accent-row">${accentButtonsHTML}</div>
+                            </div>
+                        </div>
+
+                        <div class="pxp-form-footer">
+                            <button type="button" class="pxp-btn-danger-ghost${hasSavedProfile ? '' : ' is-hidden'}" data-pxp-reset-me>
+                                ${ICONS.trash}<span>${escapeHTML(t.resetBtn)}</span>
+                            </button>
+                            <button type="submit" id="pxp-me-save-btn" class="pxp-btn-primary ${hasSavedProfile && !isProfileDirty() ? 'is-saved' : ''}">
+                                ${ICONS.check}<span>${escapeHTML(hasSavedProfile && !isProfileDirty() ? t.savedBtn : t.saveBtn)}</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
         `;
 
+        hydrateLicenseSplash(document.getElementById('pxp-live-license-slot'));
         bindLicenseTilt();
     }
 
@@ -1094,6 +1265,11 @@
             uidValEl.classList.toggle('is-empty', !uidOk);
         }
 
+        const bcEl = card.querySelector('.pxp-uid-barcode');
+        if (bcEl) {
+            bcEl.innerHTML = uidOk ? buildUidBarcodeSVG(entry.uid) : '';
+        }
+
         const copyBtn = card.querySelector('[data-pxp-copy-uid]');
         if (copyBtn) {
             copyBtn.setAttribute('data-pxp-copy-uid', entry.uid || '');
@@ -1110,13 +1286,19 @@
         if (shareBtn) {
             shareBtn.disabled = !(uidOk && entry.pseudo);
         }
+
+        const expBtn = card.querySelector('[data-pxp-export-card]');
+        if (expBtn) {
+            expBtn.disabled = !(uidOk && entry.pseudo);
+        }
     }
 
     function refreshLiveLicenseOnly() {
         const slot = document.getElementById('pxp-live-license-slot');
         if (!slot || !draftMe) return;
         syncModalTheme();
-        slot.innerHTML = renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: true });
+        slot.innerHTML = renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: true, enableSplash: true, animateIn: false });
+        hydrateLicenseSplash(slot);
         bindLicenseTilt();
     }
 
@@ -1136,19 +1318,29 @@
                 raf = 0;
                 if (!lastEvent || !card.isConnected) return;
                 const rect = card.getBoundingClientRect();
-                const x = (lastEvent.clientX - rect.left) / rect.width;
-                const y = (lastEvent.clientY - rect.top) / rect.height;
-                const rotY = (x - 0.5) * 9;
-                const rotX = (0.5 - y) * 7;
+                const x = Math.max(0, Math.min(1, (lastEvent.clientX - rect.left) / rect.width));
+                const y = Math.max(0, Math.min(1, (lastEvent.clientY - rect.top) / rect.height));
+                const px = (x - 0.5) * 2;
+                const py = (y - 0.5) * 2;
+                const rotY = px * 5.2;
+                const rotX = -py * 4.2;
+                card.classList.add('is-tilting');
                 card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
                 card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+                card.style.setProperty('--px', px.toFixed(3));
+                card.style.setProperty('--py', py.toFixed(3));
                 card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
             });
         }, { passive: true });
 
         card.addEventListener('pointerleave', () => {
             if (raf) { cancelAnimationFrame(raf); raf = 0; }
+            card.classList.remove('is-tilting');
             card.style.transform = '';
+            card.style.setProperty('--px', '0');
+            card.style.setProperty('--py', '0');
+            card.style.setProperty('--mx', '50%');
+            card.style.setProperty('--my', '50%');
         });
     }
 
@@ -1348,6 +1540,11 @@
                 }
             } catch (e) {}
         }
+        if (activeExportUrl) {
+            URL.revokeObjectURL(activeExportUrl);
+            activeExportUrl = null;
+        }
+        swapState.friend = null;
         pendingFriendReturn = null;
         clearTimeout(pickerSearchTimer);
         openSubType = null;
@@ -1608,7 +1805,12 @@
                     <div class="pxp-field">
                         <div class="pxp-label-row">
                             <span class="pxp-label">${escapeHTML(t.favAgentsLbl)}</span>
-                            <span class="pxp-hint" id="pxp-fr-favs-cnt">${(f.favAgents || []).length}/${MAX_FAV_AGENTS}</span>
+                            <div class="pxp-fav-tools">
+                                <button type="button" id="pxp-fr-swap-btn" class="pxp-swap-btn${(f.favAgents || []).length < 2 ? ' is-hidden' : ''}" data-pxp-toggle-swap="friend" aria-pressed="false">
+                                    ${ICONS.swap}<span>${escapeHTML(t.swapBtn)}</span>
+                                </button>
+                                <span class="pxp-hint" id="pxp-fr-favs-cnt">${(f.favAgents || []).length}/${MAX_FAV_AGENTS}</span>
+                            </div>
                         </div>
                         <div class="pxp-fav-editor-grid ${(f.favAgents || []).length === 0 ? 'is-empty' : ''}" id="pxp-fr-favs-grid">
                             ${buildFavEditorGridHTML(f.favAgents, 'friend')}
@@ -1930,6 +2132,98 @@
         });
     }
 
+    // 6. Modale Export Carte Collector HD en PNG (module lazy profile-export.js)
+    async function openExportCardModal(entry) {
+        const t = T();
+        if (activeExportUrl) {
+            URL.revokeObjectURL(activeExportUrl);
+            activeExportUrl = null;
+        }
+
+        openSubModal('export', `
+            <div class="pxp-sub-head">
+                <h3 class="pxp-sub-title">${escapeHTML(t.exportModalTitle)}</h3>
+                <button type="button" class="pxp-sub-close" data-pxp-close-sub aria-label="Close">${ICONS.close}</button>
+            </div>
+            <div class="pxp-sub-body custom-scrollbar">
+                <div class="pxp-export-stage" id="pxp-export-stage">
+                    <span class="pxp-export-loader">${escapeHTML(t.exportLoading)}</span>
+                </div>
+            </div>
+            <div class="pxp-sub-foot" style="flex-wrap:wrap;">
+                <button type="button" class="pxp-btn-primary" id="pxp-exp-copy" style="flex:1;" disabled>${ICONS.copy}<span>${escapeHTML(t.exportCopyImg)}</span></button>
+                <button type="button" class="pxp-btn-secondary" id="pxp-exp-dl" style="flex:1;" disabled>${ICONS.download}<span>${escapeHTML(t.exportDownload)}</span></button>
+            </div>
+        `, true);
+
+        try {
+            await ensureExportModule();
+            if (openSubType !== 'export') return;
+
+            const favsPayload = (entry.favAgents || []).slice(0, MAX_FAV_AGENTS).map(ag => ({
+                name: ag,
+                display: displayAgentName(ag),
+                color: getAgentColor(ag)
+            }));
+
+            const { blob, width, height } = await window.__renderProxyLicensePNG({
+                pseudo: entry.pseudo,
+                uid: entry.uid,
+                formattedUid: formatUid(entry.uid),
+                region: detectServer(entry.uid),
+                circleId: entry.circleId,
+                tag: entry.tag,
+                avatar: entry.avatar,
+                accent: resolveAccentColor(entry),
+                favAgents: favsPayload,
+                labels: {
+                    kicker: t.licenseKicker,
+                    circlePrefix: t.circlePrefix,
+                    uidLabel: t.uidLabel,
+                    favTitle: t.favAgentsShowcase
+                }
+            });
+
+            if (openSubType !== 'export') return;
+            activeExportUrl = URL.createObjectURL(blob);
+
+            const stage = document.getElementById('pxp-export-stage');
+            if (stage) {
+                stage.innerHTML = `<img src="${activeExportUrl}" alt="${escapeHTML(entry.pseudo)}" width="${width}" height="${height}" class="pxp-export-preview-img">`;
+            }
+
+            const copyBtn = document.getElementById('pxp-exp-copy');
+            const dlBtn = document.getElementById('pxp-exp-dl');
+            if (copyBtn) {
+                copyBtn.disabled = false;
+                copyBtn.addEventListener('click', () => {
+                    if (navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem !== 'undefined') {
+                        navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })])
+                            .then(() => showToast(t.exportImgCopied))
+                            .catch(() => showToast(t.exportCopyFallback, true));
+                    } else {
+                        showToast(t.exportCopyFallback, true);
+                    }
+                });
+            }
+            if (dlBtn) {
+                dlBtn.disabled = false;
+                dlBtn.addEventListener('click', () => {
+                    const safeName = (entry.pseudo || 'Proxy').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 20) || 'Proxy';
+                    const a = document.createElement('a');
+                    a.href = activeExportUrl;
+                    a.download = `ProxyQG_License_${safeName}.png`;
+                    a.click();
+                });
+            }
+        } catch (err) {
+            if (openSubType !== 'export') return;
+            const msg = err?.message === 'TAINTED_CANVAS' ? t.exportTaintedErr : t.exportGenErr;
+            showToast(msg, true);
+            closeSubModal();
+        }
+    }
+
     // --- ÉVÉNEMENTS DÉLÉGUÉS ---
     function bindGlobalEvents() {
                 let pressOnBackdrop = false;
@@ -1956,13 +2250,24 @@
             if (tabBtn) {
                 const next = tabBtn.getAttribute('data-pxp-tab');
                 if (next && next !== activeTab) {
+                    swapState.me = null;
                     activeTab = next;
                     syncTopbarLabels();
-                    if (activeTab === 'profile') renderProfileTab();
+                    if (activeTab === 'profile') renderProfileTab(true);
                     else renderFriendsTab(true);
                     const sc = document.getElementById('pxp-scroll');
                     if (sc) sc.scrollTop = 0;
                 }
+                return;
+            }
+
+            // Accordéon mobile Configurer mon profil
+            const accBtn = e.target.closest('#pxp-me-acc-toggle');
+            if (accBtn && window.innerWidth < 980) {
+                mobileEditorExpanded = !mobileEditorExpanded;
+                const form = document.getElementById('pxp-me-form');
+                if (form) form.classList.toggle('is-collapsed', !mobileEditorExpanded);
+                accBtn.setAttribute('aria-expanded', mobileEditorExpanded ? 'true' : 'false');
                 return;
             }
 
@@ -2004,8 +2309,37 @@
                     draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
                     saveStore(Store);
                     syncProfileSaveBtn();
+                    modalEl.querySelector('[data-pxp-reset-me]')?.classList.remove('is-hidden');
                 }
                 copyText(buildShareUrl(src), () => showToast(t.shareCopiedToast));
+                return;
+            }
+
+            // Exporter la carte collector en PNG (sauvegarde auto si modifs valides en cours)
+            if (e.target.closest('[data-pxp-export-card]')) {
+                const src = sanitizeProfileEntry(draftMe || Store.me, false);
+                if (!src.pseudo || !isValidUid(src.uid)) {
+                    showToast(t.shareNeedUid, true);
+                    return;
+                }
+                if (isProfileDirty()) {
+                    Store.me = src;
+                    draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+                    saveStore(Store);
+                    syncProfileSaveBtn();
+                    modalEl.querySelector('[data-pxp-reset-me]')?.classList.remove('is-hidden');
+                }
+                openExportCardModal(src);
+                return;
+            }
+
+            // Basculer le mode réorganisation ⇄ (mobile & clavier)
+            const swapToggle = e.target.closest('[data-pxp-toggle-swap]');
+            if (swapToggle) {
+                const mode = swapToggle.getAttribute('data-pxp-toggle-swap');
+                swapState[mode] = (swapState[mode] === null) ? -1 : null;
+                refreshFavEditorUI(mode);
+                if (swapState[mode] === -1) showToast(t.swapHintToast);
                 return;
             }
 
@@ -2017,45 +2351,58 @@
                 const idx = parseInt(rmFavBtn.getAttribute('data-pxp-rm-idx'), 10);
                 if (mode === 'me' && draftMe && Array.isArray(draftMe.favAgents)) {
                     draftMe.favAgents.splice(idx, 1);
-                    const g = document.getElementById('pxp-me-favs-grid');
-                    const c = document.getElementById('pxp-me-favs-cnt');
-                    if (g) {
-                        g.innerHTML = buildFavEditorGridHTML(draftMe.favAgents, 'me');
-                        g.classList.toggle('is-empty', draftMe.favAgents.length === 0);
-                    }
-                    if (c) c.textContent = `${draftMe.favAgents.length}/${MAX_FAV_AGENTS}`;
+                    if (swapState.me === idx) swapState.me = -1;
+                    refreshFavEditorUI('me');
                     refreshLiveLicenseOnly();
                     syncProfileSaveBtn();
                 } else if (mode === 'friend' && friendFormState && Array.isArray(friendFormState.favAgents)) {
                     friendFormState.favAgents.splice(idx, 1);
-                    const g = document.getElementById('pxp-fr-favs-grid');
-                    const c = document.getElementById('pxp-fr-favs-cnt');
-                    if (g) {
-                        g.innerHTML = buildFavEditorGridHTML(friendFormState.favAgents, 'friend');
-                        g.classList.toggle('is-empty', friendFormState.favAgents.length === 0);
-                    }
-                    if (c) c.textContent = `${friendFormState.favAgents.length}/${MAX_FAV_AGENTS}`;
+                    if (swapState.friend === idx) swapState.friend = -1;
+                    refreshFavEditorUI('friend');
                     refreshFriendPreviewOnly();
                 }
                 return;
             }
 
-            // Ouvrir le sélecteur multi-choix 6 Agents préférés
+            // Échange 2 taps en mode réorganisation OU ouverture du sélecteur 6 Agents préférés
             const favPickTrigger = e.target.closest('[data-pxp-open-fav-picker]');
             if (favPickTrigger) {
                 const mode = favPickTrigger.getAttribute('data-pxp-open-fav-picker');
+                const swapIdxAttr = favPickTrigger.getAttribute('data-pxp-swap-idx');
+                if (swapIdxAttr !== null && swapState[mode] !== null) {
+                    const idx = parseInt(swapIdxAttr, 10);
+                    const list = mode === 'me' ? draftMe?.favAgents : friendFormState?.favAgents;
+                    if (Array.isArray(list) && idx >= 0 && idx < list.length) {
+                        if (swapState[mode] === -1) {
+                            swapState[mode] = idx;
+                            refreshFavEditorUI(mode);
+                        } else if (swapState[mode] === idx) {
+                            swapState[mode] = -1;
+                            refreshFavEditorUI(mode);
+                        } else {
+                            const prev = swapState[mode];
+                            const tmp = list[prev];
+                            list[prev] = list[idx];
+                            list[idx] = tmp;
+                            swapState[mode] = -1;
+                            refreshFavEditorUI(mode);
+                            if (mode === 'me') {
+                                refreshLiveLicenseOnly();
+                                syncProfileSaveBtn();
+                            } else {
+                                refreshFriendPreviewOnly();
+                            }
+                        }
+                    }
+                    return;
+                }
                 if (mode === 'me') {
                     if (!draftMe) draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
                     openFavAgentsPicker(draftMe.favAgents, (pickedList) => {
                         draftMe.favAgents = pickedList;
+                        swapState.me = null;
                         closeSubModal(true);
-                        const g = document.getElementById('pxp-me-favs-grid');
-                        const c = document.getElementById('pxp-me-favs-cnt');
-                        if (g) {
-                            g.innerHTML = buildFavEditorGridHTML(draftMe.favAgents, 'me');
-                            g.classList.toggle('is-empty', draftMe.favAgents.length === 0);
-                        }
-                        if (c) c.textContent = `${draftMe.favAgents.length}/${MAX_FAV_AGENTS}`;
+                        refreshFavEditorUI('me');
                         refreshLiveLicenseOnly();
                         syncProfileSaveBtn();
                     });
@@ -2088,6 +2435,7 @@
                     if (autoDot) autoDot.style.setProperty('--dot-col', resolveAccentColor({ ...draftMe, accent: 'auto' }));
                     refreshLiveLicenseOnly();
                     syncProfileSaveBtn();
+                    if (window.innerWidth < 980) ensureMobileEditorOpen();
                 });
                 return;
             }
@@ -2155,8 +2503,10 @@
                 }
                 Store.me = sanitizeProfileEntry({}, false);
                 draftMe = { ...Store.me, favAgents: [] };
+                swapState.me = null;
+                mobileEditorExpanded = true;
                 saveStore(Store);
-                renderProfileTab();
+                renderProfileTab(false);
                 showToast(t.resetToast);
                 return;
             }
@@ -2299,7 +2649,69 @@
             }
         });
 
-        // Sauvegarde du formulaire Mon Profil
+        // Glisser-déposer PC pour réordonner les 6 agents préférés
+        modalEl.addEventListener('dragstart', (e) => {
+            const slot = e.target.closest('.pxp-fav-slot.is-filled[data-pxp-drag-idx]');
+            if (!slot) return;
+            dragState = {
+                mode: slot.getAttribute('data-pxp-drag-mode'),
+                fromIdx: parseInt(slot.getAttribute('data-pxp-drag-idx'), 10)
+            };
+            slot.classList.add('is-dragging');
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                try { e.dataTransfer.setData('text/plain', String(dragState.fromIdx)); } catch (_) {}
+            }
+        });
+
+        modalEl.addEventListener('dragover', (e) => {
+            if (!dragState) return;
+            const slot = e.target.closest('.pxp-fav-slot.is-filled[data-pxp-drag-idx]');
+            if (!slot || slot.getAttribute('data-pxp-drag-mode') !== dragState.mode) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            const idx = parseInt(slot.getAttribute('data-pxp-drag-idx'), 10);
+            if (idx !== dragState.fromIdx) slot.classList.add('is-drag-over');
+        });
+
+        modalEl.addEventListener('dragleave', (e) => {
+            const slot = e.target.closest('.pxp-fav-slot.is-filled[data-pxp-drag-idx]');
+            if (slot && !slot.contains(e.relatedTarget)) {
+                slot.classList.remove('is-drag-over');
+            }
+        });
+
+        modalEl.addEventListener('drop', (e) => {
+            if (!dragState) return;
+            const slot = e.target.closest('.pxp-fav-slot.is-filled[data-pxp-drag-idx]');
+            if (!slot || slot.getAttribute('data-pxp-drag-mode') !== dragState.mode) return;
+            e.preventDefault();
+            const toIdx = parseInt(slot.getAttribute('data-pxp-drag-idx'), 10);
+            const { mode, fromIdx } = dragState;
+            dragState = null;
+            if (fromIdx === toIdx) return;
+            const list = mode === 'me' ? draftMe?.favAgents : friendFormState?.favAgents;
+            if (!Array.isArray(list) || fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length) return;
+            const [moved] = list.splice(fromIdx, 1);
+            list.splice(toIdx, 0, moved);
+            swapState[mode] = null;
+            refreshFavEditorUI(mode);
+            if (mode === 'me') {
+                refreshLiveLicenseOnly();
+                syncProfileSaveBtn();
+            } else {
+                refreshFriendPreviewOnly();
+            }
+        });
+
+        modalEl.addEventListener('dragend', () => {
+            dragState = null;
+            modalEl.querySelectorAll('.pxp-fav-slot.is-dragging, .pxp-fav-slot.is-drag-over').forEach(el => {
+                el.classList.remove('is-dragging', 'is-drag-over');
+            });
+        });
+
+        // Sauvegarde du formulaire Mon Profil (en place, sans saut de scroll + scan lumineux)
         modalEl.addEventListener('submit', (e) => {
             if (e.target.id !== 'pxp-me-form') return;
             e.preventDefault();
@@ -2311,8 +2723,13 @@
             }
             Store.me = cleanMe;
             draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+            swapState.me = null;
             saveStore(Store);
-            renderProfileTab();
+            refreshFavEditorUI('me');
+            syncProfileSaveBtn();
+            const hasAny = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag || Store.me.circleId || Store.me.favAgents?.length);
+            modalEl.querySelector('[data-pxp-reset-me]')?.classList.toggle('is-hidden', !hasAny);
+            triggerLicenseScan();
             showToast(t.savedToast);
         });
 
@@ -2370,6 +2787,8 @@
         await ensureAgents();
         Store = loadStore();
         draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+        swapState = { me: null, friend: null };
+        mobileEditorExpanded = null;
         openedAt = Date.now();
 
         if (opts && (opts.tab === 'friends' || opts.tab === 'profile')) {
@@ -2380,7 +2799,7 @@
 
         syncModalTheme();
         syncTopbarLabels();
-        if (activeTab === 'profile') renderProfileTab();
+        if (activeTab === 'profile') renderProfileTab(true);
         else renderFriendsTab(true);
         const sc = document.getElementById('pxp-scroll');
         if (sc) sc.scrollTop = 0;
