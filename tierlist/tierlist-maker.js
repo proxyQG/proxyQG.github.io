@@ -1362,25 +1362,31 @@
             const atStart = !curTier || loc.index <= 0;
             const atEnd = !curTier || loc.index >= curTier.items.length - 1;
 
+                        // Colonnes équilibrées : 1 rangée jusqu'à 6 paliers, sinon rangées de 6 max
+            const n = state.tiers.length;
+            const cols = n <= 6 ? n : Math.ceil(n / Math.ceil(n / 6));
+
             bar.innerHTML = `
                 <div class="ztlm-qb-who">
                     <img src="assets/Agents/${encodeURIComponent(selectedAgent)}.webp" alt="">
-                    <span>${esc(disp)}</span>
+                    <div class="ztlm-qb-id">
+                        <span class="ztlm-qb-name">${esc(disp)}</span>
+                        <span class="ztlm-qb-loc" style="--tier-col:${curTier ? curTier.color : '#71717a'};">${esc(curTier ? curTier.label : t.sendPool)}</span>
+                    </div>
                 </div>
-                <div class="ztlm-qb-tiers">
+                <div class="ztlm-qb-tiers" style="--qb-cols:${cols || 1};">
                     ${state.tiers.map(tr => {
                         const isCur = loc.tierId === tr.id;
-                        return `
-                        <button type="button" class="ztlm-qb-tbtn ${isCur ? 'is-current' : ''}" data-qb-tier="${esc(tr.id)}" style="--tier-col:${tr.color};" ${isCur ? 'disabled aria-current="true"' : ''}>
-                            ${esc(tr.label)}
-                        </button>`;
+                        return `<button type="button" class="ztlm-qb-tbtn ${isCur ? 'is-current' : ''}" data-qb-tier="${esc(tr.id)}" style="--tier-col:${tr.color};" title="${esc(tr.label)}" ${isCur ? 'disabled aria-current="true"' : ''}>${esc(tr.label)}</button>`;
                     }).join('')}
-                    ${loc.tierId !== '__pool__' ? `
-                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="-1" title="←" ${atStart ? 'disabled' : ''}>←</button>
-                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="1" title="→" ${atEnd ? 'disabled' : ''}>→</button>
-                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-tier="__pool__">${t.sendPool}</button>
-                    ` : ''}
                 </div>
+                ${loc.tierId !== '__pool__' ? `
+                    <div class="ztlm-qb-actions">
+                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="-1" aria-label="←" ${atStart ? 'disabled' : ''}>←</button>
+                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-shift="1" aria-label="→" ${atEnd ? 'disabled' : ''}>→</button>
+                        <button type="button" class="ztlm-qb-tbtn is-pool" data-qb-tier="__pool__">${t.sendPool}</button>
+                    </div>
+                ` : ''}
                 <button type="button" class="ztlm-qb-close" id="ztlm-qb-close" aria-label="Close">✕</button>
             `;
 
