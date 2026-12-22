@@ -138,9 +138,7 @@
             editTitle: 'Configurer mon profil',
             editBtn: 'Modifier',
             backToShowcase: 'Retour vitrine',
-            previewLive: 'Aperçu en direct',
-            statusSynced: 'Synchronisé',
-            statusUnsaved: 'Non enregistré',
+            backToShowcaseShort: 'Vitrine',
             secIdentity: 'Identité & compte',
             secAgents: 'Agents & vitrine',
             secStyle: 'Couleur de licence',
@@ -293,9 +291,7 @@
             editTitle: 'Configure my profile',
             editBtn: 'Edit',
             backToShowcase: 'Back to showcase',
-            previewLive: 'Live Preview',
-            statusSynced: 'Synced',
-            statusUnsaved: 'Unsaved',
+            backToShowcaseShort: 'Showcase',
             secIdentity: 'Identity & Account',
             secAgents: 'Agents & Showcase',
             secStyle: 'License Accent',
@@ -836,18 +832,16 @@
         const showSaved = hasAny && !dirty;
         if (btn) {
             btn.classList.toggle('is-saved', showSaved);
-            const span = btn.querySelector('span');
+            const span = btn.querySelector('.pxp-save-lbl');
             if (span) span.textContent = showSaved ? t.savedBtn : t.saveBtn;
-        }
-        const statusPill = document.getElementById('pxp-edit-status-pill');
-        if (statusPill) {
-            statusPill.classList.toggle('is-dirty', dirty);
-            const stTxt = statusPill.querySelector('span');
-            if (stTxt) stTxt.textContent = dirty ? t.statusUnsaved : t.statusSynced;
         }
         const cancelBtn = document.getElementById('pxp-me-cancel-btn');
         if (cancelBtn) {
             cancelBtn.classList.toggle('is-hidden', !(hasAny && dirty));
+        }
+        const footer = document.getElementById('pxp-me-footer');
+        if (footer) {
+            footer.classList.toggle('is-dirty', dirty);
         }
     }
 
@@ -1332,6 +1326,8 @@
                 <div class="pxp-fav-slot is-filled${isSrc ? ' is-swap-src' : ''}" draggable="true" data-pxp-drag-mode="${mode}" data-pxp-drag-idx="${i}" style="--el-col:${col};" title="${escapeHTML(disp)}">
                     <button type="button" class="pxp-fav-slot-hit" data-pxp-open-fav-picker="${mode}" data-pxp-swap-idx="${i}" aria-label="${escapeHTML(disp)}" aria-pressed="${isSrc ? 'true' : 'false'}">
                         <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async" draggable="false">
+                        <span class="pxp-fav-slot-cap">${escapeHTML(disp)}</span>
+                        <span class="pxp-fav-slot-bar" aria-hidden="true"></span>
                     </button>
                     <button type="button" class="pxp-fav-slot-rm" data-pxp-rm-fav="${mode}" data-pxp-rm-idx="${i}" aria-label="${escapeHTML(t.removeFavAria)} ${escapeHTML(disp)}">${ICONS.closeSm}</button>
                 </div>`;
@@ -1489,6 +1485,7 @@
                             <span class="pxp-uid-prefix" aria-hidden="true"><span>UID</span></span>
                             <span class="pxp-uid-divider" aria-hidden="true"></span>
                             <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
+                            <span class="pxp-uid-rail" aria-hidden="true"><i></i><i></i></span>
                         </div>
                         ${hideCopyBtn ? '' : `
                         <div class="pxp-uid-action">
@@ -1826,17 +1823,20 @@
         const elemLbl = ag?.element ? getElementLabel(ag.element) : '';
         const elemIco = ag?.element ? getElementIconSrc(ag.element) : '';
         const facLbl = getAgentFaction(avatarName);
+        const facIco = facLbl ? getAgentFactionIconSrc(avatarName) : '';
         return `
         <span class="pxp-ava-card-thumb" style="--el-col:${col};">
-            <img src="assets/Agents/${encodeURIComponent(avatarName)}.webp" alt="${escapeHTML(disp)}" width="44" height="44" decoding="async">
+            <img src="assets/Agents/${encodeURIComponent(avatarName)}.webp" alt="${escapeHTML(disp)}" width="48" height="48" decoding="async">
+            <span class="pxp-ava-thumb-bar" aria-hidden="true"></span>
         </span>
         <span class="pxp-ava-card-copy">
             <span class="pxp-ava-card-name">${escapeHTML(disp)}</span>
             <span class="pxp-ava-card-meta">
                 ${roleLbl ? `<span class="pxp-acm-item">${roleIco ? `<img src="${roleIco}" alt="" width="12" height="12" class="pxp-role-ico" decoding="async">` : ''}<span>${escapeHTML(roleLbl)}</span></span>` : ''}
+                ${roleLbl && elemLbl ? `<span class="pxp-acm-sep" aria-hidden="true"></span>` : ''}
                 ${elemLbl ? `<span class="pxp-acm-item is-el" style="--el-col:${col};">${elemIco ? `<img src="${elemIco}" alt="" width="12" height="12" class="pxp-elem-ico" decoding="async">` : ''}<span>${escapeHTML(elemLbl)}</span></span>` : ''}
-                ${facLbl ? `<span class="pxp-acm-fac">${escapeHTML(facLbl)}</span>` : ''}
             </span>
+            ${facLbl ? `<span class="pxp-acm-fac">${facIco ? `<img src="${facIco}" alt="" width="14" height="14" class="pxp-faction-ico" decoding="async">` : ''}<span>${escapeHTML(facLbl)}</span></span>` : ''}
         </span>`;
     }
 
@@ -2014,13 +2014,14 @@
         colorHsv.s = initHsv.s;
         colorHsv.v = initHsv.v;
 
-        const accentButtonsHTML = Object.entries(ACCENT_THEMES).map(([id, cfg]) => {
-            if (id === 'auto') {
-                return `<button type="button" class="pxp-accent-dot is-auto ${draftMe.accent === 'auto' ? 'is-active' : ''}" data-pxp-me-accent="auto" style="--dot-col:${autoHex};"><i aria-hidden="true"></i><span>Auto</span></button>`;
-            }
-            return `<button type="button" class="pxp-accent-dot ${draftMe.accent === id ? 'is-active' : ''}" data-pxp-me-accent="${id}" style="--dot-col:${cfg.color};" aria-label="${escapeHTML(isEn ? cfg.en : cfg.fr)}" title="${escapeHTML(isEn ? cfg.en : cfg.fr)}"></button>`;
-        }).join('');
+        const presetSwatchesHTML = Object.entries(ACCENT_THEMES)
+            .filter(([id]) => id !== 'auto')
+            .map(([id, cfg]) => {
+                const ink = getContrastInk(cfg.color);
+                return `<button type="button" class="pxp-swatch-tile ${draftMe.accent === id ? 'is-active' : ''}" data-pxp-me-accent="${id}" style="--dot-col:${cfg.color};--dot-ink:${ink};" aria-label="${escapeHTML(isEn ? cfg.en : cfg.fr)}" title="${escapeHTML(isEn ? cfg.en : cfg.fr)}"><span class="pxp-sw-check" aria-hidden="true">${ICONS.check}</span></button>`;
+            }).join('');
 
+        const avaCardCol = draftMe.avatar ? getAgentColor(draftMe.avatar) : 'var(--pxp-accent)';
         const favCount = (draftMe.favAgents || []).length;
         if (favCount < 2) swapState.me = null;
         const meSwapActive = swapState.me !== null;
@@ -2031,11 +2032,6 @@
         stage.innerHTML = `
             <div class="pxp-profile-layout pxp-view-anim">
                 <div class="pxp-license-col">
-                    <div class="pxp-preview-bar">
-                        <span class="pxp-preview-lbl"><i aria-hidden="true"></i><span>${escapeHTML(t.previewLive)}</span></span>
-                        <span class="pxp-edit-status${dirty ? ' is-dirty' : ''}" id="pxp-edit-status-pill"><i aria-hidden="true"></i><span>${escapeHTML(dirty ? t.statusUnsaved : t.statusSynced)}</span></span>
-                    </div>
-
                     <div id="pxp-live-license-slot">${renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: false, enableSplash: true, animateIn })}</div>
 
                     <div class="pxp-dock-card pxp-dock-sync">
@@ -2057,7 +2053,7 @@
                         <h2 class="pxp-section-title">${escapeHTML(t.editTitle)}</h2>
                         ${hasSavedProfile ? `
                         <button type="button" class="pxp-exit-edit-btn" data-pxp-exit-edit>
-                            ${ICONS.back}<span>${escapeHTML(t.backToShowcase)}</span>
+                            ${ICONS.back}<span class="pxp-exit-desk">${escapeHTML(t.backToShowcase)}</span><span class="pxp-exit-mob">${escapeHTML(t.backToShowcaseShort)}</span>
                         </button>` : ''}
                     </div>
 
@@ -2113,7 +2109,7 @@
                             <div class="pxp-form-grid">
                                 <div class="pxp-field">
                                     <span class="pxp-label">${escapeHTML(t.avatarFeaturedLbl)}</span>
-                                    <div class="pxp-ava-card-wrap">
+                                    <div class="pxp-ava-card-wrap" id="pxp-me-ava-wrap" style="--ava-col:${avaCardCol};">
                                         <button type="button" class="pxp-ava-card-btn" data-pxp-pick-me-avatar>
                                             <span class="pxp-ava-card-left" id="pxp-me-ava-label">${buildAvatarEditorInnerHTML(draftMe.avatar)}</span>
                                             <span class="pxp-ava-card-cta"><span>${escapeHTML(t.avatarPickAction)}</span>${ICONS.chevRight}</span>
@@ -2135,7 +2131,7 @@
                                             <button type="button" id="pxp-me-swap-btn" class="pxp-swap-btn${favCount < 2 ? ' is-hidden' : ''}${meSwapActive ? ' is-active' : ''}" data-pxp-toggle-swap="me" aria-pressed="${meSwapActive ? 'true' : 'false'}">
                                                 ${ICONS.swap}<span>${escapeHTML(meSwapActive ? t.swapDone : t.swapBtn)}</span>
                                             </button>
-                                            <span class="pxp-hint" id="pxp-me-favs-cnt">${favCount}/${MAX_FAV_AGENTS}</span>
+                                            <span class="pxp-fav-cnt-pill" id="pxp-me-favs-cnt">${favCount}/${MAX_FAV_AGENTS}</span>
                                         </div>
                                     </div>
                                     <div class="pxp-fav-editor-grid ${favCount === 0 ? 'is-empty' : ''}${meSwapActive ? ' is-reordering' : ''}" id="pxp-me-favs-grid">
@@ -2152,13 +2148,18 @@
                                 <span class="pxp-eg-title">${escapeHTML(t.secStyle)}</span>
                             </div>
 
-                            <div class="pxp-accent-toolbar">
-                                <div class="pxp-accent-row">${accentButtonsHTML}</div>
-                                <button type="button" id="pxp-color-trigger" class="pxp-color-trigger${isCustomAcc ? ' is-active' : ''}${colorStudioOpen ? ' is-open' : ''}" data-pxp-toggle-color-studio aria-expanded="${colorStudioOpen ? 'true' : 'false'}">
-                                    <span class="pxp-ct-swatch" id="pxp-custom-trig-swatch" style="background-color:${activeHex};"></span>
-                                    <span class="pxp-ct-hex" id="pxp-custom-trig-hex">${activeHex.toUpperCase()}</span>
-                                    <span class="pxp-ct-ico" aria-hidden="true">${ICONS.sliders}</span>
-                                </button>
+                            <div class="pxp-color-deck">
+                                <div class="pxp-color-deck-top">
+                                    <button type="button" class="pxp-auto-chip ${draftMe.accent === 'auto' ? 'is-active' : ''}" data-pxp-me-accent="auto" style="--dot-col:${autoHex};">
+                                        <i aria-hidden="true"></i><span>Auto</span>
+                                    </button>
+                                    <button type="button" id="pxp-color-trigger" class="pxp-color-trigger${isCustomAcc ? ' is-active' : ''}${colorStudioOpen ? ' is-open' : ''}" data-pxp-toggle-color-studio aria-expanded="${colorStudioOpen ? 'true' : 'false'}">
+                                        <span class="pxp-ct-swatch" id="pxp-custom-trig-swatch" style="background-color:${activeHex};"></span>
+                                        <span class="pxp-ct-hex" id="pxp-custom-trig-hex">${activeHex.toUpperCase()}</span>
+                                        <span class="pxp-ct-ico" aria-hidden="true">${ICONS.sliders}</span>
+                                    </button>
+                                </div>
+                                <div class="pxp-swatch-grid">${presetSwatchesHTML}</div>
                             </div>
 
                             <div class="pxp-color-studio${colorStudioOpen ? ' is-open' : ''}" id="pxp-color-studio" ${colorStudioOpen ? '' : 'hidden'}>
@@ -2185,7 +2186,7 @@
                             </div>
                         </div>
 
-                        <div class="pxp-form-footer">
+                        <div class="pxp-form-footer${dirty ? ' is-dirty' : ''}" id="pxp-me-footer">
                             <button type="button" class="pxp-btn-danger-ghost${hasSavedProfile ? '' : ' is-hidden'}" data-pxp-reset-me>
                                 ${ICONS.trash}<span>${escapeHTML(t.resetBtn)}</span>
                             </button>
@@ -2193,8 +2194,10 @@
                                 <button type="button" id="pxp-me-cancel-btn" class="pxp-btn-secondary pxp-cancel-draft-btn${hasSavedProfile && dirty ? '' : ' is-hidden'}" data-pxp-discard-draft>
                                     <span>${escapeHTML(t.cancelDraftBtn)}</span>
                                 </button>
-                                <button type="submit" id="pxp-me-save-btn" class="pxp-btn-primary ${hasSavedProfile && !dirty ? 'is-saved' : ''}">
-                                    ${ICONS.check}<span>${escapeHTML(hasSavedProfile && !dirty ? t.savedBtn : t.saveBtn)}</span>
+                                <button type="submit" id="pxp-me-save-btn" class="pxp-btn-primary pxp-save-btn ${hasSavedProfile && !dirty ? 'is-saved' : ''}">
+                                    <span class="pxp-save-ico" aria-hidden="true">${ICONS.check}</span>
+                                    <span class="pxp-save-lbl">${escapeHTML(hasSavedProfile && !dirty ? t.savedBtn : t.saveBtn)}</span>
+                                    <kbd class="pxp-save-kbd" aria-hidden="true">CTRL+S</kbd>
                                 </button>
                             </div>
                         </div>
@@ -3360,6 +3363,7 @@
                 draftMe.avatar = '';
                 const lbl = document.getElementById('pxp-me-ava-label');
                 if (lbl) lbl.innerHTML = buildAvatarEditorInnerHTML('');
+                document.getElementById('pxp-me-ava-wrap')?.style.setProperty('--ava-col', 'var(--pxp-accent)');
                 document.getElementById('pxp-me-ava-clear')?.classList.add('is-hidden');
                 const autoDot = modalEl.querySelector('[data-pxp-me-accent="auto"]');
                 if (autoDot) autoDot.style.setProperty('--dot-col', resolveAccentColor({ ...draftMe, accent: 'auto' }));
@@ -3622,6 +3626,7 @@
                     draftMe.avatar = picked;
                     const lbl = document.getElementById('pxp-me-ava-label');
                     if (lbl) lbl.innerHTML = buildAvatarEditorInnerHTML(picked);
+                    document.getElementById('pxp-me-ava-wrap')?.style.setProperty('--ava-col', picked ? getAgentColor(picked) : 'var(--pxp-accent)');
                     document.getElementById('pxp-me-ava-clear')?.classList.toggle('is-hidden', !picked);
                     const autoDot = modalEl.querySelector('[data-pxp-me-accent="auto"]');
                     if (autoDot) autoDot.style.setProperty('--dot-col', resolveAccentColor({ ...draftMe, accent: 'auto' }));
