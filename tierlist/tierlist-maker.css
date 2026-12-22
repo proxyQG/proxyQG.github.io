@@ -1226,17 +1226,19 @@
     visibility: hidden;
     pointer-events: none;
     z-index: 310;
-    width: min(96vw, 760px);
-    background: rgba(11, 12, 19, 0.97);
+    box-sizing: border-box;
+    width: min(calc(100% - 20px), 760px);
+    background: rgba(17, 18, 27, 0.97);
     backdrop-filter: blur(12px);
-    border: 1.5px solid #d7f70c;
-    border-radius: 16px;
-    padding: 8px 10px;
-    display: flex;
+    border: 1px solid rgba(215, 247, 12, 0.45);
+    border-radius: 20px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "who close" "tiers tiers" "acts acts";
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.92), 0 0 24px rgba(215, 247, 12, 0.25);
+    column-gap: 10px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
     transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease, visibility 0.22s ease;
 }
 
@@ -1248,70 +1250,104 @@
 }
 
 .ztlm-qb-who {
-    display: inline-flex;
+    grid-area: who;
+    display: flex;
     align-items: center;
-    gap: 7px;
-    padding-right: 6px;
-    border-right: 1px solid #282a38;
+    gap: 10px;
+    min-width: 0;
 }
 
 .ztlm-qb-who img {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     object-fit: cover;
     object-position: top center;
     border: 1.5px solid #d7f70c;
 }
 
-.ztlm-qb-who span {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 11px;
-    text-transform: uppercase;
-    color: #fff;
-    max-width: 110px;
+.ztlm-qb-id {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ztlm-qb-name,
+.ztlm-qb-loc {
+    max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-family: 'Montserrat', sans-serif;
+    font-style: italic;
+    text-transform: uppercase;
+}
+
+.ztlm-qb-name {
+    font-weight: 900;
+    font-size: 14px;
+    color: #fff;
+}
+
+.ztlm-qb-loc {
+    font-weight: 800;
+    font-size: 10.5px;
+    color: color-mix(in srgb, var(--tier-col) 65%, #fff);
 }
 
 .ztlm-qb-tiers {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-    flex: 1;
+    grid-area: tiers;
+    display: grid;
+    grid-template-columns: repeat(var(--qb-cols, 6), minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.ztlm-qb-actions {
+    grid-area: acts;
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr;
+    gap: 6px;
+    margin-top: 8px;
 }
 
 .ztlm-qb-tbtn {
-    height: 30px;
-    padding: 0 10px;
-    border-radius: 8px;
-    border: 1.5px solid var(--tier-col, #3f4150);
-    background: color-mix(in srgb, var(--tier-col, #3f4150) 18%, #101119);
+    height: 46px;
+    min-width: 0;
+    padding: 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 11px;
+    border: 1.5px solid color-mix(in srgb, var(--tier-col, #3f4150) 70%, transparent);
+    background: color-mix(in srgb, var(--tier-col, #3f4150) 16%, #101119);
+    box-shadow: inset 0 -3px 0 var(--tier-col, #3f4150);
     color: #fff;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 10.5px;
+    font-size: 13px;
     cursor: pointer;
     transition: transform 0.12s ease, background 0.14s ease;
+}
+
+.ztlm-qb-tbtn:active:not(:disabled) {
+    transform: scale(0.95);
 }
 
 @media (hover: hover) {
     .ztlm-qb-tbtn:hover:not(:disabled) {
         background: var(--tier-col, #d7f70c);
         color: #050507;
-        transform: translateY(-1px);
     }
 }
 
 .ztlm-qb-tbtn.is-current {
     background: var(--tier-col, #d7f70c);
     color: #050507;
-    box-shadow: 0 0 12px color-mix(in srgb, var(--tier-col, #d7f70c) 45%, transparent);
     cursor: default;
 }
 
@@ -1321,21 +1357,54 @@
 }
 
 .ztlm-qb-tbtn.is-pool {
-    border-color: #52525b;
-    background: #181820;
+    height: 38px;
+    border: 1px solid #3c3e4f;
+    background: #1b1c27;
+    box-shadow: none;
     font-style: normal;
+    font-size: 12px;
+}
+
+@media (hover: hover) {
+    .ztlm-qb-tbtn.is-pool:hover:not(:disabled) {
+        background: #2a2c3b;
+        color: #fff;
+    }
 }
 
 .ztlm-qb-close {
-    width: 28px;
-    height: 28px;
+    grid-area: close;
+    width: 36px;
+    height: 36px;
     border-radius: 999px;
     border: 1px solid #3c3e4f;
-    background: #181924;
+    background: #1b1c27;
     color: #d4d4d8;
     font-weight: 900;
     cursor: pointer;
-    margin-left: auto;
+}
+
+/* Mobile : laisser défiler la réserve au-dessus du panneau */
+@media (max-width: 899px) {
+    #ztlm-root.has-quickbar .ztlm-body {
+        padding-bottom: 210px;
+    }
+}
+
+/* Grand écran : tout sur une seule ligne */
+@media (min-width: 900px) {
+    .ztlm-quickbar {
+        width: min(calc(100% - 20px), 860px);
+        display: flex;
+        gap: 14px;
+    }
+    .ztlm-qb-who { width: 220px; flex: none; }
+    .ztlm-qb-tiers { flex: 1; margin-top: 0; }
+    .ztlm-qb-actions { grid-template-columns: 36px 36px auto; margin-top: 0; }
+    .ztlm-qb-tbtn,
+    .ztlm-qb-tbtn.is-pool { height: 42px; }
+    .ztlm-qb-actions .ztlm-qb-tbtn:last-child { padding: 0 10px; }
+    .ztlm-qb-close { order: 1; flex: none; }
 }
 
 /* Micro-toast interne */
