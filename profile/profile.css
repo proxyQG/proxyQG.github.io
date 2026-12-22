@@ -677,14 +677,15 @@
     position: relative;
     border-radius: 22px;
     padding: 1.5px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent) 68%, #2b2f45) 0%, #26293d 48%, #2a2e45 100%);
+    contain: layout style;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent) 72%, #2b2f45) 0%, #26293d 48%, #2a2e45 100%);
     box-shadow: 0 20px 46px rgba(0, 0, 0, 0.76);
-    transition: border-color 0.22s ease, box-shadow 0.24s ease;
+    transition: border-color 0.22s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .pxp-hero-card:hover {
-        background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent) 88%, #2b2f45) 0%, #323752 50%, #363c59 100%);
+        background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent) 92%, #2b2f45) 0%, #323752 50%, #363c59 100%);
     }
 }
 
@@ -694,8 +695,8 @@
     border-radius: 20.5px;
     overflow: hidden;
     background:
-        radial-gradient(circle at 8% 12%, color-mix(in srgb, var(--card-accent) 7%, transparent) 0%, transparent 45%),
-        linear-gradient(155deg, #11131e 0%, #0b0c12 58%, #08090e 100%);
+        radial-gradient(circle at 6% 10%, color-mix(in srgb, var(--card-accent) 7%, transparent) 0%, transparent 42%),
+        linear-gradient(155deg, #121420 0%, #0b0c12 56%, #08090e 100%);
 }
 
 .pxp-hero-grid {
@@ -707,8 +708,8 @@
 
 @media (min-width: 900px) {
     .pxp-hero-grid {
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-        min-height: 292px;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        min-height: 302px;
     }
 }
 
@@ -722,15 +723,31 @@
 
 @media (min-width: 640px) {
     .pxp-hero-main {
-        padding: 24px 26px;
+        padding: 22px 26px 24px;
     }
+}
+
+/* Ligne d'en-tête segmentée tactique sur la Bannière */
+.pxp-hero-top {
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pxp-hero-top::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 44px;
+    height: 2px;
+    background: var(--card-accent);
 }
 
 .pxp-hero-identity {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-bottom: 14px;
+    margin-bottom: 15px;
 }
 
 @media (min-width: 640px) {
@@ -741,40 +758,67 @@
 }
 
 .pxp-hero-ava {
-    width: 72px;
-    height: 72px;
+    width: 74px;
+    height: 74px;
 }
 
 @media (min-width: 640px) {
     .pxp-hero-ava {
-        width: 102px;
-        height: 102px;
+        width: 104px;
+        height: 104px;
     }
 }
 
 .pxp-hero-name {
-    font-size: clamp(1.38rem, 3.2vw, 2.25rem);
+    font-size: clamp(1.42rem, 3.3vw, 2.3rem);
+    letter-spacing: 0.03em;
     text-shadow: none;
 }
 
+/* Court liseré diagonal ZZZ sous le pseudo */
+.pxp-hero-name-bar {
+    display: block;
+    width: 34px;
+    height: 3px;
+    margin: 2px 0 3px;
+    background: var(--card-accent);
+    transform: skewX(-22deg);
+    border-radius: 1px;
+}
+
+/* Bio éditoriale encadrée par un fin rail d'accent */
 .pxp-hero-tag {
     font-size: 12.5px;
-    color: #c4c7d4;
+    color: #d4d7e3;
+    border-left: 2px solid color-mix(in srgb, var(--card-accent) 55%, #343850);
+    padding-left: 9px;
+    line-height: 1.35;
 }
 
 @media (min-width: 640px) {
     .pxp-hero-tag {
-        font-size: 13.5px;
+        font-size: 13px;
     }
 }
 
+/* Cartouche UID usinée (module matériel Inter-Knot) */
 .pxp-hero-uid {
+    position: relative;
     margin-bottom: 12px;
+    padding: 10px 13px 10px 15px;
+    background: linear-gradient(180deg, #06070c 0%, #090b12 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-left: 3px solid var(--card-accent);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
 }
 
 @media (min-width: 640px) {
     .pxp-hero-uid {
         margin-bottom: 16px;
+        padding: 11px 14px 11px 16px;
+    }
+    .pxp-hero-uid .pxp-uid-value {
+        font-size: 17.5px;
     }
 }
 
@@ -787,6 +831,14 @@
 
 .pxp-hero-actions .pxp-fae-btn {
     grid-column: 1 / -1;
+    box-shadow: 0 6px 18px -6px rgba(67, 56, 232, 0.48);
+}
+
+.pxp-hero-actions .pxp-share-btn,
+.pxp-hero-actions .pxp-export-btn {
+    background: linear-gradient(180deg, #171a28 0%, #10121c 100%);
+    border: 1px solid #2b2f45;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 @media (max-width: 639px) {
@@ -822,9 +874,9 @@
     height: 46px;
     padding: 0 14px;
     border-radius: 12px;
-    background: #141622;
-    border: 1px solid color-mix(in srgb, var(--card-accent) 44%, #2d3147);
-    color: #f4f4f5;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--card-accent) 13%, #171a28) 0%, #10121c 100%);
+    border: 1px solid color-mix(in srgb, var(--card-accent) 52%, #2b2f45);
+    color: #ffffff;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-size: 11px;
@@ -836,7 +888,13 @@
     gap: 7px;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.pxp-edit-trigger-btn svg {
+    color: var(--card-accent);
+    transition: color 0.16s ease;
 }
 
 .pxp-edit-trigger-btn:active {
@@ -849,14 +907,20 @@
         border-color: var(--card-accent);
         color: #050507;
     }
+    .pxp-edit-trigger-btn:hover svg {
+        color: #050507;
+    }
 }
 
-/* Scène Splash Art dédiée à droite (PC uniquement, zéro chevauchement sur le texte) */
+/* ==========================================================================
+   SCÈNE SPLASH ART DROITE (CINÉMATIQUE ZZZ • PC >= 900px)
+========================================================================== */
 .pxp-hero-stage {
+    --ag-col: var(--card-accent);
     display: none;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #0d0f18 0%, #07080d 100%);
+    background: linear-gradient(145deg, #0d1019 0%, #07080d 100%);
     clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
 }
 
@@ -873,38 +937,8 @@
     z-index: 2;
     pointer-events: none;
     background:
-        linear-gradient(90deg, #0b0c12 0%, rgba(11, 12, 18, 0.44) 20%, transparent 44%),
-        linear-gradient(180deg, rgba(7, 8, 13, 0.25) 0%, transparent 24%, transparent 62%, rgba(7, 8, 13, 0.92) 100%);
-}
-
-/* Fin liseré diagonal HUD qui souligne la coupe du splash art */
-.pxp-hero-slash {
-    position: absolute;
-    left: 4%;
-    top: -12%;
-    bottom: -12%;
-    width: 1.5px;
-    background: linear-gradient(180deg, transparent 5%, color-mix(in srgb, var(--card-accent) 55%, rgba(255, 255, 255, 0.25)) 32%, color-mix(in srgb, var(--card-accent) 25%, transparent) 85%, transparent 98%);
-    transform: rotate(7.2deg);
-    z-index: 3;
-    pointer-events: none;
-}
-
-.pxp-hero-node {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    z-index: 3;
-    padding: 3px 8px;
-    border-radius: 5px;
-    background: rgba(7, 8, 13, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #9ca3af;
+        linear-gradient(90deg, #0b0c12 0%, rgba(11, 12, 18, 0.42) 18%, transparent 40%),
+        linear-gradient(180deg, rgba(7, 8, 13, 0.12) 0%, transparent 20%, transparent 64%, rgba(6, 7, 12, 0.94) 100%);
 }
 
 .pxp-hero-stage-grid {
@@ -912,24 +946,94 @@
     inset: 0;
     z-index: 0;
     background-image:
-        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-    background-size: 26px 26px;
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 24px 24px;
 }
 
+/* Éclairage atmosphérique mat teinté élément derrière le personnage */
+.pxp-hero-stage-atmo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 64% 68% at 62% 48%, color-mix(in srgb, var(--ag-col) 15%, transparent) 0%, transparent 70%),
+        radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--card-accent) 9%, transparent) 0%, transparent 45%);
+}
+
+/* Double coupe diagonale industrielle le long du bord gauche */
+.pxp-hero-slash {
+    position: absolute;
+    left: 3.9%;
+    top: -12%;
+    bottom: -12%;
+    width: 2px;
+    background: linear-gradient(180deg, transparent 4%, var(--card-accent) 26%, color-mix(in srgb, var(--ag-col) 65%, #ffffff) 62%, transparent 96%);
+    transform: rotate(7.2deg);
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Micro-hachures industrielles ZZZ au pied de la coupe diagonale */
+.pxp-hero-hatch {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    width: 48px;
+    height: 7px;
+    z-index: 3;
+    opacity: 0.45;
+    transform: skewX(-24deg);
+    background: repeating-linear-gradient(
+        90deg,
+        var(--card-accent) 0px,
+        var(--card-accent) 4px,
+        transparent 4px,
+        transparent 8px
+    );
+    pointer-events: none;
+}
+
+/* Micro-viseur d'angle discret en haut à droite (remplace l'ancienne boîte NODE) */
+.pxp-hero-reticle {
+    position: absolute;
+    top: 15px;
+    right: 16px;
+    width: 22px;
+    height: 22px;
+    z-index: 3;
+    pointer-events: none;
+    border-top: 1.5px solid color-mix(in srgb, var(--ag-col) 65%, rgba(255, 255, 255, 0.28));
+    border-right: 1.5px solid color-mix(in srgb, var(--ag-col) 65%, rgba(255, 255, 255, 0.28));
+}
+
+.pxp-hero-reticle i {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 4px;
+    height: 4px;
+    background: var(--ag-col);
+    transform: rotate(45deg);
+}
+
+/* Filigrane géant creux (outlined stroke) en parallaxe derrière le splash art */
 .pxp-hero-wm {
     position: absolute;
-    right: 16px;
-    top: 32%;
-    transform: translate3d(calc(var(--px) * -6px), calc(-50% + var(--py) * -4px), 0) skewX(-10deg);
+    right: 12px;
+    top: 38%;
+    transform: translate3d(calc(var(--px) * -7px), calc(-50% + var(--py) * -5px), 0) skewX(-12deg);
     transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 64px;
-    line-height: 1;
+    font-size: 76px;
+    line-height: 0.95;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.036);
+    color: transparent;
+    -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.08);
     white-space: nowrap;
     user-select: none;
     z-index: 0;
@@ -937,11 +1041,11 @@
 
 .pxp-hero-splash-img {
     position: absolute;
-    inset: -14px -18px -14px 0;
-    width: calc(100% + 18px);
-    height: calc(100% + 28px);
+    inset: -10px -16px -14px 4px;
+    width: calc(100% + 12px);
+    height: calc(100% + 24px);
     object-fit: cover;
-    object-position: center 10%;
+    object-position: center 4%;
     display: block;
     z-index: 1;
     opacity: 0;
@@ -951,7 +1055,7 @@
 }
 
 .pxp-hero-splash-img.is-loaded {
-    opacity: 0.9;
+    opacity: 0.94;
 }
 
 .pxp-hero-card.is-tilting .pxp-hero-splash-img,
@@ -976,9 +1080,10 @@
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 36px;
+    font-size: 38px;
     letter-spacing: 0.14em;
-    color: rgba(255, 255, 255, 0.08);
+    color: transparent;
+    -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.14);
 }
 
 .pxp-hero-emblem small {
@@ -986,83 +1091,127 @@
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.2em;
-    color: color-mix(in srgb, var(--card-accent) 45%, #52525b);
+    color: color-mix(in srgb, var(--card-accent) 55%, #52525b);
 }
 
-/* Cartouche tactique de l'agent vedette (bas-droit du splash) */
+/* Plaque chanfreinée ZZZ « Agent Vedette » (bas-droit du splash) */
 .pxp-hero-agent-tag {
     --ag-col: var(--card-accent);
     position: absolute;
-    right: 16px;
+    right: 14px;
     bottom: 14px;
     z-index: 3;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 3px;
-    padding: 8px 13px;
-    border-radius: 10px;
-    background: rgba(7, 8, 13, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    gap: 5px;
+    padding: 10px 14px 11px 18px;
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px);
+    background: linear-gradient(155deg, rgba(13, 15, 24, 0.93) 0%, rgba(7, 8, 13, 0.96) 100%);
     border-right: 3px solid var(--ag-col);
-    max-width: calc(100% - 54px);
+    border-bottom: 2px solid color-mix(in srgb, var(--ag-col) 55%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    max-width: calc(100% - 46px);
+}
+
+.pxp-hat-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pxp-hat-pip {
+    width: 6px;
+    height: 6px;
+    background: var(--ag-col);
+    transform: rotate(45deg);
+    flex-shrink: 0;
 }
 
 .pxp-hat-kicker {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 8.5px;
     font-weight: 800;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #8c8c9e;
+    color: #9ca3af;
 }
 
 .pxp-hat-name {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 13.5px;
+    font-size: 16.5px;
+    line-height: 1.02;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #ffffff;
     white-space: nowrap;
 }
 
-.pxp-hat-meta {
+.pxp-hat-chips {
     display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 5px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 700;
-    font-size: 9.5px;
-    color: #c4c7d4;
+    margin-top: 1px;
 }
 
-.pxp-hat-el {
+.pxp-hat-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    color: #ffffff;
+    gap: 5px;
+    padding: 2.5px 7px;
+    border-radius: 4px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 8.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    line-height: 1.1;
 }
 
-.pxp-hat-el i {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
+.pxp-hat-chip.is-el {
+    background: color-mix(in srgb, var(--ag-col) 18%, #10121c);
+    border: 1px solid color-mix(in srgb, var(--ag-col) 55%, transparent);
+    color: color-mix(in srgb, var(--ag-col) 86%, #ffffff);
+}
+
+.pxp-hat-chip.is-el i {
+    width: 5px;
+    height: 5px;
     background: var(--ag-col);
+    transform: rotate(45deg);
+    flex-shrink: 0;
 }
 
-.pxp-hat-sep {
-    color: #52525b;
+.pxp-hat-chip.is-role {
+    background: #141724;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e4e4e7;
 }
 
 .pxp-hat-fac {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
     color: #8c8c9e;
 }
 
-/* 2. Grande Vitrine Escouade Top 6 (3x2 ultra-propre Mobile / 6x1 Collector PC) */
+.pxp-hat-fac i {
+    font-style: normal;
+    color: color-mix(in srgb, var(--ag-col) 75%, #8c8c9e);
+}
+
+/* ==========================================================================
+   2. GRANDE VITRINE ESCOUADE TOP 6 (DOSSIER AGENTS ZZZ)
+========================================================================== */
 .pxp-squad-panel {
     position: relative;
     border-radius: 20px;
@@ -1105,14 +1254,14 @@
 }
 
 .pxp-squad-cnt {
-    padding: 2px 8px;
-    border-radius: 6px;
+    padding: 2.5px 8px;
+    border-radius: 5px;
     background: #131624;
     border: 1px solid #272b40;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10.5px;
-    font-weight: 800;
-    color: #d4d4d8;
+    font-weight: 900;
+    color: #e4e4e7;
     margin-left: auto;
 }
 
@@ -1157,7 +1306,7 @@
     height: 32px;
     padding: 0 11px;
     border-radius: 8px;
-    background: #131521;
+    background: linear-gradient(180deg, #161926 0%, #10121c 100%);
     border: 1px solid #292d42;
     color: #e4e4e7;
     font-family: 'Montserrat', sans-serif;
@@ -1203,7 +1352,7 @@
     }
 }
 
-/* Grille 3x2 directe sur Mobile (tout visible en 1 coup d'œil) -> 6x1 Collector sur PC */
+/* Grille 3x2 directe sur Mobile -> 6x1 Collector sur PC */
 .pxp-squad-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1227,9 +1376,10 @@
     --el-col: #2d3147;
     position: relative;
     border-radius: 12px;
-    background: #0c0e16;
+    background: #0b0d14;
     border: 1px solid #232638;
     overflow: hidden;
+    contain: layout style paint;
     display: flex;
     flex-direction: column;
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
@@ -1243,11 +1393,11 @@
 
 .pxp-squad-card.is-filled {
     cursor: grab;
-    border-color: color-mix(in srgb, var(--el-col) 46%, #232638);
+    border-color: color-mix(in srgb, var(--el-col) 44%, #232638);
 }
 
 .pxp-squad-card.is-empty {
-    min-height: 132px;
+    min-height: 138px;
     border-style: dashed;
     border-color: #2a2e42;
     align-items: center;
@@ -1259,7 +1409,7 @@
 
 @media (min-width: 640px) {
     .pxp-squad-card.is-empty {
-        min-height: 176px;
+        min-height: 186px;
     }
 }
 
@@ -1278,12 +1428,12 @@
     display: none;
     position: absolute;
     right: 6px;
-    bottom: 7px;
-    z-index: 2;
+    bottom: 8px;
+    z-index: 3;
     width: 22px;
     height: 22px;
     border-radius: 6px;
-    background: rgba(7, 8, 13, 0.82);
+    background: rgba(7, 8, 13, 0.84);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #d4d4d8;
     align-items: center;
@@ -1303,7 +1453,7 @@
         border-color: var(--el-col);
     }
     .pxp-squad-card.is-filled:hover .pxp-squad-media img {
-        transform: scale(1.055);
+        transform: scale(1.06);
     }
     .pxp-squad-card.is-filled:hover .pxp-squad-grip {
         opacity: 1;
@@ -1362,6 +1512,19 @@
     overflow: hidden;
 }
 
+/* Fondu bas du portrait pour intégrer proprement le pied de carte */
+.pxp-squad-media::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36%;
+    background: linear-gradient(180deg, transparent 0%, rgba(11, 13, 20, 0.88) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
 .pxp-squad-media img {
     width: 100%;
     height: 100%;
@@ -1377,9 +1540,10 @@
     left: 5px;
     z-index: 2;
     padding: 1.5px 5px;
-    border-radius: 4px;
-    background: rgba(7, 8, 13, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 3px;
+    background: rgba(7, 8, 13, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 2px solid var(--el-col);
     transform: skewX(-10deg);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 900;
@@ -1402,37 +1566,55 @@
     }
 }
 
+/* Barre élémentaire étagée avec encoche d'accent biseautée à gauche */
 .pxp-squad-elbar {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 2.5px;
-    background: var(--el-col);
+    height: 2px;
+    background: color-mix(in srgb, var(--el-col) 55%, #1c1f2e);
+    z-index: 2;
 }
 
+.pxp-squad-elbar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 34%;
+    height: 4px;
+    background: var(--el-col);
+    clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 100%, 0 100%);
+}
+
+/* Pied de carte stylisé : Nom Italic + Badge Rôle teinté + Bandeau Faction ZZZ */
 .pxp-squad-info {
-    padding: 7px 7px 8px;
+    position: relative;
+    padding: 8px 7px 8px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 5px;
     flex: 1;
-    background: #0b0d14;
+    background:
+        radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--el-col) 7%, transparent) 0%, transparent 65%),
+        linear-gradient(180deg, #0e1019 0%, #090b11 100%);
 }
 
 @media (min-width: 640px) {
     .pxp-squad-info {
-        padding: 10px 11px 11px;
-        gap: 3px;
+        padding: 10px 11px 10px;
+        gap: 6px;
     }
 }
 
 .pxp-squad-name {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
+    font-style: italic;
     font-size: 9.5px;
-    line-height: 1.18;
-    letter-spacing: 0.02em;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     color: #ffffff;
     display: -webkit-box;
@@ -1443,58 +1625,86 @@
 
 @media (min-width: 640px) {
     .pxp-squad-name {
-        font-size: 11px;
+        font-size: 11.5px;
     }
 }
 
-.pxp-squad-sub {
+.pxp-squad-role-chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 2px 5.5px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--el-col) 13%, #121521);
+    border: 1px solid color-mix(in srgb, var(--el-col) 38%, transparent);
     font-family: 'Montserrat', sans-serif;
-    font-weight: 700;
-    font-size: 8.5px;
-    color: #c4c7d4;
-    margin-top: auto;
-    padding-top: 2px;
+    font-weight: 800;
+    font-size: 7.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--el-col) 84%, #ffffff);
+    line-height: 1.15;
+}
+
+.pxp-squad-role-chip span {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-@media (min-width: 640px) {
-    .pxp-squad-sub {
-        font-size: 9.5px;
-        gap: 5px;
-        margin-top: 1px;
-        padding-top: 0;
-    }
+.pxp-squad-role-chip i {
+    width: 4.5px;
+    height: 4.5px;
+    background: var(--el-col);
+    transform: rotate(45deg);
+    flex-shrink: 0;
 }
 
-.pxp-squad-sub i {
-    width: 5.5px;
-    height: 5.5px;
-    border-radius: 999px;
-    background: var(--el-col);
-    flex-shrink: 0;
+@media (min-width: 640px) {
+    .pxp-squad-role-chip {
+        padding: 2.5px 7px;
+        font-size: 8.5px;
+        gap: 5px;
+    }
+    .pxp-squad-role-chip i {
+        width: 5px;
+        height: 5px;
+    }
 }
 
 .pxp-squad-faction {
     display: none;
+    align-items: center;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 9px;
-    font-weight: 700;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     color: #8c8c9e;
+    min-width: 0;
+}
+
+.pxp-squad-faction i {
+    font-style: normal;
+    color: color-mix(in srgb, var(--el-col) 78%, #71717a);
+    flex-shrink: 0;
+}
+
+.pxp-squad-faction span {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-top: auto;
-    padding-top: 2px;
 }
 
 @media (min-width: 560px) {
     .pxp-squad-faction {
-        display: block;
+        display: flex;
     }
 }
 
@@ -1544,15 +1754,18 @@
     flex-shrink: 0;
 }
 
-/* 3. Barre inférieure Lien Rapide & Transfert */
+/* 3. Barre inférieure Lien Rapide & Transfert (finition industrielle assortie) */
 .pxp-bottom-bar {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 13px 14px;
+    padding: 13px 14px 13px 16px;
     border-radius: 16px;
-    background: #0b0c12;
-    border: 1px solid #212434;
+    background: linear-gradient(155deg, #0d0f17 0%, #090a0f 100%);
+    border: 1px solid #222536;
+    border-left: 3px solid color-mix(in srgb, var(--pxp-accent) 72%, #222536);
+    contain: layout style;
 }
 
 @media (min-width: 860px) {
@@ -1577,12 +1790,12 @@
 }
 
 .pxp-qlink-lbl {
-    font-family: 'Montserrat', sans-serif;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 800;
     font-size: 9px;
-    letter-spacing: 0.13em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #71717a;
+    color: #8c8c9e;
 }
 
 .pxp-qlink-empty {
@@ -1599,8 +1812,9 @@
     height: 36px;
     padding: 0 11px;
     border-radius: 9px;
-    background: #07080c;
+    background: #06070b;
     border: 1px solid #25283b;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
     color: #d4d4d8;
     cursor: pointer;
     text-align: left;
@@ -1981,11 +2195,11 @@
 }
 
 .pxp-license-kicker i {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
     background: var(--card-accent);
-    box-shadow: 0 0 10px var(--card-accent);
+    transform: rotate(45deg);
     display: inline-block;
     flex-shrink: 0;
 }
@@ -1994,60 +2208,121 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: nowrap;
     flex-shrink: 0;
 }
 
+/* Plaquette Serveur biseautée ZZZ (remplace le rectangle plat) */
 .pxp-region-pill {
+    --srv-col: #d7f70c;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    justify-content: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #171a27 0%, #0f111a 100%);
+    border: 1px solid color-mix(in srgb, var(--srv-col) 35%, #2a2e42);
+    border-left: 3px solid var(--srv-col);
+    transform: skewX(-12deg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: var(--srv-col);
+    font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: 10px;
+    font-size: 9.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #ffffff;
+    line-height: 1;
 }
 
-/* Badge ID de Cercle cliquable pour copier */
+.pxp-region-pill > span {
+    display: inline-block;
+    transform: skewX(12deg);
+}
+
+/* Étiquette bi-ton biseautée Cercle (Split Tactical Tag, cliquable pour copier) */
 .pxp-circle-pill {
     display: inline-flex;
+    align-items: stretch;
+    height: 22px;
+    padding: 0;
+    border-radius: 3px;
+    border: 1px solid color-mix(in srgb, var(--card-accent, #d7f70c) 55%, #2b2f45);
+    background: #0d0f18;
+    transform: skewX(-12deg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.16s ease, transform 0.14s ease, filter 0.16s ease;
+}
+
+.pxp-circle-pill .pxp-cp-key {
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: 6px;
+    padding: 0 7px;
+    background: var(--card-accent, #d7f70c);
+    color: #050507;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.pxp-circle-pill .pxp-cp-val {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px 0 7px;
+    background: linear-gradient(180deg, #151825 0%, #0d0f18 100%);
+    color: #ffffff;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 900;
     font-size: 10px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    background: color-mix(in srgb, var(--card-accent, #d7f70c) 14%, #0c0d14);
-    border: 1px solid color-mix(in srgb, var(--card-accent, #d7f70c) 50%, transparent);
-    color: var(--card-accent, #d7f70c);
-    cursor: pointer;
-    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.pxp-circle-pill .pxp-cp-key > span,
+.pxp-circle-pill .pxp-cp-val > span {
+    display: inline-block;
+    transform: skewX(12deg);
+}
+
+.pxp-circle-pill.is-compact {
+    height: 20px;
+}
+
+.pxp-circle-pill.is-compact .pxp-cp-key {
+    padding: 0 5px;
+    font-size: 9px;
+}
+
+.pxp-circle-pill.is-compact .pxp-cp-val {
+    padding: 0 6px;
+    font-size: 9.5px;
 }
 
 .pxp-circle-pill:active {
-    transform: scale(0.95);
+    transform: skewX(-12deg) scale(0.95);
 }
 
 .pxp-circle-pill.is-copied {
-    background: rgba(34, 197, 94, 0.18);
     border-color: #22c55e;
+}
+
+.pxp-circle-pill.is-copied .pxp-cp-key {
+    background: #22c55e;
+    color: #050507;
+}
+
+.pxp-circle-pill.is-copied .pxp-cp-val {
     color: #4ade80;
 }
 
 @media (hover: hover) {
     .pxp-circle-pill:hover {
-        background: color-mix(in srgb, var(--card-accent, #d7f70c) 24%, #0c0d14);
         border-color: var(--card-accent, #d7f70c);
+        filter: brightness(1.08);
     }
 }
 
@@ -2271,10 +2546,11 @@
 .pxp-copy-uid-btn {
     height: 32px;
     padding: 0 11px;
-    border-radius: 9px;
-    background: #161824;
-    border: 1px solid #2d3147;
-    color: #e4e4e7;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #181b2a 0%, #11131e 100%);
+    border: 1px solid #2e324a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: #f4f4f5;
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
     font-size: 10px;
@@ -3992,8 +4268,10 @@
         gap: 11px;
         margin-bottom: 10px;
     }
+    .pxp-hero-card,
+    .pxp-squad-panel,
     .pxp-license-card {
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.58);
     }
     .pxp-friend-card {
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
@@ -4089,10 +4367,21 @@
         font-size: 9.5px;
         letter-spacing: 0.09em;
     }
-    .pxp-region-pill,
+    .pxp-region-pill {
+        height: 20px;
+        padding: 0 6px;
+        font-size: 9px;
+    }
     .pxp-circle-pill {
-        padding: 3px 7px;
-        font-size: 9.5px;
+        height: 20px;
+    }
+    .pxp-circle-pill .pxp-cp-key {
+        padding: 0 5px;
+        font-size: 8px;
+    }
+    .pxp-circle-pill .pxp-cp-val {
+        padding: 0 6px;
+        font-size: 9px;
     }
     .pxp-favs-showcase-grid,
     .pxp-fav-editor-grid {

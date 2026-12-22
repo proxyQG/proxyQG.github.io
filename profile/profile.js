@@ -1069,6 +1069,20 @@
         return `<svg width="84" height="22" viewBox="0 0 84 22" aria-hidden="true">${rects}</svg>`;
     }
 
+    function buildRegionBadgeHTML(srv) {
+        if (!srv || !srv.code) return '';
+        return `<span class="pxp-region-pill" style="--srv-col:${srv.color};"><span>${escapeHTML(srv.code)}</span></span>`;
+    }
+
+    function buildCircleBadgeHTML(circleId, accent, compact = false) {
+        if (!circleId) return '';
+        const t = T();
+        const styleAttr = accent ? ` style="--card-accent:${accent};"` : '';
+        const keyTxt = compact ? '#' : escapeHTML(t.circlePrefix);
+        const valTxt = compact ? escapeHTML(circleId) : `#${escapeHTML(circleId)}`;
+        return `<button type="button" class="pxp-circle-pill${compact ? ' is-compact' : ''}"${styleAttr} data-pxp-copy-circle="${escapeHTML(circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span class="pxp-cp-key"><span>${keyTxt}</span></span><span class="pxp-cp-val"><span>${valTxt}</span></span></button>`;
+    }
+
     function shouldLoadSplash() {
         if (window.innerWidth < 768) return false;
         if (navigator.connection && navigator.connection.saveData) return false;
@@ -1264,8 +1278,8 @@
                     <div class="pxp-license-top">
                         <span class="pxp-license-kicker"><i></i><span>${escapeHTML(kickerMain)}${kickerCity ? `<span class="pxp-kicker-ext"> • ${escapeHTML(kickerCity)}</span>` : ''}</span></span>
                         <div class="pxp-license-badges">
-                            ${srv ? `<span class="pxp-region-pill" style="border-color:${srv.color}66;color:${srv.color};">${srv.code}</span>` : ''}
-                            ${entry.circleId ? `<button type="button" class="pxp-circle-pill" data-pxp-copy-circle="${escapeHTML(entry.circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span>${escapeHTML(t.circlePrefix)} #${escapeHTML(entry.circleId)}</span></button>` : ''}
+                            ${buildRegionBadgeHTML(srv)}
+                            ${buildCircleBadgeHTML(entry.circleId, accent, false)}
                         </div>
                     </div>
 
@@ -1356,8 +1370,8 @@
                         </div>
                         <div class="pxp-squad-info">
                             <span class="pxp-squad-name">${escapeHTML(disp)}</span>
-                            ${subText ? `<span class="pxp-squad-sub"><i aria-hidden="true"></i><span>${escapeHTML(subText)}</span></span>` : ''}
-                            ${facLbl ? `<span class="pxp-squad-faction" title="${escapeHTML(facLbl)}">${escapeHTML(facLbl)}</span>` : ''}
+                            ${subText ? `<span class="pxp-squad-role-chip"><i aria-hidden="true"></i><span>${escapeHTML(subText)}</span></span>` : ''}
+                            ${facLbl ? `<span class="pxp-squad-faction" title="${escapeHTML(facLbl)}"><i aria-hidden="true">//</i><span>${escapeHTML(facLbl)}</span></span>` : ''}
                         </div>
                     </div>`;
                 } else {
@@ -1440,26 +1454,30 @@
         const agFac = entry.avatar ? getAgentFaction(entry.avatar) : '';
 
         const loadHeroSplash = Boolean(entry.avatar && window.innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData));
-        const nodeCode = `NODE // ${srv ? srv.code : 'ERIDU'}`;
 
         const stageRightHTML = `
-        <div class="pxp-hero-stage" aria-hidden="true">
+        <div class="pxp-hero-stage" style="--ag-col:${agCol};" aria-hidden="true">
             <div class="pxp-hero-stage-grid"></div>
+            <div class="pxp-hero-stage-atmo"></div>
             <span class="pxp-hero-slash"></span>
-            <span class="pxp-hero-node">${escapeHTML(nodeCode)}</span>
-            <div class="pxp-hero-wm">${escapeHTML(entry.pseudo || 'PROXYQG')}</div>
+            <span class="pxp-hero-hatch"></span>
+            <span class="pxp-hero-reticle"><i></i></span>
+            <div class="pxp-hero-wm">${escapeHTML(agDisp || entry.pseudo || 'PROXYQG')}</div>
             ${loadHeroSplash
                 ? `<img src="assets/splash/${encodeURIComponent(entry.avatar)}.webp" alt="" decoding="async" fetchpriority="low" class="pxp-hero-splash-img">`
                 : `<div class="pxp-hero-emblem"><span>PROXY</span><small>NEW ERIDU // INTER-KNOT</small></div>`}
             ${entry.avatar ? `
             <div class="pxp-hero-agent-tag" style="--ag-col:${agCol};">
-                <span class="pxp-hat-kicker">${escapeHTML(t.featuredAgentLbl)}</span>
+                <div class="pxp-hat-head">
+                    <span class="pxp-hat-pip"></span>
+                    <span class="pxp-hat-kicker">${escapeHTML(t.featuredAgentLbl)}</span>
+                </div>
                 <span class="pxp-hat-name">${escapeHTML(agDisp)}</span>
-                <span class="pxp-hat-meta">
-                    ${agElem ? `<span class="pxp-hat-el"><i aria-hidden="true"></i>${escapeHTML(agElem)}</span>` : ''}
-                    ${agRole ? `<span class="pxp-hat-sep">•</span><span>${escapeHTML(agRole)}</span>` : ''}
-                    ${agFac ? `<span class="pxp-hat-sep">•</span><span class="pxp-hat-fac">${escapeHTML(agFac)}</span>` : ''}
-                </span>
+                <div class="pxp-hat-chips">
+                    ${agElem ? `<span class="pxp-hat-chip is-el"><i></i><span>${escapeHTML(agElem)}</span></span>` : ''}
+                    ${agRole ? `<span class="pxp-hat-chip is-role"><span>${escapeHTML(agRole)}</span></span>` : ''}
+                </div>
+                ${agFac ? `<span class="pxp-hat-fac"><i>//</i><span>${escapeHTML(agFac)}</span></span>` : ''}
             </div>` : ''}
         </div>`;
 
@@ -1472,11 +1490,11 @@
 
                 <div class="pxp-hero-grid">
                     <div class="pxp-hero-main">
-                        <div class="pxp-license-top">
-                            <span class="pxp-license-kicker"><i></i><span>${escapeHTML(kickerMain)}${kickerCity ? `<span class="pxp-kicker-ext"> • ${escapeHTML(kickerCity)}</span>` : ''}</span></span>
+                        <div class="pxp-license-top pxp-hero-top">
+                            <span class="pxp-license-kicker"><i></i><span>${escapeHTML(kickerMain)}${kickerCity ? `<span class="pxp-kicker-ext"> // ${escapeHTML(kickerCity)}</span>` : ''}</span></span>
                             <div class="pxp-license-badges">
-                                ${srv ? `<span class="pxp-region-pill" style="border-color:${srv.color}66;color:${srv.color};">${srv.code}</span>` : ''}
-                                ${entry.circleId ? `<button type="button" class="pxp-circle-pill" data-pxp-copy-circle="${escapeHTML(entry.circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span>${escapeHTML(t.circlePrefix)} #${escapeHTML(entry.circleId)}</span></button>` : ''}
+                                ${buildRegionBadgeHTML(srv)}
+                                ${buildCircleBadgeHTML(entry.circleId, accent, false)}
                             </div>
                         </div>
 
@@ -1487,6 +1505,7 @@
                             </button>
                             <div class="pxp-id-meta">
                                 <h2 class="pxp-id-name pxp-hero-name ${entry.pseudo ? '' : 'is-placeholder'}">${escapeHTML(displayPseudo)}</h2>
+                                <span class="pxp-hero-name-bar" aria-hidden="true"></span>
                                 ${entry.tag ? `<p class="pxp-id-tag pxp-hero-tag">${escapeHTML(entry.tag)}</p>` : ''}
                             </div>
                         </div>
@@ -1788,7 +1807,7 @@
 
         const badgesEl = card.querySelector('.pxp-license-badges');
         if (badgesEl) {
-            badgesEl.innerHTML = `${srv ? `<span class="pxp-region-pill" style="border-color:${srv.color}66;color:${srv.color};">${srv.code}</span>` : ''}${entry.circleId ? `<button type="button" class="pxp-circle-pill" data-pxp-copy-circle="${escapeHTML(entry.circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span>${escapeHTML(t.circlePrefix)} #${escapeHTML(entry.circleId)}</span></button>` : ''}`;
+            badgesEl.innerHTML = `${buildRegionBadgeHTML(srv)}${buildCircleBadgeHTML(entry.circleId, accent, false)}`;
         }
 
         const uidValEl = card.querySelector('.pxp-uid-value');
@@ -1949,9 +1968,9 @@
                             </button>
                         </div>
                         <div class="pxp-fc-meta">
-                            ${srv ? `<span class="pxp-region-pill" style="border-color:${srv.color}55;color:${srv.color};">${srv.code}</span>` : ''}
+                            ${buildRegionBadgeHTML(srv)}
                             ${cat ? `<span class="pxp-cat-badge" style="--cat-col:${cat.color};"><i aria-hidden="true"></i><span>${escapeHTML(isEn ? cat.en : cat.fr)}</span></span>` : ''}
-                            ${f.circleId ? `<button type="button" class="pxp-circle-pill" style="--card-accent:${accent};" data-pxp-copy-circle="${escapeHTML(f.circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span>#${escapeHTML(f.circleId)}</span></button>` : ''}
+                            ${buildCircleBadgeHTML(f.circleId, accent, true)}
                         </div>
                     </div>
                 </div>
@@ -2853,15 +2872,28 @@
                 return;
             }
 
-            // Copier un UID
+            // Copier un UID (feedback visuel icône ✓ sans décalage)
             const copyBtn = e.target.closest('[data-pxp-copy-uid]');
             if (copyBtn && !copyBtn.disabled) {
                 const uid = sanitizeUid(copyBtn.getAttribute('data-pxp-copy-uid'));
                 if (!uid) return;
                 copyText(uid, () => {
                     copyBtn.classList.add('is-copied');
+                    const isIconBtn = copyBtn.classList.contains('pxp-copy-uid-btn') || copyBtn.classList.contains('pxp-fc-uid-btn');
+                    const oldSvg = isIconBtn ? copyBtn.querySelector('svg') : null;
+                    if (oldSvg && !copyBtn.dataset.pxpSwapped) {
+                        copyBtn.dataset.pxpSwapped = '1';
+                        oldSvg.outerHTML = ICONS.check;
+                    }
                     showToast(`UID ${uid} — ${t.copied}`);
-                    setTimeout(() => copyBtn.classList.remove('is-copied'), 1400);
+                    setTimeout(() => {
+                        copyBtn.classList.remove('is-copied');
+                        if (copyBtn.isConnected && copyBtn.dataset.pxpSwapped) {
+                            delete copyBtn.dataset.pxpSwapped;
+                            const curSvg = copyBtn.querySelector('svg');
+                            if (curSvg) curSvg.outerHTML = ICONS.copy;
+                        }
+                    }, 1400);
                 });
                 return;
             }
