@@ -516,12 +516,21 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 800;
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #a1a1aa;
+}
+
+.pxp-license-kicker > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .pxp-license-kicker i {
@@ -531,13 +540,16 @@
     background: var(--card-accent);
     box-shadow: 0 0 10px var(--card-accent);
     display: inline-block;
+    flex-shrink: 0;
 }
 
 .pxp-license-badges {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 6px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
 }
 
 .pxp-region-pill {
@@ -1257,6 +1269,22 @@
     border-style: solid;
     border-color: color-mix(in srgb, var(--el-col) 75%, #2a2e42);
     background: #07080c;
+    cursor: default;
+}
+
+.pxp-fav-slot-hit {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    display: block;
+    cursor: pointer;
+}
+
+#zzz-proxy-profile-modal .pxp-fav-slot-hit:focus-visible {
+    outline-offset: -2px;
+    border-radius: 9px;
 }
 
 .pxp-fav-slot img {
@@ -1271,6 +1299,7 @@
     position: absolute;
     top: 3px;
     left: 3px;
+    z-index: 2;
     width: 20px;
     height: 20px;
     border-radius: 6px;
@@ -1352,7 +1381,6 @@
     height: 44px;
     min-height: 44px;
     padding: 0 12px;
-    border-radius: 11px;
     border-radius: 11px;
     background: #10121b;
     border: 1px solid #292d42;
@@ -2138,7 +2166,7 @@
 .pxp-ava-order-badge {
     position: absolute;
     top: 4px;
-    right: 4px;
+    left: 4px;
     width: 20px;
     height: 20px;
     border-radius: 6px;
@@ -2229,7 +2257,7 @@
 .pxp-toast {
     position: fixed;
     left: 50%;
-    bottom: 24px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     z-index: 290;
     transform: translate3d(-50%, 16px, 0);
     opacity: 0;
@@ -2382,19 +2410,31 @@
     gap: 11px;
     padding: 13px 16px 14px;
 }
-#pxp-friend-form .pxp-fav-editor-grid.is-empty .pxp-fav-slot {
+.pxp-fav-editor-grid.is-empty .pxp-fav-slot {
     aspect-ratio: auto;
     height: 48px;
 }
 
-/* Petits écrans (360-479px) : 6 agents en 3x2 lisible (1 ligne compacte si 0/6 dans Ami) + 8 couleurs sur 1 ligne */
+/* Petits écrans (360-479px) : en-tête Licence 1 ligne + 6 agents en 3x2 (1 ligne si 0/6) + 8 couleurs sur 1 ligne */
 @media (max-width: 479px) {
+    .pxp-kicker-ext {
+        display: none;
+    }
+    .pxp-license-kicker {
+        font-size: 9.5px;
+        letter-spacing: 0.09em;
+    }
+    .pxp-region-pill,
+    .pxp-circle-pill {
+        padding: 3px 7px;
+        font-size: 9.5px;
+    }
     .pxp-favs-showcase-grid,
     .pxp-fav-editor-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
     }
-    #pxp-friend-form .pxp-fav-editor-grid.is-empty {
+    .pxp-fav-editor-grid.is-empty {
         grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 6px;
     }
