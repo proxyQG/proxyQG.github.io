@@ -253,48 +253,31 @@
     }
 }
 
-.pxp-brand-tag {
-    position: relative;
-    overflow: hidden;
-    min-width: 32px;
-    height: 28px;
-    padding: 0 9px;
-    border-radius: 6px;
+.pxp-brand-logo {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--pxp-accent) 88%, #ffffff) 0%, var(--pxp-accent) 100%);
-    color: #050507;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    transform: skewX(-13deg);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 10px rgba(0, 0, 0, 0.45);
+    width: 40px;
+    height: 36px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #131623 0%, #090a10 100%);
+    border: 1px solid #262a3f;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 10px rgba(0, 0, 0, 0.45);
     flex-shrink: 0;
+    transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pxp-brand-tag::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 55%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.58), transparent);
-    transform: translate3d(-220%, 0, 0);
-    pointer-events: none;
+.pxp-pq-svg {
+    width: 28px;
+    height: 21px;
+    display: block;
 }
 
 @media (hover: hover) {
-    .pxp-brand:hover .pxp-brand-tag::after {
-        transform: translate3d(280%, 0, 0);
-        transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    .pxp-brand:hover .pxp-brand-logo {
+        border-color: color-mix(in srgb, var(--pxp-accent) 60%, #262a3f);
+        transform: scale(1.04);
     }
-}
-
-.pxp-brand-tag span {
-    display: block;
-    transform: skewX(13deg);
 }
 
 .pxp-brand-copy {
@@ -471,9 +454,11 @@
 .pxp-top-right {
     display: none;
     align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    justify-self: end;
+    justify-content: flex-end;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
 }
 
 @media (min-width: 640px) {
@@ -482,11 +467,99 @@
     }
 }
 
+/* Fin filet HUD qui comble proprement l'espace entre les onglets centraux et le deck droit (PC large) */
+.pxp-top-rail {
+    display: none;
+    align-items: center;
+    flex: 1;
+    min-width: 16px;
+    height: 1px;
+    margin-left: 8px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.09) 42%, color-mix(in srgb, var(--pxp-accent) 42%, rgba(255, 255, 255, 0.16)) 100%);
+    pointer-events: none;
+}
+
+.pxp-top-rail.is-hidden {
+    display: none !important;
+}
+
+.pxp-top-rail i {
+    margin-left: auto;
+    width: 4px;
+    height: 4px;
+    background: var(--pxp-accent);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+}
+
+@media (min-width: 1100px) {
+    .pxp-top-rail {
+        display: flex;
+    }
+}
+
+/* Accès rapide ZFAE à côté du profil (PC >= 1024px) */
+.pxp-top-fae-btn {
+    display: none;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 10px;
+    text-decoration: none;
+    background: linear-gradient(110deg, #27238a 0%, #171352 60%, #100c29 100%);
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.42);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    transition: border-color 0.18s ease, filter 0.18s ease, transform 0.14s ease;
+}
+
+.pxp-top-fae-btn.is-hidden {
+    display: none !important;
+}
+
+.pxp-top-fae-btn img {
+    width: 20px;
+    height: 18px;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    display: block;
+    flex-shrink: 0;
+}
+
+.pxp-top-fae-btn svg {
+    opacity: 0.8;
+    flex-shrink: 0;
+}
+
+.pxp-top-fae-btn:active {
+    transform: scale(0.96);
+}
+
+@media (min-width: 1024px) {
+    .pxp-top-fae-btn {
+        display: inline-flex;
+    }
+}
+
+@media (hover: hover) {
+    .pxp-top-fae-btn:hover {
+        border-color: #a5b4fc;
+        filter: brightness(1.12);
+    }
+}
+
 /* Mini-puce identité rapide à droite (tablette & PC, clic = copier UID) */
 .pxp-top-me-pill {
     display: none;
     height: 38px;
-    padding: 0 11px 0 5px;
+    padding: 0 12px 0 5px;
     border-radius: 11px;
     background: linear-gradient(180deg, #151825 0%, #0e1019 100%);
     border: 1px solid color-mix(in srgb, var(--pxp-accent) 36%, #282c42);
@@ -495,7 +568,8 @@
     align-items: center;
     gap: 9px;
     cursor: pointer;
-    max-width: 236px;
+    max-width: 256px;
+    flex-shrink: 0;
     transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
 }
 
@@ -2450,6 +2524,11 @@
     color: #52525b;
 }
 
+/* Filet décoratif UID strictement PC (masqué sur mobile < 640px) */
+.pxp-uid-rail {
+    display: none;
+}
+
 .pxp-uid-action {
     display: flex;
     align-items: stretch;
@@ -2487,21 +2566,77 @@
 @media (min-width: 640px) {
     .pxp-hero-uid {
         margin-bottom: 16px;
-        min-height: 54px;
+        min-height: 56px;
+        background:
+            linear-gradient(90deg, color-mix(in srgb, var(--card-accent) 9%, transparent) 0%, transparent 38%),
+            repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.017) 0px, rgba(255, 255, 255, 0.017) 1px, transparent 1px, transparent 10px),
+            linear-gradient(180deg, #090b12 0%, #06070c 100%);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 3px 10px rgba(0, 0, 0, 0.68);
     }
     .pxp-uid-core {
-        padding: 12px 16px 12px 18px;
+        padding: 11px 16px 11px 16px;
         gap: 14px;
     }
     .pxp-uid-prefix {
-        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 9px;
+        border-radius: 5px;
+        background: linear-gradient(180deg, #171a28 0%, #0e1019 100%);
+        border: 1px solid #2a2e44;
+        border-bottom: 2px solid color-mix(in srgb, var(--card-accent) 75%, #2a2e44);
+        transform: skewX(-12deg);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        color: #d4d7e3;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .pxp-uid-prefix > span {
+        display: block;
+        transform: skewX(12deg);
     }
     .pxp-uid-divider {
         height: 22px;
+        transform: skewX(-16deg);
+        background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--card-accent) 45%, rgba(255, 255, 255, 0.18)), transparent);
     }
     .pxp-hero-uid .pxp-uid-value {
-        font-size: 22.5px;
-        letter-spacing: 0.11em;
+        font-size: 23px;
+        letter-spacing: 0.12em;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+    .pxp-uid-rail {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: 1;
+        min-width: 18px;
+        margin-left: 4px;
+        pointer-events: none;
+    }
+    .pxp-uid-rail i {
+        width: 4px;
+        height: 8px;
+        transform: skewX(-20deg);
+        background: color-mix(in srgb, var(--card-accent) 45%, #343850);
+        border-radius: 1px;
+        flex-shrink: 0;
+    }
+    .pxp-uid-rail i:last-child {
+        width: 2.5px;
+        opacity: 0.55;
+    }
+    .pxp-uid-rail::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        margin-left: 4px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 100%);
+    }
+    .pxp-uid-action {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
     }
     .pxp-hero-uid .pxp-copy-uid-btn {
         padding: 0 18px;
@@ -4819,7 +4954,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     #zzz-proxy-profile-modal,
-    .pxp-brand-tag::after,
     .pxp-live-dot,
     .pxp-sync-cta svg,
     .pxp-tab-slider,

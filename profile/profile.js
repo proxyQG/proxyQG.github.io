@@ -413,7 +413,8 @@
         heart: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
         link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
         grip: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/></svg>',
-        copyXs: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+        copyXs: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        pqLogo: '<svg class="pxp-pq-svg" width="36" height="27" viewBox="0 0 81 60" fill="none" aria-hidden="true"><path fill="#ffffff" d="M7 0H48L55 9L51 25L41 33H16L10 55H0L12 13H22L17 29L24 25H38L43 21L45 14L42 9H13Z"/><path fill="var(--pxp-accent)" d="M54 0H73L80 9L71 43L64 37L70 13L67 9H60Z"/><path fill="var(--pxp-accent)" d="M28 38H37L36 43L39 46H51L59 51L60 50L48 38H60L80 59H69L63 53L60 55H33L26 46Z"/></svg>'
     };
 
     // État du module
@@ -995,7 +996,7 @@
                         </button>
                         <span class="pxp-top-sep" aria-hidden="true"></span>
                         <div class="pxp-brand">
-                            <span class="pxp-brand-tag" aria-hidden="true"><span>PQ</span></span>
+                            <span class="pxp-brand-logo" aria-hidden="true">${ICONS.pqLogo}</span>
                             <div class="pxp-brand-copy">
                                 <span class="pxp-brand-title" id="pxp-lbl-title"></span>
                                 <span class="pxp-brand-sub" id="pxp-brand-sub-wrap">
@@ -1020,6 +1021,12 @@
                     </div>
 
                     <div class="pxp-top-right">
+                        <span class="pxp-top-rail is-hidden" id="pxp-top-rail" aria-hidden="true"><i></i></span>
+                        <a href="https://zfae.net/" target="_blank" rel="noopener noreferrer" class="pxp-top-fae-btn is-hidden" id="pxp-top-fae-btn">
+                            <img src="assets/Icone/LogoZfae.webp" alt="" width="20" height="18" decoding="async">
+                            <span>ZFAE</span>
+                            ${ICONS.ext}
+                        </a>
                         <button type="button" class="pxp-top-me-pill is-hidden" id="pxp-top-me-pill" data-pxp-copy-uid="">
                             <span class="pxp-top-me-ava" id="pxp-top-me-ava" aria-hidden="true">${ICONS.user}</span>
                             <span class="pxp-top-me-meta">
@@ -1080,16 +1087,29 @@
         set('pxp-tab-lbl-friends', t.tabFriends);
         set('pxp-friends-count', String(Store.friends.length));
 
+        const showPill = hasUid && Boolean(me.pseudo);
+        const topRail = document.getElementById('pxp-top-rail');
+        if (topRail) topRail.classList.toggle('is-hidden', !showPill);
+
+        const topFae = document.getElementById('pxp-top-fae-btn');
+        if (topFae) {
+            topFae.classList.toggle('is-hidden', !showPill);
+            if (showPill) {
+                topFae.href = zfaeUrl(me.uid);
+                topFae.setAttribute('title', t.openFae);
+                topFae.setAttribute('aria-label', t.openFae);
+            }
+        }
+
         const mePill = document.getElementById('pxp-top-me-pill');
         if (mePill) {
-            const showPill = hasUid && Boolean(me.pseudo);
             mePill.classList.toggle('is-hidden', !showPill);
             if (showPill) {
                 mePill.setAttribute('data-pxp-copy-uid', me.uid);
                 mePill.setAttribute('title', `${t.quickCopyUid} (${me.uid})`);
                 mePill.setAttribute('aria-label', `${t.quickCopyUid} ${me.uid}`);
                 set('pxp-top-me-name', me.pseudo);
-                set('pxp-top-me-uid', `${srv ? srv.code + ' • ' : ''}${me.uid}`);
+                set('pxp-top-me-uid', `${srv ? srv.code + ' • ' : ''}${formatUid(me.uid)}`);
                 const avaBox = document.getElementById('pxp-top-me-ava');
                 if (avaBox) {
                     if (me.avatar) {
@@ -1171,7 +1191,7 @@
         if (!exportScriptPromise) {
             exportScriptPromise = new Promise((resolve, reject) => {
                 const s = document.createElement('script');
-                s.src = 'profile/profile-export.js?v=1';
+                s.src = 'profile/profile-export.js?v=2';
                 s.onload = resolve;
                 s.onerror = (err) => { s.remove(); exportScriptPromise = null; reject(err); };
                 document.body.appendChild(s);
@@ -1579,9 +1599,10 @@
 
                         <div class="pxp-uid-strip pxp-hero-uid">
                             <div class="pxp-uid-core">
-                                <span class="pxp-uid-prefix" aria-hidden="true">UID</span>
+                                <span class="pxp-uid-prefix" aria-hidden="true"><span>UID</span></span>
                                 <span class="pxp-uid-divider" aria-hidden="true"></span>
                                 <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
+                                <span class="pxp-uid-rail" aria-hidden="true"><i></i><i></i></span>
                             </div>
                             <div class="pxp-uid-action">
                                 <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>
@@ -2754,11 +2775,39 @@
             await ensureExportModule();
             if (openSubType !== 'export') return;
 
-            const favsPayload = (entry.favAgents || []).slice(0, MAX_FAV_AGENTS).map(ag => ({
-                name: ag,
-                display: displayAgentName(ag),
-                color: getAgentColor(ag)
-            }));
+            const favsPayload = (entry.favAgents || []).slice(0, MAX_FAV_AGENTS).map(ag => {
+                const agObj = getAgentObj(ag);
+                const elem = agObj?.element ? getElementLabel(agObj.element) : '';
+                const elemIcon = agObj?.element ? getElementIconSrc(agObj.element) : '';
+                const role = getAgentRole(ag);
+                const roleIcon = role ? getAgentRoleIconSrc(ag) : '';
+                const faction = getAgentFaction(ag);
+                const factionIcon = faction ? getAgentFactionIconSrc(ag) : '';
+                return {
+                    name: ag,
+                    display: displayAgentName(ag),
+                    color: getAgentColor(ag),
+                    element: elem,
+                    elementIcon: elemIcon,
+                    role,
+                    roleIcon,
+                    faction,
+                    factionIcon
+                };
+            });
+
+            const featObj = entry.avatar ? getAgentObj(entry.avatar) : null;
+            const featuredAgent = entry.avatar ? {
+                name: entry.avatar,
+                display: displayAgentName(entry.avatar),
+                color: getAgentColor(entry.avatar),
+                element: featObj?.element ? getElementLabel(featObj.element) : '',
+                elementIcon: featObj?.element ? getElementIconSrc(featObj.element) : '',
+                role: getAgentRole(entry.avatar),
+                roleIcon: getAgentRole(entry.avatar) ? getAgentRoleIconSrc(entry.avatar) : '',
+                faction: getAgentFaction(entry.avatar),
+                factionIcon: getAgentFactionIconSrc(entry.avatar)
+            } : null;
 
             const { blob, width, height } = await window.__renderProxyLicensePNG({
                 pseudo: entry.pseudo,
@@ -2768,13 +2817,14 @@
                 circleId: entry.circleId,
                 tag: entry.tag,
                 avatar: entry.avatar,
+                featuredAgent,
                 accent: resolveAccentColor(entry),
                 favAgents: favsPayload,
                 labels: {
                     kicker: t.licenseKicker,
                     circlePrefix: t.circlePrefix,
                     uidLabel: t.uidLabel,
-                    favTitle: t.favAgentsShowcase
+                    favTitle: t.squadTitle
                 }
             });
 
