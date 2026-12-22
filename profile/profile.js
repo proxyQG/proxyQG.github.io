@@ -911,6 +911,7 @@
         modalEl.setAttribute('role', 'dialog');
         modalEl.setAttribute('aria-modal', 'true');
         modalEl.setAttribute('aria-hidden', 'true');
+        modalEl.inert = true;
         modalEl.innerHTML = `
             <div class="pxp-bg-grid" aria-hidden="true"></div>
             <header class="pxp-topbar" id="pxp-topbar">
@@ -967,7 +968,7 @@
                 <div class="pxp-container" id="pxp-stage"></div>
             </div>
 
-            <div class="pxp-sub-backdrop" id="pxp-sub-backdrop" aria-hidden="true"></div>
+            <div class="pxp-sub-backdrop" id="pxp-sub-backdrop" aria-hidden="true" inert></div>
             <div class="pxp-toast" id="pxp-toast" role="status" aria-live="polite"></div>
         `;
         document.body.appendChild(modalEl);
@@ -1552,40 +1553,6 @@
         </section>`;
     }
 
-    function bindHeroParallax() {
-        const hero = document.getElementById('pxp-live-license');
-        if (!hero || !hero.classList.contains('pxp-hero-card')) return;
-        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        let raf = 0;
-        let lastEvent = null;
-
-        hero.addEventListener('pointermove', (ev) => {
-            lastEvent = ev;
-            if (raf) return;
-            raf = requestAnimationFrame(() => {
-                raf = 0;
-                if (!lastEvent || !hero.isConnected) return;
-                const rect = hero.getBoundingClientRect();
-                const x = Math.max(0, Math.min(1, (lastEvent.clientX - rect.left) / rect.width));
-                const y = Math.max(0, Math.min(1, (lastEvent.clientY - rect.top) / rect.height));
-                const px = (x - 0.5) * 2;
-                const py = (y - 0.5) * 2;
-                hero.classList.add('is-tilting');
-                hero.style.setProperty('--px', px.toFixed(3));
-                hero.style.setProperty('--py', py.toFixed(3));
-            });
-        }, { passive: true });
-
-        hero.addEventListener('pointerleave', () => {
-            if (raf) { cancelAnimationFrame(raf); raf = 0; }
-            hero.classList.remove('is-tilting');
-            hero.style.setProperty('--px', '0');
-            hero.style.setProperty('--py', '0');
-        });
-    }
-
     function renderProfileShowcase(animateIn = false) {
         const stage = document.getElementById('pxp-stage');
         if (!stage) return;
@@ -1616,7 +1583,6 @@
         `;
 
         hydrateLicenseSplash(document.getElementById('pxp-hero-slot'));
-        bindHeroParallax();
     }
 
     // --- VUE 1B : MON PROFIL — MODE ÉDITION (CÔTE À CÔTE PC / FORMULAIRE COMPLET MOBILE) ---
@@ -1876,8 +1842,6 @@
                 const rotY = px * 5.2;
                 const rotX = -py * 4.2;
                 card.classList.add('is-tilting');
-                card.style.setProperty('--px', px.toFixed(3));
-                card.style.setProperty('--py', py.toFixed(3));
                 card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
             });
         }, { passive: true });
@@ -1886,8 +1850,6 @@
             if (raf) { cancelAnimationFrame(raf); raf = 0; }
             card.classList.remove('is-tilting');
             card.style.transform = '';
-            card.style.setProperty('--px', '0');
-            card.style.setProperty('--py', '0');
         });
     }
 
@@ -1943,7 +1905,7 @@
             const srv = detectServer(f.uid);
             const cat = f.category && f.category !== 'none' ? getCategoryInfo(f.category) : null;
             const avaHTML = f.avatar
-                ? `<img src="assets/Agents/${encodeURIComponent(f.avatar)}.webp" alt="${escapeHTML(displayAgentName(f.avatar))}" width="54" height="54" loading="lazy" decoding="async">`
+                ? `<img src="assets/Agents/${encodeURIComponent(f.avatar)}.webp" alt="${escapeHTML(displayAgentName(f.avatar))}" width="54" height="54" decoding="async">`
                 : ICONS.user;
 
             const favs = Array.isArray(f.favAgents) ? f.favAgents.slice(0, MAX_FAV_AGENTS) : [];
@@ -1952,7 +1914,7 @@
                     ${favs.map(ag => {
                         const col = getAgentColor(ag);
                         const disp = displayAgentName(ag);
-                        return `<div class="pxp-fc-fav-item" style="--el-col:${col};" title="${escapeHTML(disp)}"><img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="42" height="42" loading="lazy" decoding="async"></div>`;
+                        return `<div class="pxp-fc-fav-item" style="--el-col:${col};" title="${escapeHTML(disp)}"><img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="42" height="42" decoding="async"></div>`;
                     }).join('')}
                 </div>` : '';
 
@@ -2067,6 +2029,7 @@
         if (!subEl) return;
         openSubType = type;
         subEl.innerHTML = `<div class="pxp-sub-dialog ${isWide ? 'is-wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+        subEl.inert = false;
         subEl.setAttribute('aria-hidden', 'false');
         requestAnimationFrame(() => subEl.classList.add('is-open'));
     }
@@ -2100,7 +2063,11 @@
         favPickerSelection = [];
         friendFormState = null;
         friendFormIsEdit = false;
+        if (document.activeElement && subEl.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
         subEl.classList.remove('is-open');
+        subEl.inert = true;
         subEl.setAttribute('aria-hidden', 'true');
     }
     // 1. Sélecteur d'Avatar Agent (choix unique)
@@ -2129,7 +2096,7 @@
                 const disp = displayAgentName(a.name);
                 return `
                 <button type="button" class="pxp-ava-option ${currentAvatar === a.name ? 'is-selected' : ''}" data-pxp-choose-ava="${escapeHTML(a.name)}" style="--el-col:${col};">
-                    <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${escapeHTML(disp)}" width="62" height="62" loading="lazy" decoding="async">
+                    <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${escapeHTML(disp)}" width="62" height="62" decoding="async">
                     <span>${escapeHTML(disp)}</span>
                 </button>`;
             }).join('');
@@ -2189,7 +2156,7 @@
                 return `
                 <button type="button" class="pxp-ava-option ${isSel ? 'is-selected' : ''}" data-pxp-toggle-fav-agent="${escapeHTML(a.name)}" style="--el-col:${col};">
                     ${isSel ? `<span class="pxp-ava-order-badge">${idx + 1}</span>` : ''}
-                    <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${escapeHTML(disp)}" width="62" height="62" loading="lazy" decoding="async">
+                    <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${escapeHTML(disp)}" width="62" height="62" decoding="async">
                     <span>${escapeHTML(disp)}</span>
                 </button>`;
             }).join('');
@@ -3486,6 +3453,7 @@
         document.getElementById('pxp-topbar')?.classList.remove('is-scrolled');
 
         document.body.classList.add('modal-open');
+        modalEl.inert = false;
         modalEl.setAttribute('aria-hidden', 'false');
 
         if (!opts?.isAutoOpen && !window.history.state?.proxyProfileOpen) {
@@ -3502,7 +3470,11 @@
     function closeProfileModal(fromPopstate = false) {
         if (!modalEl || !modalEl.classList.contains('visible')) return;
         closeSubModal(true);
+        if (document.activeElement && modalEl.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
         modalEl.classList.remove('visible');
+        modalEl.inert = true;
         modalEl.setAttribute('aria-hidden', 'true');
 
         const aModal = document.getElementById('agentDetailModal');
