@@ -793,8 +793,10 @@
                 const col = getAgentColor(ag);
                 const disp = displayAgentName(ag);
                 html += `
-                <div class="pxp-fav-slot is-filled" role="button" tabindex="0" style="--el-col:${col};" title="${escapeHTML(disp)}" data-pxp-open-fav-picker="${mode}">
-                    <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async">
+                <div class="pxp-fav-slot is-filled" style="--el-col:${col};" title="${escapeHTML(disp)}">
+                    <button type="button" class="pxp-fav-slot-hit" data-pxp-open-fav-picker="${mode}" aria-label="${escapeHTML(disp)}">
+                        <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async">
+                    </button>
                     <button type="button" class="pxp-fav-slot-rm" data-pxp-rm-fav="${mode}" data-pxp-rm-idx="${i}" aria-label="${escapeHTML(t.removeFavAria)} ${escapeHTML(disp)}">${ICONS.closeSm}</button>
                 </div>`;
             } else {
@@ -871,15 +873,17 @@
                 </button>
             </div>` : '';
 
+        const [kickerMain, kickerCity] = String(t.licenseKicker || '').split('•').map(s => s.trim());
+
         return `
         <div class="pxp-license-wrap">
-            <div class="pxp-license-card" id="${interactiveAvatar ? 'pxp-live-license' : ''}" style="--card-accent:${accent};">
+            <div class="pxp-license-card"${interactiveAvatar === true ? ' id="pxp-live-license"' : ''} style="--card-accent:${accent};">
                 <div class="pxp-license-inner" ${compact ? 'style="padding:16px;"' : ''}>
                     <div class="pxp-license-sheen" aria-hidden="true"></div>
                     <div class="pxp-license-wm" aria-hidden="true">${escapeHTML(entry.pseudo || 'PROXYQG')}</div>
 
                     <div class="pxp-license-top">
-                        <span class="pxp-license-kicker"><i></i><span>${escapeHTML(t.licenseKicker)}</span></span>
+                        <span class="pxp-license-kicker"><i></i><span>${escapeHTML(kickerMain)}${kickerCity ? `<span class="pxp-kicker-ext"> • ${escapeHTML(kickerCity)}</span>` : ''}</span></span>
                         <div class="pxp-license-badges">
                             ${srv ? `<span class="pxp-region-pill" style="border-color:${srv.color}66;color:${srv.color};">${srv.code}</span>` : ''}
                             ${entry.circleId ? `<button type="button" class="pxp-circle-pill" data-pxp-copy-circle="${escapeHTML(entry.circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span>${escapeHTML(t.circlePrefix)} #${escapeHTML(entry.circleId)}</span></button>` : ''}
@@ -1002,7 +1006,7 @@
                                 <span class="pxp-label">${escapeHTML(t.favAgentsLbl)}</span>
                                 <span class="pxp-hint" id="pxp-me-favs-cnt">${(draftMe.favAgents || []).length}/${MAX_FAV_AGENTS}</span>
                             </div>
-                            <div class="pxp-fav-editor-grid" id="pxp-me-favs-grid">
+                            <div class="pxp-fav-editor-grid ${(draftMe.favAgents || []).length === 0 ? 'is-empty' : ''}" id="pxp-me-favs-grid">
                                 ${buildFavEditorGridHTML(draftMe.favAgents, 'me')}
                             </div>
                         </div>
@@ -1268,10 +1272,10 @@
         const hasPinned = Store.friends.some(f => f.pinned);
 
         if (friendCatFilter === 'pinned' && !hasPinned) friendCatFilter = 'all';
-        if (friendCatFilter !== 'all' && friendCatFilter !== 'pinned' && !presentCatIds.some(c => c.id === friendCatFilter)) {
+        if (friendCatFilter !== 'all' && friendCatFilter !== 'pinned' && (presentCatIds.length <= 1 || !presentCatIds.some(c => c.id === friendCatFilter))) {
             friendCatFilter = 'all';
         }
-        if (friendRegionFilter !== 'all' && !presentRegions.includes(friendRegionFilter)) {
+        if (friendRegionFilter !== 'all' && (presentRegions.length <= 1 || !presentRegions.includes(friendRegionFilter))) {
             friendRegionFilter = 'all';
         }
 
@@ -1337,7 +1341,12 @@
             return;
         }
         if (openSubType === 'invite' && /[?&](?:p|proxy)=/.test(window.location.search)) {
-            try { window.history.replaceState({}, '', '/'); } catch (e) {}
+            try {
+                window.history.replaceState({}, '', '/');
+                if (!forceAll && !window.history.state?.proxyProfileOpen) {
+                    window.history.pushState({ proxyProfileOpen: true }, '', '/');
+                }
+            } catch (e) {}
         }
         pendingFriendReturn = null;
         clearTimeout(pickerSearchTimer);
@@ -1765,7 +1774,7 @@
                 <button type="button" class="pxp-sub-close" data-pxp-close-sub aria-label="Close">${ICONS.close}</button>
             </div>
             <div class="pxp-sub-body custom-scrollbar">
-                ${renderLicenseCardHTML(friend, { interactiveAvatar: false, showActions: false })}
+                ${renderLicenseCardHTML(friend, { interactiveAvatar: false, showActions: false, hideEmptyTag: true })}
                 <p style="margin:0;font-size:12.5px;color:#a1a1aa;line-height:1.5;">${escapeHTML(infoMsg)}</p>
                 ${catPillsHTML}
             </div>
@@ -1813,9 +1822,6 @@
             activeTab = 'friends';
             syncTopbarLabels();
             renderFriendsTab();
-            if (/[?&](?:p|proxy)=/.test(window.location.search)) {
-                try { window.history.replaceState({}, '', '/'); window.history.pushState({ proxyProfileOpen: true }, '', '/'); } catch (e) {}
-            }
         });
     }
 
@@ -2013,7 +2019,10 @@
                     draftMe.favAgents.splice(idx, 1);
                     const g = document.getElementById('pxp-me-favs-grid');
                     const c = document.getElementById('pxp-me-favs-cnt');
-                    if (g) g.innerHTML = buildFavEditorGridHTML(draftMe.favAgents, 'me');
+                    if (g) {
+                        g.innerHTML = buildFavEditorGridHTML(draftMe.favAgents, 'me');
+                        g.classList.toggle('is-empty', draftMe.favAgents.length === 0);
+                    }
                     if (c) c.textContent = `${draftMe.favAgents.length}/${MAX_FAV_AGENTS}`;
                     refreshLiveLicenseOnly();
                     syncProfileSaveBtn();
@@ -2042,7 +2051,10 @@
                         closeSubModal(true);
                         const g = document.getElementById('pxp-me-favs-grid');
                         const c = document.getElementById('pxp-me-favs-cnt');
-                        if (g) g.innerHTML = buildFavEditorGridHTML(draftMe.favAgents, 'me');
+                        if (g) {
+                            g.innerHTML = buildFavEditorGridHTML(draftMe.favAgents, 'me');
+                            g.classList.toggle('is-empty', draftMe.favAgents.length === 0);
+                        }
                         if (c) c.textContent = `${draftMe.favAgents.length}/${MAX_FAV_AGENTS}`;
                         refreshLiveLicenseOnly();
                         syncProfileSaveBtn();
@@ -2313,11 +2325,6 @@
                 else closeProfileModal(false);
                 return;
             }
-            if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches('.pxp-fav-slot.is-filled')) {
-                e.preventDefault();
-                document.activeElement.click();
-                return;
-            }
             const tag = document.activeElement?.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA') return;
             if (e.key === '/' || e.key === 'f' || e.key === 'F' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -2348,7 +2355,9 @@
 
             if (openSubType) {
                 closeSubModal();
-                try { window.history.pushState({ proxyProfileOpen: true }, '', window.location.href); } catch (e) {}
+                if (!window.history.state?.proxyProfileOpen) {
+                    try { window.history.pushState({ proxyProfileOpen: true }, '', window.location.href); } catch (e) {}
+                }
                 return;
             }
             closeProfileModal(true);
@@ -2365,7 +2374,7 @@
 
         if (opts && (opts.tab === 'friends' || opts.tab === 'profile')) {
             activeTab = opts.tab;
-        } else if (!opts || !opts.incomingCode) {
+        } else {
             activeTab = (isValidUid(Store.me.uid) && Store.friends.length > 0) ? 'friends' : 'profile';
         }
 
@@ -2373,6 +2382,8 @@
         syncTopbarLabels();
         if (activeTab === 'profile') renderProfileTab();
         else renderFriendsTab(true);
+        const sc = document.getElementById('pxp-scroll');
+        if (sc) sc.scrollTop = 0;
 
         document.body.classList.add('modal-open');
         modalEl.setAttribute('aria-hidden', 'false');
