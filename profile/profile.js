@@ -67,7 +67,9 @@
         soutien:  { fr: 'Soutien',   en: 'Support' },
         defense:  { fr: 'Défense',   en: 'Defense' },
         'défense':{ fr: 'Défense',   en: 'Defense' },
-        rupture:  { fr: 'Rupture',   en: 'Rupture' }
+        rupture:  { fr: 'Rupture',   en: 'Rupture' },
+        armorer:  { fr: 'Armurier',  en: 'Armorer' },
+        armurier: { fr: 'Armurier',  en: 'Armorer' }
     };
 
     const I18N = {
@@ -111,21 +113,14 @@
             featuredAgentLbl: 'Agent vedette',
             squadTitle: 'Escouade Top 6',
             editSquadBtn: 'Modifier le Top 6',
+            editSquadShort: 'Modifier',
             squadEmptyTitle: 'Compose ton escouade Top 6',
-            squadEmptyDesc: 'Sélectionne jusqu’à 6 agents préférés pour afficher ta vitrine complète, leur analyse élémentaire et la partager via ton lien.',
+            squadEmptyDesc: 'Sélectionne jusqu’à 6 agents préférés pour afficher ta vitrine complète et la partager via ton lien ou ta carte PNG.',
             squadPickBtn: 'Choisir mes agents',
             importSiteFavs: 'Importer ♥',
             importSiteFavsDone: 'Favoris du site importés !',
             squadUpdatedToast: 'Escouade Top 6 mise à jour',
             avatarUpdatedToast: 'Avatar mis à jour',
-            telSpectrum: 'Spectre élémentaire',
-            telRoles: 'Répartition des rôles',
-            telElementsCov: 'Couverture',
-            telFaction: 'Affinité de faction',
-            telMixedSquad: 'Escouade mixte',
-            telFactionsCount: '{n} factions',
-            telSingleFaction: '1 faction',
-            telElemCount: '{n} éléments distincts',
             quickLinkLbl: 'Lien court partageable',
             quickLinkEmpty: 'Renseigne ton pseudo et ton UID pour générer ton lien',
             localShort: 'Stockage 100 % local • Sans compte',
@@ -255,21 +250,14 @@
             featuredAgentLbl: 'Featured Agent',
             squadTitle: 'Top 6 Squad',
             editSquadBtn: 'Edit Top 6',
+            editSquadShort: 'Edit',
             squadEmptyTitle: 'Build your Top 6 Squad',
-            squadEmptyDesc: 'Pick up to 6 favorite agents to unlock your full showcase, live squad telemetry, and shared profile card.',
+            squadEmptyDesc: 'Pick up to 6 favorite agents to display your full showcase and share it via your link or PNG card.',
             squadPickBtn: 'Pick my agents',
             importSiteFavs: 'Import ♥',
             importSiteFavsDone: 'Site favorites imported!',
             squadUpdatedToast: 'Top 6 squad updated',
             avatarUpdatedToast: 'Avatar updated',
-            telSpectrum: 'Elemental Spectrum',
-            telRoles: 'Role Distribution',
-            telElementsCov: 'Coverage',
-            telFaction: 'Faction Affinity',
-            telMixedSquad: 'Mixed Squad',
-            telFactionsCount: '{n} factions',
-            telSingleFaction: '1 faction',
-            telElemCount: '{n} distinct elements',
             quickLinkLbl: 'Short shareable link',
             quickLinkEmpty: 'Add your name and UID to generate your short link',
             localShort: '100% local storage • No account',
@@ -387,7 +375,8 @@
         tabProfile: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M6.5 16.5c.8-1.5 2-2.2 3-2.2s2.2.7 3 2.2M15 9.5h3M15 13h3"/></svg>',
         tabFriends: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16.5 3.2a3.5 3.5 0 0 1 0 6.8"/></svg>',
         heart: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
-        link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+        link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+        grip: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/></svg>'
     };
 
     // État du module
@@ -1309,79 +1298,7 @@
         </div>`;
     }
 
-    // --- VUE 1A : VITRINE WIDESCREEN (BANNIÈRE + ESCOUADE TOP 6 + TÉLÉMÉTRIE + BARRE LIEN) ---
-    function buildSquadTelemetryHTML(favList) {
-        if (!Array.isArray(favList) || favList.length === 0) return '';
-        const t = T();
-        const elemCounts = new Map();
-        const roleCounts = new Map();
-        const factionCounts = new Map();
-
-        favList.forEach(agName => {
-            const ag = getAgentObj(agName);
-            if (ag && ag.element) {
-                const key = ag.element;
-                elemCounts.set(key, (elemCounts.get(key) || 0) + 1);
-            }
-            const role = getAgentRole(agName);
-            if (role) {
-                roleCounts.set(role, (roleCounts.get(role) || 0) + 1);
-            }
-            const fac = getAgentFaction(agName);
-            if (fac) {
-                factionCounts.set(fac, (factionCounts.get(fac) || 0) + 1);
-            }
-        });
-
-        const sortedElems = [...elemCounts.entries()].sort((a, b) => b[1] - a[1]);
-        const elemChipsHTML = sortedElems.map(([el, cnt]) => {
-            const col = ELEM_COLORS[el] || '#d7f70c';
-            return `<span class="pxp-tel-chip" style="--chip-col:${col};"><i aria-hidden="true"></i><span>${cnt} ${escapeHTML(getElementLabel(el))}</span></span>`;
-        }).join('');
-
-        const sortedRoles = [...roleCounts.entries()].sort((a, b) => b[1] - a[1]);
-        const roleBlockHTML = sortedRoles.length > 0
-            ? `<div class="pxp-tel-col">
-                   <span class="pxp-tel-lbl">${escapeHTML(t.telRoles)}</span>
-                   <div class="pxp-tel-chips">
-                       ${sortedRoles.map(([r, cnt]) => `<span class="pxp-tel-role-pill"><b>${cnt}</b> ${escapeHTML(r)}</span>`).join('')}
-                   </div>
-               </div>`
-            : `<div class="pxp-tel-col">
-                   <span class="pxp-tel-lbl">${escapeHTML(t.telElementsCov)}</span>
-                   <div class="pxp-tel-value">${escapeHTML(t.telElemCount.replace('{n}', String(sortedElems.length)))}</div>
-               </div>`;
-
-        const sortedFactions = [...factionCounts.entries()].sort((a, b) => b[1] - a[1]);
-        let facMain = t.telMixedSquad;
-        let facSub = sortedFactions.length === 1
-            ? t.telSingleFaction
-            : t.telFactionsCount.replace('{n}', String(sortedFactions.length || favList.length));
-        if (sortedFactions.length > 0 && sortedFactions[0][1] >= 2) {
-            facMain = sortedFactions[0][0];
-            facSub = `${sortedFactions[0][1]}/${favList.length}`;
-        }
-
-        const segBarHTML = `<div class="pxp-tel-segbar" aria-hidden="true">${favList.map(ag => `<i style="--el-col:${getAgentColor(ag)};"></i>`).join('')}</div>`;
-
-        return `
-        <div class="pxp-telemetry-bar">
-            <div class="pxp-tel-col is-wide">
-                <span class="pxp-tel-lbl">${escapeHTML(t.telSpectrum)}</span>
-                ${segBarHTML}
-                <div class="pxp-tel-chips">${elemChipsHTML}</div>
-            </div>
-            ${roleBlockHTML}
-            <div class="pxp-tel-col">
-                <span class="pxp-tel-lbl">${escapeHTML(t.telFaction)}</span>
-                <div class="pxp-tel-faction-row">
-                    <span class="pxp-tel-value">${escapeHTML(facMain)}</span>
-                    <span class="pxp-tel-badge">${escapeHTML(facSub)}</span>
-                </div>
-            </div>
-        </div>`;
-    }
-
+    // --- VUE 1A : VITRINE WIDESCREEN (BANNIÈRE + ESCOUADE TOP 6 + BARRE LIEN) ---
     function buildVitrineSquadInnerHTML(entry, animateIn = false) {
         const t = T();
         const favList = Array.isArray(entry.favAgents) ? entry.favAgents.slice(0, MAX_FAV_AGENTS) : [];
@@ -1391,7 +1308,7 @@
         const swapSrc = swapState.vitrine;
 
         const spectrumHTML = count > 0
-            ? `<div class="pxp-favs-spectrum" aria-hidden="true">${favList.map(ag => `<i style="--el-col:${getAgentColor(ag)};"></i>`).join('')}</div>`
+            ? `<div class="pxp-favs-spectrum pxp-squad-spectrum" aria-hidden="true">${favList.map(ag => `<i style="--el-col:${getAgentColor(ag)};"></i>`).join('')}</div>`
             : '';
 
         let bodyHTML = '';
@@ -1432,7 +1349,8 @@
                     <div class="pxp-squad-card is-filled${isSrc ? ' is-swap-src' : ''}" draggable="true" data-pxp-drag-mode="vitrine" data-pxp-drag-idx="${i}" style="--el-col:${col};--p-idx:${i};">
                         ${isReordering ? `<button type="button" class="pxp-squad-swap-hit" data-pxp-vitrine-swap="${i}" aria-label="${escapeHTML(disp)}" aria-pressed="${isSrc ? 'true' : 'false'}"></button>` : ''}
                         <div class="pxp-squad-media">
-                            <span class="pxp-squad-idx">${idxLabel}</span>
+                            <span class="pxp-squad-idx"><span>${idxLabel}</span></span>
+                            <span class="pxp-squad-grip" aria-hidden="true">${ICONS.grip}</span>
                             <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="160" height="160" decoding="async" draggable="false">
                             <span class="pxp-squad-elbar" aria-hidden="true"></span>
                         </div>
@@ -1445,14 +1363,12 @@
                 } else {
                     cardsHTML += `
                     <button type="button" class="pxp-squad-card is-empty" data-pxp-open-fav-picker="vitrine" aria-label="${escapeHTML(t.addFavAria)}">
-                        <span class="pxp-squad-idx">${idxLabel}</span>
+                        <span class="pxp-squad-idx"><span>${idxLabel}</span></span>
                         <span class="pxp-squad-plus" aria-hidden="true">${ICONS.plus}</span>
                     </button>`;
                 }
             }
-            bodyHTML = `
-                <div class="pxp-squad-grid${isReordering ? ' is-reordering' : ''}${animateIn ? ' is-entering' : ''}" id="pxp-vitrine-squad-grid">${cardsHTML}</div>
-                ${buildSquadTelemetryHTML(favList)}`;
+            bodyHTML = `<div class="pxp-squad-grid${isReordering ? ' is-reordering' : ''}${animateIn ? ' is-entering' : ''}" id="pxp-vitrine-squad-grid">${cardsHTML}</div>`;
         }
 
         return `
@@ -1463,11 +1379,11 @@
                     ${spectrumHTML}
                 </div>
                 <div class="pxp-squad-head-right">
-                    <button type="button" id="pxp-vitrine-swap-btn" class="pxp-swap-btn${count < 2 ? ' is-hidden' : ''}${isReordering ? ' is-active' : ''}" data-pxp-toggle-swap="vitrine" aria-pressed="${isReordering ? 'true' : 'false'}">
+                    <button type="button" id="pxp-vitrine-swap-btn" class="pxp-swap-btn pxp-squad-swap-btn${count < 2 ? ' is-hidden' : ''}${isReordering ? ' is-active' : ''}" data-pxp-toggle-swap="vitrine" aria-pressed="${isReordering ? 'true' : 'false'}">
                         ${ICONS.swap}<span>${escapeHTML(isReordering ? t.swapDone : t.swapBtn)}</span>
                     </button>
                     <button type="button" class="pxp-squad-edit-btn" data-pxp-open-fav-picker="vitrine">
-                        ${ICONS.edit}<span>${escapeHTML(t.editSquadBtn)}</span>
+                        ${ICONS.edit}<span class="pxp-sq-edit-desk">${escapeHTML(t.editSquadBtn)}</span><span class="pxp-sq-edit-mob">${escapeHTML(t.editSquadShort)}</span>
                     </button>
                 </div>
             </div>
@@ -1499,7 +1415,7 @@
             <button type="button" class="pxp-qlink-pill" data-pxp-copy-quicklink="${escapeHTML(fullUrl)}" title="${escapeHTML(t.shareProfile)}">
                 ${ICONS.link}
                 <span class="pxp-qlink-url">${escapeHTML(displayUrl)}</span>
-                <span class="pxp-qlink-copy">${ICONS.copy}</span>
+                <span class="pxp-qlink-copy" aria-hidden="true">${ICONS.copy}</span>
             </button>
         </div>`;
     }
@@ -1524,10 +1440,13 @@
         const agFac = entry.avatar ? getAgentFaction(entry.avatar) : '';
 
         const loadHeroSplash = Boolean(entry.avatar && window.innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData));
+        const nodeCode = `NODE // ${srv ? srv.code : 'ERIDU'}`;
 
         const stageRightHTML = `
         <div class="pxp-hero-stage" aria-hidden="true">
             <div class="pxp-hero-stage-grid"></div>
+            <span class="pxp-hero-slash"></span>
+            <span class="pxp-hero-node">${escapeHTML(nodeCode)}</span>
             <div class="pxp-hero-wm">${escapeHTML(entry.pseudo || 'PROXYQG')}</div>
             ${loadHeroSplash
                 ? `<img src="assets/splash/${encodeURIComponent(entry.avatar)}.webp" alt="" decoding="async" fetchpriority="low" class="pxp-hero-splash-img">`
@@ -1538,8 +1457,8 @@
                 <span class="pxp-hat-name">${escapeHTML(agDisp)}</span>
                 <span class="pxp-hat-meta">
                     ${agElem ? `<span class="pxp-hat-el"><i aria-hidden="true"></i>${escapeHTML(agElem)}</span>` : ''}
-                    ${agRole ? `<span>${escapeHTML(agRole)}</span>` : ''}
-                    ${agFac ? `<span class="pxp-hat-fac">${escapeHTML(agFac)}</span>` : ''}
+                    ${agRole ? `<span class="pxp-hat-sep">•</span><span>${escapeHTML(agRole)}</span>` : ''}
+                    ${agFac ? `<span class="pxp-hat-sep">•</span><span class="pxp-hat-fac">${escapeHTML(agFac)}</span>` : ''}
                 </span>
             </div>` : ''}
         </div>`;
@@ -2909,8 +2828,13 @@
                 if (url) {
                     copyText(url, () => {
                         qLinkBtn.classList.add('is-copied');
+                        const ico = qLinkBtn.querySelector('.pxp-qlink-copy');
+                        if (ico) ico.innerHTML = ICONS.check;
                         showToast(t.shareCopiedToast);
-                        setTimeout(() => qLinkBtn.classList.remove('is-copied'), 1400);
+                        setTimeout(() => {
+                            qLinkBtn.classList.remove('is-copied');
+                            if (ico && ico.isConnected) ico.innerHTML = ICONS.copy;
+                        }, 1400);
                     });
                 }
                 return;

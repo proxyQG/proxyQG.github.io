@@ -660,7 +660,13 @@
 .pxp-showcase-layout {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
+}
+
+@media (min-width: 768px) {
+    .pxp-showcase-layout {
+        gap: 20px;
+    }
 }
 
 /* 1. Bannière Héroïque Widescreen */
@@ -678,7 +684,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     .pxp-hero-card:hover {
-        background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent) 86%, #2b2f45) 0%, #313650 50%, #343957 100%);
+        background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent) 88%, #2b2f45) 0%, #323752 50%, #363c59 100%);
     }
 }
 
@@ -701,8 +707,8 @@
 
 @media (min-width: 900px) {
     .pxp-hero-grid {
-        grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-        min-height: 278px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        min-height: 292px;
     }
 }
 
@@ -710,7 +716,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 18px;
+    padding: 16px;
     min-width: 0;
 }
 
@@ -723,13 +729,20 @@
 .pxp-hero-identity {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+@media (min-width: 640px) {
+    .pxp-hero-identity {
+        gap: 18px;
+        margin-bottom: 18px;
+    }
 }
 
 .pxp-hero-ava {
-    width: 78px;
-    height: 78px;
+    width: 72px;
+    height: 72px;
 }
 
 @media (min-width: 640px) {
@@ -740,17 +753,29 @@
 }
 
 .pxp-hero-name {
-    font-size: clamp(1.45rem, 3.2vw, 2.25rem);
+    font-size: clamp(1.38rem, 3.2vw, 2.25rem);
     text-shadow: none;
 }
 
 .pxp-hero-tag {
-    font-size: 13px;
+    font-size: 12.5px;
     color: #c4c7d4;
 }
 
+@media (min-width: 640px) {
+    .pxp-hero-tag {
+        font-size: 13.5px;
+    }
+}
+
 .pxp-hero-uid {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+}
+
+@media (min-width: 640px) {
+    .pxp-hero-uid {
+        margin-bottom: 16px;
+    }
 }
 
 /* 4 Actions sur la Bannière Widescreen */
@@ -762,6 +787,26 @@
 
 .pxp-hero-actions .pxp-fae-btn {
     grid-column: 1 / -1;
+}
+
+@media (max-width: 639px) {
+    .pxp-hero-actions .pxp-fae-btn {
+        height: 44px;
+    }
+    .pxp-hero-actions .pxp-share-btn,
+    .pxp-hero-actions .pxp-export-btn,
+    .pxp-hero-actions .pxp-edit-trigger-btn {
+        height: 38px;
+        padding: 0 9px;
+        font-size: 10px;
+        gap: 5px;
+    }
+    .pxp-hero-actions .pxp-export-lbl-mob {
+        display: none;
+    }
+    .pxp-hero-actions .pxp-export-lbl-desk {
+        display: inline;
+    }
 }
 
 @media (min-width: 640px) {
@@ -812,8 +857,7 @@
     position: relative;
     overflow: hidden;
     background: linear-gradient(135deg, #0d0f18 0%, #07080d 100%);
-    clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
-    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
 }
 
 @media (min-width: 900px) {
@@ -829,8 +873,38 @@
     z-index: 2;
     pointer-events: none;
     background:
-        linear-gradient(90deg, #0b0c12 0%, rgba(11, 12, 18, 0.52) 22%, transparent 48%),
-        linear-gradient(180deg, transparent 58%, rgba(7, 8, 13, 0.92) 100%);
+        linear-gradient(90deg, #0b0c12 0%, rgba(11, 12, 18, 0.44) 20%, transparent 44%),
+        linear-gradient(180deg, rgba(7, 8, 13, 0.25) 0%, transparent 24%, transparent 62%, rgba(7, 8, 13, 0.92) 100%);
+}
+
+/* Fin liseré diagonal HUD qui souligne la coupe du splash art */
+.pxp-hero-slash {
+    position: absolute;
+    left: 4%;
+    top: -12%;
+    bottom: -12%;
+    width: 1.5px;
+    background: linear-gradient(180deg, transparent 5%, color-mix(in srgb, var(--card-accent) 55%, rgba(255, 255, 255, 0.25)) 32%, color-mix(in srgb, var(--card-accent) 25%, transparent) 85%, transparent 98%);
+    transform: rotate(7.2deg);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.pxp-hero-node {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 3;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: rgba(7, 8, 13, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9ca3af;
 }
 
 .pxp-hero-stage-grid {
@@ -838,8 +912,8 @@
     inset: 0;
     z-index: 0;
     background-image:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
     background-size: 26px 26px;
 }
 
@@ -855,7 +929,7 @@
     font-size: 64px;
     line-height: 1;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.035);
+    color: rgba(255, 255, 255, 0.036);
     white-space: nowrap;
     user-select: none;
     z-index: 0;
@@ -867,7 +941,7 @@
     width: calc(100% + 18px);
     height: calc(100% + 28px);
     object-fit: cover;
-    object-position: center 14%;
+    object-position: center 10%;
     display: block;
     z-index: 1;
     opacity: 0;
@@ -877,7 +951,7 @@
 }
 
 .pxp-hero-splash-img.is-loaded {
-    opacity: 0.88;
+    opacity: 0.9;
 }
 
 .pxp-hero-card.is-tilting .pxp-hero-splash-img,
@@ -926,9 +1000,9 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 3px;
-    padding: 8px 12px;
+    padding: 8px 13px;
     border-radius: 10px;
-    background: rgba(7, 8, 13, 0.86);
+    background: rgba(7, 8, 13, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.11);
     border-right: 3px solid var(--ag-col);
     max-width: calc(100% - 54px);
@@ -947,7 +1021,7 @@
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 13px;
+    font-size: 13.5px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #ffffff;
@@ -959,7 +1033,7 @@
     align-items: center;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 7px;
+    gap: 5px;
     font-family: 'Montserrat', sans-serif;
     font-weight: 700;
     font-size: 9.5px;
@@ -980,42 +1054,54 @@
     background: var(--ag-col);
 }
 
+.pxp-hat-sep {
+    color: #52525b;
+}
+
 .pxp-hat-fac {
     color: #8c8c9e;
 }
 
-/* 2. Grande Vitrine Escouade Top 6 + Télémétrie */
+/* 2. Grande Vitrine Escouade Top 6 (3x2 ultra-propre Mobile / 6x1 Collector PC) */
 .pxp-squad-panel {
     position: relative;
     border-radius: 20px;
     background: linear-gradient(160deg, #0e1018 0%, #090a0f 100%);
     border: 1px solid #232535;
-    padding: 16px;
+    padding: 14px;
     box-shadow: 0 16px 38px rgba(0, 0, 0, 0.62);
 }
 
 @media (min-width: 640px) {
     .pxp-squad-panel {
-        padding: 22px 24px;
+        padding: 20px 24px 22px;
     }
 }
 
 .pxp-squad-head {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 10px;
-    padding-bottom: 14px;
-    margin-bottom: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 13px;
     border-bottom: 1px solid #1d2030;
+}
+
+@media (min-width: 640px) {
+    .pxp-squad-head {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+    }
 }
 
 .pxp-squad-head-left {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 10px;
+    min-width: 0;
 }
 
 .pxp-squad-cnt {
@@ -1027,16 +1113,48 @@
     font-size: 10.5px;
     font-weight: 800;
     color: #d4d4d8;
+    margin-left: auto;
+}
+
+@media (min-width: 640px) {
+    .pxp-squad-cnt {
+        margin-left: 0;
+    }
+}
+
+.pxp-squad-spectrum {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .pxp-squad-spectrum {
+        display: inline-flex;
+    }
 }
 
 .pxp-squad-head-right {
-    display: inline-flex;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
 }
 
+@media (min-width: 640px) {
+    .pxp-squad-head-right {
+        display: inline-flex;
+        align-items: center;
+    }
+}
+
+.pxp-squad-swap-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    justify-content: center;
+    font-size: 10px;
+}
+
 .pxp-squad-edit-btn {
-    height: 30px;
+    height: 32px;
     padding: 0 11px;
     border-radius: 8px;
     background: #131521;
@@ -1049,9 +1167,32 @@
     text-transform: uppercase;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     cursor: pointer;
+    white-space: nowrap;
     transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.pxp-sq-edit-desk {
+    display: none;
+}
+
+.pxp-sq-edit-mob {
+    display: inline;
+}
+
+@media (min-width: 640px) {
+    .pxp-squad-swap-btn,
+    .pxp-squad-edit-btn {
+        height: 30px;
+    }
+    .pxp-sq-edit-desk {
+        display: inline;
+    }
+    .pxp-sq-edit-mob {
+        display: none;
+    }
 }
 
 @media (hover: hover) {
@@ -1062,15 +1203,15 @@
     }
 }
 
+/* Grille 3x2 directe sur Mobile (tout visible en 1 coup d'œil) -> 6x1 Collector sur PC */
 .pxp-squad-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
 }
 
 @media (min-width: 560px) {
     .pxp-squad-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
     }
 }
@@ -1085,13 +1226,19 @@
 .pxp-squad-card {
     --el-col: #2d3147;
     position: relative;
-    border-radius: 14px;
+    border-radius: 12px;
     background: #0c0e16;
     border: 1px solid #232638;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+@media (min-width: 640px) {
+    .pxp-squad-card {
+        border-radius: 14px;
+    }
 }
 
 .pxp-squad-card.is-filled {
@@ -1100,7 +1247,7 @@
 }
 
 .pxp-squad-card.is-empty {
-    min-height: 170px;
+    min-height: 132px;
     border-style: dashed;
     border-color: #2a2e42;
     align-items: center;
@@ -1110,10 +1257,16 @@
     padding: 0;
 }
 
+@media (min-width: 640px) {
+    .pxp-squad-card.is-empty {
+        min-height: 176px;
+    }
+}
+
 .pxp-squad-plus {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     background: #121522;
     border: 1px solid #282c40;
     display: inline-flex;
@@ -1121,10 +1274,40 @@
     justify-content: center;
 }
 
-@media (hover: hover) {
+.pxp-squad-grip {
+    display: none;
+    position: absolute;
+    right: 6px;
+    bottom: 7px;
+    z-index: 2;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(7, 8, 13, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #d4d4d8;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .pxp-squad-grip {
+        display: inline-flex;
+    }
     .pxp-squad-card.is-filled:hover {
         transform: translateY(-3px);
         border-color: var(--el-col);
+    }
+    .pxp-squad-card.is-filled:hover .pxp-squad-media img {
+        transform: scale(1.055);
+    }
+    .pxp-squad-card.is-filled:hover .pxp-squad-grip {
+        opacity: 1;
+        transform: translateY(0);
     }
     .pxp-squad-card.is-empty:hover {
         border-color: var(--pxp-accent);
@@ -1185,22 +1368,38 @@
     object-fit: cover;
     object-position: top;
     display: block;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pxp-squad-idx {
     position: absolute;
-    top: 7px;
-    left: 7px;
+    top: 5px;
+    left: 5px;
     z-index: 2;
-    padding: 2px 6px;
-    border-radius: 5px;
-    background: rgba(7, 8, 13, 0.84);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    background: rgba(7, 8, 13, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transform: skewX(-10deg);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 900;
-    font-size: 9.5px;
-    letter-spacing: 0.06em;
-    color: #d4d4d8;
+    font-size: 8.5px;
+    letter-spacing: 0.05em;
+    color: #e4e4e7;
+}
+
+.pxp-squad-idx span {
+    display: block;
+    transform: skewX(10deg);
+}
+
+@media (min-width: 640px) {
+    .pxp-squad-idx {
+        top: 7px;
+        left: 7px;
+        padding: 2px 6px;
+        font-size: 9.5px;
+    }
 }
 
 .pxp-squad-elbar {
@@ -1213,19 +1412,26 @@
 }
 
 .pxp-squad-info {
-    padding: 9px 10px 10px;
+    padding: 7px 7px 8px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     flex: 1;
     background: #0b0d14;
+}
+
+@media (min-width: 640px) {
+    .pxp-squad-info {
+        padding: 10px 11px 11px;
+        gap: 3px;
+    }
 }
 
 .pxp-squad-name {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: 11px;
-    line-height: 1.2;
+    font-size: 9.5px;
+    line-height: 1.18;
     letter-spacing: 0.02em;
     text-transform: uppercase;
     color: #ffffff;
@@ -1235,35 +1441,61 @@
     overflow: hidden;
 }
 
+@media (min-width: 640px) {
+    .pxp-squad-name {
+        font-size: 11px;
+    }
+}
+
 .pxp-squad-sub {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     font-family: 'Montserrat', sans-serif;
     font-weight: 700;
-    font-size: 9.5px;
+    font-size: 8.5px;
     color: #c4c7d4;
-    margin-top: 1px;
+    margin-top: auto;
+    padding-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (min-width: 640px) {
+    .pxp-squad-sub {
+        font-size: 9.5px;
+        gap: 5px;
+        margin-top: 1px;
+        padding-top: 0;
+    }
 }
 
 .pxp-squad-sub i {
-    width: 6px;
-    height: 6px;
+    width: 5.5px;
+    height: 5.5px;
     border-radius: 999px;
     background: var(--el-col);
     flex-shrink: 0;
 }
 
 .pxp-squad-faction {
+    display: none;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 9px;
     font-weight: 700;
-    color: #71717a;
+    color: #8c8c9e;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     margin-top: auto;
     padding-top: 2px;
+}
+
+@media (min-width: 560px) {
+    .pxp-squad-faction {
+        display: block;
+    }
 }
 
 /* État vide Escouade Top 6 */
@@ -1273,7 +1505,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 14px;
-    padding: 18px;
+    padding: 16px;
     border-radius: 14px;
     background: #0a0b10;
     border: 1px dashed #2b2f45;
@@ -1283,6 +1515,7 @@
     .pxp-squad-empty {
         flex-direction: row;
         align-items: center;
+        padding: 18px 20px;
     }
 }
 
@@ -1311,139 +1544,12 @@
     flex-shrink: 0;
 }
 
-/* Bandeau Télémétrie Réelle Profil d'Escouade */
-.pxp-telemetry-bar {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid #1d2030;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-}
-
-@media (min-width: 820px) {
-    .pxp-telemetry-bar {
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
-        gap: 14px;
-    }
-}
-
-.pxp-tel-col {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    padding: 11px 13px;
-    border-radius: 12px;
-    background: #090a0f;
-    border: 1px solid #1c1f2e;
-    min-width: 0;
-}
-
-.pxp-tel-lbl {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 9px;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: #71717a;
-}
-
-.pxp-tel-segbar {
-    display: flex;
-    gap: 4px;
-    height: 5px;
-}
-
-.pxp-tel-segbar i {
-    flex: 1;
-    border-radius: 999px;
-    background: var(--el-col, var(--pxp-accent));
-}
-
-.pxp-tel-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.pxp-tel-chip {
-    --chip-col: var(--pxp-accent);
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: #11131e;
-    border: 1px solid color-mix(in srgb, var(--chip-col) 36%, #232638);
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 9.5px;
-    color: #e4e4e7;
-}
-
-.pxp-tel-chip i {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--chip-col);
-}
-
-.pxp-tel-role-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: #11131e;
-    border: 1px solid #24283b;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 700;
-    font-size: 10px;
-    color: #d4d4d8;
-}
-
-.pxp-tel-role-pill b {
-    color: var(--pxp-accent);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 900;
-}
-
-.pxp-tel-faction-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 2px;
-}
-
-.pxp-tel-value {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 12.5px;
-    color: #ffffff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.pxp-tel-badge {
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--pxp-accent) 14%, #11131e);
-    border: 1px solid color-mix(in srgb, var(--pxp-accent) 40%, #24283b);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 800;
-    font-size: 9.5px;
-    color: var(--pxp-accent);
-    flex-shrink: 0;
-}
-
 /* 3. Barre inférieure Lien Rapide & Transfert */
 .pxp-bottom-bar {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 14px 16px;
+    padding: 13px 14px;
     border-radius: 16px;
     background: #0b0c12;
     border: 1px solid #212434;
@@ -1488,6 +1594,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    width: 100%;
     max-width: 100%;
     height: 36px;
     padding: 0 11px;
@@ -1498,6 +1605,13 @@
     cursor: pointer;
     text-align: left;
     transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+@media (min-width: 860px) {
+    .pxp-qlink-pill {
+        width: auto;
+        max-width: 480px;
+    }
 }
 
 .pxp-qlink-pill svg {
@@ -1528,6 +1642,11 @@
     color: #4ade80;
 }
 
+.pxp-qlink-pill.is-copied svg,
+.pxp-qlink-pill.is-copied .pxp-qlink-copy {
+    color: #4ade80;
+}
+
 @media (hover: hover) {
     .pxp-qlink-pill:hover {
         border-color: var(--pxp-accent);
@@ -1538,11 +1657,22 @@
 
 .pxp-sync-strip {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
     flex-shrink: 0;
+    padding-top: 10px;
+    border-top: 1px solid #1a1d2b;
+}
+
+@media (min-width: 640px) {
+    .pxp-sync-strip {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0;
+        border-top: none;
+    }
 }
 
 .pxp-sync-note {
@@ -1559,9 +1689,17 @@
 }
 
 .pxp-sync-cta {
-    height: 36px;
+    height: 38px;
     padding: 0 13px;
     font-size: 10px;
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .pxp-sync-cta {
+        height: 36px;
+        width: auto;
+    }
 }
 
 /* Bouton Retour vitrine dans l'en-tête du Mode Édition */
@@ -2490,34 +2628,6 @@
     padding-bottom: 14px;
     margin-bottom: 18px;
     border-bottom: 1px solid #1e2030;
-}
-
-.pxp-accordion-toggle {
-    width: 100%;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: inherit;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    text-align: left;
-    cursor: default;
-}
-
-.pxp-acc-chev {
-    display: none;
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: #141724;
-    border: 1px solid #2a2e42;
-    color: #d4d4d8;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, color 0.18s ease;
 }
 
 .pxp-section-title {
@@ -3821,7 +3931,7 @@
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 22px rgba(244, 63, 94, 0.28);
 }
 
-/* Réorganisation mobile en Mode Édition : Licence -> Formulaire -> Note locale en bas */
+/* Réorganisation mobile en Mode Édition : Formulaire direct en haut -> Aperçu Licence -> Note locale */
 @media (max-width: 979px) {
     .pxp-profile-layout {
         gap: 16px;
@@ -3829,10 +3939,10 @@
     .pxp-license-col {
         display: contents;
     }
-    #pxp-live-license-slot {
+    .pxp-editor-card {
         order: 1;
     }
-    .pxp-editor-card {
+    #pxp-live-license-slot {
         order: 2;
     }
     .pxp-local-note {
@@ -3934,6 +4044,21 @@
     .pxp-add-lbl-mob {
         display: inline;
     }
+    .pxp-filter-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .pxp-filter-pills::-webkit-scrollbar {
+        display: none;
+    }
+    .pxp-fpill {
+        flex-shrink: 0;
+    }
+    .pxp-friend-card {
+        padding: 13px;
+    }
 }
 
 /* Aperçu Ami mat et net (aucun halo) */
@@ -4006,18 +4131,8 @@
         padding: 0 8px;
         font-size: 10px;
     }
-    .pxp-hero-actions .pxp-share-btn,
-    .pxp-hero-actions .pxp-export-btn,
-    .pxp-hero-actions .pxp-edit-trigger-btn {
-        padding: 0 8px;
-        font-size: 10px;
-        gap: 5px;
-    }
-    .pxp-hero-actions .pxp-export-lbl-mob {
-        display: none;
-    }
-    .pxp-hero-actions .pxp-export-lbl-desk {
-        display: inline;
+    .pxp-hero-uid {
+        padding: 8px 10px;
     }
 }
 
@@ -4031,6 +4146,7 @@
     .pxp-hero-splash-img,
     .pxp-hero-wm,
     .pxp-squad-card,
+    .pxp-squad-media img,
     .pxp-license-card,
     .pxp-license-splash,
     .pxp-license-splash img,
