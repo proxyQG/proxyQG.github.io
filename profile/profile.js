@@ -68,8 +68,8 @@
         defense:  { fr: 'Défense',   en: 'Defense' },
         'défense':{ fr: 'Défense',   en: 'Defense' },
         rupture:  { fr: 'Rupture',   en: 'Rupture' },
-        armorer:  { fr: 'Armurier',  en: 'Armorer' },
-        armurier: { fr: 'Armurier',  en: 'Armorer' }
+        armorer:  { fr: 'Forge',     en: 'Armorer' },
+        forge:    { fr: 'Forge',     en: 'Armorer' }
     };
 
     const I18N = {
