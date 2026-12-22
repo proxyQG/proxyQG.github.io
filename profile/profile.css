@@ -1217,23 +1217,6 @@
     letter-spacing: 0.04em;
 }
 
-.pxp-uid-barcode {
-    display: none;
-    align-items: center;
-    justify-content: flex-end;
-    margin-left: auto;
-    margin-right: 4px;
-    color: var(--card-accent);
-    opacity: 0.72;
-    pointer-events: none;
-}
-
-@media (min-width: 520px) {
-    .pxp-uid-barcode {
-        display: flex;
-    }
-}
-
 .pxp-copy-uid-btn {
     height: 32px;
     padding: 0 11px;
@@ -2266,24 +2249,137 @@
     }
 }
 
-/* Cartouche UID usinée (module matériel Inter-Knot) */
+/* Cartouche UID réagencée (2 compartiments usinés, sans code-barres) */
 .pxp-hero-uid {
     position: relative;
     margin-bottom: 12px;
-    padding: 10px 13px 10px 15px;
-    background: linear-gradient(180deg, #06070c 0%, #090b12 100%);
+    padding: 0;
+    gap: 0;
+    align-items: stretch;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #07080d 0%, #0a0c14 100%);
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-left: 3px solid var(--card-accent);
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+}
+
+.pxp-uid-core {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+}
+
+.pxp-uid-tag {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--card-accent) 16%, #121420);
+    border: 1px solid color-mix(in srgb, var(--card-accent) 45%, transparent);
+    transform: skewX(-12deg);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--card-accent);
+    flex-shrink: 0;
+}
+
+.pxp-uid-tag > span {
+    display: block;
+    transform: skewX(12deg);
+}
+
+.pxp-uid-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.pxp-uid-srv {
+    --srv-col: #d7f70c;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--srv-col) 85%, #ffffff);
+}
+
+.pxp-uid-srv i {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--srv-col);
+}
+
+.pxp-uid-action {
+    display: flex;
+    align-items: stretch;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    flex-shrink: 0;
+}
+
+.pxp-hero-uid .pxp-copy-uid-btn {
+    height: auto;
+    min-height: 100%;
+    padding: 0 13px;
+    border-radius: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    color: #e4e4e7;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    gap: 6px;
+}
+
+@media (hover: hover) {
+    .pxp-hero-uid .pxp-copy-uid-btn:not(:disabled):hover {
+        background: color-mix(in srgb, var(--card-accent) 16%, #121522);
+        color: var(--card-accent);
+    }
+}
+
+.pxp-hero-uid .pxp-copy-uid-btn.is-copied {
+    background: rgba(34, 197, 94, 0.16);
+    color: #4ade80;
+}
+
+@media (min-width: 520px) {
+    .pxp-uid-tag {
+        display: inline-flex;
+    }
+    .pxp-uid-srv {
+        display: inline-flex;
+    }
 }
 
 @media (min-width: 640px) {
     .pxp-hero-uid {
         margin-bottom: 16px;
-        padding: 11px 14px 11px 16px;
+    }
+    .pxp-uid-core {
+        padding: 11px 15px;
+        gap: 13px;
     }
     .pxp-hero-uid .pxp-uid-value {
-        font-size: 17.5px;
+        font-size: 18px;
+        letter-spacing: 0.09em;
+    }
+    .pxp-hero-uid .pxp-copy-uid-btn {
+        padding: 0 18px;
+        font-size: 10.5px;
     }
 }
 
@@ -2552,119 +2648,156 @@
     color: color-mix(in srgb, var(--card-accent) 55%, #52525b);
 }
 
-/* Plaque chanfreinée ZZZ « Agent Vedette » (bas-droit du splash) */
-.pxp-hero-agent-tag {
+/* Plaque Agent Officielle ZZZ (style Burnice : Écusson Faction + Bandeau Noir encadré) */
+.pxp-zzz-nameplate {
     --ag-col: var(--card-accent);
     position: absolute;
     right: 14px;
     bottom: 14px;
     z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 5px;
-    padding: 10px 14px 11px 18px;
-    clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px);
-    background: linear-gradient(155deg, rgba(13, 15, 24, 0.93) 0%, rgba(7, 8, 13, 0.96) 100%);
-    border-right: 3px solid var(--ag-col);
-    border-bottom: 2px solid color-mix(in srgb, var(--ag-col) 55%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    max-width: calc(100% - 46px);
-}
-
-.pxp-hat-head {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    max-width: calc(100% - 46px);
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78));
 }
 
-.pxp-hat-pip {
+/* Carré gauche métallique/teinté avec encoches noires + logo de faction */
+.pxp-np-emblem {
+    position: relative;
+    z-index: 2;
+    width: 68px;
+    height: 68px;
+    padding: 1.5px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ag-col) 65%, #ffffff) 0%, var(--ag-col) 55%, color-mix(in srgb, var(--ag-col) 48%, #07080d) 100%);
+    box-shadow: 4px 0 14px rgba(0, 0, 0, 0.55);
+}
+
+.pxp-np-emblem-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 22% 18%, color-mix(in srgb, var(--ag-col) 35%, #ffffff) 0%, transparent 58%),
+        linear-gradient(145deg, color-mix(in srgb, var(--ag-col) 78%, #f4f4f5) 0%, color-mix(in srgb, var(--ag-col) 58%, #10131e) 100%);
+    overflow: hidden;
+}
+
+/* Deux micro-encoches noires sur les coins droits du carré (signature ZZZ) */
+.pxp-np-emblem-inner::before,
+.pxp-np-emblem-inner::after {
+    content: "";
+    position: absolute;
+    right: 0;
     width: 6px;
     height: 6px;
-    background: var(--ag-col);
-    transform: rotate(45deg);
-    flex-shrink: 0;
+    background: #050609;
+    pointer-events: none;
+    z-index: 2;
 }
 
-.pxp-hat-kicker {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 8.5px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #9ca3af;
+.pxp-np-emblem-inner::before {
+    top: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 
-.pxp-hat-name {
+.pxp-np-emblem-inner::after {
+    bottom: 0;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.pxp-np-emblem-inner img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+}
+
+/* Bandeau droit noir profond avec bordure franche + 2 triangles d'angle */
+.pxp-np-plate {
+    position: relative;
+    z-index: 1;
+    min-height: 56px;
+    padding: 8px 18px 8px 13px;
+    background: rgba(5, 6, 9, 0.94);
+    border: 1.5px solid color-mix(in srgb, var(--ag-col) 86%, #ffffff);
+    border-left: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 156px;
+}
+
+/* Deux petits triangles d'angle accentués haut-droit & bas-droit */
+.pxp-np-plate::before,
+.pxp-np-plate::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    background: color-mix(in srgb, var(--ag-col) 85%, #ffffff);
+    pointer-events: none;
+}
+
+.pxp-np-plate::before {
+    top: 3px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.pxp-np-plate::after {
+    bottom: 3px;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.pxp-np-name {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-style: italic;
-    font-size: 16.5px;
-    line-height: 1.02;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: -0.01em;
     color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 215px;
+}
+
+.pxp-np-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    color: #e4e4e7;
     white-space: nowrap;
 }
 
-.pxp-hat-chips {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 1px;
-}
-
-.pxp-hat-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2.5px 7px;
-    border-radius: 4px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 800;
-    font-size: 8.5px;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    line-height: 1.1;
-}
-
-.pxp-hat-chip.is-el {
-    background: color-mix(in srgb, var(--ag-col) 18%, #10121c);
-    border: 1px solid color-mix(in srgb, var(--ag-col) 55%, transparent);
-    color: color-mix(in srgb, var(--ag-col) 86%, #ffffff);
-}
-
-.pxp-hat-chip.is-el i {
-    width: 5px;
-    height: 5px;
-    background: var(--ag-col);
-    transform: rotate(45deg);
+.pxp-np-sub .pxp-elem-ico {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    display: block;
     flex-shrink: 0;
 }
 
-.pxp-hat-chip.is-role {
-    background: #141724;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #e4e4e7;
+.pxp-np-role {
+    color: #ffffff;
 }
 
-.pxp-hat-fac {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: #8c8c9e;
+.pxp-np-dot {
+    color: #52525b;
 }
 
-.pxp-hat-fac i {
-    font-style: normal;
-    color: color-mix(in srgb, var(--ag-col) 75%, #8c8c9e);
+.pxp-np-elem {
+    color: color-mix(in srgb, var(--ag-col) 84%, #ffffff);
 }
 
 /* ==========================================================================
@@ -3133,6 +3266,14 @@
     flex-shrink: 0;
 }
 
+.pxp-squad-role-chip .pxp-elem-ico {
+    width: 12px;
+    height: 12px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+}
+
 @media (min-width: 640px) {
     .pxp-squad-role-chip {
         padding: 2.5px 7px;
@@ -3165,6 +3306,15 @@
     font-style: normal;
     color: color-mix(in srgb, var(--el-col) 78%, #71717a);
     flex-shrink: 0;
+}
+
+.pxp-squad-faction .pxp-faction-ico {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+    opacity: 0.9;
 }
 
 .pxp-squad-faction span {
@@ -4421,8 +4571,12 @@
         padding: 0 8px;
         font-size: 10px;
     }
-    .pxp-hero-uid {
-        padding: 8px 10px 8px 12px;
+    .pxp-hero-uid .pxp-uid-core {
+        padding: 9px 10px;
+    }
+    .pxp-hero-uid .pxp-copy-uid-btn {
+        padding: 0 11px;
+        font-size: 9.5px;
     }
     .pxp-squad-head-left .pxp-section-title {
         font-size: 13.5px;

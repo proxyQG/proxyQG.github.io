@@ -56,6 +56,20 @@
         'Genesis Flare': { fr: 'Éclat Genèse',  en: 'Genesis Flare' }
     };
 
+    const ELEM_ICONS = {
+        physical:        'physique.webp',
+        fire:            'feu.webp',
+        ice:             'Ice.webp',
+        frost:           'Frost.webp',
+        electric:        'electrique.webp',
+        ether:           'Ether.webp',
+        wind:            'Vent.webp',
+        lumiflux:        'Lumiflux.webp',
+        'honed edge':    'Honed_Edge.webp',
+        'auric ink':     'Auric_Ink.webp',
+        'genesis flare': 'Genesis_Flare.webp'
+    };
+
     const ROLE_LABELS = {
         attack:   { fr: 'Attaque',   en: 'Attack' },
         attaque:  { fr: 'Attaque',   en: 'Attack' },
@@ -560,6 +574,12 @@
         return cfg ? (getLang() === 'en' ? cfg.en : cfg.fr) : String(raw).trim();
     }
 
+    function getElementIconSrc(elem) {
+        if (!elem) return '';
+        const file = ELEM_ICONS[String(elem).trim().toLowerCase()];
+        return file ? `assets/Icone/${file}` : '';
+    }
+
     function getAgentFaction(agentName) {
         const ag = getAgentObj(agentName);
         if (!ag) return '';
@@ -570,6 +590,19 @@
             return (getLang() === 'en' ? (found.en || found.fr) : (found.fr || found.en)) || String(raw).trim();
         }
         return String(raw).trim();
+    }
+
+    function getAgentFactionIconSrc(agentName) {
+        const ag = getAgentObj(agentName);
+        if (!ag) return 'assets/Faction/unknown.webp';
+        const raw = String(ag.faction || ag.factionId || ag.camp || '').trim();
+        if (!raw) return 'assets/Faction/unknown.webp';
+        const found = factionsMap.get(raw.toLowerCase());
+        if (found && found.icon) {
+            return found.icon.includes('/') ? found.icon : `assets/Faction/${encodeURIComponent(found.icon)}`;
+        }
+        const fileName = (found && found.fr) ? found.fr : raw;
+        return `assets/Faction/${encodeURIComponent(fileName)}.webp`;
     }
 
     function hasConfiguredProfile(entry) {
@@ -822,17 +855,22 @@
     // --- CHARGEMENT AGENTS & FACTIONS (ZÉRO REQUÊTE EXTRA VIA window.__initialData) ---
     function indexFactions(rawFac) {
         if (!rawFac) return;
-        const addEntry = (key, fr, en) => {
+        const addEntry = (key, fr, en, icon = '') => {
             if (!key) return;
-            factionsMap.set(String(key).trim().toLowerCase(), { fr: fr || en || String(key), en: en || fr || String(key) });
+            factionsMap.set(String(key).trim().toLowerCase(), {
+                fr: fr || en || String(key),
+                en: en || fr || String(key),
+                icon: String(icon || '').trim()
+            });
         };
         if (Array.isArray(rawFac)) {
             rawFac.forEach(f => {
                 if (!f || typeof f !== 'object') return;
                 const fr = f.name_fr || f.fr || f.name || f.title_fr || f.title || f.id || '';
                 const en = f.name_en || f.en || f.name || f.title_en || f.title || f.id || '';
+                const ico = f.icon || f.logo || f.image || '';
                 [f.id, f.key, f.name, f.name_fr, f.name_en, f.fr, f.en].forEach(k => {
-                    if (k) addEntry(k, fr, en);
+                    if (k) addEntry(k, fr, en, ico);
                 });
             });
         } else if (typeof rawFac === 'object') {
@@ -842,9 +880,10 @@
                 } else if (v && typeof v === 'object') {
                     const fr = v.name_fr || v.fr || v.name || k;
                     const en = v.name_en || v.en || v.name || k;
-                    addEntry(k, fr, en);
-                    if (v.id) addEntry(v.id, fr, en);
-                    if (v.name) addEntry(v.name, fr, en);
+                    const ico = v.icon || v.logo || v.image || '';
+                    addEntry(k, fr, en, ico);
+                    if (v.id) addEntry(v.id, fr, en, ico);
+                    if (v.name) addEntry(v.name, fr, en, ico);
                 }
             });
         }
@@ -1047,28 +1086,7 @@
         });
     }
 
-    // --- HELPERS VISUELS & TECHNIQUES (CODE-BARRES, SPLASH PC, SCAN, EXPORT LAZY) ---
-    function buildUidBarcodeSVG(uid) {
-        const clean = sanitizeUid(uid);
-        if (!isValidUid(clean)) return '';
-        let seed = 2166136261;
-        for (let i = 0; i < clean.length; i++) {
-            seed ^= clean.charCodeAt(i);
-            seed = Math.imul(seed, 16777619) >>> 0;
-        }
-        let rects = '';
-        const count = 20;
-        for (let i = 0; i < count; i++) {
-            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-            const guard = i === 0 || i === count - 1;
-            const w = guard ? 2.2 : ((seed & 3) === 0 ? 2.8 : ((seed & 1) ? 1.8 : 1.1));
-            const h = guard ? 22 : (13 + ((seed >>> 4) % 9));
-            const y = ((22 - h) / 2).toFixed(1);
-            const op = guard ? '0.85' : (0.3 + ((seed >>> 10) % 55) / 100).toFixed(2);
-            rects += `<rect x="${(i * 4.2).toFixed(1)}" y="${y}" width="${w}" height="${h}" rx="0.6" fill="currentColor" opacity="${op}"/>`;
-        }
-        return `<svg width="84" height="22" viewBox="0 0 84 22" aria-hidden="true">${rects}</svg>`;
-    }
+    // --- HELPERS VISUELS & TECHNIQUES (BADGES, SPLASH PC, SCAN, EXPORT LAZY) ---
 
     function buildRegionBadgeHTML(srv) {
         if (!srv || !srv.code) return '';
@@ -1298,7 +1316,6 @@
                             <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
                             <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
                         </div>
-                        <div class="pxp-uid-barcode" aria-hidden="true">${uidOk ? buildUidBarcodeSVG(entry.uid) : ''}</div>
                         ${hideCopyBtn ? '' : `
                         <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>
                             ${ICONS.copy}
@@ -1355,8 +1372,10 @@
                     const disp = displayAgentName(ag);
                     const agObj = getAgentObj(ag);
                     const elemLbl = agObj?.element ? getElementLabel(agObj.element) : '';
+                    const elemIco = agObj?.element ? getElementIconSrc(agObj.element) : '';
                     const roleLbl = getAgentRole(ag);
                     const facLbl = getAgentFaction(ag);
+                    const facIco = facLbl ? getAgentFactionIconSrc(ag) : '';
                     const subText = roleLbl || elemLbl;
                     const isSrc = swapSrc === i;
 
@@ -1371,8 +1390,8 @@
                         </div>
                         <div class="pxp-squad-info">
                             <span class="pxp-squad-name">${escapeHTML(disp)}</span>
-                            ${subText ? `<span class="pxp-squad-role-chip"><i aria-hidden="true"></i><span>${escapeHTML(subText)}</span></span>` : ''}
-                            ${facLbl ? `<span class="pxp-squad-faction" title="${escapeHTML(facLbl)}"><i aria-hidden="true">//</i><span>${escapeHTML(facLbl)}</span></span>` : ''}
+                            ${subText ? `<span class="pxp-squad-role-chip">${elemIco ? `<img src="${elemIco}" alt="" width="13" height="13" class="pxp-elem-ico" decoding="async">` : `<i aria-hidden="true"></i>`}<span>${escapeHTML(subText)}</span></span>` : ''}
+                            ${facLbl ? `<span class="pxp-squad-faction" title="${escapeHTML(facLbl)}">${facIco ? `<img src="${facIco}" alt="" width="15" height="15" class="pxp-faction-ico" decoding="async">` : `<i aria-hidden="true">//</i>`}<span>${escapeHTML(facLbl)}</span></span>` : ''}
                         </div>
                     </div>`;
                 } else {
@@ -1447,12 +1466,15 @@
             ? `<img src="assets/Agents/${encodeURIComponent(entry.avatar)}.webp" alt="${escapeHTML(displayAgentName(entry.avatar))}" width="104" height="104" decoding="async">`
             : ICONS.user;
 
+        const isEn = getLang() === 'en';
         const agObj = entry.avatar ? getAgentObj(entry.avatar) : null;
         const agDisp = entry.avatar ? displayAgentName(entry.avatar) : '';
         const agCol = entry.avatar ? getAgentColor(entry.avatar) : accent;
         const agElem = agObj?.element ? getElementLabel(agObj.element) : '';
+        const agElemIco = agObj?.element ? getElementIconSrc(agObj.element) : '';
         const agRole = entry.avatar ? getAgentRole(entry.avatar) : '';
         const agFac = entry.avatar ? getAgentFaction(entry.avatar) : '';
+        const agFacIco = entry.avatar ? getAgentFactionIconSrc(entry.avatar) : '';
 
         const loadHeroSplash = Boolean(entry.avatar && window.innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData));
 
@@ -1468,17 +1490,21 @@
                 ? `<img src="assets/splash/${encodeURIComponent(entry.avatar)}.webp" alt="" decoding="async" fetchpriority="low" class="pxp-hero-splash-img">`
                 : `<div class="pxp-hero-emblem"><span>PROXY</span><small>NEW ERIDU // INTER-KNOT</small></div>`}
             ${entry.avatar ? `
-            <div class="pxp-hero-agent-tag" style="--ag-col:${agCol};">
-                <div class="pxp-hat-head">
-                    <span class="pxp-hat-pip"></span>
-                    <span class="pxp-hat-kicker">${escapeHTML(t.featuredAgentLbl)}</span>
+            <div class="pxp-zzz-nameplate" style="--ag-col:${agCol};">
+                <div class="pxp-np-emblem" title="${escapeHTML(agFac)}">
+                    <span class="pxp-np-emblem-inner">
+                        <img src="${agFacIco}" alt="" width="52" height="52" class="pxp-faction-ico" decoding="async">
+                    </span>
                 </div>
-                <span class="pxp-hat-name">${escapeHTML(agDisp)}</span>
-                <div class="pxp-hat-chips">
-                    ${agElem ? `<span class="pxp-hat-chip is-el"><i></i><span>${escapeHTML(agElem)}</span></span>` : ''}
-                    ${agRole ? `<span class="pxp-hat-chip is-role"><span>${escapeHTML(agRole)}</span></span>` : ''}
+                <div class="pxp-np-plate">
+                    <span class="pxp-np-name">${escapeHTML(agDisp)}</span>
+                    <div class="pxp-np-sub">
+                        ${agElemIco ? `<img src="${agElemIco}" alt="" width="15" height="15" class="pxp-elem-ico" decoding="async">` : ''}
+                        ${agRole ? `<span class="pxp-np-role">${escapeHTML(agRole)}</span>` : ''}
+                        ${agRole && agElem ? `<span class="pxp-np-dot">•</span>` : ''}
+                        ${agElem ? `<span class="pxp-np-elem">${escapeHTML(agElem)}</span>` : ''}
+                    </div>
                 </div>
-                ${agFac ? `<span class="pxp-hat-fac"><i>//</i><span>${escapeHTML(agFac)}</span></span>` : ''}
             </div>` : ''}
         </div>`;
 
@@ -1512,15 +1538,22 @@
                         </div>
 
                         <div class="pxp-uid-strip pxp-hero-uid">
-                            <div class="pxp-uid-left">
-                                <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
-                                <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
+                            <div class="pxp-uid-core">
+                                <span class="pxp-uid-tag" aria-hidden="true"><span>UID</span></span>
+                                <div class="pxp-uid-left">
+                                    <div class="pxp-uid-meta-row">
+                                        <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
+                                        ${uidOk && srv ? `<span class="pxp-uid-srv" style="--srv-col:${srv.color};"><i></i>${escapeHTML(isEn ? srv.en : srv.fr)}</span>` : ''}
+                                    </div>
+                                    <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
+                                </div>
                             </div>
-                            <div class="pxp-uid-barcode" aria-hidden="true">${uidOk ? buildUidBarcodeSVG(entry.uid) : ''}</div>
-                            <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>
-                                ${ICONS.copy}
-                                <span>${escapeHTML(t.copyUid)}</span>
-                            </button>
+                            <div class="pxp-uid-action">
+                                <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>
+                                    ${ICONS.copy}
+                                    <span>${escapeHTML(t.copyUid)}</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="pxp-hero-actions">
@@ -1780,11 +1813,6 @@
         if (uidValEl) {
             uidValEl.textContent = uidOk ? formatUid(entry.uid) : t.uidEmpty;
             uidValEl.classList.toggle('is-empty', !uidOk);
-        }
-
-        const bcEl = card.querySelector('.pxp-uid-barcode');
-        if (bcEl) {
-            bcEl.innerHTML = uidOk ? buildUidBarcodeSVG(entry.uid) : '';
         }
 
         const copyBtn = card.querySelector('[data-pxp-copy-uid]');
@@ -2748,7 +2776,23 @@
 
     // --- ÉVÉNEMENTS DÉLÉGUÉS ---
     function bindGlobalEvents() {
-                let pressOnBackdrop = false;
+        // Fallback silencieux si un logo de faction ou d'élément est manquant
+        modalEl.addEventListener('error', (e) => {
+            const img = e.target;
+            if (!img || img.tagName !== 'IMG') return;
+            if (img.classList.contains('pxp-faction-ico')) {
+                if (!img.dataset.pxpFb) {
+                    img.dataset.pxpFb = '1';
+                    img.src = 'assets/Faction/unknown.webp';
+                } else {
+                    img.style.display = 'none';
+                }
+            } else if (img.classList.contains('pxp-elem-ico')) {
+                img.style.display = 'none';
+            }
+        }, true);
+
+        let pressOnBackdrop = false;
         modalEl.addEventListener('pointerdown', (e) => { pressOnBackdrop = e.target === subEl; });
         modalEl.addEventListener('click', (e) => {
             const t = T();
