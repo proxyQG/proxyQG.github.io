@@ -44,6 +44,7 @@
                 toastLoaded: 'Modèle ProxyQG chargé ✓',
                 toastCleared: 'Tier List vidée',
                 toastPngOk: 'Image PNG téléchargée ✓',
+                toastPngMissing: '⚠ {n} portrait(s) manquant(s) : relance l’export',
                 toastPngErr: 'Export PNG bloqué en mode fichier local (fonctionne en ligne).',
                 confirmPreset: 'Remplacer ?',
                 colorTitle: 'Couleur du palier',
@@ -102,6 +103,7 @@
                 toastLoaded: 'ProxyQG preset loaded ✓',
                 toastCleared: 'Tier List cleared',
                 toastPngOk: 'PNG image downloaded ✓',
+                toastPngMissing: '⚠ {n} portrait(s) missing: export again',
                 toastPngErr: 'PNG export blocked on local file:// (works online).',
                 confirmPreset: 'Replace?',
                 colorTitle: 'Tier color',
@@ -208,6 +210,14 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {}
+        }
+
+        // Texte noir ou blanc selon la luminosité de la couleur du palier
+        function inkFor(hex) {
+            const v = parseInt(String(hex).slice(1), 16);
+            const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+            const lum = 0.2126 * lin(v >> 16) + 0.7152 * lin((v >> 8) & 255) + 0.0722 * lin(v & 255);
+            return lum > 0.179 ? '#050507' : '#ffffff';
         }
 
         function showToast(msg) {
@@ -1367,7 +1377,10 @@
 
             // Colonnes équilibrées : 1 rangée jusqu'à 6 paliers, sinon rangées de 6 max
             const n = state.tiers.length;
-            const cols = n <= 6 ? n : Math.ceil(n / Math.ceil(n / 6));
+            // Noms de paliers longs : moins de colonnes pour les afficher en entier
+            const longest = Math.max(0, ...state.tiers.map(tr => tr.label.length));
+            const maxCols = longest > 9 ? 2 : longest > 4 ? 3 : 6;
+            const cols = n <= maxCols ? n : Math.ceil(n / Math.ceil(n / maxCols));
 
             bar.innerHTML = `
                 <div class="ztlm-qb-who">
@@ -1380,7 +1393,7 @@
                 <div class="ztlm-qb-tiers" style="--qb-cols:${cols || 1};">
                     ${state.tiers.map(tr => {
                         const isCur = loc.tierId === tr.id;
-                        return `<button type="button" class="ztlm-qb-tbtn ${isCur ? 'is-current' : ''}" data-qb-tier="${esc(tr.id)}" style="--tier-col:${tr.color};" title="${esc(tr.label)}" ${isCur ? 'disabled aria-current="true"' : ''}>${esc(tr.label)}</button>`;
+                        return `<button type="button" class="ztlm-qb-tbtn ${isCur ? 'is-current' : ''}" data-qb-tier="${esc(tr.id)}" style="--tier-col:${tr.color};--tier-ink:${inkFor(tr.color)};" title="${esc(tr.label)}" ${isCur ? 'disabled aria-current="true"' : ''}>${esc(tr.label)}</button>`;
                     }).join('')}
                 </div>
                 ${loc.tierId !== '__pool__' ? `
@@ -1394,6 +1407,7 @@
             `;
 
             bar.classList.add('active');
+            rootEl?.style.setProperty('--qb-h', `${bar.offsetHeight}px`);
         }
 
         function copyAsProxyQGJson() {
@@ -1491,7 +1505,7 @@
         function loadImageSafe(src) {
             return new Promise((resolve) => {
                 const img = new Image();
-                const timer = setTimeout(() => resolve(null), 5000);
+                const timer = setTimeout(() => resolve(null), 15000);
                 img.onload = () => { clearTimeout(timer); resolve(img); };
                 img.onerror = () => { clearTimeout(timer); resolve(null); };
                 img.src = src;
@@ -1591,6 +1605,7 @@
                 uniqueNames.map(async n => [n, await loadImageSafe(`assets/Agents/${encodeURIComponent(n)}.webp`)])
             );
             const imgMap = new Map(loadedPairs);
+            const missing = loadedPairs.filter(([, img]) => !img).length;
 
             let y = HEAD_H;
             for (const rm of rowMetrics) {
@@ -1736,7 +1751,7 @@
             ctx.fillText(T().pngFooter, W / 2, totalH - 18);
 
             const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-            return { empty: false, blob };
+            return { empty: false, blob, missing };
         }
 
         async function exportAsPNG() {
@@ -1747,7 +1762,7 @@
                 btn.textContent = T().exporting;
             }
             try {
-                const { empty, blob } = await buildPngBlob();
+                const { empty, blob, missing } = await buildPngBlob();
                 if (empty) {
                     showToast(T().toastEmptyExport);
                     return;
@@ -1764,7 +1779,7 @@
                 a.click();
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1500);
-                showToast(T().toastPngOk);
+                showToast(missing ? T().toastPngMissing.replace('{n}', missing) : T().toastPngOk);
             } catch (e) {
                 showToast(T().toastPngErr);
             } finally {
@@ -1783,7 +1798,7 @@
             const btn = document.getElementById('ztlm-btn-copy-png');
             if (btn) btn.disabled = true;
             try {
-                const { empty, blob } = await buildPngBlob();
+                const { empty, blob, missing } = await buildPngBlob();
                 if (empty) {
                     showToast(T().toastEmptyExport);
                     return;
@@ -1793,7 +1808,7 @@
                     return;
                 }
                 await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-                showToast(T().toastPngCopied);
+                showToast(missing ? T().toastPngMissing.replace('{n}', missing) : T().toastPngCopied);
             } catch (e) {
                 showToast(T().toastPngCopyErr);
             } finally {
