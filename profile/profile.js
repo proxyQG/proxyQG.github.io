@@ -134,7 +134,7 @@
             exportCopyFallback: 'Copie image non supportée — utilise Télécharger .png',
             exportTaintedErr: 'Export PNG disponible uniquement sur le site en ligne',
             exportGenErr: 'Impossible de générer l’image PNG',
-            localNote: 'Stockage 100 % local sur cet appareil (aucun compte requis). Utilise le bouton Transfert en haut pour synchroniser ton profil et tes amis entre PC et téléphone.',
+            localNote: 'Stockage 100 % local sur cet appareil (aucun compte requis). Synchronise ton profil et tes amis entre PC et téléphone via Transfert.',
             editTitle: 'Configurer mon profil',
             editBtn: 'Modifier',
             backToShowcase: 'Retour vitrine',
@@ -151,7 +151,7 @@
             importSiteFavsDone: 'Favoris du site importés !',
             squadUpdatedToast: 'Escouade Top 6 mise à jour',
             avatarUpdatedToast: 'Avatar mis à jour',
-            quickLinkLbl: 'Lien court partageable',
+            quickLinkLbl: 'Partager mon compte',
             quickLinkCopy: 'Copier',
             quickLinkEmpty: 'Renseigne ton pseudo et ton UID pour générer ton lien',
             localTitle: 'Stockage local',
@@ -274,7 +274,7 @@
             exportCopyFallback: 'Image copy unsupported — use Download .png',
             exportTaintedErr: 'PNG export requires the live website (HTTP/HTTPS)',
             exportGenErr: 'Failed to generate PNG card',
-            localNote: '100% local storage on this device (no account required). Use the Transfer button above to sync your profile and friends between PC and phone.',
+            localNote: '100% local storage on this device (no account required). Sync your profile and friends between PC and phone via Transfer.',
             editTitle: 'Configure my profile',
             editBtn: 'Edit',
             backToShowcase: 'Back to showcase',
@@ -291,7 +291,7 @@
             importSiteFavsDone: 'Site favorites imported!',
             squadUpdatedToast: 'Top 6 squad updated',
             avatarUpdatedToast: 'Avatar updated',
-            quickLinkLbl: 'Short shareable link',
+            quickLinkLbl: 'Share my account',
             quickLinkCopy: 'Copy',
             quickLinkEmpty: 'Add your name and UID to generate your short link',
             localTitle: 'Local Storage',
@@ -1027,10 +1027,7 @@
                                 <span class="pxp-top-me-name" id="pxp-top-me-name"></span>
                                 <span class="pxp-top-me-uid" id="pxp-top-me-uid"></span>
                             </span>
-                        </button>
-                        <button type="button" class="pxp-top-icon-btn" id="pxp-backup-btn">
-                            ${ICONS.sync}
-                            <span id="pxp-lbl-sync"></span>
+                            <span class="pxp-top-me-copy" aria-hidden="true">${ICONS.copyXs}</span>
                         </button>
                     </div>
                 </div>
@@ -1082,7 +1079,6 @@
         document.getElementById('pxp-brand-sub-wrap')?.classList.toggle('is-online', hasUid);
         set('pxp-tab-lbl-profile', t.tabProfile);
         set('pxp-tab-lbl-friends', t.tabFriends);
-        set('pxp-lbl-sync', t.syncBtn);
         set('pxp-friends-count', String(Store.friends.length));
 
         const mePill = document.getElementById('pxp-top-me-pill');
@@ -1429,8 +1425,8 @@
                         <div class="pxp-squad-info">
                             <span class="pxp-squad-name">${escapeHTML(disp)}</span>
                             ${subText ? `<span class="pxp-squad-role-chip">${chipIconHTML}<span>${escapeHTML(subText)}</span></span>` : ''}
-                            ${facLbl ? `<span class="pxp-squad-faction" title="${escapeHTML(facLbl)}">${facIco ? `<img src="${facIco}" alt="" width="15" height="15" class="pxp-faction-ico" decoding="async">` : `<i aria-hidden="true">//</i>`}<span>${escapeHTML(facLbl)}</span></span>` : ''}
                         </div>
+                        ${facLbl ? `<div class="pxp-squad-faction" title="${escapeHTML(facLbl)}">${facIco ? `<img src="${facIco}" alt="" width="20" height="20" class="pxp-faction-ico" decoding="async">` : `<i aria-hidden="true">//</i>`}<span>${escapeHTML(facLbl)}</span></div>` : ''}
                     </div>`;
                 } else {
                     cardsHTML += `
@@ -1447,7 +1443,6 @@
             <div class="pxp-squad-head">
                 <div class="pxp-squad-head-left">
                     <h2 class="pxp-section-title">${escapeHTML(t.squadTitle)}</h2>
-                    <span class="pxp-squad-cnt">${count}/${MAX_FAV_AGENTS}</span>
                     ${spectrumHTML}
                 </div>
                 <div class="pxp-squad-head-right">
@@ -1476,7 +1471,6 @@
             return `
             <div class="pxp-dock-head">
                 <span class="pxp-qlink-lbl"><i></i>${escapeHTML(t.quickLinkLbl)}</span>
-                <span class="pxp-dock-tag">?P=</span>
             </div>
             <span class="pxp-qlink-empty">${escapeHTML(t.quickLinkEmpty)}</span>`;
         }
@@ -1485,7 +1479,6 @@
         return `
         <div class="pxp-dock-head">
             <span class="pxp-qlink-lbl"><i></i>${escapeHTML(t.quickLinkLbl)}</span>
-            <span class="pxp-dock-tag">?P=</span>
         </div>
         <button type="button" class="pxp-qlink-pill" data-pxp-copy-quicklink="${escapeHTML(fullUrl)}" title="${escapeHTML(t.shareProfile)}">
             <span class="pxp-qlink-body">
@@ -1539,7 +1532,7 @@
             <div class="pxp-zzz-nameplate" style="--ag-col:${agCol};">
                 <div class="pxp-np-emblem" title="${escapeHTML(agFac)}">
                     <span class="pxp-np-emblem-inner">
-                        <img src="${agFacIco}" alt="" width="52" height="52" class="pxp-faction-ico" decoding="async">
+                        <img src="${agFacIco}" alt="" width="66" height="66" class="pxp-faction-ico" decoding="async">
                     </span>
                 </div>
                 <div class="pxp-np-plate">
@@ -1722,7 +1715,10 @@
                     <div id="pxp-live-license-slot">${renderLicenseCardHTML(draftMe, { interactiveAvatar: true, showActions: true, enableSplash: true, animateIn })}</div>
                     <div class="pxp-local-note">
                         ${ICONS.shield}
-                        <span>${escapeHTML(t.localNote)}</span>
+                        <span class="pxp-local-note-txt">${escapeHTML(t.localNote)}</span>
+                        <button type="button" class="pxp-local-transfer-btn" data-pxp-open-backup>
+                            ${ICONS.sync}<span>${escapeHTML(t.transferShort)}</span>
+                        </button>
                     </div>
                 </div>
 
@@ -2863,7 +2859,7 @@
                 return;
             }
 
-            if (e.target.closest('#pxp-backup-btn') || e.target.closest('[data-pxp-open-backup]')) {
+            if (e.target.closest('[data-pxp-open-backup]')) {
                 openBackupModal();
                 return;
             }
