@@ -413,7 +413,6 @@
         heart: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
         link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
         grip: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/></svg>',
-        idChip: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h4M7 13h2M15 9.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM12.5 16c.6-1.2 1.6-1.8 2.5-1.8s1.9.6 2.5 1.8"/></svg>',
         copyXs: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
     };
 
@@ -996,7 +995,7 @@
                         </button>
                         <span class="pxp-top-sep" aria-hidden="true"></span>
                         <div class="pxp-brand">
-                            <span class="pxp-brand-tag"><span>PROXY</span></span>
+                            <span class="pxp-brand-tag" aria-hidden="true"><span>PQ</span></span>
                             <div class="pxp-brand-copy">
                                 <span class="pxp-brand-title" id="pxp-lbl-title"></span>
                                 <span class="pxp-brand-sub" id="pxp-brand-sub-wrap">
@@ -1396,7 +1395,6 @@
             let cardsHTML = '';
             for (let i = 0; i < MAX_FAV_AGENTS; i++) {
                 const ag = favList[i];
-                const idxLabel = String(i + 1).padStart(2, '0');
                 if (ag) {
                     const col = getAgentColor(ag);
                     const disp = displayAgentName(ag);
@@ -1408,30 +1406,30 @@
                     const facLbl = getAgentFaction(ag);
                     const facIco = facLbl ? getAgentFactionIconSrc(ag) : '';
                     const subText = roleLbl || elemLbl;
-                    const chipIconHTML = roleIco
-                        ? `<img src="${roleIco}" alt="" width="13" height="13" class="pxp-role-ico" decoding="async">`
-                        : (elemIco ? `<img src="${elemIco}" alt="" width="13" height="13" class="pxp-elem-ico" decoding="async">` : `<i aria-hidden="true"></i>`);
+                    const roleIconHTML = roleIco
+                        ? `<img src="${roleIco}" alt="" width="14" height="14" class="pxp-role-ico" decoding="async">`
+                        : (elemIco ? `<img src="${elemIco}" alt="" width="14" height="14" class="pxp-elem-ico" decoding="async">` : `<i aria-hidden="true"></i>`);
                     const isSrc = swapSrc === i;
 
                     cardsHTML += `
                     <div class="pxp-squad-card is-filled${isSrc ? ' is-swap-src' : ''}" draggable="true" data-pxp-drag-mode="vitrine" data-pxp-drag-idx="${i}" style="--el-col:${col};--p-idx:${i};">
                         ${isReordering ? `<button type="button" class="pxp-squad-swap-hit" data-pxp-vitrine-swap="${i}" aria-label="${escapeHTML(disp)}" aria-pressed="${isSrc ? 'true' : 'false'}"></button>` : ''}
                         <div class="pxp-squad-media">
-                            <span class="pxp-squad-idx"><span>${idxLabel}</span></span>
                             <span class="pxp-squad-grip" aria-hidden="true">${ICONS.grip}</span>
                             <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="160" height="160" decoding="async" draggable="false">
                             <span class="pxp-squad-elbar" aria-hidden="true"></span>
                         </div>
-                        <div class="pxp-squad-info">
-                            <span class="pxp-squad-name">${escapeHTML(disp)}</span>
-                            ${subText ? `<span class="pxp-squad-role-chip">${chipIconHTML}<span>${escapeHTML(subText)}</span></span>` : ''}
+                        <div class="pxp-squad-footer">
+                            <div class="pxp-sf-text">
+                                <span class="pxp-squad-name">${escapeHTML(disp)}</span>
+                                ${subText ? `<span class="pxp-squad-role">${roleIconHTML}<span>${escapeHTML(subText)}</span></span>` : ''}
+                            </div>
+                            ${facIco ? `<div class="pxp-sf-crest" title="${escapeHTML(facLbl)}"><img src="${facIco}" alt="${escapeHTML(facLbl)}" width="32" height="32" class="pxp-faction-ico" decoding="async"></div>` : ''}
                         </div>
-                        ${facLbl ? `<div class="pxp-squad-faction" title="${escapeHTML(facLbl)}">${facIco ? `<img src="${facIco}" alt="" width="20" height="20" class="pxp-faction-ico" decoding="async">` : `<i aria-hidden="true">//</i>`}<span>${escapeHTML(facLbl)}</span></div>` : ''}
                     </div>`;
                 } else {
                     cardsHTML += `
                     <button type="button" class="pxp-squad-card is-empty" data-pxp-open-fav-picker="vitrine" aria-label="${escapeHTML(t.addFavAria)}">
-                        <span class="pxp-squad-idx"><span>${idxLabel}</span></span>
                         <span class="pxp-squad-plus" aria-hidden="true">${ICONS.plus}</span>
                     </button>`;
                 }
@@ -1504,7 +1502,6 @@
             ? `<img src="assets/Agents/${encodeURIComponent(entry.avatar)}.webp" alt="${escapeHTML(displayAgentName(entry.avatar))}" width="104" height="104" decoding="async">`
             : ICONS.user;
 
-        const isEn = getLang() === 'en';
         const agObj = entry.avatar ? getAgentObj(entry.avatar) : null;
         const agDisp = entry.avatar ? displayAgentName(entry.avatar) : '';
         const agCol = entry.avatar ? getAgentColor(entry.avatar) : accent;
@@ -1532,7 +1529,7 @@
             <div class="pxp-zzz-nameplate" style="--ag-col:${agCol};">
                 <div class="pxp-np-emblem" title="${escapeHTML(agFac)}">
                     <span class="pxp-np-emblem-inner">
-                        <img src="${agFacIco}" alt="" width="66" height="66" class="pxp-faction-ico" decoding="async">
+                        <img src="${agFacIco}" alt="" width="76" height="76" class="pxp-faction-ico" decoding="async">
                     </span>
                 </div>
                 <div class="pxp-np-plate">
@@ -1582,14 +1579,9 @@
 
                         <div class="pxp-uid-strip pxp-hero-uid">
                             <div class="pxp-uid-core">
-                                <span class="pxp-uid-icon" aria-hidden="true">${ICONS.idChip}</span>
-                                <div class="pxp-uid-left">
-                                    <div class="pxp-uid-meta-row">
-                                        <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
-                                        ${uidOk && srv ? `<span class="pxp-uid-srv" style="--srv-col:${srv.color};"><i></i>${escapeHTML(isEn ? srv.en : srv.fr)}</span>` : ''}
-                                    </div>
-                                    <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
-                                </div>
+                                <span class="pxp-uid-prefix" aria-hidden="true">UID</span>
+                                <span class="pxp-uid-divider" aria-hidden="true"></span>
+                                <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
                             </div>
                             <div class="pxp-uid-action">
                                 <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>

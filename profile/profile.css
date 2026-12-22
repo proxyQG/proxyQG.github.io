@@ -118,28 +118,28 @@
 .pxp-topbar-inner {
     position: relative;
     z-index: 1;
-    max-width: 1280px;
+    max-width: 1236px;
     margin: 0 auto;
-    height: 60px;
-    padding: 0 10px;
+    height: 58px;
+    padding: 0 12px;
     display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 @media (min-width: 640px) {
     .pxp-topbar-inner {
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        padding: 0 18px;
+        padding: 0 20px;
         gap: 12px;
     }
 }
 
 @media (min-width: 768px) {
     .pxp-topbar-inner {
-        height: 70px;
-        padding: 0 24px;
+        height: 68px;
+        padding: 0 28px;
         gap: 14px;
     }
 }
@@ -256,17 +256,22 @@
 .pxp-brand-tag {
     position: relative;
     overflow: hidden;
-    padding: 5px 10px;
-    border-radius: 7px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--pxp-accent) 85%, #ffffff) 0%, var(--pxp-accent) 100%);
+    min-width: 32px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--pxp-accent) 88%, #ffffff) 0%, var(--pxp-accent) 100%);
     color: #050507;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 10px;
-    letter-spacing: 0.09em;
+    font-size: 12px;
+    letter-spacing: 0.04em;
     transform: skewX(-13deg);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--pxp-accent) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 10px rgba(0, 0, 0, 0.45);
     flex-shrink: 0;
 }
 
@@ -354,24 +359,24 @@
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 3.5px;
-    border-radius: 13px;
+    padding: 3px;
+    border-radius: 12px;
     background: linear-gradient(180deg, #07080d 0%, #0d0f18 100%);
     border: 1px solid color-mix(in srgb, var(--pxp-accent) 26%, #26293d);
-    box-shadow:
-        inset 0 2px 8px rgba(0, 0, 0, 0.8),
-        0 0 22px color-mix(in srgb, var(--pxp-accent) 10%, transparent);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
     width: 100%;
     min-width: 0;
-    max-width: 268px;
-    justify-self: center;
+    max-width: none;
+    justify-self: stretch;
 }
 
 @media (min-width: 640px) {
     .pxp-tabs {
+        padding: 3.5px;
+        border-radius: 13px;
         width: auto;
         min-width: 304px;
-        max-width: none;
+        justify-self: center;
     }
 }
 
@@ -464,11 +469,17 @@
 }
 
 .pxp-top-right {
-    display: flex;
+    display: none;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
     justify-self: end;
+}
+
+@media (min-width: 640px) {
+    .pxp-top-right {
+        display: flex;
+    }
 }
 
 /* Mini-puce identité rapide à droite (tablette & PC, clic = copier UID) */
@@ -484,7 +495,7 @@
     align-items: center;
     gap: 9px;
     cursor: pointer;
-    max-width: 214px;
+    max-width: 236px;
     transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
 }
 
@@ -2370,13 +2381,14 @@
     }
 }
 
-/* Cartouche UID usinée (Image 2 : rail droit ::before + module icône carbone mat) */
+/* Cartouche UID épurée : zéro bruit visuel, chiffres mis en valeur + bouton Copier intact */
 .pxp-hero-uid {
     position: relative;
     margin-bottom: 12px;
     padding: 0;
     gap: 0;
     align-items: stretch;
+    min-height: 48px;
     border-radius: 12px;
     background: linear-gradient(180deg, #07080d 0%, #0a0c14 100%);
     border: 1px solid rgba(255, 255, 255, 0.09);
@@ -2400,49 +2412,42 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
     padding: 10px 12px 10px 15px;
 }
 
-.pxp-uid-icon {
-    display: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-    background: linear-gradient(180deg, #161926 0%, #0e1019 100%);
-    border: 1px solid #262a3e;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    color: #d4d4d8;
-    align-items: center;
-    justify-content: center;
+.pxp-uid-prefix {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7c8094;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+.pxp-uid-divider {
+    width: 1px;
+    height: 18px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.16), transparent);
     flex-shrink: 0;
 }
 
-.pxp-uid-meta-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 7px;
+.pxp-hero-uid .pxp-uid-value {
+    font-size: 18.5px;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+    line-height: 1;
+    color: #ffffff;
+    white-space: nowrap;
 }
 
-.pxp-uid-srv {
-    --srv-col: #d7f70c;
-    display: none;
-    align-items: center;
-    gap: 4px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 800;
-    font-size: 9px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--srv-col) 85%, #ffffff);
-}
-
-.pxp-uid-srv i {
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--srv-col);
+.pxp-hero-uid .pxp-uid-value.is-empty {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: #52525b;
 }
 
 .pxp-uid-action {
@@ -2479,26 +2484,24 @@
     color: #4ade80;
 }
 
-@media (min-width: 520px) {
-    .pxp-uid-icon {
-        display: inline-flex;
-    }
-    .pxp-uid-srv {
-        display: inline-flex;
-    }
-}
-
 @media (min-width: 640px) {
     .pxp-hero-uid {
         margin-bottom: 16px;
+        min-height: 54px;
     }
     .pxp-uid-core {
-        padding: 11px 15px;
-        gap: 13px;
+        padding: 12px 16px 12px 18px;
+        gap: 14px;
+    }
+    .pxp-uid-prefix {
+        font-size: 11px;
+    }
+    .pxp-uid-divider {
+        height: 22px;
     }
     .pxp-hero-uid .pxp-uid-value {
-        font-size: 18px;
-        letter-spacing: 0.09em;
+        font-size: 22.5px;
+        letter-spacing: 0.11em;
     }
     .pxp-hero-uid .pxp-copy-uid-btn {
         padding: 0 18px;
@@ -2835,10 +2838,11 @@
 }
 
 .pxp-np-emblem-inner img {
-    width: 66px;
-    height: 66px;
+    width: 76px;
+    height: 76px;
     object-fit: contain;
     display: block;
+    transform: scale(1.1);
     filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
 }
 
@@ -3183,19 +3187,16 @@
     .pxp-squad-card.is-filled:hover .pxp-squad-media img {
         transform: scale(1.065);
     }
-    .pxp-squad-card.is-filled:hover .pxp-squad-idx {
-        background: var(--el-col);
-        color: #050507;
-        border-left-color: #ffffff;
-    }
     .pxp-squad-card.is-filled:hover .pxp-squad-grip {
         opacity: 1;
         transform: translateY(0);
     }
-    .pxp-squad-card.is-filled:hover .pxp-squad-faction {
-        color: #d4d4d8;
+    .pxp-squad-card.is-filled:hover .pxp-sf-crest {
+        border-color: color-mix(in srgb, var(--el-col) 60%, rgba(255, 255, 255, 0.2));
+        background: #0c0f18;
     }
-    .pxp-squad-card.is-filled:hover .pxp-squad-faction .pxp-faction-ico {
+    .pxp-squad-card.is-filled:hover .pxp-sf-crest img {
+        transform: scale(1.08);
         opacity: 1;
     }
     .pxp-squad-card.is-empty:hover {
@@ -3281,35 +3282,6 @@
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Onglet d'index tactique 01-06 affleurant en haut à gauche (coupe diagonale ZZZ) */
-.pxp-squad-idx {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 2;
-    padding: 3px 11px 3px 7px;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
-    background: rgba(7, 8, 13, 0.92);
-    border-left: 2.5px solid var(--el-col);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 900;
-    font-size: 8.5px;
-    letter-spacing: 0.06em;
-    color: #e4e4e7;
-    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-}
-
-.pxp-squad-idx span {
-    display: block;
-}
-
-@media (min-width: 640px) {
-    .pxp-squad-idx {
-        padding: 4px 13px 4px 8px;
-        font-size: 9.5px;
-    }
-}
-
 /* Barre de séparation élémentaire biseautée 2 tons */
 .pxp-squad-elbar {
     position: absolute;
@@ -3332,24 +3304,33 @@
     clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 100%, 0 100%);
 }
 
-/* Zone Identité + Rôle */
-.pxp-squad-info {
+/* Pied de carte Collector ZZZ : Hiérarchie Nom + Rôle inline (gauche) & Médaillon Faction (droite) */
+.pxp-squad-footer {
     position: relative;
-    padding: 8px 8px 9px;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     flex: 1;
+    padding: 8px 8px 9px;
     background:
-        radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--el-col) 8%, transparent) 0%, transparent 65%),
-        linear-gradient(180deg, #10131e 0%, #0b0d14 100%);
+        linear-gradient(135deg, color-mix(in srgb, var(--el-col) 10%, #10131e) 0%, #0a0c13 62%, #07080d 100%);
 }
 
 @media (min-width: 640px) {
-    .pxp-squad-info {
-        padding: 10px 11px 10px;
-        gap: 7px;
+    .pxp-squad-footer {
+        padding: 10px 10px 10px 11px;
+        gap: 9px;
     }
+}
+
+.pxp-sf-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
 }
 
 .pxp-squad-name {
@@ -3357,8 +3338,8 @@
     font-weight: 900;
     font-style: italic;
     font-size: 9.5px;
-    line-height: 1.14;
-    letter-spacing: 0.03em;
+    line-height: 1.12;
+    letter-spacing: 0.025em;
     text-transform: uppercase;
     color: #ffffff;
     display: -webkit-box;
@@ -3370,38 +3351,32 @@
 @media (min-width: 640px) {
     .pxp-squad-name {
         font-size: 12px;
+        letter-spacing: 0.03em;
     }
 }
 
-/* Badge Rôle usiné : fond carbone encastré + rail gauche élémentaire + icône rôle nette */
-.pxp-squad-role-chip {
+/* Ligne Rôle épurée sans boîte lourde (zéro troncature sur mobile 3x2) */
+.pxp-squad-role {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    width: fit-content;
-    max-width: 100%;
-    margin-top: auto;
-    padding: 3px 7px 3px 6px;
-    border-radius: 4px;
-    background: #07090f;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-left: 2.5px solid var(--el-col);
+    gap: 4.5px;
+    min-width: 0;
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
-    font-size: 7.5px;
-    letter-spacing: 0.07em;
+    font-size: 8px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #e4e4e7;
+    color: color-mix(in srgb, var(--el-col) 68%, #e4e4e7);
     line-height: 1.1;
 }
 
-.pxp-squad-role-chip span {
+.pxp-squad-role span {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.pxp-squad-role-chip i {
+.pxp-squad-role i {
     width: 4.5px;
     height: 4.5px;
     background: var(--el-col);
@@ -3409,71 +3384,56 @@
     flex-shrink: 0;
 }
 
-.pxp-squad-role-chip .pxp-role-ico,
-.pxp-squad-role-chip .pxp-elem-ico {
-    width: 12px;
-    height: 12px;
+.pxp-squad-role .pxp-role-ico,
+.pxp-squad-role .pxp-elem-ico {
+    width: 11px;
+    height: 11px;
     object-fit: contain;
     display: block;
     flex-shrink: 0;
+    opacity: 0.92;
 }
 
 @media (min-width: 640px) {
-    .pxp-squad-role-chip {
-        padding: 3.5px 8px 3.5px 7px;
-        font-size: 8.5px;
-        gap: 6px;
+    .pxp-squad-role {
+        font-size: 9px;
+        gap: 5px;
     }
-    .pxp-squad-role-chip .pxp-role-ico,
-    .pxp-squad-role-chip .pxp-elem-ico {
+    .pxp-squad-role .pxp-role-ico,
+    .pxp-squad-role .pxp-elem-ico {
         width: 13px;
         height: 13px;
     }
 }
 
-/* Bandeau Faction dédié en pied de carte (pleine largeur, logo agrandi 20px) */
-.pxp-squad-faction {
+/* Médaillon Faction dédié sur la droite (PC & Tablette >= 560px — zéro texte tronqué) */
+.pxp-sf-crest {
     display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: #06070c;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     align-items: center;
-    gap: 7px;
-    padding: 7px 10px;
-    background: #07080d;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #9ca3af;
-    min-width: 0;
-    transition: color 0.18s ease;
-}
-
-.pxp-squad-faction i {
-    font-style: normal;
-    color: color-mix(in srgb, var(--el-col) 78%, #71717a);
+    justify-content: center;
     flex-shrink: 0;
+    overflow: hidden;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.pxp-squad-faction .pxp-faction-ico {
-    width: 20px;
-    height: 20px;
+.pxp-sf-crest img {
+    width: 32px;
+    height: 32px;
     object-fit: contain;
     display: block;
-    flex-shrink: 0;
-    opacity: 0.88;
-    transition: opacity 0.18s ease;
-}
-
-.pxp-squad-faction span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    opacity: 0.92;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
 @media (min-width: 560px) {
-    .pxp-squad-faction {
-        display: flex;
+    .pxp-sf-crest {
+        display: inline-flex;
     }
 }
 
@@ -4838,7 +4798,15 @@
         font-size: 10px;
     }
     .pxp-hero-uid .pxp-uid-core {
-        padding: 9px 10px;
+        padding: 9px 10px 9px 13px;
+        gap: 8px;
+    }
+    .pxp-uid-prefix {
+        font-size: 9.5px;
+    }
+    .pxp-hero-uid .pxp-uid-value {
+        font-size: 16.5px;
+        letter-spacing: 0.06em;
     }
     .pxp-hero-uid .pxp-copy-uid-btn {
         padding: 0 11px;
@@ -4860,6 +4828,7 @@
     .pxp-hero-wm,
     .pxp-squad-card,
     .pxp-squad-media img,
+    .pxp-sf-crest img,
     .pxp-license-card,
     .pxp-license-splash,
     .pxp-license-splash img,
