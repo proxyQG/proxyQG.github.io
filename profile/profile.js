@@ -42,6 +42,34 @@
         'Genesis Flare': '#38bdf8'
     };
 
+    const ELEM_LABELS = {
+        Physical:        { fr: 'Physique',      en: 'Physical' },
+        Fire:            { fr: 'Feu',           en: 'Fire' },
+        Ice:             { fr: 'Glace',         en: 'Ice' },
+        Frost:           { fr: 'Givre',         en: 'Frost' },
+        Electric:        { fr: 'Électrique',    en: 'Electric' },
+        Ether:           { fr: 'Éther',         en: 'Ether' },
+        Wind:            { fr: 'Vent',          en: 'Wind' },
+        Lumiflux:        { fr: 'Lumiflux',      en: 'Lumiflux' },
+        'Honed Edge':    { fr: 'Lame Affûtée',  en: 'Honed Edge' },
+        'Auric Ink':     { fr: 'Encre d’Or',    en: 'Auric Ink' },
+        'Genesis Flare': { fr: 'Éclat Genèse',  en: 'Genesis Flare' }
+    };
+
+    const ROLE_LABELS = {
+        attack:   { fr: 'Attaque',   en: 'Attack' },
+        attaque:  { fr: 'Attaque',   en: 'Attack' },
+        stun:     { fr: 'Confusion', en: 'Stun' },
+        confusion:{ fr: 'Confusion', en: 'Stun' },
+        anomaly:  { fr: 'Anomalie',  en: 'Anomaly' },
+        anomalie: { fr: 'Anomalie',  en: 'Anomaly' },
+        support:  { fr: 'Soutien',   en: 'Support' },
+        soutien:  { fr: 'Soutien',   en: 'Support' },
+        defense:  { fr: 'Défense',   en: 'Defense' },
+        'défense':{ fr: 'Défense',   en: 'Defense' },
+        rupture:  { fr: 'Rupture',   en: 'Rupture' }
+    };
+
     const I18N = {
         fr: {
             back: 'Retour QG',
@@ -76,8 +104,32 @@
             exportGenErr: 'Impossible de générer l’image PNG',
             localNote: 'Stockage 100 % local sur cet appareil (aucun compte requis). Utilise le bouton Transfert en haut pour synchroniser ton profil et tes amis entre PC et téléphone.',
             editTitle: 'Configurer mon profil',
+            editBtn: 'Modifier',
+            backToShowcase: 'Retour vitrine',
             onlinePrefix: 'EN LIGNE',
             quickCopyUid: 'Copier mon UID',
+            featuredAgentLbl: 'Agent vedette',
+            squadTitle: 'Escouade Top 6',
+            editSquadBtn: 'Modifier le Top 6',
+            squadEmptyTitle: 'Compose ton escouade Top 6',
+            squadEmptyDesc: 'Sélectionne jusqu’à 6 agents préférés pour afficher ta vitrine complète, leur analyse élémentaire et la partager via ton lien.',
+            squadPickBtn: 'Choisir mes agents',
+            importSiteFavs: 'Importer ♥',
+            importSiteFavsDone: 'Favoris du site importés !',
+            squadUpdatedToast: 'Escouade Top 6 mise à jour',
+            avatarUpdatedToast: 'Avatar mis à jour',
+            telSpectrum: 'Spectre élémentaire',
+            telRoles: 'Répartition des rôles',
+            telElementsCov: 'Couverture',
+            telFaction: 'Affinité de faction',
+            telMixedSquad: 'Escouade mixte',
+            telFactionsCount: '{n} factions',
+            telSingleFaction: '1 faction',
+            telElemCount: '{n} éléments distincts',
+            quickLinkLbl: 'Lien court partageable',
+            quickLinkEmpty: 'Renseigne ton pseudo et ton UID pour générer ton lien',
+            localShort: 'Stockage 100 % local • Sans compte',
+            transferShort: 'Transfert PC ↔ Mobile',
             pseudoLbl: 'Pseudo / Nom Proxy',
             pseudoPh: 'Ex : LilToxic',
             circleLbl: 'ID de Cercle',
@@ -196,8 +248,32 @@
             exportGenErr: 'Failed to generate PNG card',
             localNote: '100% local storage on this device (no account required). Use the Transfer button above to sync your profile and friends between PC and phone.',
             editTitle: 'Configure my profile',
+            editBtn: 'Edit',
+            backToShowcase: 'Back to showcase',
             onlinePrefix: 'ONLINE',
             quickCopyUid: 'Copy my UID',
+            featuredAgentLbl: 'Featured Agent',
+            squadTitle: 'Top 6 Squad',
+            editSquadBtn: 'Edit Top 6',
+            squadEmptyTitle: 'Build your Top 6 Squad',
+            squadEmptyDesc: 'Pick up to 6 favorite agents to unlock your full showcase, live squad telemetry, and shared profile card.',
+            squadPickBtn: 'Pick my agents',
+            importSiteFavs: 'Import ♥',
+            importSiteFavsDone: 'Site favorites imported!',
+            squadUpdatedToast: 'Top 6 squad updated',
+            avatarUpdatedToast: 'Avatar updated',
+            telSpectrum: 'Elemental Spectrum',
+            telRoles: 'Role Distribution',
+            telElementsCov: 'Coverage',
+            telFaction: 'Faction Affinity',
+            telMixedSquad: 'Mixed Squad',
+            telFactionsCount: '{n} factions',
+            telSingleFaction: '1 faction',
+            telElemCount: '{n} distinct elements',
+            quickLinkLbl: 'Short shareable link',
+            quickLinkEmpty: 'Add your name and UID to generate your short link',
+            localShort: '100% local storage • No account',
+            transferShort: 'PC ↔ Mobile Transfer',
             pseudoLbl: 'Proxy Name / Handle',
             pseudoPh: 'e.g. LilToxic',
             circleLbl: 'Circle ID',
@@ -309,7 +385,9 @@
         swap: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>',
         download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
         tabProfile: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M6.5 16.5c.8-1.5 2-2.2 3-2.2s2.2.7 3 2.2M15 9.5h3M15 13h3"/></svg>',
-        tabFriends: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16.5 3.2a3.5 3.5 0 0 1 0 6.8"/></svg>'
+        tabFriends: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16.5 3.2a3.5 3.5 0 0 1 0 6.8"/></svg>',
+        heart: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+        link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
     };
 
     // État du module
@@ -322,6 +400,7 @@
     let agentIdxByName = new Map();
     let agentsList = [];
     let agentsMap = new Map();
+    let factionsMap = new Map();
     let agentsLoaded = false;
 
     let activeTab = 'profile'; // 'profile' | 'friends'
@@ -340,9 +419,9 @@
     let pickerSearchTimer = null;
     let friendSearchTimer = null;
 
-    let swapState = { me: null, friend: null };
+    let swapState = { me: null, friend: null, vitrine: null };
     let dragState = null;
-    let mobileEditorExpanded = null;
+    let profileEditMode = false;
     let exportScriptPromise = null;
     let activeExportUrl = null;
 
@@ -464,10 +543,71 @@
         return entry;
     }
 
+    function getAgentObj(agentName) {
+        if (!agentName) return null;
+        return agentsMap.get(String(agentName).toLowerCase()) || null;
+    }
+
     function getAgentColor(agentName) {
         if (!agentName) return '#3a3e57';
-        const ag = agentsMap.get(agentName.toLowerCase());
+        const ag = getAgentObj(agentName);
         return (ag && ELEM_COLORS[ag.element]) || '#d7f70c';
+    }
+
+    function getElementLabel(elem) {
+        if (!elem) return '';
+        const cfg = ELEM_LABELS[elem];
+        if (!cfg) return String(elem);
+        return getLang() === 'en' ? cfg.en : cfg.fr;
+    }
+
+    function getAgentRole(agentName) {
+        const ag = getAgentObj(agentName);
+        if (!ag) return '';
+        const raw = ag.role || ag.specialty || ag.class || ag.type || '';
+        if (!raw) return '';
+        const key = String(raw).trim().toLowerCase();
+        const cfg = ROLE_LABELS[key];
+        return cfg ? (getLang() === 'en' ? cfg.en : cfg.fr) : String(raw).trim();
+    }
+
+    function getAgentFaction(agentName) {
+        const ag = getAgentObj(agentName);
+        if (!ag) return '';
+        const raw = ag.faction || ag.factionId || ag.camp || '';
+        if (!raw) return '';
+        const found = factionsMap.get(String(raw).trim().toLowerCase());
+        if (found) {
+            return (getLang() === 'en' ? (found.en || found.fr) : (found.fr || found.en)) || String(raw).trim();
+        }
+        return String(raw).trim();
+    }
+
+    function hasConfiguredProfile(entry) {
+        if (!entry) return false;
+        return Boolean(entry.pseudo || isValidUid(entry.uid) || entry.avatar || entry.tag || entry.circleId || (Array.isArray(entry.favAgents) && entry.favAgents.length > 0));
+    }
+
+    function getSiteFavorites() {
+        const candidateKeys = ['zzz_favorites', 'zzz_fav_agents', 'zzz_favs', 'favorites', 'proxyqg_favorites'];
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k !== STORAGE_KEY && /fav/i.test(k) && !candidateKeys.includes(k)) {
+                    candidateKeys.push(k);
+                }
+            }
+            for (const key of candidateKeys) {
+                const raw = localStorage.getItem(key);
+                if (!raw) continue;
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || parsed.length === 0) continue;
+                const names = parsed.map(x => (typeof x === 'string' ? x : (x && x.name) || '')).filter(Boolean);
+                const valid = sanitizeFavAgents(names);
+                if (valid.length > 0) return valid;
+            }
+        } catch (e) {}
+        return [];
     }
 
     function resolveAccentColor(entry) {
@@ -690,18 +830,51 @@
         return candidate;
     }
 
-    // --- CHARGEMENT AGENTS (ZÉRO REQUÊTE EXTRA VIA window.__initialData) ---
+    // --- CHARGEMENT AGENTS & FACTIONS (ZÉRO REQUÊTE EXTRA VIA window.__initialData) ---
+    function indexFactions(rawFac) {
+        if (!rawFac) return;
+        const addEntry = (key, fr, en) => {
+            if (!key) return;
+            factionsMap.set(String(key).trim().toLowerCase(), { fr: fr || en || String(key), en: en || fr || String(key) });
+        };
+        if (Array.isArray(rawFac)) {
+            rawFac.forEach(f => {
+                if (!f || typeof f !== 'object') return;
+                const fr = f.name_fr || f.fr || f.name || f.title_fr || f.title || f.id || '';
+                const en = f.name_en || f.en || f.name || f.title_en || f.title || f.id || '';
+                [f.id, f.key, f.name, f.name_fr, f.name_en, f.fr, f.en].forEach(k => {
+                    if (k) addEntry(k, fr, en);
+                });
+            });
+        } else if (typeof rawFac === 'object') {
+            Object.entries(rawFac).forEach(([k, v]) => {
+                if (typeof v === 'string') {
+                    addEntry(k, v, k);
+                } else if (v && typeof v === 'object') {
+                    const fr = v.name_fr || v.fr || v.name || k;
+                    const en = v.name_en || v.en || v.name || k;
+                    addEntry(k, fr, en);
+                    if (v.id) addEntry(v.id, fr, en);
+                    if (v.name) addEntry(v.name, fr, en);
+                }
+            });
+        }
+    }
+
     async function ensureAgents() {
         if (agentsLoaded) return;
         try {
             let raw = null;
+            let rawFac = null;
             if (window.__initialData && typeof window.__initialData.then === 'function') {
                 const res = await window.__initialData;
                 if (Array.isArray(res?.[0])) raw = res[0];
+                if (res?.[1] && typeof res[1] === 'object') rawFac = res[1];
             }
             if (!raw) {
                 raw = await fetch('./js/data/agents.json').then(r => (r.ok ? r.json() : []));
             }
+            if (rawFac) indexFactions(rawFac);
             if (Array.isArray(raw) && raw.length > 0) {
                 agentsRaw = raw;
                 agentIdxByName = new Map(raw.map((a, i) => [a.name.toLowerCase(), i]));
@@ -914,17 +1087,23 @@
     }
 
     function hydrateLicenseSplash(container) {
-        const img = container?.querySelector('.pxp-license-splash img');
-        if (!img) return;
-        const markLoaded = () => img.classList.add('is-loaded');
-        const onFail = () => img.closest('.pxp-license-splash')?.remove();
-        if (img.complete) {
-            if (img.naturalWidth > 0) markLoaded();
-            else onFail();
-        } else {
-            img.addEventListener('load', markLoaded, { once: true });
-            img.addEventListener('error', onFail, { once: true });
-        }
+        const imgs = container?.querySelectorAll('.pxp-license-splash img, .pxp-hero-splash-img');
+        if (!imgs || !imgs.length) return;
+        imgs.forEach(img => {
+            const markLoaded = () => img.classList.add('is-loaded');
+            const onFail = () => {
+                const wrap = img.closest('.pxp-license-splash');
+                if (wrap) wrap.remove();
+                else img.remove();
+            };
+            if (img.complete) {
+                if (img.naturalWidth > 0) markLoaded();
+                else onFail();
+            } else {
+                img.addEventListener('load', markLoaded, { once: true });
+                img.addEventListener('error', onFail, { once: true });
+            }
+        });
     }
 
     function triggerLicenseScan() {
@@ -934,14 +1113,6 @@
         void card.offsetWidth;
         card.classList.add('is-scanning');
         setTimeout(() => card.classList.remove('is-scanning'), 680);
-    }
-
-    function ensureMobileEditorOpen() {
-        mobileEditorExpanded = true;
-        const form = document.getElementById('pxp-me-form');
-        const toggle = document.getElementById('pxp-me-acc-toggle');
-        if (form) form.classList.remove('is-collapsed');
-        if (toggle) toggle.setAttribute('aria-expanded', 'true');
     }
 
     function ensureExportModule() {
@@ -1138,10 +1309,390 @@
         </div>`;
     }
 
-    // --- VUE 1 : MON PROFIL ---
+    // --- VUE 1A : VITRINE WIDESCREEN (BANNIÈRE + ESCOUADE TOP 6 + TÉLÉMÉTRIE + BARRE LIEN) ---
+    function buildSquadTelemetryHTML(favList) {
+        if (!Array.isArray(favList) || favList.length === 0) return '';
+        const t = T();
+        const elemCounts = new Map();
+        const roleCounts = new Map();
+        const factionCounts = new Map();
+
+        favList.forEach(agName => {
+            const ag = getAgentObj(agName);
+            if (ag && ag.element) {
+                const key = ag.element;
+                elemCounts.set(key, (elemCounts.get(key) || 0) + 1);
+            }
+            const role = getAgentRole(agName);
+            if (role) {
+                roleCounts.set(role, (roleCounts.get(role) || 0) + 1);
+            }
+            const fac = getAgentFaction(agName);
+            if (fac) {
+                factionCounts.set(fac, (factionCounts.get(fac) || 0) + 1);
+            }
+        });
+
+        const sortedElems = [...elemCounts.entries()].sort((a, b) => b[1] - a[1]);
+        const elemChipsHTML = sortedElems.map(([el, cnt]) => {
+            const col = ELEM_COLORS[el] || '#d7f70c';
+            return `<span class="pxp-tel-chip" style="--chip-col:${col};"><i aria-hidden="true"></i><span>${cnt} ${escapeHTML(getElementLabel(el))}</span></span>`;
+        }).join('');
+
+        const sortedRoles = [...roleCounts.entries()].sort((a, b) => b[1] - a[1]);
+        const roleBlockHTML = sortedRoles.length > 0
+            ? `<div class="pxp-tel-col">
+                   <span class="pxp-tel-lbl">${escapeHTML(t.telRoles)}</span>
+                   <div class="pxp-tel-chips">
+                       ${sortedRoles.map(([r, cnt]) => `<span class="pxp-tel-role-pill"><b>${cnt}</b> ${escapeHTML(r)}</span>`).join('')}
+                   </div>
+               </div>`
+            : `<div class="pxp-tel-col">
+                   <span class="pxp-tel-lbl">${escapeHTML(t.telElementsCov)}</span>
+                   <div class="pxp-tel-value">${escapeHTML(t.telElemCount.replace('{n}', String(sortedElems.length)))}</div>
+               </div>`;
+
+        const sortedFactions = [...factionCounts.entries()].sort((a, b) => b[1] - a[1]);
+        let facMain = t.telMixedSquad;
+        let facSub = sortedFactions.length === 1
+            ? t.telSingleFaction
+            : t.telFactionsCount.replace('{n}', String(sortedFactions.length || favList.length));
+        if (sortedFactions.length > 0 && sortedFactions[0][1] >= 2) {
+            facMain = sortedFactions[0][0];
+            facSub = `${sortedFactions[0][1]}/${favList.length}`;
+        }
+
+        const segBarHTML = `<div class="pxp-tel-segbar" aria-hidden="true">${favList.map(ag => `<i style="--el-col:${getAgentColor(ag)};"></i>`).join('')}</div>`;
+
+        return `
+        <div class="pxp-telemetry-bar">
+            <div class="pxp-tel-col is-wide">
+                <span class="pxp-tel-lbl">${escapeHTML(t.telSpectrum)}</span>
+                ${segBarHTML}
+                <div class="pxp-tel-chips">${elemChipsHTML}</div>
+            </div>
+            ${roleBlockHTML}
+            <div class="pxp-tel-col">
+                <span class="pxp-tel-lbl">${escapeHTML(t.telFaction)}</span>
+                <div class="pxp-tel-faction-row">
+                    <span class="pxp-tel-value">${escapeHTML(facMain)}</span>
+                    <span class="pxp-tel-badge">${escapeHTML(facSub)}</span>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function buildVitrineSquadInnerHTML(entry, animateIn = false) {
+        const t = T();
+        const favList = Array.isArray(entry.favAgents) ? entry.favAgents.slice(0, MAX_FAV_AGENTS) : [];
+        const count = favList.length;
+        if (count < 2) swapState.vitrine = null;
+        const isReordering = swapState.vitrine !== null;
+        const swapSrc = swapState.vitrine;
+
+        const spectrumHTML = count > 0
+            ? `<div class="pxp-favs-spectrum" aria-hidden="true">${favList.map(ag => `<i style="--el-col:${getAgentColor(ag)};"></i>`).join('')}</div>`
+            : '';
+
+        let bodyHTML = '';
+        if (count === 0) {
+            const siteFavs = getSiteFavorites();
+            bodyHTML = `
+            <div class="pxp-squad-empty">
+                <div class="pxp-squad-empty-copy">
+                    <h4>${escapeHTML(t.squadEmptyTitle)}</h4>
+                    <p>${escapeHTML(t.squadEmptyDesc)}</p>
+                </div>
+                <div class="pxp-squad-empty-actions">
+                    <button type="button" class="pxp-btn-primary" data-pxp-open-fav-picker="vitrine">
+                        ${ICONS.plus}<span>${escapeHTML(t.squadPickBtn)}</span>
+                    </button>
+                    ${siteFavs.length > 0 ? `
+                    <button type="button" class="pxp-btn-secondary" data-pxp-import-site-favs-direct>
+                        ${ICONS.heart}<span>${escapeHTML(t.importSiteFavs)} (${siteFavs.length})</span>
+                    </button>` : ''}
+                </div>
+            </div>`;
+        } else {
+            let cardsHTML = '';
+            for (let i = 0; i < MAX_FAV_AGENTS; i++) {
+                const ag = favList[i];
+                const idxLabel = String(i + 1).padStart(2, '0');
+                if (ag) {
+                    const col = getAgentColor(ag);
+                    const disp = displayAgentName(ag);
+                    const agObj = getAgentObj(ag);
+                    const elemLbl = agObj?.element ? getElementLabel(agObj.element) : '';
+                    const roleLbl = getAgentRole(ag);
+                    const facLbl = getAgentFaction(ag);
+                    const subText = roleLbl || elemLbl;
+                    const isSrc = swapSrc === i;
+
+                    cardsHTML += `
+                    <div class="pxp-squad-card is-filled${isSrc ? ' is-swap-src' : ''}" draggable="true" data-pxp-drag-mode="vitrine" data-pxp-drag-idx="${i}" style="--el-col:${col};--p-idx:${i};">
+                        ${isReordering ? `<button type="button" class="pxp-squad-swap-hit" data-pxp-vitrine-swap="${i}" aria-label="${escapeHTML(disp)}" aria-pressed="${isSrc ? 'true' : 'false'}"></button>` : ''}
+                        <div class="pxp-squad-media">
+                            <span class="pxp-squad-idx">${idxLabel}</span>
+                            <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="160" height="160" decoding="async" draggable="false">
+                            <span class="pxp-squad-elbar" aria-hidden="true"></span>
+                        </div>
+                        <div class="pxp-squad-info">
+                            <span class="pxp-squad-name">${escapeHTML(disp)}</span>
+                            ${subText ? `<span class="pxp-squad-sub"><i aria-hidden="true"></i><span>${escapeHTML(subText)}</span></span>` : ''}
+                            ${facLbl ? `<span class="pxp-squad-faction" title="${escapeHTML(facLbl)}">${escapeHTML(facLbl)}</span>` : ''}
+                        </div>
+                    </div>`;
+                } else {
+                    cardsHTML += `
+                    <button type="button" class="pxp-squad-card is-empty" data-pxp-open-fav-picker="vitrine" aria-label="${escapeHTML(t.addFavAria)}">
+                        <span class="pxp-squad-idx">${idxLabel}</span>
+                        <span class="pxp-squad-plus" aria-hidden="true">${ICONS.plus}</span>
+                    </button>`;
+                }
+            }
+            bodyHTML = `
+                <div class="pxp-squad-grid${isReordering ? ' is-reordering' : ''}${animateIn ? ' is-entering' : ''}" id="pxp-vitrine-squad-grid">${cardsHTML}</div>
+                ${buildSquadTelemetryHTML(favList)}`;
+        }
+
+        return `
+            <div class="pxp-squad-head">
+                <div class="pxp-squad-head-left">
+                    <h2 class="pxp-section-title">${escapeHTML(t.squadTitle)}</h2>
+                    <span class="pxp-squad-cnt">${count}/${MAX_FAV_AGENTS}</span>
+                    ${spectrumHTML}
+                </div>
+                <div class="pxp-squad-head-right">
+                    <button type="button" id="pxp-vitrine-swap-btn" class="pxp-swap-btn${count < 2 ? ' is-hidden' : ''}${isReordering ? ' is-active' : ''}" data-pxp-toggle-swap="vitrine" aria-pressed="${isReordering ? 'true' : 'false'}">
+                        ${ICONS.swap}<span>${escapeHTML(isReordering ? t.swapDone : t.swapBtn)}</span>
+                    </button>
+                    <button type="button" class="pxp-squad-edit-btn" data-pxp-open-fav-picker="vitrine">
+                        ${ICONS.edit}<span>${escapeHTML(t.editSquadBtn)}</span>
+                    </button>
+                </div>
+            </div>
+            ${bodyHTML}`;
+    }
+
+    function refreshVitrineSquadAndLink() {
+        const panel = document.getElementById('pxp-vitrine-squad-panel');
+        if (panel) panel.innerHTML = buildVitrineSquadInnerHTML(Store.me, false);
+        const linkSlot = document.getElementById('pxp-quick-link-slot');
+        if (linkSlot) linkSlot.innerHTML = buildQuickLinkInnerHTML(Store.me);
+    }
+
+    function buildQuickLinkInnerHTML(entry) {
+        const t = T();
+        const ready = Boolean(entry.pseudo && isValidUid(entry.uid));
+        if (!ready) {
+            return `
+            <div class="pxp-qlink-left">
+                <span class="pxp-qlink-lbl">${escapeHTML(t.quickLinkLbl)}</span>
+                <span class="pxp-qlink-empty">${escapeHTML(t.quickLinkEmpty)}</span>
+            </div>`;
+        }
+        const fullUrl = buildShareUrl(entry);
+        const displayUrl = fullUrl.replace(/^https?:\/\//i, '');
+        return `
+        <div class="pxp-qlink-left">
+            <span class="pxp-qlink-lbl">${escapeHTML(t.quickLinkLbl)}</span>
+            <button type="button" class="pxp-qlink-pill" data-pxp-copy-quicklink="${escapeHTML(fullUrl)}" title="${escapeHTML(t.shareProfile)}">
+                ${ICONS.link}
+                <span class="pxp-qlink-url">${escapeHTML(displayUrl)}</span>
+                <span class="pxp-qlink-copy">${ICONS.copy}</span>
+            </button>
+        </div>`;
+    }
+
+    function renderHeroBannerHTML(entry, animateIn = false) {
+        const t = T();
+        const accent = resolveAccentColor(entry);
+        const srv = detectServer(entry.uid);
+        const uidOk = isValidUid(entry.uid);
+        const displayPseudo = entry.pseudo || t.pseudoEmpty;
+        const [kickerMain, kickerCity] = String(t.licenseKicker || '').split('•').map(s => s.trim());
+
+        const avaImg = entry.avatar
+            ? `<img src="assets/Agents/${encodeURIComponent(entry.avatar)}.webp" alt="${escapeHTML(displayAgentName(entry.avatar))}" width="104" height="104" decoding="async">`
+            : ICONS.user;
+
+        const agObj = entry.avatar ? getAgentObj(entry.avatar) : null;
+        const agDisp = entry.avatar ? displayAgentName(entry.avatar) : '';
+        const agCol = entry.avatar ? getAgentColor(entry.avatar) : accent;
+        const agElem = agObj?.element ? getElementLabel(agObj.element) : '';
+        const agRole = entry.avatar ? getAgentRole(entry.avatar) : '';
+        const agFac = entry.avatar ? getAgentFaction(entry.avatar) : '';
+
+        const loadHeroSplash = Boolean(entry.avatar && window.innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData));
+
+        const stageRightHTML = `
+        <div class="pxp-hero-stage" aria-hidden="true">
+            <div class="pxp-hero-stage-grid"></div>
+            <div class="pxp-hero-wm">${escapeHTML(entry.pseudo || 'PROXYQG')}</div>
+            ${loadHeroSplash
+                ? `<img src="assets/splash/${encodeURIComponent(entry.avatar)}.webp" alt="" decoding="async" fetchpriority="low" class="pxp-hero-splash-img">`
+                : `<div class="pxp-hero-emblem"><span>PROXY</span><small>NEW ERIDU // INTER-KNOT</small></div>`}
+            ${entry.avatar ? `
+            <div class="pxp-hero-agent-tag" style="--ag-col:${agCol};">
+                <span class="pxp-hat-kicker">${escapeHTML(t.featuredAgentLbl)}</span>
+                <span class="pxp-hat-name">${escapeHTML(agDisp)}</span>
+                <span class="pxp-hat-meta">
+                    ${agElem ? `<span class="pxp-hat-el"><i aria-hidden="true"></i>${escapeHTML(agElem)}</span>` : ''}
+                    ${agRole ? `<span>${escapeHTML(agRole)}</span>` : ''}
+                    ${agFac ? `<span class="pxp-hat-fac">${escapeHTML(agFac)}</span>` : ''}
+                </span>
+            </div>` : ''}
+        </div>`;
+
+        return `
+        <section class="pxp-hero-card${animateIn ? ' is-entering' : ''}" id="pxp-live-license" style="--card-accent:${accent};">
+            <div class="pxp-hero-inner">
+                <div class="pxp-license-hud-tex" aria-hidden="true"></div>
+                <div class="pxp-license-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <div class="pxp-license-scan" aria-hidden="true"></div>
+
+                <div class="pxp-hero-grid">
+                    <div class="pxp-hero-main">
+                        <div class="pxp-license-top">
+                            <span class="pxp-license-kicker"><i></i><span>${escapeHTML(kickerMain)}${kickerCity ? `<span class="pxp-kicker-ext"> • ${escapeHTML(kickerCity)}</span>` : ''}</span></span>
+                            <div class="pxp-license-badges">
+                                ${srv ? `<span class="pxp-region-pill" style="border-color:${srv.color}66;color:${srv.color};">${srv.code}</span>` : ''}
+                                ${entry.circleId ? `<button type="button" class="pxp-circle-pill" data-pxp-copy-circle="${escapeHTML(entry.circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span>${escapeHTML(t.circlePrefix)} #${escapeHTML(entry.circleId)}</span></button>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="pxp-hero-identity">
+                            <button type="button" class="pxp-ava-trigger pxp-hero-ava" data-pxp-pick-me-avatar aria-label="${escapeHTML(t.chooseAvatar)}" title="${escapeHTML(t.chooseAvatar)}">
+                                <span class="pxp-ava-inner">${avaImg}</span>
+                                <span class="pxp-ava-edit-badge" aria-hidden="true">${ICONS.edit}</span>
+                            </button>
+                            <div class="pxp-id-meta">
+                                <h2 class="pxp-id-name pxp-hero-name ${entry.pseudo ? '' : 'is-placeholder'}">${escapeHTML(displayPseudo)}</h2>
+                                ${entry.tag ? `<p class="pxp-id-tag pxp-hero-tag">${escapeHTML(entry.tag)}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="pxp-uid-strip pxp-hero-uid">
+                            <div class="pxp-uid-left">
+                                <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
+                                <span class="pxp-uid-value ${uidOk ? '' : 'is-empty'}">${uidOk ? formatUid(entry.uid) : escapeHTML(t.uidEmpty)}</span>
+                            </div>
+                            <div class="pxp-uid-barcode" aria-hidden="true">${uidOk ? buildUidBarcodeSVG(entry.uid) : ''}</div>
+                            <button type="button" class="pxp-copy-uid-btn" data-pxp-copy-uid="${escapeHTML(entry.uid)}" ${uidOk ? '' : 'disabled'}>
+                                ${ICONS.copy}
+                                <span>${escapeHTML(t.copyUid)}</span>
+                            </button>
+                        </div>
+
+                        <div class="pxp-hero-actions">
+                            <a href="${zfaeUrl(entry.uid)}" target="_blank" rel="noopener noreferrer" class="pxp-fae-btn ${uidOk ? '' : 'is-disabled'}">
+                                <span class="pxp-fae-btn-left">
+                                    <img src="assets/Icone/LogoZfae.webp" alt="" width="26" height="24" class="pxp-fae-btn-logo">
+                                    <span>${escapeHTML(t.openFae)}</span>
+                                </span>
+                                ${ICONS.ext}
+                            </a>
+                            <button type="button" class="pxp-share-btn" data-pxp-share-me aria-label="${escapeHTML(t.shareProfile)}" title="${escapeHTML(t.shareProfile)}" ${uidOk && entry.pseudo ? '' : 'disabled'}>
+                                ${ICONS.share}
+                                <span>${escapeHTML(t.shareShort)}</span>
+                            </button>
+                            <button type="button" class="pxp-export-btn" data-pxp-export-card aria-label="${escapeHTML(t.exportBtnTitle)}" title="${escapeHTML(t.exportBtnTitle)}" ${uidOk && entry.pseudo ? '' : 'disabled'}>
+                                ${ICONS.image}
+                                <span class="pxp-export-lbl-desk">${escapeHTML(t.exportBtn)}</span>
+                                <span class="pxp-export-lbl-mob">${escapeHTML(t.exportBtnMob)}</span>
+                            </button>
+                            <button type="button" class="pxp-edit-trigger-btn" data-pxp-enter-edit>
+                                ${ICONS.edit}
+                                <span>${escapeHTML(t.editBtn)}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${stageRightHTML}
+                </div>
+            </div>
+        </section>`;
+    }
+
+    function bindHeroParallax() {
+        const hero = document.getElementById('pxp-live-license');
+        if (!hero || !hero.classList.contains('pxp-hero-card')) return;
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        let raf = 0;
+        let lastEvent = null;
+
+        hero.addEventListener('pointermove', (ev) => {
+            lastEvent = ev;
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+                raf = 0;
+                if (!lastEvent || !hero.isConnected) return;
+                const rect = hero.getBoundingClientRect();
+                const x = Math.max(0, Math.min(1, (lastEvent.clientX - rect.left) / rect.width));
+                const y = Math.max(0, Math.min(1, (lastEvent.clientY - rect.top) / rect.height));
+                const px = (x - 0.5) * 2;
+                const py = (y - 0.5) * 2;
+                hero.classList.add('is-tilting');
+                hero.style.setProperty('--px', px.toFixed(3));
+                hero.style.setProperty('--py', py.toFixed(3));
+            });
+        }, { passive: true });
+
+        hero.addEventListener('pointerleave', () => {
+            if (raf) { cancelAnimationFrame(raf); raf = 0; }
+            hero.classList.remove('is-tilting');
+            hero.style.setProperty('--px', '0');
+            hero.style.setProperty('--py', '0');
+        });
+    }
+
+    function renderProfileShowcase(animateIn = false) {
+        const stage = document.getElementById('pxp-stage');
+        if (!stage) return;
+        const t = T();
+        const entry = Store.me;
+        syncModalTheme();
+
+        stage.innerHTML = `
+            <div class="pxp-showcase-layout pxp-view-anim">
+                <div id="pxp-hero-slot">${renderHeroBannerHTML(entry, animateIn)}</div>
+
+                <section class="pxp-squad-panel" id="pxp-vitrine-squad-panel">
+                    ${buildVitrineSquadInnerHTML(entry, animateIn)}
+                </section>
+
+                <div class="pxp-bottom-bar">
+                    <div class="pxp-qlink-wrap" id="pxp-quick-link-slot">
+                        ${buildQuickLinkInnerHTML(entry)}
+                    </div>
+                    <div class="pxp-sync-strip">
+                        <span class="pxp-sync-note">${ICONS.shield}<span>${escapeHTML(t.localShort)}</span></span>
+                        <button type="button" class="pxp-btn-secondary pxp-sync-cta" data-pxp-open-backup>
+                            ${ICONS.sync}<span>${escapeHTML(t.transferShort)}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        hydrateLicenseSplash(document.getElementById('pxp-hero-slot'));
+        bindHeroParallax();
+    }
+
+    // --- VUE 1B : MON PROFIL — MODE ÉDITION (CÔTE À CÔTE PC / FORMULAIRE COMPLET MOBILE) ---
     function renderProfileTab(animateIn = false) {
         const stage = document.getElementById('pxp-stage');
         if (!stage) return;
+
+        const hasSavedProfile = hasConfiguredProfile(Store.me);
+        if (!profileEditMode && hasSavedProfile) {
+            renderProfileShowcase(animateIn);
+            return;
+        }
+        profileEditMode = true;
+
         const t = T();
         const isEn = getLang() === 'en';
         if (!draftMe) draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
@@ -1168,8 +1719,6 @@
             ? `<img src="assets/Agents/${encodeURIComponent(draftMe.avatar)}.webp" alt="" width="28" height="28" class="pxp-avatar-pick-thumb"><span>${escapeHTML(displayAgentName(draftMe.avatar))}</span>`
             : `<span>${escapeHTML(t.noAvatar)}</span>`;
 
-        const hasSavedProfile = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag || Store.me.circleId || Store.me.favAgents?.length);
-        if (mobileEditorExpanded === null) mobileEditorExpanded = !hasSavedProfile;
         const favCount = (draftMe.favAgents || []).length;
         if (favCount < 2) swapState.me = null;
         const meSwapActive = swapState.me !== null;
@@ -1184,12 +1733,13 @@
                     </div>
                 </div>
 
-                <form class="pxp-editor-card${!mobileEditorExpanded ? ' is-collapsed' : ''}" id="pxp-me-form" autocomplete="off">
+                <form class="pxp-editor-card" id="pxp-me-form" autocomplete="off">
                     <div class="pxp-section-head">
-                        <button type="button" class="pxp-accordion-toggle" id="pxp-me-acc-toggle" aria-expanded="${mobileEditorExpanded ? 'true' : 'false'}">
-                            <h2 class="pxp-section-title">${escapeHTML(t.editTitle)}</h2>
-                            <span class="pxp-acc-chev" aria-hidden="true">${ICONS.chevDown}</span>
-                        </button>
+                        <h2 class="pxp-section-title">${escapeHTML(t.editTitle)}</h2>
+                        ${hasSavedProfile ? `
+                        <button type="button" class="pxp-exit-edit-btn" data-pxp-exit-edit>
+                            ${ICONS.back}<span>${escapeHTML(t.backToShowcase)}</span>
+                        </button>` : ''}
                     </div>
 
                     <div class="pxp-editor-body">
@@ -1677,6 +2227,7 @@
         favPickerSelection = sanitizeFavAgents(currentFavs);
         favPickerCallback = onConfirm;
         const t = T();
+        const siteFavs = getSiteFavorites();
         let query = '';
 
         const updateCounter = () => {
@@ -1719,9 +2270,10 @@
                 </div>
                 <div class="pxp-ava-grid" id="pxp-fav-pick-grid"></div>
             </div>
-            <div class="pxp-sub-foot">
+            <div class="pxp-sub-foot" style="flex-wrap:wrap;">
                 <span class="pxp-hint is-ok" id="pxp-fav-pick-count">${favPickerSelection.length} / ${MAX_FAV_AGENTS} ${escapeHTML(t.favAgentsSelected)}</span>
-                <div style="display:flex;gap:8px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    ${siteFavs.length > 0 ? `<button type="button" class="pxp-btn-secondary" id="pxp-fav-pick-import-site">${ICONS.heart}<span>${escapeHTML(t.importSiteFavs)}</span></button>` : ''}
                     <button type="button" class="pxp-btn-secondary" id="pxp-fav-pick-clear">${escapeHTML(t.clearBtn)}</button>
                     <button type="button" class="pxp-btn-primary" id="pxp-fav-pick-done">${ICONS.check}<span>${escapeHTML(t.validateBtn)}</span></button>
                 </div>
@@ -1757,6 +2309,11 @@
             query = e.target.value;
             clearTimeout(pickerSearchTimer);
             pickerSearchTimer = setTimeout(renderGrid, 80);
+        });
+        document.getElementById('pxp-fav-pick-import-site')?.addEventListener('click', () => {
+            favPickerSelection = siteFavs.slice(0, MAX_FAV_AGENTS);
+            syncSelectionUI();
+            showToast(t.importSiteFavsDone);
         });
         document.getElementById('pxp-fav-pick-clear')?.addEventListener('click', () => {
             favPickerSelection = [];
@@ -2149,11 +2706,12 @@
                 Store.friends = [...byUid.values()];
             }
             draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+            profileEditMode = !hasConfiguredProfile(Store.me);
             saveStore(Store);
             closeSubModal();
             syncTopbarLabels();
-            if (activeTab === 'profile') renderProfileTab();
-            else renderFriendsTab();
+            if (activeTab === 'profile') renderProfileTab(false);
+            else renderFriendsTab(false);
             showToast(t.backupImported);
         };
 
@@ -2300,7 +2858,7 @@
                 return;
             }
 
-            if (e.target.closest('#pxp-backup-btn')) {
+            if (e.target.closest('#pxp-backup-btn') || e.target.closest('[data-pxp-open-backup]')) {
                 openBackupModal();
                 return;
             }
@@ -2310,6 +2868,7 @@
                 const next = tabBtn.getAttribute('data-pxp-tab');
                 if (next && next !== activeTab) {
                     swapState.me = null;
+                    swapState.vitrine = null;
                     activeTab = next;
                     syncTopbarLabels();
                     if (activeTab === 'profile') renderProfileTab(false);
@@ -2321,13 +2880,52 @@
                 return;
             }
 
-            // Accordéon mobile Configurer mon profil
-            const accBtn = e.target.closest('#pxp-me-acc-toggle');
-            if (accBtn && window.innerWidth < 980) {
-                mobileEditorExpanded = !mobileEditorExpanded;
-                const form = document.getElementById('pxp-me-form');
-                if (form) form.classList.toggle('is-collapsed', !mobileEditorExpanded);
-                accBtn.setAttribute('aria-expanded', mobileEditorExpanded ? 'true' : 'false');
+            // Basculer entre Vitrine Widescreen et Mode Édition
+            if (e.target.closest('[data-pxp-enter-edit]')) {
+                draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+                swapState.vitrine = null;
+                swapState.me = null;
+                profileEditMode = true;
+                renderProfileTab(false);
+                const sc = document.getElementById('pxp-scroll');
+                if (sc) sc.scrollTop = 0;
+                return;
+            }
+
+            if (e.target.closest('[data-pxp-exit-edit]')) {
+                draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+                swapState.me = null;
+                profileEditMode = false;
+                renderProfileTab(false);
+                const sc = document.getElementById('pxp-scroll');
+                if (sc) sc.scrollTop = 0;
+                return;
+            }
+
+            // Copier le lien court depuis la barre inférieure de la Vitrine
+            const qLinkBtn = e.target.closest('[data-pxp-copy-quicklink]');
+            if (qLinkBtn) {
+                const url = qLinkBtn.getAttribute('data-pxp-copy-quicklink');
+                if (url) {
+                    copyText(url, () => {
+                        qLinkBtn.classList.add('is-copied');
+                        showToast(t.shareCopiedToast);
+                        setTimeout(() => qLinkBtn.classList.remove('is-copied'), 1400);
+                    });
+                }
+                return;
+            }
+
+            // Importer directement les Favoris ♥ du site depuis l'état vide du Top 6 Vitrine
+            if (e.target.closest('[data-pxp-import-site-favs-direct]')) {
+                const favs = getSiteFavorites();
+                if (favs.length > 0) {
+                    Store.me.favAgents = favs.slice(0, MAX_FAV_AGENTS);
+                    draftMe = { ...Store.me, favAgents: [...Store.me.favAgents] };
+                    saveStore(Store);
+                    refreshVitrineSquadAndLink();
+                    showToast(t.importSiteFavsDone);
+                }
                 return;
             }
 
@@ -2393,13 +2991,43 @@
                 return;
             }
 
-            // Basculer le mode réorganisation ⇄ (mobile & clavier)
+            // Basculer le mode réorganisation ⇄ (Vitrine, Édition & Ami)
             const swapToggle = e.target.closest('[data-pxp-toggle-swap]');
             if (swapToggle) {
                 const mode = swapToggle.getAttribute('data-pxp-toggle-swap');
                 swapState[mode] = (swapState[mode] === null) ? -1 : null;
-                refreshFavEditorUI(mode);
+                if (mode === 'vitrine') {
+                    refreshVitrineSquadAndLink();
+                } else {
+                    refreshFavEditorUI(mode);
+                }
                 if (swapState[mode] === -1) showToast(t.swapHintToast);
+                return;
+            }
+
+            // Échange 2 taps directement sur les cartes Top 6 en mode Vitrine
+            const vitSwapHit = e.target.closest('[data-pxp-vitrine-swap]');
+            if (vitSwapHit && swapState.vitrine !== null) {
+                const idx = parseInt(vitSwapHit.getAttribute('data-pxp-vitrine-swap'), 10);
+                const list = Store.me.favAgents;
+                if (Array.isArray(list) && idx >= 0 && idx < list.length) {
+                    if (swapState.vitrine === -1) {
+                        swapState.vitrine = idx;
+                        refreshVitrineSquadAndLink();
+                    } else if (swapState.vitrine === idx) {
+                        swapState.vitrine = -1;
+                        refreshVitrineSquadAndLink();
+                    } else {
+                        const prev = swapState.vitrine;
+                        const tmp = list[prev];
+                        list[prev] = list[idx];
+                        list[idx] = tmp;
+                        draftMe = { ...Store.me, favAgents: [...list] };
+                        swapState.vitrine = -1;
+                        saveStore(Store);
+                        refreshVitrineSquadAndLink();
+                    }
+                }
                 return;
             }
 
@@ -2456,7 +3084,17 @@
                     }
                     return;
                 }
-                if (mode === 'me') {
+                if (mode === 'vitrine') {
+                    openFavAgentsPicker(Store.me.favAgents, (pickedList) => {
+                        Store.me.favAgents = sanitizeFavAgents(pickedList);
+                        draftMe = { ...Store.me, favAgents: [...Store.me.favAgents] };
+                        swapState.vitrine = null;
+                        closeSubModal(true);
+                        saveStore(Store);
+                        refreshVitrineSquadAndLink();
+                        showToast(t.squadUpdatedToast);
+                    });
+                } else if (mode === 'me') {
                     if (!draftMe) draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
                     openFavAgentsPicker(draftMe.favAgents, (pickedList) => {
                         draftMe.favAgents = pickedList;
@@ -2479,12 +3117,21 @@
                 return;
             }
 
-            // Sélecteur avatar Mon Profil
+            // Sélecteur avatar Mon Profil (auto-sauvegarde directe en mode Vitrine)
             if (e.target.closest('[data-pxp-pick-me-avatar]')) {
                 if (!draftMe) draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
-                openAvatarPicker(draftMe.avatar, (picked) => {
-                    draftMe.avatar = picked;
+                const currentAva = profileEditMode ? draftMe.avatar : Store.me.avatar;
+                openAvatarPicker(currentAva, (picked) => {
                     closeSubModal(true);
+                    if (!profileEditMode) {
+                        Store.me.avatar = sanitizeAvatar(picked);
+                        draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
+                        saveStore(Store);
+                        renderProfileShowcase(false);
+                        showToast(t.avatarUpdatedToast);
+                        return;
+                    }
+                    draftMe.avatar = picked;
                     const lbl = document.getElementById('pxp-me-ava-label');
                     if (lbl) {
                         lbl.innerHTML = picked
@@ -2495,7 +3142,6 @@
                     if (autoDot) autoDot.style.setProperty('--dot-col', resolveAccentColor({ ...draftMe, accent: 'auto' }));
                     refreshLiveLicenseOnly();
                     syncProfileSaveBtn();
-                    if (window.innerWidth < 980) ensureMobileEditorOpen();
                 });
                 return;
             }
@@ -2564,7 +3210,8 @@
                 Store.me = sanitizeProfileEntry({}, false);
                 draftMe = { ...Store.me, favAgents: [] };
                 swapState.me = null;
-                mobileEditorExpanded = true;
+                swapState.vitrine = null;
+                profileEditMode = true;
                 saveStore(Store);
                 renderProfileTab(false);
                 showToast(t.resetToast);
@@ -2709,9 +3356,10 @@
             }
         });
 
-        // Glisser-déposer PC pour réordonner les 6 agents préférés
+        // Glisser-déposer PC pour réordonner les 6 agents préférés (Vitrine, Édition & Ami)
+        const dragSel = '[data-pxp-drag-idx].is-filled';
         modalEl.addEventListener('dragstart', (e) => {
-            const slot = e.target.closest('.pxp-fav-slot.is-filled[data-pxp-drag-idx]');
+            const slot = e.target.closest(dragSel);
             if (!slot) return;
             dragState = {
                 mode: slot.getAttribute('data-pxp-drag-mode'),
@@ -2726,7 +3374,7 @@
 
         modalEl.addEventListener('dragover', (e) => {
             if (!dragState) return;
-            const slot = e.target.closest('.pxp-fav-slot.is-filled[data-pxp-drag-idx]');
+            const slot = e.target.closest(dragSel);
             if (!slot || slot.getAttribute('data-pxp-drag-mode') !== dragState.mode) return;
             e.preventDefault();
             if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
@@ -2735,7 +3383,7 @@
         });
 
         modalEl.addEventListener('dragleave', (e) => {
-            const slot = e.target.closest('.pxp-fav-slot.is-filled[data-pxp-drag-idx]');
+            const slot = e.target.closest(dragSel);
             if (slot && !slot.contains(e.relatedTarget)) {
                 slot.classList.remove('is-drag-over');
             }
@@ -2743,35 +3391,43 @@
 
         modalEl.addEventListener('drop', (e) => {
             if (!dragState) return;
-            const slot = e.target.closest('.pxp-fav-slot.is-filled[data-pxp-drag-idx]');
+            const slot = e.target.closest(dragSel);
             if (!slot || slot.getAttribute('data-pxp-drag-mode') !== dragState.mode) return;
             e.preventDefault();
             const toIdx = parseInt(slot.getAttribute('data-pxp-drag-idx'), 10);
             const { mode, fromIdx } = dragState;
             dragState = null;
             if (fromIdx === toIdx) return;
-            const list = mode === 'me' ? draftMe?.favAgents : friendFormState?.favAgents;
+            const list = mode === 'vitrine'
+                ? Store.me?.favAgents
+                : (mode === 'me' ? draftMe?.favAgents : friendFormState?.favAgents);
             if (!Array.isArray(list) || fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length) return;
             const [moved] = list.splice(fromIdx, 1);
             list.splice(toIdx, 0, moved);
             swapState[mode] = null;
-            refreshFavEditorUI(mode);
-            if (mode === 'me') {
-                refreshLiveLicenseOnly();
-                syncProfileSaveBtn();
+            if (mode === 'vitrine') {
+                draftMe = { ...Store.me, favAgents: [...list] };
+                saveStore(Store);
+                refreshVitrineSquadAndLink();
             } else {
-                refreshFriendPreviewOnly();
+                refreshFavEditorUI(mode);
+                if (mode === 'me') {
+                    refreshLiveLicenseOnly();
+                    syncProfileSaveBtn();
+                } else {
+                    refreshFriendPreviewOnly();
+                }
             }
         });
 
         modalEl.addEventListener('dragend', () => {
             dragState = null;
-            modalEl.querySelectorAll('.pxp-fav-slot.is-dragging, .pxp-fav-slot.is-drag-over').forEach(el => {
+            modalEl.querySelectorAll('.is-dragging, .is-drag-over').forEach(el => {
                 el.classList.remove('is-dragging', 'is-drag-over');
             });
         });
 
-        // Sauvegarde du formulaire Mon Profil (en place, sans saut de scroll + scan lumineux)
+        // Sauvegarde du formulaire Mon Profil -> retour Vitrine Widescreen + scan lumineux
         modalEl.addEventListener('submit', (e) => {
             if (e.target.id !== 'pxp-me-form') return;
             e.preventDefault();
@@ -2784,12 +3440,20 @@
             Store.me = cleanMe;
             draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
             swapState.me = null;
+            swapState.vitrine = null;
             saveStore(Store);
-            refreshFavEditorUI('me');
-            syncProfileSaveBtn();
-            const hasAny = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag || Store.me.circleId || Store.me.favAgents?.length);
-            modalEl.querySelector('[data-pxp-reset-me]')?.classList.toggle('is-hidden', !hasAny);
-            triggerLicenseScan();
+            const hasAny = hasConfiguredProfile(Store.me);
+            if (hasAny) {
+                profileEditMode = false;
+                renderProfileShowcase(false);
+                const sc = document.getElementById('pxp-scroll');
+                if (sc) sc.scrollTop = 0;
+                requestAnimationFrame(() => triggerLicenseScan());
+            } else {
+                refreshFavEditorUI('me');
+                syncProfileSaveBtn();
+                modalEl.querySelector('[data-pxp-reset-me]')?.classList.add('is-hidden');
+            }
             showToast(t.savedToast);
         });
 
@@ -2847,8 +3511,8 @@
         await ensureAgents();
         Store = loadStore();
         draftMe = { ...Store.me, favAgents: [...(Store.me.favAgents || [])] };
-        swapState = { me: null, friend: null };
-        mobileEditorExpanded = null;
+        swapState = { me: null, friend: null, vitrine: null };
+        profileEditMode = !hasConfiguredProfile(Store.me);
         openedAt = Date.now();
 
         if (opts && (opts.tab === 'friends' || opts.tab === 'profile')) {
