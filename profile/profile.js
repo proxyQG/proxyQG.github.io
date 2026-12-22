@@ -75,6 +75,9 @@
             exportTaintedErr: 'Export PNG disponible uniquement sur le site en ligne',
             exportGenErr: 'Impossible de générer l’image PNG',
             localNote: 'Stockage 100 % local sur cet appareil (aucun compte requis). Utilise le bouton Transfert en haut pour synchroniser ton profil et tes amis entre PC et téléphone.',
+            editTitle: 'Configurer mon profil',
+            onlinePrefix: 'EN LIGNE',
+            quickCopyUid: 'Copier mon UID',
             pseudoLbl: 'Pseudo / Nom Proxy',
             pseudoPh: 'Ex : LilToxic',
             circleLbl: 'ID de Cercle',
@@ -192,6 +195,9 @@
             exportTaintedErr: 'PNG export requires the live website (HTTP/HTTPS)',
             exportGenErr: 'Failed to generate PNG card',
             localNote: '100% local storage on this device (no account required). Use the Transfer button above to sync your profile and friends between PC and phone.',
+            editTitle: 'Configure my profile',
+            onlinePrefix: 'ONLINE',
+            quickCopyUid: 'Copy my UID',
             pseudoLbl: 'Proxy Name / Handle',
             pseudoPh: 'e.g. LilToxic',
             circleLbl: 'Circle ID',
@@ -301,7 +307,9 @@
         chevDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
         image: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
         swap: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>',
-        download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+        download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+        tabProfile: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M6.5 16.5c.8-1.5 2-2.2 3-2.2s2.2.7 3 2.2M15 9.5h3M15 13h3"/></svg>',
+        tabFriends: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16.5 3.2a3.5 3.5 0 0 1 0 6.8"/></svg>'
     };
 
     // État du module
@@ -546,6 +554,7 @@
             window.__syncProxyProfileUI();
         }
         syncModalTheme();
+        syncTopbarLabels();
     }
 
     let Store = loadStore();
@@ -742,18 +751,24 @@
         modalEl.setAttribute('aria-hidden', 'true');
         modalEl.innerHTML = `
             <div class="pxp-bg-grid" aria-hidden="true"></div>
-            <header class="pxp-topbar">
+            <header class="pxp-topbar" id="pxp-topbar">
+                <span class="pxp-topbar-pulse" aria-hidden="true"></span>
                 <div class="pxp-topbar-inner">
                     <div class="pxp-top-left">
                         <button type="button" class="pxp-back-btn" id="pxp-close-btn">
                             ${ICONS.back}
                             <span class="pxp-back-lbl" id="pxp-lbl-back"></span>
+                            <kbd class="pxp-kbd" aria-hidden="true">ESC</kbd>
                         </button>
+                        <span class="pxp-top-sep" aria-hidden="true"></span>
                         <div class="pxp-brand">
                             <span class="pxp-brand-tag"><span>PROXY</span></span>
                             <div class="pxp-brand-copy">
                                 <span class="pxp-brand-title" id="pxp-lbl-title"></span>
-                                <span class="pxp-brand-sub" id="pxp-lbl-sub"></span>
+                                <span class="pxp-brand-sub" id="pxp-brand-sub-wrap">
+                                    <i class="pxp-live-dot" aria-hidden="true"></i>
+                                    <span id="pxp-lbl-sub"></span>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -761,15 +776,24 @@
                     <div class="pxp-tabs" id="pxp-tabs" data-tab="profile" role="tablist">
                         <span class="pxp-tab-slider" aria-hidden="true"></span>
                         <button type="button" role="tab" class="pxp-tab-btn is-active" data-pxp-tab="profile" aria-selected="true">
+                            <span class="pxp-tab-ico" aria-hidden="true">${ICONS.tabProfile}</span>
                             <span id="pxp-tab-lbl-profile"></span>
                         </button>
                         <button type="button" role="tab" class="pxp-tab-btn" data-pxp-tab="friends" aria-selected="false">
+                            <span class="pxp-tab-ico" aria-hidden="true">${ICONS.tabFriends}</span>
                             <span id="pxp-tab-lbl-friends"></span>
                             <span class="pxp-tab-count" id="pxp-friends-count">0</span>
                         </button>
                     </div>
 
                     <div class="pxp-top-right">
+                        <button type="button" class="pxp-top-me-pill is-hidden" id="pxp-top-me-pill" data-pxp-copy-uid="">
+                            <span class="pxp-top-me-ava" id="pxp-top-me-ava" aria-hidden="true">${ICONS.user}</span>
+                            <span class="pxp-top-me-meta">
+                                <span class="pxp-top-me-name" id="pxp-top-me-name"></span>
+                                <span class="pxp-top-me-uid" id="pxp-top-me-uid"></span>
+                            </span>
+                        </button>
                         <button type="button" class="pxp-top-icon-btn" id="pxp-backup-btn">
                             ${ICONS.sync}
                             <span id="pxp-lbl-sync"></span>
@@ -790,7 +814,27 @@
         subEl = modalEl.querySelector('#pxp-sub-backdrop');
         toastEl = modalEl.querySelector('#pxp-toast');
 
+        const scrollEl = modalEl.querySelector('#pxp-scroll');
+        const topbarEl = modalEl.querySelector('#pxp-topbar');
+        let lastScrolled = false;
+        scrollEl?.addEventListener('scroll', () => {
+            const isScr = scrollEl.scrollTop > 8;
+            if (isScr !== lastScrolled) {
+                lastScrolled = isScr;
+                topbarEl?.classList.toggle('is-scrolled', isScr);
+            }
+        }, { passive: true });
+
         bindGlobalEvents();
+    }
+
+    function triggerTopbarPulse() {
+        const bar = document.getElementById('pxp-topbar');
+        if (!bar) return;
+        bar.classList.remove('is-pulsing');
+        void bar.offsetWidth;
+        bar.classList.add('is-pulsing');
+        setTimeout(() => bar.classList.remove('is-pulsing'), 680);
     }
 
     function syncModalTheme() {
@@ -803,13 +847,43 @@
         if (!modalEl) return;
         const t = T();
         const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        const me = Store.me || {};
+        const hasUid = isValidUid(me.uid);
+        const srv = hasUid ? detectServer(me.uid) : null;
+
         set('pxp-lbl-back', t.back);
         set('pxp-lbl-title', t.brandTitle);
-        set('pxp-lbl-sub', t.brandSub);
+        set('pxp-lbl-sub', hasUid ? `${t.onlinePrefix}${srv ? ' • ' + srv.code : ''} • FAE LINK` : t.brandSub);
+        document.getElementById('pxp-brand-sub-wrap')?.classList.toggle('is-online', hasUid);
         set('pxp-tab-lbl-profile', t.tabProfile);
         set('pxp-tab-lbl-friends', t.tabFriends);
         set('pxp-lbl-sync', t.syncBtn);
         set('pxp-friends-count', String(Store.friends.length));
+
+        const mePill = document.getElementById('pxp-top-me-pill');
+        if (mePill) {
+            const showPill = hasUid && Boolean(me.pseudo);
+            mePill.classList.toggle('is-hidden', !showPill);
+            if (showPill) {
+                mePill.setAttribute('data-pxp-copy-uid', me.uid);
+                mePill.setAttribute('title', `${t.quickCopyUid} (${me.uid})`);
+                mePill.setAttribute('aria-label', `${t.quickCopyUid} ${me.uid}`);
+                set('pxp-top-me-name', me.pseudo);
+                set('pxp-top-me-uid', `${srv ? srv.code + ' • ' : ''}${me.uid}`);
+                const avaBox = document.getElementById('pxp-top-me-ava');
+                if (avaBox) {
+                    if (me.avatar) {
+                        const expected = `assets/Agents/${encodeURIComponent(me.avatar)}.webp`;
+                        const img = avaBox.querySelector('img');
+                        if (!img || img.getAttribute('src') !== expected) {
+                            avaBox.innerHTML = `<img src="${expected}" alt="" width="26" height="26" decoding="async">`;
+                        }
+                    } else if (!avaBox.querySelector('svg')) {
+                        avaBox.innerHTML = ICONS.user;
+                    }
+                }
+            }
+        }
 
         const tabs = document.getElementById('pxp-tabs');
         if (tabs) tabs.setAttribute('data-tab', activeTab);
@@ -2253,10 +2327,12 @@
                     swapState.me = null;
                     activeTab = next;
                     syncTopbarLabels();
+                    triggerTopbarPulse();
                     if (activeTab === 'profile') renderProfileTab(true);
                     else renderFriendsTab(true);
                     const sc = document.getElementById('pxp-scroll');
                     if (sc) sc.scrollTop = 0;
+                    document.getElementById('pxp-topbar')?.classList.remove('is-scrolled');
                 }
                 return;
             }
@@ -2730,6 +2806,7 @@
             const hasAny = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag || Store.me.circleId || Store.me.favAgents?.length);
             modalEl.querySelector('[data-pxp-reset-me]')?.classList.toggle('is-hidden', !hasAny);
             triggerLicenseScan();
+            triggerTopbarPulse();
             showToast(t.savedToast);
         });
 
@@ -2803,6 +2880,7 @@
         else renderFriendsTab(true);
         const sc = document.getElementById('pxp-scroll');
         if (sc) sc.scrollTop = 0;
+        document.getElementById('pxp-topbar')?.classList.remove('is-scrolled');
 
         document.body.classList.add('modal-open');
         modalEl.setAttribute('aria-hidden', 'false');
