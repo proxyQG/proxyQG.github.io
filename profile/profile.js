@@ -752,7 +752,6 @@
         modalEl.innerHTML = `
             <div class="pxp-bg-grid" aria-hidden="true"></div>
             <header class="pxp-topbar" id="pxp-topbar">
-                <span class="pxp-topbar-pulse" aria-hidden="true"></span>
                 <div class="pxp-topbar-inner">
                     <div class="pxp-top-left">
                         <button type="button" class="pxp-back-btn" id="pxp-close-btn">
@@ -826,15 +825,6 @@
         }, { passive: true });
 
         bindGlobalEvents();
-    }
-
-    function triggerTopbarPulse() {
-        const bar = document.getElementById('pxp-topbar');
-        if (!bar) return;
-        bar.classList.remove('is-pulsing');
-        void bar.offsetWidth;
-        bar.classList.add('is-pulsing');
-        setTimeout(() => bar.classList.remove('is-pulsing'), 680);
     }
 
     function syncModalTheme() {
@@ -1108,7 +1098,6 @@
                     <div class="pxp-license-hud-tex" aria-hidden="true"></div>
                     <div class="pxp-license-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
                     ${splashHTML}
-                    <div class="pxp-license-sheen" aria-hidden="true"></div>
                     <div class="pxp-license-scan" aria-hidden="true"></div>
                     <div class="pxp-license-wm" aria-hidden="true">${escapeHTML(entry.pseudo || 'PROXYQG')}</div>
 
@@ -1399,8 +1388,6 @@
                 const rotY = px * 5.2;
                 const rotX = -py * 4.2;
                 card.classList.add('is-tilting');
-                card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-                card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
                 card.style.setProperty('--px', px.toFixed(3));
                 card.style.setProperty('--py', py.toFixed(3));
                 card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
@@ -1413,8 +1400,6 @@
             card.style.transform = '';
             card.style.setProperty('--px', '0');
             card.style.setProperty('--py', '0');
-            card.style.setProperty('--mx', '50%');
-            card.style.setProperty('--my', '50%');
         });
     }
 
@@ -2327,9 +2312,8 @@
                     swapState.me = null;
                     activeTab = next;
                     syncTopbarLabels();
-                    triggerTopbarPulse();
-                    if (activeTab === 'profile') renderProfileTab(true);
-                    else renderFriendsTab(true);
+                    if (activeTab === 'profile') renderProfileTab(false);
+                    else renderFriendsTab(false);
                     const sc = document.getElementById('pxp-scroll');
                     if (sc) sc.scrollTop = 0;
                     document.getElementById('pxp-topbar')?.classList.remove('is-scrolled');
@@ -2806,7 +2790,6 @@
             const hasAny = Boolean(Store.me.pseudo || Store.me.uid || Store.me.avatar || Store.me.tag || Store.me.circleId || Store.me.favAgents?.length);
             modalEl.querySelector('[data-pxp-reset-me]')?.classList.toggle('is-hidden', !hasAny);
             triggerLicenseScan();
-            triggerTopbarPulse();
             showToast(t.savedToast);
         });
 
