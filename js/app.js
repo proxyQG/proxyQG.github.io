@@ -1683,7 +1683,10 @@ window.closeModal = function(id, updateUrl = true) {
         }
     };
 
-    if (maxDurMs <= 0 || curOp <= 0.01) {
+        // Mobile : pas de fondu à la fermeture du guide (évite le flash de la grille)
+    const closeInstantly = id === 'agentDetailModal' && window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+
+    if (closeInstantly || maxDurMs <= 0 || curOp <= 0.01) {
         finalizeClose();
     } else {
         const onTransitionEnd = (e) => {
