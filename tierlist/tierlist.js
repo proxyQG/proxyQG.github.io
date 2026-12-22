@@ -350,7 +350,7 @@
             if (dataLoaded && ENTRIES.length > 0) return;
             const [agents, tlData] = await Promise.all([
                 fetch('js/data/agents.json').then(r => r.ok ? r.json() : []).catch(() => []),
-                fetch('tierlist/tierlist-data.json?v=6').then(r => r.ok ? r.json() : null).catch(() => null)
+                fetch('tierlist/tierlist-data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
             ]);
 
             const hasRankings = !!(tlData && tlData.rankings && typeof tlData.rankings === 'object' && Object.keys(tlData.rankings).length > 0);
@@ -1456,14 +1456,14 @@
                             const l = document.createElement('link');
                             l.id = 'zzz-tierlist-maker-css';
                             l.rel = 'stylesheet';
-                            l.href = 'tierlist/tierlist-maker.css?v=16';
+                            l.href = 'tierlist/tierlist-maker.css?v=17';
                             l.onload = res;
                             l.onerror = res;
                             document.head.appendChild(l);
                         });
                     const jsReady = new Promise((resolve, reject) => {
                         const s = document.createElement('script');
-                        s.src = 'tierlist/tierlist-maker.js?v=16';
+                        s.src = 'tierlist/tierlist-maker.js?v=17';
                         s.onload = resolve;
                         s.onerror = (err) => { s.remove(); makerPromise = null; reject(err); };
                         document.body.appendChild(s);
@@ -1535,6 +1535,10 @@
                 return;
             }
             if (window.ZZZTierListMaker?.isOpen?.()) {
+                if (window.ZZZTierListMaker.handleBack?.()) {
+                    try { window.history.pushState({ tierListOpen: true, tierListMaker: true }, '', window.location.href); } catch (e) {}
+                    return;
+                }
                 window.ZZZTierListMaker.close(true);
                 return;
             }

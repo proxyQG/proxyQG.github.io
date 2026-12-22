@@ -345,6 +345,17 @@
             showToast(T().toastRedo);
         }
 
+        function announceIfHidden(agentName, tierId) {
+            const tr = state.tiers.find(x => x.id === tierId);
+            const body = document.getElementById('ztlm-body-scroll');
+            const row = [...document.querySelectorAll('#ztlm-rows-slot .ztlm-row')].find(r => r.getAttribute('data-mtier') === tierId);
+            if (!tr || !body || !row) return;
+            const view = body.getBoundingClientRect();
+            const r = row.getBoundingClientRect();
+            if (r.bottom > view.top + 40 && r.top < view.bottom - 40) return;
+            showToast(`${B()?.displayName?.(agentName, getLang()) || agentName} → ${tr.label}`);
+        }
+
         function moveAgent(agentName, targetTierId, refAgentName = null, insertAfter = false) {
             if (!agentName) return;
             if (refAgentName && refAgentName === agentName) return;
@@ -376,6 +387,7 @@
             lastPlacedAgent = agentName;
             persistState();
             runWithFLIP(renderDynamic, false);
+            announceIfHidden(agentName, targetTierId);
         }
 
         function shiftSelectedInTier(delta) {
@@ -893,7 +905,7 @@
                 if (!selectedAgent) return;
                 if (e.target.closest('.ztlm-card, .ztlm-row, .ztlm-quickbar, input, button')) return;
                 selectedAgent = null;
-                renderDynamic();
+                renderSelection();
             });
             bodyScroll?.addEventListener('dragover', (e) => {
                 if (!draggingAgent) return;
@@ -980,7 +992,7 @@
                 if (card) {
                     const name = card.getAttribute('data-m-agent');
                     selectedAgent = selectedAgent === name ? null : name;
-                    renderDynamic();
+                    renderSelection();
                     return;
                 }
 
@@ -1040,28 +1052,6 @@
                 if (lblInp) {
                     const id = lblInp.getAttribute('data-mtier-lbl');
                     if (labelUndoTierId === id) labelUndoTierId = null;
-                    const idx = state.tiers.findIndex(x => x.id === id);
-                    if (idx !== -1 && !state.tiers[idx].label.trim()) {
-                        state.tiers[idx].label = `T${idx + 1}`;
-                        lblInp.value = state.tiers[idx].label;
-                        persistState();
-                        renderQuickBar();
-                    }
-                }
-            });
-
-            rowsSlot?.addEventListener('change', (e) => {
-                if (e.target.closest('[data-mtier-col]')) colorUndoTierId = null;
-            });
-
-            rowsSlot?.addEventListener('focusout', (e) => {
-                if (e.target.closest('[data-mtier-col]')) {
-                    colorUndoTierId = null;
-                    return;
-                }
-                const lblInp = e.target.closest('[data-mtier-lbl]');
-                if (lblInp) {
-                    const id = lblInp.getAttribute('data-mtier-lbl');
                     const idx = state.tiers.findIndex(x => x.id === id);
                     if (idx !== -1 && !state.tiers[idx].label.trim()) {
                         state.tiers[idx].label = `T${idx + 1}`;
@@ -1152,7 +1142,7 @@
                 if (!card) return;
                 const name = card.getAttribute('data-m-agent');
                 selectedAgent = selectedAgent === name ? null : name;
-                renderDynamic();
+                renderSelection();
             });
 
             const poolBox = document.getElementById('ztlm-pool-drop');
@@ -1187,7 +1177,7 @@
             document.getElementById('ztlm-quickbar')?.addEventListener('click', (e) => {
                 if (e.target.closest('#ztlm-qb-close')) {
                     selectedAgent = null;
-                    renderDynamic();
+                    renderSelection();
                     return;
                 }
                 const shiftBtn = e.target.closest('[data-qb-shift]');
@@ -1229,6 +1219,19 @@
             renderQuickBar();
             syncActionBtns();
             lastPlacedAgent = null;
+        }
+
+        // Sélection seule : on bascule des classes au lieu de tout reconstruire
+        function renderSelection() {
+            rootEl?.querySelectorAll('.ztlm-card[data-m-agent]').forEach(c => {
+                c.classList.toggle('is-selected', c.getAttribute('data-m-agent') === selectedAgent);
+                c.classList.remove('is-just-placed');
+            });
+            rootEl?.querySelectorAll('.ztlm-row').forEach(r => r.classList.toggle('is-tap-target', !!selectedAgent));
+            const canReturn = !!selectedAgent && getAgentLocation(selectedAgent).tierId !== '__pool__';
+            document.getElementById('ztlm-pool-drop')?.classList.toggle('is-tap-return', canReturn);
+            renderQuickBar();
+            requestAnimationFrame(updatePoolFade);
         }
 
         function renderRowsOnly() {
@@ -1362,7 +1365,7 @@
             const atStart = !curTier || loc.index <= 0;
             const atEnd = !curTier || loc.index >= curTier.items.length - 1;
 
-                        // Colonnes équilibrées : 1 rangée jusqu'à 6 paliers, sinon rangées de 6 max
+            // Colonnes équilibrées : 1 rangée jusqu'à 6 paliers, sinon rangées de 6 max
             const n = state.tiers.length;
             const cols = n <= 6 ? n : Math.ceil(n / Math.ceil(n / 6));
 
@@ -1931,13 +1934,24 @@
             close: closeMaker,
             isOpen: () => !!(rootEl && rootEl.classList.contains('visible')),
             isImportOpen,
+            handleBack: () => {
+                if (isImportOpen()) {
+                    closeImportModal();
+                } else if (selectedAgent) {
+                    selectedAgent = null;
+                    renderSelection();
+                } else {
+                    return false;
+                }
+                return true;
+            },
             handleKey: handleStudioKey,
             handleEscape: () => {
                 if (isImportOpen()) {
                     closeImportModal();
                 } else if (selectedAgent) {
                     selectedAgent = null;
-                    renderDynamic();
+                    renderSelection();
                 } else {
                     closeMaker(false);
                 }
