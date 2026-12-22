@@ -507,6 +507,133 @@
       }
     ]
   },
+  "Severian": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • BARRE DE FLUX (150)", "en": "01 • FLOW BAR (150)" },
+        "title": { "fr": "Remplissez sa barre à 100", "en": "Fill His Bar to 100" },
+        "desc": {
+          "fr": "Sous ses PV, sa barre (max 150) se charge via ses attaques, parades, Enchaînements (+35) et Ultime (+100). Dès qu'elle atteint 100, maintenez Attaque normale pour lancer sa grosse Attaque normale renforcée en zone : c'est sa principale source de dégâts.",
+          "en": "Below his HP, his Flow bar (max 150) fills through attacks, parries, Chain Attacks (+35), and Ultimate (+100). Once it reaches 100, hold Basic Attack to unleash his huge AoE Enhanced Basic Attack—his main source of damage."
+        }
+      },
+      {
+        "badge": { "fr": "02 • 2 POINTS & EX COURTE", "en": "02 • 2 DOTS & TAP EX" },
+        "title": { "fr": "Chargez son attaque bonus", "en": "Prep His Bonus Basic" },
+        "desc": {
+          "fr": "Severian commence avec 2 points à côté de sa barre (son EX en rend 1). Si vous appuyez brièvement sur EX quand les 2 points sont déjà pleins, sa prochaine Attaque normale devient une attaque alternative (+35 sur sa barre), idéale pour le combo d'étourdissement.",
+          "en": "Severian starts combat with 2 dots next to his bar (EX grants 1). Tapping EX while already at 2 dots upgrades his next Basic Attack into an alternative strike (+35 Flow), which is key for his stun combo."
+        }
+      },
+      {
+        "badge": { "fr": "03 • ESQUIVE AUTO & TAUX CRIT", "en": "03 • AUTO-DODGE & CRIT RATE" },
+        "title": { "fr": "Quasi intouchable en combat", "en": "Nearly Untouchable" },
+        "desc": {
+          "fr": "S'il est attaqué pendant ses combos ou tant qu'il a un point lumineux, il esquive et contre-attaque automatiquement (sans perdre de PV). Avec un allié Soutien ou Confusion, son Taux CRIT lui offre jusqu'à +850 ATQ en combat (objectif 100 %).",
+          "en": "If hit during his combos or while holding a dot, he automatically dodges and counters, making him very safe to play. With a Support or Stun ally, his CRIT Rate grants up to +850 combat ATK (aim for 100% in combat)."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "SIMPLE • 3 ATTAQUES RENFORCÉES", "en": "SIMPLE • 3 ENHANCED BASICS" },
+      "title": { "fr": "Combo d'étourdissement en 5 étapes", "en": "5-Step Stun Window Combo" },
+      "steps": [
+        {
+          "phase": { "fr": "PRÉPARATION", "en": "SETUP" },
+          "short": { "fr": "Barre ≥ 100 + EX courte avant Stun", "en": "100+ Flow + Tap EX Before Stun" },
+          "detail": {
+            "fr": "Hors étourdissement, remplissez sa barre à 100+, gardez ses 2 points pleins et son Ultime prêt. Juste avant le Stun, faites un appui court sur EX sans taper tout de suite pour garder son Attaque normale alternative en réserve.",
+            "en": "Outside of stun, build 100+ Flow, keep both dots full, and ready his Ultimate. Right before stun, tap EX without attacking yet to bank his upgraded alternative Basic Attack."
+          }
+        },
+        {
+          "phase": { "fr": "OUVERTURE STUN", "en": "STUN OPENER" },
+          "short": { "fr": "Att. Normale Renforcée n°1", "en": "1st Enhanced Basic" },
+          "detail": {
+            "fr": "Démarrez l'étourdissement en maintenant Attaque normale (consomme 100 de barre), puis changez vers votre Stunner (Roxy ou Norma) pour déclencher la fenêtre d'Enchaînement.",
+            "en": "Open the stun window by holding Basic Attack (spends 100 Flow), then swap to your Stunner (Roxy or Norma) to trigger the Chain Attack prompt."
+          }
+        },
+        {
+          "phase": { "fr": "ENCHAÎNEMENT 1", "en": "CHAIN 1" },
+          "short": { "fr": "Enchaînement → 1 Att. Normale", "en": "Chain → 1 Basic Attack" },
+          "detail": {
+            "fr": "Prenez Severian en Enchaînement (+35 de barre), annulez la suite, puis cliquez une fois sur Attaque normale pour lancer l'attaque alternative gardée en réserve (+35 de barre). Changez aussitôt d'agent pour relancer l'étourdissement.",
+            "en": "Pick Severian for Chain Attack (+35 Flow), cancel the next prompt, then tap Basic once to spend your banked alternative Basic (+35 Flow). Swap-cancel immediately to re-trigger stun."
+          }
+        },
+        {
+          "phase": { "fr": "ENCHAÎNEMENT 2", "en": "CHAIN 2" },
+          "short": { "fr": "Enchaînement → Renforcée n°2", "en": "Chain → 2nd Enhanced Basic" },
+          "detail": {
+            "fr": "Reprenez Severian en Enchaînement (+35 de barre, ce qui dépasse 100) et maintenez tout de suite Attaque normale pour sa 2e Attaque normale renforcée. Changez sur votre Soutien (Sunna, Astra ou Rina) pendant la fin de l'animation pour rafraîchir vos buffs.",
+            "en": "Select Severian for a 2nd Chain Attack (+35 Flow, crossing 100 again) and immediately hold Basic for his 2nd Enhanced Basic. Swap-cancel to your Support (Sunna, Astra, or Rina) to refresh buffs."
+          }
+        },
+        {
+          "phase": { "fr": "FINISHER", "en": "FINISHER" },
+          "short": { "fr": "Ultime → Renforcée n°3", "en": "Ultimate → 3rd Enhanced Basic" },
+          "detail": {
+            "fr": "Revenez sur Severian (idéalement via une Aide rapide de Sunna pour gagner du temps) et lancez son Ultime (+100 de barre instantané), puis terminez avec sa 3e Attaque normale renforcée.",
+            "en": "Bring Severian back in (ideally via Sunna's Quick Assist to save time), cast his Ultimate (+100 Flow instantly), and close out the stun with his 3rd Enhanced Basic Attack."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Ne maintenez jamais son EX", "en": "Never Hold His EX Special" },
+        "desc": {
+          "fr": "Faites toujours un appui court (40 d'énergie) : maintenir la touche dépense 40 d'énergie en plus pour trop peu de dégâts. Évitez aussi de vous faire toucher juste avant le Stun, sinon son esquive auto consomme 1 de ses 2 points.",
+          "en": "Always tap EX (40 Energy): holding it wastes an extra 40 Energy for poor damage and time value. Also try not to get hit right before stun, or his auto-dodge will consume 1 of his 2 dots."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Visez 100 % de Taux CRIT en combat", "en": "Cap 100% In-Combat CRIT Rate" },
+        "desc": {
+          "fr": "C'est sa stat la plus importante (elle booste aussi son ATQ jusqu'à +850). Ne dépassez pas 80 % sur la fiche avec Poigne d'incarcération (ou 85 % avec Cordis germina), et privilégiez un Disque 5 Taux de PÉN.",
+          "en": "It is by far his most important stat since it also grants up to +850 combat ATK. Cap at 80% on the stat screen with Incarcerating Grip (or 85% with Cordis Germina), and prioritize PEN Ratio on Slot 5."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Bonus Vent, parades & entrée auto", "en": "Wind Bonus, Parries & Auto-Entry" },
+        "desc": {
+          "fr": "Joué avec un 2e agent Vent (Roxy), il gagne +30 % de DGT gratuits (+55 % au total). Montez son Assistance pour ses parades (laissez Esquive niv. 1). Note : son entrée auto active Moteur stellaire, mais ne charge pas Voix astrale.",
+          "en": "Paired with another Wind agent (Roxy), he gains a free +30% DMG (+55% total). Level his Assist for frequent parries (leave Dodge at Lv.1). Note: his auto-entry procs Starlight Engine, but does not stack Astral Voice."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Bangbou Vent ou selon vos soutiens", "en": "Wind or Support-Synergy Bangboo" },
+      "desc": {
+        "fr": "Severian n'impose aucun Bangbou précis : choisissez un Bangbou Vent en duo avec Roxy, ou celui qui synergise avec vos soutiens (comme Snap avec Astra).",
+        "en": "Severian has no mandatory Bangboo—pick a Wind Bangboo alongside Roxy, or match your support's faction (such as Snap with Astra)."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (Priorité n°1)", "en": "Signature (Top Priority)" },
+        "note": { "fr": "Poigne d'incarcération (+20 % Taux CRIT en combat). Indispensable sauf si tu as déjà Cordis germina.", "en": "Incarcerating Grip (+20% combat CRIT Rate). Top pick unless you already own Cordis Germina." },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Meilleur arrêt (~+16 %)", "en": "Best Stop (~+16%)" },
+        "note": { "fr": "Enchaînements +50 Flux (rotation plus simple) et 15 % RÉS Vent ignorée. Passe devant W1 avec Cordis germina.", "en": "Chain Attacks give 50 Flow (easier rotation) plus 15% Wind RES ignore. Beats W1 if you own Cordis Germina." },
+        "highlight": true
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Bonus PÉN (~+15 %)", "en": "PEN Spike (~+15%)" },
+        "note": { "fr": "+20 % Taux de PÉN et démarre à 150 Flux (+1 à 2 Attaques renforcées). Excellent avec Rina ; prends W1 avant M2.", "en": "+20% PEN Ratio and starts with 150 Flow (+1–2 Enhanced Basics). Great with Rina; get W1 before M2." },
+        "highlight": false
+      }
+    ]
+  },
   "Ju Fufu": {
     "mechanics": [
       {
