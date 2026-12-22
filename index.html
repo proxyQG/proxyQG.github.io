@@ -1324,14 +1324,14 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-profile-css';
                         l.rel = 'stylesheet';
-                        l.href = 'profile/profile.css?v=9';
+                        l.href = 'profile/profile.css?v=10';
                         l.onload = res;
                         l.onerror = res;
                         document.head.appendChild(l);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'profile/profile.js?v=10';
+                    s.src = 'profile/profile.js?v=11';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); profPromise = null; reject(err); };
                     document.body.appendChild(s);
