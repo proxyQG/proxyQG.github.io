@@ -910,8 +910,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 22px;
-    padding: 0 8px;
+    height: 24px;
+    padding: 0 9px;
     border-radius: 3px;
     background: linear-gradient(180deg, #171a27 0%, #0f111a 100%);
     border: 1px solid color-mix(in srgb, var(--srv-col) 35%, #2a2e42);
@@ -936,7 +936,7 @@
 .pxp-circle-pill {
     display: inline-flex;
     align-items: stretch;
-    height: 22px;
+    height: 24px;
     padding: 0;
     border-radius: 3px;
     border: 1px solid color-mix(in srgb, var(--card-accent, #d7f70c) 55%, #2b2f45);
@@ -975,8 +975,33 @@
 
 .pxp-circle-pill .pxp-cp-key > span,
 .pxp-circle-pill .pxp-cp-val > span {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     transform: skewX(12deg);
+}
+
+.pxp-cp-ico {
+    display: none;
+    align-items: center;
+    color: #71717a;
+    transition: color 0.16s ease;
+}
+
+@media (min-width: 640px) {
+    .pxp-cp-ico {
+        display: inline-flex;
+    }
+}
+
+@media (hover: hover) {
+    .pxp-circle-pill:hover .pxp-cp-ico {
+        color: var(--card-accent, #d7f70c);
+    }
+}
+
+.pxp-circle-pill.is-copied .pxp-cp-ico {
+    color: #4ade80;
 }
 
 .pxp-circle-pill.is-compact {
@@ -2175,20 +2200,114 @@
     }
 }
 
-/* Ligne d'en-tête segmentée tactique sur la Bannière */
+/* En-tête de la Bannière Licence (Image 5 : Kicker ZZZ + filet HUD + Badges) */
 .pxp-hero-top {
     position: relative;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    gap: 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+/* Repère HUD discret sous le filet (trait principal + 2 micro-crans) */
 .pxp-hero-top::after {
     content: "";
     position: absolute;
     left: 0;
     bottom: -1px;
-    width: 44px;
+    width: 56px;
     height: 2px;
+    background: linear-gradient(
+        90deg,
+        var(--card-accent) 0px,
+        var(--card-accent) 24px,
+        transparent 24px,
+        transparent 28px,
+        var(--card-accent) 28px,
+        var(--card-accent) 34px,
+        transparent 34px,
+        transparent 38px,
+        color-mix(in srgb, var(--card-accent) 55%, transparent) 38px,
+        color-mix(in srgb, var(--card-accent) 55%, transparent) 44px,
+        transparent 44px
+    );
+}
+
+.pxp-hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.pxp-hk-bars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    transform: skewX(-16deg);
+    flex-shrink: 0;
+}
+
+.pxp-hk-bars i {
+    display: block;
+    height: 11px;
+    border-radius: 1px;
+}
+
+.pxp-hk-bars i:first-child {
+    width: 4px;
     background: var(--card-accent);
+}
+
+.pxp-hk-bars i:last-child {
+    width: 2px;
+    background: color-mix(in srgb, var(--card-accent) 45%, #52525b);
+}
+
+.pxp-hk-main {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f4f4f5;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pxp-hero-kicker .pxp-kicker-ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7c8094;
+}
+
+.pxp-hero-kicker .pxp-kicker-ext em {
+    font-style: normal;
+    color: color-mix(in srgb, var(--card-accent) 65%, #52525b);
+}
+
+.pxp-hero-top-rule {
+    display: none;
+    flex: 1;
+    height: 1px;
+    min-width: 16px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 100%);
+}
+
+@media (min-width: 640px) {
+    .pxp-hero-top-rule {
+        display: block;
+    }
 }
 
 .pxp-hero-identity {
@@ -2249,7 +2368,7 @@
     }
 }
 
-/* Cartouche UID réagencée (2 compartiments usinés, sans code-barres) */
+/* Cartouche UID usinée (Image 2 : rail droit ::before + module icône carbone mat) */
 .pxp-hero-uid {
     position: relative;
     margin-bottom: 12px;
@@ -2259,9 +2378,19 @@
     border-radius: 12px;
     background: linear-gradient(180deg, #07080d 0%, #0a0c14 100%);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    border-left: 3px solid var(--card-accent);
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
     overflow: hidden;
+}
+
+.pxp-hero-uid::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--card-accent);
+    pointer-events: none;
 }
 
 .pxp-uid-core {
@@ -2269,30 +2398,22 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 10px 12px;
+    gap: 12px;
+    padding: 10px 12px 10px 15px;
 }
 
-.pxp-uid-tag {
+.pxp-uid-icon {
     display: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #161926 0%, #0e1019 100%);
+    border: 1px solid #262a3e;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: #d4d4d8;
     align-items: center;
     justify-content: center;
-    padding: 4px 7px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--card-accent) 16%, #121420);
-    border: 1px solid color-mix(in srgb, var(--card-accent) 45%, transparent);
-    transform: skewX(-12deg);
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 9.5px;
-    letter-spacing: 0.08em;
-    color: var(--card-accent);
     flex-shrink: 0;
-}
-
-.pxp-uid-tag > span {
-    display: block;
-    transform: skewX(12deg);
 }
 
 .pxp-uid-meta-row {
@@ -2357,7 +2478,7 @@
 }
 
 @media (min-width: 520px) {
-    .pxp-uid-tag {
+    .pxp-uid-icon {
         display: inline-flex;
     }
     .pxp-uid-srv {
@@ -2771,7 +2892,7 @@
 .pxp-np-sub {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 8px;
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
     font-size: 10.5px;
@@ -2780,6 +2901,21 @@
     white-space: nowrap;
 }
 
+.pxp-np-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4.5px;
+}
+
+.pxp-np-item.is-role {
+    color: #f4f4f5;
+}
+
+.pxp-np-item.is-elem {
+    color: color-mix(in srgb, var(--ag-col) 86%, #ffffff);
+}
+
+.pxp-np-sub .pxp-role-ico,
 .pxp-np-sub .pxp-elem-ico {
     width: 15px;
     height: 15px;
@@ -2788,16 +2924,16 @@
     flex-shrink: 0;
 }
 
-.pxp-np-role {
-    color: #ffffff;
+.pxp-np-sub .pxp-role-ico {
+    opacity: 0.94;
 }
 
-.pxp-np-dot {
-    color: #52525b;
-}
-
-.pxp-np-elem {
-    color: color-mix(in srgb, var(--ag-col) 84%, #ffffff);
+.pxp-np-sep {
+    width: 1px;
+    height: 11px;
+    background: rgba(255, 255, 255, 0.22);
+    transform: skewX(-14deg);
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -3266,6 +3402,7 @@
     flex-shrink: 0;
 }
 
+.pxp-squad-role-chip .pxp-role-ico,
 .pxp-squad-role-chip .pxp-elem-ico {
     width: 12px;
     height: 12px;
@@ -3378,47 +3515,85 @@
     flex-shrink: 0;
 }
 
-/* 3. Barre inférieure Lien Rapide & Transfert (finition industrielle assortie) */
+/* 3. Dock inférieur en 2 modules équilibrés (Lien Partageable + Stockage & Transfert) */
 .pxp-bottom-bar {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    padding: 13px 14px 13px 16px;
-    border-radius: 16px;
-    background: linear-gradient(155deg, #0d0f17 0%, #090a0f 100%);
-    border: 1px solid #222536;
-    border-left: 3px solid color-mix(in srgb, var(--pxp-accent) 72%, #222536);
     contain: layout style;
 }
 
 @media (min-width: 860px) {
     .pxp-bottom-bar {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 14px 20px;
+        grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+        gap: 14px;
     }
 }
 
-.pxp-qlink-wrap {
-    min-width: 0;
-    flex: 1;
+.pxp-dock-card {
+    position: relative;
+    border-radius: 16px;
+    background: linear-gradient(155deg, #0e1019 0%, #090a10 100%);
+    border: 1px solid #222536;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
 }
 
-.pxp-qlink-left {
+.pxp-dock-share {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    min-width: 0;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 14px 13px 17px;
+}
+
+.pxp-dock-share::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--pxp-accent);
+    pointer-events: none;
+}
+
+.pxp-dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .pxp-qlink-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 800;
-    font-size: 9px;
+    font-size: 9.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
+    color: #9ca3af;
+}
+
+.pxp-qlink-lbl i {
+    width: 5px;
+    height: 5px;
+    background: var(--pxp-accent);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+}
+
+.pxp-dock-tag {
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    background: #141724;
+    border: 1px solid #272b40;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
     color: #8c8c9e;
 }
 
@@ -3427,32 +3602,34 @@
     color: #71717a;
 }
 
+/* Barre URL en 2 compartiments (même langage matériel que le module UID) */
 .pxp-qlink-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    display: flex;
+    align-items: stretch;
     width: 100%;
-    max-width: 100%;
-    height: 36px;
-    padding: 0 11px;
-    border-radius: 9px;
-    background: #06070b;
-    border: 1px solid #25283b;
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    height: 38px;
+    padding: 0;
+    border-radius: 10px;
+    background: #06070c;
+    border: 1px solid #26293d;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.58);
     color: #d4d4d8;
     cursor: pointer;
+    overflow: hidden;
     text-align: left;
-    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
-@media (min-width: 860px) {
-    .pxp-qlink-pill {
-        width: auto;
-        max-width: 480px;
-    }
+.pxp-qlink-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 11px;
 }
 
-.pxp-qlink-pill svg {
+.pxp-qlink-body svg {
     color: var(--pxp-accent);
     flex-shrink: 0;
 }
@@ -3470,73 +3647,155 @@
 .pxp-qlink-copy {
     display: inline-flex;
     align-items: center;
-    color: #8c8c9e;
-    margin-left: auto;
+    gap: 6px;
+    padding: 0 13px;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(180deg, #161926 0%, #10121c 100%);
+    color: #e4e4e7;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     flex-shrink: 0;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.pxp-qlink-copy i {
+    display: inline-flex;
+    align-items: center;
+    font-style: normal;
 }
 
 .pxp-qlink-pill.is-copied {
     border-color: #22c55e;
-    color: #4ade80;
 }
 
-.pxp-qlink-pill.is-copied svg,
 .pxp-qlink-pill.is-copied .pxp-qlink-copy {
+    background: rgba(34, 197, 94, 0.18);
     color: #4ade80;
 }
 
 @media (hover: hover) {
     .pxp-qlink-pill:hover {
-        border-color: var(--pxp-accent);
+        border-color: color-mix(in srgb, var(--pxp-accent) 70%, #26293d);
+    }
+    .pxp-qlink-pill:hover .pxp-qlink-url {
         color: #ffffff;
-        background: #0e1018;
+    }
+    .pxp-qlink-pill:hover .pxp-qlink-copy {
+        background: color-mix(in srgb, var(--pxp-accent) 18%, #141724);
+        color: var(--pxp-accent);
     }
 }
 
-.pxp-sync-strip {
+/* Panneau droit : Stockage Local & Transfert */
+.pxp-dock-sync {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    flex-shrink: 0;
-    padding-top: 10px;
-    border-top: 1px solid #1a1d2b;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
 }
 
-@media (min-width: 640px) {
-    .pxp-sync-strip {
+@media (min-width: 560px) {
+    .pxp-dock-sync {
         flex-direction: row;
         align-items: center;
-        justify-content: space-between;
-        padding-top: 0;
-        border-top: none;
+        padding: 14px 16px;
     }
 }
 
-.pxp-sync-note {
-    display: inline-flex;
+.pxp-sync-left {
+    display: flex;
     align-items: center;
-    gap: 7px;
-    font-size: 11.5px;
-    color: #9ca3af;
+    gap: 11px;
+    min-width: 0;
 }
 
-.pxp-sync-note svg {
+.pxp-sync-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #161926 0%, #0e1019 100%);
+    border: 1px solid #262a3e;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     color: var(--pxp-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+}
+
+.pxp-sync-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pxp-sync-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #f4f4f5;
+}
+
+.pxp-sync-sub {
+    font-size: 11px;
+    color: #8c8c9e;
+    line-height: 1.3;
 }
 
 .pxp-sync-cta {
     height: 38px;
-    padding: 0 13px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #171a28 0%, #10121c 100%);
+    border: 1px solid #2c3047;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: #f4f4f5;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
     font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
     width: 100%;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
 }
 
-@media (min-width: 640px) {
+.pxp-sync-cta svg {
+    color: var(--pxp-accent);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pxp-sync-cta:active {
+    transform: scale(0.96);
+}
+
+@media (min-width: 560px) {
     .pxp-sync-cta {
-        height: 36px;
         width: auto;
+    }
+}
+
+@media (hover: hover) {
+    .pxp-sync-cta:hover {
+        border-color: var(--pxp-accent);
+        background: color-mix(in srgb, var(--pxp-accent) 14%, #151826);
+        color: #ffffff;
+    }
+    .pxp-sync-cta:hover svg {
+        transform: rotate(180deg);
     }
 }
 
@@ -4421,6 +4680,7 @@
     }
     .pxp-hero-card,
     .pxp-squad-panel,
+    .pxp-dock-card,
     .pxp-license-card {
         box-shadow: 0 10px 24px rgba(0, 0, 0, 0.58);
     }
@@ -4512,11 +4772,21 @@
 /* Petits écrans (360-479px) : en-tête Licence 1 ligne + 6 agents en 3x2 (1 ligne si 0/6) + 8 couleurs sur 1 ligne */
 @media (max-width: 479px) {
     .pxp-kicker-ext {
-        display: none;
+        display: none !important;
     }
     .pxp-license-kicker {
         font-size: 9.5px;
         letter-spacing: 0.09em;
+    }
+    .pxp-hk-main {
+        font-size: 10px;
+        letter-spacing: 0.07em;
+    }
+    .pxp-qlink-copy span {
+        display: none;
+    }
+    .pxp-qlink-copy {
+        padding: 0 12px;
     }
     .pxp-region-pill {
         height: 20px;
@@ -4588,6 +4858,7 @@
     .pxp-brand-tag::after,
     .pxp-live-dot,
     .pxp-top-icon-btn svg,
+    .pxp-sync-cta svg,
     .pxp-tab-slider,
     .pxp-hero-card,
     .pxp-hero-splash-img,

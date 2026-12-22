@@ -86,6 +86,22 @@
         forge:    { fr: 'Forge',     en: 'Armorer' }
     };
 
+    const ROLE_ICONS = {
+        attack:   'Attack.webp',
+        attaque:  'Attack.webp',
+        stun:     'Stun.webp',
+        confusion:'Stun.webp',
+        anomaly:  'Anomaly.webp',
+        anomalie: 'Anomaly.webp',
+        support:  'Support.webp',
+        soutien:  'Support.webp',
+        defense:  'Defense.webp',
+        'défense':'Defense.webp',
+        rupture:  'Rupture.webp',
+        armorer:  'Armorer.webp',
+        forge:    'Armorer.webp'
+    };
+
     const I18N = {
         fr: {
             back: 'Retour QG',
@@ -136,9 +152,12 @@
             squadUpdatedToast: 'Escouade Top 6 mise à jour',
             avatarUpdatedToast: 'Avatar mis à jour',
             quickLinkLbl: 'Lien court partageable',
+            quickLinkCopy: 'Copier',
             quickLinkEmpty: 'Renseigne ton pseudo et ton UID pour générer ton lien',
+            localTitle: 'Stockage local',
+            localSub: '100 % sur cet appareil • Sans compte',
             localShort: 'Stockage 100 % local • Sans compte',
-            transferShort: 'Transfert PC ↔ Mobile',
+            transferShort: 'Transfert',
             pseudoLbl: 'Pseudo / Nom Proxy',
             pseudoPh: 'Ex : LilToxic',
             circleLbl: 'ID de Cercle',
@@ -273,9 +292,12 @@
             squadUpdatedToast: 'Top 6 squad updated',
             avatarUpdatedToast: 'Avatar updated',
             quickLinkLbl: 'Short shareable link',
+            quickLinkCopy: 'Copy',
             quickLinkEmpty: 'Add your name and UID to generate your short link',
+            localTitle: 'Local Storage',
+            localSub: '100% on this device • No account',
             localShort: '100% local storage • No account',
-            transferShort: 'PC ↔ Mobile Transfer',
+            transferShort: 'Transfer',
             pseudoLbl: 'Proxy Name / Handle',
             pseudoPh: 'e.g. LilToxic',
             circleLbl: 'Circle ID',
@@ -390,7 +412,9 @@
         tabFriends: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16.5 3.2a3.5 3.5 0 0 1 0 6.8"/></svg>',
         heart: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
         link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-        grip: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/></svg>'
+        grip: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/></svg>',
+        idChip: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h4M7 13h2M15 9.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM12.5 16c.6-1.2 1.6-1.8 2.5-1.8s1.9.6 2.5 1.8"/></svg>',
+        copyXs: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
     };
 
     // État du module
@@ -572,6 +596,15 @@
         const key = String(raw).trim().toLowerCase();
         const cfg = ROLE_LABELS[key];
         return cfg ? (getLang() === 'en' ? cfg.en : cfg.fr) : String(raw).trim();
+    }
+
+    function getAgentRoleIconSrc(agentName) {
+        const ag = getAgentObj(agentName);
+        if (!ag) return '';
+        const raw = ag.role || ag.specialty || ag.class || ag.type || '';
+        if (!raw) return '';
+        const file = ROLE_ICONS[String(raw).trim().toLowerCase()];
+        return file ? `assets/${encodeURIComponent('Rôles')}/${file}` : '';
     }
 
     function getElementIconSrc(elem) {
@@ -1099,7 +1132,8 @@
         const styleAttr = accent ? ` style="--card-accent:${accent};"` : '';
         const keyTxt = compact ? '#' : escapeHTML(t.circlePrefix);
         const valTxt = compact ? escapeHTML(circleId) : `#${escapeHTML(circleId)}`;
-        return `<button type="button" class="pxp-circle-pill${compact ? ' is-compact' : ''}"${styleAttr} data-pxp-copy-circle="${escapeHTML(circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span class="pxp-cp-key"><span>${keyTxt}</span></span><span class="pxp-cp-val"><span>${valTxt}</span></span></button>`;
+        const copyHint = compact ? '' : `<i class="pxp-cp-ico" aria-hidden="true">${ICONS.copyXs}</i>`;
+        return `<button type="button" class="pxp-circle-pill${compact ? ' is-compact' : ''}"${styleAttr} data-pxp-copy-circle="${escapeHTML(circleId)}" title="${escapeHTML(t.copyCircleTitle)}"><span class="pxp-cp-key"><span>${keyTxt}</span></span><span class="pxp-cp-val"><span>${valTxt}${copyHint}</span></span></button>`;
     }
 
     function shouldLoadSplash() {
@@ -1374,9 +1408,13 @@
                     const elemLbl = agObj?.element ? getElementLabel(agObj.element) : '';
                     const elemIco = agObj?.element ? getElementIconSrc(agObj.element) : '';
                     const roleLbl = getAgentRole(ag);
+                    const roleIco = roleLbl ? getAgentRoleIconSrc(ag) : '';
                     const facLbl = getAgentFaction(ag);
                     const facIco = facLbl ? getAgentFactionIconSrc(ag) : '';
                     const subText = roleLbl || elemLbl;
+                    const chipIconHTML = roleIco
+                        ? `<img src="${roleIco}" alt="" width="13" height="13" class="pxp-role-ico" decoding="async">`
+                        : (elemIco ? `<img src="${elemIco}" alt="" width="13" height="13" class="pxp-elem-ico" decoding="async">` : `<i aria-hidden="true"></i>`);
                     const isSrc = swapSrc === i;
 
                     cardsHTML += `
@@ -1390,7 +1428,7 @@
                         </div>
                         <div class="pxp-squad-info">
                             <span class="pxp-squad-name">${escapeHTML(disp)}</span>
-                            ${subText ? `<span class="pxp-squad-role-chip">${elemIco ? `<img src="${elemIco}" alt="" width="13" height="13" class="pxp-elem-ico" decoding="async">` : `<i aria-hidden="true"></i>`}<span>${escapeHTML(subText)}</span></span>` : ''}
+                            ${subText ? `<span class="pxp-squad-role-chip">${chipIconHTML}<span>${escapeHTML(subText)}</span></span>` : ''}
                             ${facLbl ? `<span class="pxp-squad-faction" title="${escapeHTML(facLbl)}">${facIco ? `<img src="${facIco}" alt="" width="15" height="15" class="pxp-faction-ico" decoding="async">` : `<i aria-hidden="true">//</i>`}<span>${escapeHTML(facLbl)}</span></span>` : ''}
                         </div>
                     </div>`;
@@ -1436,22 +1474,29 @@
         const ready = Boolean(entry.pseudo && isValidUid(entry.uid));
         if (!ready) {
             return `
-            <div class="pxp-qlink-left">
-                <span class="pxp-qlink-lbl">${escapeHTML(t.quickLinkLbl)}</span>
-                <span class="pxp-qlink-empty">${escapeHTML(t.quickLinkEmpty)}</span>
-            </div>`;
+            <div class="pxp-dock-head">
+                <span class="pxp-qlink-lbl"><i></i>${escapeHTML(t.quickLinkLbl)}</span>
+                <span class="pxp-dock-tag">?P=</span>
+            </div>
+            <span class="pxp-qlink-empty">${escapeHTML(t.quickLinkEmpty)}</span>`;
         }
         const fullUrl = buildShareUrl(entry);
         const displayUrl = fullUrl.replace(/^https?:\/\//i, '');
         return `
-        <div class="pxp-qlink-left">
-            <span class="pxp-qlink-lbl">${escapeHTML(t.quickLinkLbl)}</span>
-            <button type="button" class="pxp-qlink-pill" data-pxp-copy-quicklink="${escapeHTML(fullUrl)}" title="${escapeHTML(t.shareProfile)}">
+        <div class="pxp-dock-head">
+            <span class="pxp-qlink-lbl"><i></i>${escapeHTML(t.quickLinkLbl)}</span>
+            <span class="pxp-dock-tag">?P=</span>
+        </div>
+        <button type="button" class="pxp-qlink-pill" data-pxp-copy-quicklink="${escapeHTML(fullUrl)}" title="${escapeHTML(t.shareProfile)}">
+            <span class="pxp-qlink-body">
                 ${ICONS.link}
                 <span class="pxp-qlink-url">${escapeHTML(displayUrl)}</span>
-                <span class="pxp-qlink-copy" aria-hidden="true">${ICONS.copy}</span>
-            </button>
-        </div>`;
+            </span>
+            <span class="pxp-qlink-copy">
+                <i aria-hidden="true">${ICONS.copy}</i>
+                <span>${escapeHTML(t.quickLinkCopy)}</span>
+            </span>
+        </button>`;
     }
 
     function renderHeroBannerHTML(entry, animateIn = false) {
@@ -1473,6 +1518,7 @@
         const agElem = agObj?.element ? getElementLabel(agObj.element) : '';
         const agElemIco = agObj?.element ? getElementIconSrc(agObj.element) : '';
         const agRole = entry.avatar ? getAgentRole(entry.avatar) : '';
+        const agRoleIco = entry.avatar ? getAgentRoleIconSrc(entry.avatar) : '';
         const agFac = entry.avatar ? getAgentFaction(entry.avatar) : '';
         const agFacIco = entry.avatar ? getAgentFactionIconSrc(entry.avatar) : '';
 
@@ -1499,10 +1545,9 @@
                 <div class="pxp-np-plate">
                     <span class="pxp-np-name">${escapeHTML(agDisp)}</span>
                     <div class="pxp-np-sub">
-                        ${agElemIco ? `<img src="${agElemIco}" alt="" width="15" height="15" class="pxp-elem-ico" decoding="async">` : ''}
-                        ${agRole ? `<span class="pxp-np-role">${escapeHTML(agRole)}</span>` : ''}
-                        ${agRole && agElem ? `<span class="pxp-np-dot">•</span>` : ''}
-                        ${agElem ? `<span class="pxp-np-elem">${escapeHTML(agElem)}</span>` : ''}
+                        ${agRole ? `<span class="pxp-np-item is-role">${agRoleIco ? `<img src="${agRoleIco}" alt="" width="15" height="15" class="pxp-role-ico" decoding="async">` : ''}<span>${escapeHTML(agRole)}</span></span>` : ''}
+                        ${agRole && agElem ? `<span class="pxp-np-sep" aria-hidden="true"></span>` : ''}
+                        ${agElem ? `<span class="pxp-np-item is-elem">${agElemIco ? `<img src="${agElemIco}" alt="" width="15" height="15" class="pxp-elem-ico" decoding="async">` : ''}<span>${escapeHTML(agElem)}</span></span>` : ''}
                     </div>
                 </div>
             </div>` : ''}
@@ -1518,7 +1563,12 @@
                 <div class="pxp-hero-grid">
                     <div class="pxp-hero-main">
                         <div class="pxp-license-top pxp-hero-top">
-                            <span class="pxp-license-kicker"><i></i><span>${escapeHTML(kickerMain)}${kickerCity ? `<span class="pxp-kicker-ext"> // ${escapeHTML(kickerCity)}</span>` : ''}</span></span>
+                            <span class="pxp-hero-kicker">
+                                <span class="pxp-hk-bars" aria-hidden="true"><i></i><i></i></span>
+                                <span class="pxp-hk-main">${escapeHTML(kickerMain)}</span>
+                                ${kickerCity ? `<span class="pxp-kicker-ext"><em aria-hidden="true">//</em>${escapeHTML(kickerCity)}</span>` : ''}
+                            </span>
+                            <span class="pxp-hero-top-rule" aria-hidden="true"></span>
                             <div class="pxp-license-badges">
                                 ${buildRegionBadgeHTML(srv)}
                                 ${buildCircleBadgeHTML(entry.circleId, accent, false)}
@@ -1539,7 +1589,7 @@
 
                         <div class="pxp-uid-strip pxp-hero-uid">
                             <div class="pxp-uid-core">
-                                <span class="pxp-uid-tag" aria-hidden="true"><span>UID</span></span>
+                                <span class="pxp-uid-icon" aria-hidden="true">${ICONS.idChip}</span>
                                 <div class="pxp-uid-left">
                                     <div class="pxp-uid-meta-row">
                                         <span class="pxp-uid-label">${escapeHTML(t.uidLabel)}</span>
@@ -1602,12 +1652,18 @@
                 </section>
 
                 <div class="pxp-bottom-bar">
-                    <div class="pxp-qlink-wrap" id="pxp-quick-link-slot">
+                    <div class="pxp-dock-card pxp-dock-share" id="pxp-quick-link-slot">
                         ${buildQuickLinkInnerHTML(entry)}
                     </div>
-                    <div class="pxp-sync-strip">
-                        <span class="pxp-sync-note">${ICONS.shield}<span>${escapeHTML(t.localShort)}</span></span>
-                        <button type="button" class="pxp-btn-secondary pxp-sync-cta" data-pxp-open-backup>
+                    <div class="pxp-dock-card pxp-dock-sync">
+                        <div class="pxp-sync-left">
+                            <span class="pxp-sync-ico" aria-hidden="true">${ICONS.shield}</span>
+                            <div class="pxp-sync-copy">
+                                <span class="pxp-sync-title">${escapeHTML(t.localTitle)}</span>
+                                <span class="pxp-sync-sub">${escapeHTML(t.localSub)}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="pxp-sync-cta" data-pxp-open-backup>
                             ${ICONS.sync}<span>${escapeHTML(t.transferShort)}</span>
                         </button>
                     </div>
@@ -2787,7 +2843,7 @@
                 } else {
                     img.style.display = 'none';
                 }
-            } else if (img.classList.contains('pxp-elem-ico')) {
+            } else if (img.classList.contains('pxp-elem-ico') || img.classList.contains('pxp-role-ico')) {
                 img.style.display = 'none';
             }
         }, true);
@@ -2858,12 +2914,15 @@
                 if (url) {
                     copyText(url, () => {
                         qLinkBtn.classList.add('is-copied');
-                        const ico = qLinkBtn.querySelector('.pxp-qlink-copy');
+                        const ico = qLinkBtn.querySelector('.pxp-qlink-copy i');
+                        const lbl = qLinkBtn.querySelector('.pxp-qlink-copy span');
                         if (ico) ico.innerHTML = ICONS.check;
+                        if (lbl) lbl.textContent = t.copied;
                         showToast(t.shareCopiedToast);
                         setTimeout(() => {
                             qLinkBtn.classList.remove('is-copied');
                             if (ico && ico.isConnected) ico.innerHTML = ICONS.copy;
+                            if (lbl && lbl.isConnected) lbl.textContent = t.quickLinkCopy;
                         }, 1400);
                     });
                 }
