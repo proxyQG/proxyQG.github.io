@@ -142,6 +142,125 @@
       }
     ]
   },
+  "Roxy": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • 3 POINTS & EX MAINTENUE", "en": "01 • 3 DOTS & HOLD EX" },
+        "title": { "fr": "Maintenez EX, puis changez", "en": "Hold EX, Then Swap Out" },
+        "desc": {
+          "fr": "Tout son gameplay tient en un geste : maintenez son Attaque spéciale EX (min. 25 d'énergie) jusqu'à allumer les 3 points sous ses PV, puis changez tout de suite d'agent. Hors terrain, elle finit seule son coup de marteau et invoque sa grosse tornade (2× plus forte que deux petites, avec un énorme regroupement d'ennemis).",
+          "en": "Her entire gameplay boils down to one move: hold her EX Special (min. 25 Energy) until all 3 dots under her HP light up, then immediately swap out. While off-field, she automatically slams her hammer and summons her giant tornado (double the damage of two small ones, with top-tier grouping)."
+        }
+      },
+      {
+        "badge": { "fr": "02 • BUFFS (100 % TAUX CRIT)", "en": "02 • BUFFS (100% CRIT RATE)" },
+        "title": { "fr": "Énormes bonus pendant 50 s", "en": "Massive 50s Squad Buffs" },
+        "desc": {
+          "fr": "Sur un ennemi Balayé par le vent / Contaminé, elle offre pendant 50 s : +18 % de DGT directs (très rares), +20 % DGT de Lacération aux Forges ou +70 % DGT CRIT aux autres DPS (maxé à 100 % Taux CRIT en combat). Avec un DPS Attaque, Rupture ou Forge, elle ajoute +30 % au multiplicateur de Stun et +2 s d'étourdissement.",
+          "en": "Against Windswept / Contaminated enemies, she grants 50s of +18% undiluted direct DMG, plus +20% Laceration DMG for Armorers or +70% CRIT DMG for other carries (caps at 100% combat CRIT Rate). With an Attack, Rupture, or Armorer ally, she also adds +30% Stun DMG multiplier and +2s stun duration."
+        }
+      },
+      {
+        "badge": { "fr": "03 • PARADES & ULTIME", "en": "03 • PARRIES & ULTIMATE" },
+        "title": { "fr": "Parades économiques & +1 point", "en": "Cheap Parries & Free Dot" },
+        "desc": {
+          "fr": "Sa Parade défensive coûte moins de points d'assistance (pratique contre les boss agressifs) : enchaînez toujours avec Attaque normale. Son Ultime lui offre directement 1 point sur sa jauge, ce qui raccourcit la durée de sa prochaine EX maintenue.",
+          "en": "Her Defensive Assist consumes fewer Assist Points (great against aggressive bosses)—always follow up with Basic Attack. Her Ultimate grants 1 free dot under her HP, cutting down the hold time of her next EX Special."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "ULTRA SIMPLE • HORS TERRAIN", "en": "ULTRA SIMPLE • OFF-FIELD" },
+      "title": { "fr": "Routine de combat en 4 étapes", "en": "Simple 4-Step Combat Loop" },
+      "steps": [
+        {
+          "phase": { "fr": "OUVERTURE", "en": "OPENER" },
+          "short": { "fr": "Maintenir EX (3 pts) → Changer", "en": "Hold EX (3 Dots) → Swap Out" },
+          "detail": {
+            "fr": "Roxy démarre avec 40 d'énergie : maintenez son EX jusqu'aux 3 points allumés sous ses PV, puis basculez aussitôt sur votre équipe. Elle déclenche sa grosse tornade et ses buffs toute seule en arrière-plan.",
+            "en": "Roxy starts with 40 Energy: hold EX until all 3 dots under her HP are lit, then immediately swap out. She triggers her big tornado and squad buffs automatically off-field."
+          }
+        },
+        {
+          "phase": { "fr": "HORS STUN", "en": "OUT OF STUN" },
+          "short": { "fr": "Parades & EX à 3 points", "en": "Parries & 3-Dot EX" },
+          "detail": {
+            "fr": "Ne tapez jamais avec ses attaques normales. Revenez sur Roxy uniquement pour parer les coups ou relancer une EX maintenue à 3 points (puis repartir aussitôt) afin de faire monter la barre d'étourdissement.",
+            "en": "Never stay on-field for Basic Attacks. Only swap into Roxy to parry incoming hits or hold EX to 3 dots (then swap right back out) to build up the boss's Daze bar."
+          }
+        },
+        {
+          "phase": { "fr": "ULTIME", "en": "ULTIMATE" },
+          "short": { "fr": "Ultime hors Stun (+1 point)", "en": "Cast Ult Out of Stun (+1 Dot)" },
+          "detail": {
+            "fr": "Son animation d'Ultime est longue : lancez-le hors étourdissement pour gagner de la Stupeur et 1 point gratuit, ce qui rend votre prochaine EX maintenue plus rapide et moins gourmande en énergie.",
+            "en": "Her Ultimate has a long animation—use it outside of stun for solid Daze and 1 free dot, making your next held EX faster and cheaper."
+          }
+        },
+        {
+          "phase": { "fr": "ÉTOURDISSEMENT", "en": "STUN WINDOW" },
+          "short": { "fr": "Lancez le Stun, puis laissez le DPS", "en": "Trigger Stun, Then Stay Off-Field" },
+          "detail": {
+            "fr": "Faites ouvrir la fenêtre d'Enchaînement par Roxy (ou votre soutien) pour envoyer votre DPS, mais ne la choisissez jamais en Enchaînement. Ses +30 % de multiplicateur et +2 s de Stun laissent votre carry faire tout son burst.",
+            "en": "Use Roxy to trigger the stun prompt for your carry, but never select her for Chain Attacks. Her +30% Stun multiplier and +2s extension give your DPS plenty of time to unload."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Ignorez Espace en parade & son Enchaînement", "en": "Skip Spacebar Assist & Chain Attack" },
+        "desc": {
+          "fr": "Après une parade, cliquez toujours sur Attaque normale (la variante sur Espace est mauvaise). Laissez ses Attaques normales et son Esquive niveau 1, et attention à sa Stupeur modérée : Sunna aide beaucoup à compenser en débutant.",
+          "en": "After parrying, always press Basic Attack (her special Spacebar follow-up is bad). Leave Basics and Dodge at Lv.1, and keep in mind her lower Daze—pairing her with Sunna helps a lot."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "76 % Taux CRIT (fiche) + Disque 6 Énergie", "en": "76% Stat-Screen CRIT + Slot 6 ER" },
+        "desc": {
+          "fr": "Ses buffs se maxent à 100 % de Taux CRIT en combat : bloquez à 76 % max sur la fiche avec Coffret de la lune cramoisie (+24 %). Mettez toujours Réc. d'énergie en Disque 6 (Taux de PÉN en 5), mais gardez un vrai set 4 pièces sans chercher à maxer son passif d'énergie.",
+          "en": "Her buffs cap at 100% in-combat CRIT Rate—stop at 76% on the stat screen with Crimson Moon Casket (+24%). Always run Energy Regen on Slot 6 (PEN Ratio on 5), and keep a full 4pc set rather than chasing her ER passive cap."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Choisissez son 4 pièces selon le DPS", "en": "Match Her 4pc Set to Your Carry" },
+        "desc": {
+          "fr": "Avec un DPS Attaque ou Rupture, prenez 4p Reine des cimes (simple et efficace). En équipe Forge, prenez 4p Nocturne des ailes écarlates ou 4p Voix astrale (+ 2p Jazz swing / Berceuse au clair de lune). En équipe 3 éléments, relancez une EX si le soutien a déclenché la Contamination à la place du DPS.",
+          "en": "With Attack or Rupture carries, run 4pc King of the Summit (simple and reliable). In Armorer teams, use 4pc Crimson Wing Nocturne or 4pc Astral Voice (+ 2pc Swing Jazz / Moonlight Lullaby). In 3-element squads, hold EX to cleanse if your support triggered Contamination instead of your DPS."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Selon votre DPS (ex. Bangbou Vent)", "en": "Matches Your DPS (e.g. Wind Bangboo)" },
+      "desc": {
+        "fr": "Roxy n'impose aucun Bangbou spécifique : équipez celui de votre carry principal, ou un Bangbou Vent aux côtés de Severian.",
+        "en": "Roxy has no dedicated Bangboo—equip whichever best matches your main carry, or a Wind Bangboo alongside Severian."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (Priorité n°1)", "en": "Signature (Top Priority)" },
+        "note": { "fr": "Coffret de la lune cramoisie (+15 % DGT d'équipe vs alternatives & +24 % Taux CRIT). En F2P, Four à vapeur R5 reste la meilleure alternative.", "en": "Crimson Moon Casket (+15% team DMG over alternatives & +24% CRIT Rate). F2P Steam Oven R5 is easily her next best option." },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Meilleur arrêt", "en": "Best Stop Point" },
+        "note": { "fr": "-15 % RÉS tous attributs pour l'équipe et +40 % DGT CRIT perso. À viser uniquement après sa signature.", "en": "-15% all-attribute RES shred for the squad and +40% personal CRIT DMG. Always pull her signature first." },
+        "highlight": true
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Stupeur (Optionnel)", "en": "Daze Fix (Optional)" },
+        "note": { "fr": "Améliore sa Stupeur et ajoute +30 % au multiplicateur de Stun. Ses Mindscapes au-delà de M1 sont faibles : arrêtez-vous à M0W1 ou M1W1.", "en": "Helps patch her low Daze and adds +30% Stun multiplier. Mindscapes past M1 have poor value—stop at M0W1 or M1W1." },
+        "highlight": false
+      }
+    ]
+  },
   "Phoenix": {
     "mechanics": [
       {
