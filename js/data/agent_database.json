@@ -620,103 +620,103 @@
             }
         ],
         "teams": [
-    {
-        "name": "TEAM 01",
-        "tag": {
-            "fr": "Premium",
-            "en": "Premium"
-        },
-        "members": [
             {
-                "img": "Claret.webp",
-                "color": "#3182eb",
-                "initial": "C"
-            },
-            {
-                "img": "Norma.webp",
-                "color": "#f05432",
-                "initial": "N"
-            },
-            {
-                "img": "Rina.webp",
-                "color": "#3182eb",
-                "initial": "R"
-            }
-        ]
-    },
-    {
-        "name": "TEAM 02",
-        "tag": {
-            "fr": "Contrôle & Pack",
-            "en": "Crowd Control"
-        },
-        "members": [
-            {
-                "img": "Claret.webp",
-                "color": "#3182eb",
-                "initial": "C"
-            },
-            {
-                "img": "Roxy.webp",
-                "color": "#2dd4bf",
-                "initial": "R"
-            },
-            {
-                "img": "Rina.webp",
-                "color": "#3182eb",
-                "initial": "R"
-            }
-        ]
-    },
-    {
-        "name": "TEAM 03",
-        "tag": {
-            "fr": "Stun Lourd",
-            "en": "Heavy Daze"
-        },
-        "members": [
-            {
-                "img": "Claret.webp",
-                "color": "#3182eb",
-                "initial": "C"
-            },
-            {
-                "img": "Koleda.webp",
-                "color": "#f05432",
-                "initial": "K"
-            },
-            {
-                "img": "Rina.webp",
-                "color": "#3182eb",
-                "initial": "R"
-            }
-        ]
-    },        
-    {
-        "name": "TEAM 04",
-        "tag": {
-            "fr": "F2P",
-            "en": "F2P"
-        },
-        "members": [
-            {
-                "img": "Claret.webp",
-                "color": "#3182eb",
-                "initial": "C"
-            },
-            {
-                "img": "Pulchra.webp",
-                        "color": "#e8a838",
-                        "initial": "P"
-            },
-            {
-                "img": "Nicole.webp",
-                        "color": "#f23c8a",
+                "name": "TEAM 01",
+                "tag": {
+                    "fr": "Premium Forge 👑",
+                    "en": "Armorer Premium 👑"
+                },
+                "members": [
+                    {
+                        "img": "Claret.webp",
+                        "color": "#3182eb",
+                        "initial": "C"
+                    },
+                    {
+                        "img": "Norma.webp",
+                        "color": "#f05432",
                         "initial": "N"
+                    },
+                    {
+                        "img": "Robin.webp",
+                        "color": "#f23c8a",
+                        "initial": "R"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 02",
+                "tag": {
+                    "fr": "Forge & Contrôle",
+                    "en": "Armorer & Grouping"
+                },
+                "members": [
+                    {
+                        "img": "Claret.webp",
+                        "color": "#3182eb",
+                        "initial": "C"
+                    },
+                    {
+                        "img": "Roxy.webp",
+                        "color": "#3bbedb",
+                        "initial": "R"
+                    },
+                    {
+                        "img": "Robin.webp",
+                        "color": "#f23c8a",
+                        "initial": "R"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 03",
+                "tag": {
+                    "fr": "Double Forge (Top Score)",
+                    "en": "Dual Armorer (Top Score)"
+                },
+                "members": [
+                    {
+                        "img": "Claret.webp",
+                        "color": "#3182eb",
+                        "initial": "C"
+                    },
+                    {
+                        "img": "Sunbringer.webp",
+                        "color": "#38bdf8",
+                        "initial": "S"
+                    },
+                    {
+                        "img": "Robin.webp",
+                        "color": "#f23c8a",
+                        "initial": "R"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 04",
+                "tag": {
+                    "fr": "Accessible / Sans Robin (Koleda / Norma)",
+                    "en": "Accessible / No Robin (Koleda / Norma)"
+                },
+                "members": [
+                    {
+                        "img": "Claret.webp",
+                        "color": "#3182eb",
+                        "initial": "C"
+                    },
+                    {
+                        "img": "Koleda.webp",
+                        "color": "#f05432",
+                        "initial": "K"
+                    },
+                    {
+                        "img": "Rina.webp",
+                        "color": "#3182eb",
+                        "initial": "R"
+                    }
+                ]
             }
         ]
-    }
-]
     },
     "Ye Shunguang": {
         "color": "#e8a838",
