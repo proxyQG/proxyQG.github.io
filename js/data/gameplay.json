@@ -142,6 +142,133 @@
       }
     ]
   },
+  "Phoenix": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • ANOMALIES CRITIQUES (255)", "en": "01 • CRIT ANOMALIES (255 AM)" },
+        "title": { "fr": "Faites crit vos Anomalies", "en": "Make Anomalies CRIT" },
+        "desc": {
+          "fr": "Phoenix applique un état qui permet aux dégâts d'Anomalie de toute l'équipe de faire des coups critiques (Brûlure, Vortex, Éclosion, Luminise… mais pas la Dysfonction). Pour atteindre 100 % de Taux CRIT d'Anomalie, il faut 255 de Maîtrise d'Anomalie (Disque 6 + 2p La mélodie de Phaéthon + moteur Maîtrise d'Anomalie).",
+          "en": "Phoenix applies a state allowing the squad's Anomaly hits to CRIT (Burn, Vortex, Abloom, Luminize… but not Disorder). Reaching 100% Anomaly CRIT Rate requires 255 Anomaly Mastery (Slot 6 + 2pc Phaethon's Melody + an Anomaly Mastery W-Engine)."
+        }
+      },
+      {
+        "badge": { "fr": "02 • BARRE SOUS LES PV & 3 EX", "en": "02 • PYRE BAR & 3 EX SKILLS" },
+        "title": { "fr": "Enchaînez EX et Normales 3–4", "en": "Loop EX Into Basics 3–4" },
+        "desc": {
+          "fr": "Ses attaques de combustion (EX, attaques normales 3 et 4, Enchaînement) remplissent sa barre sous les PV (max 120). À 90+, maintenez Attaque normale pour déclencher une Éclosion boostée (+40 % DGT CRIT d'Anomalie). Sa 2e EX allume le point à côté de sa barre et débloque une 3e EX gratuite.",
+          "en": "Her combustion attacks (EX, Basics 3–4, Chain Attack) fill the Pyre bar below her HP (max 120). At 90+, hold Basic Attack to trigger an empowered Abloom (+40% Anomaly CRIT DMG). Her 2nd EX lights the dot next to her bar, unlocking a free 3rd EX."
+        }
+      },
+      {
+        "badge": { "fr": "03 • DOUBLE ULTIME & BLOCAGE", "en": "03 • DUAL ULT & EASY BLOCKS" },
+        "title": { "fr": "Renaissance et parades EX", "en": "Rebirth & EX Blocks" },
+        "desc": {
+          "fr": "Son 1er Ultime met ses PV à 0 et ouvre une Aide rapide ; son 2e Ultime (en cliquant Attaque normale juste après, ou automatiquement à son retour sur le terrain) la soigne et déclenche une Éclosion boostée. En combat, bloquez les coups avec sa Spéciale ou son EX plutôt qu'avec l'Esquive.",
+          "en": "Her 1st Ultimate drops her HP to 0 and triggers a Quick Assist; her 2nd Ultimate (press Basic right after, or let it auto-cast on switch-in) heals her and triggers an empowered Abloom. Block enemy hits with Special or EX instead of dodging."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "SIMPLE • VORTEX DE BRÛLURE", "en": "SIMPLE • BURN VORTEX" },
+      "title": { "fr": "Boucle de combat et fenêtre de Stun", "en": "Combat Loop & Stun Window" },
+      "steps": [
+        {
+          "phase": { "fr": "HORS STUN", "en": "OUT OF STUN" },
+          "short": { "fr": "Boucle EX → Normales 3 et 4", "en": "EX → Basics 3 & 4 Loop" },
+          "detail": {
+            "fr": "Remplissez sa barre à 90+ en alternant ses EX (EX1 → EX2 → EX3 gratuite, sans charger) et ses attaques normales 3 et 4. Si un ennemi attaque, bloquez avec Spéciale ou EX puis reprenez directement sur son attaque normale 3.",
+            "en": "Build 90+ Pyre by looping her EX skills (EX1 → EX2 → free EX3, never hold EX3) into Basics 3 and 4. If attacked mid-combo, press Special or EX to block and immediately continue into Basic 3."
+          }
+        },
+        {
+          "phase": { "fr": "OUVERTURE STUN", "en": "STUN OPENER" },
+          "short": { "fr": "Enchaînement → Att. Renforcée", "en": "Chain → Enhanced Basic" },
+          "detail": {
+            "fr": "Déclenchez l'étourdissement (idéalement avec Velina), sélectionnez Phoenix en Enchaînement (grosse accumulation Feu), annulez la suite puis maintenez Attaque normale (90+ de barre) pour son Éclosion. Changez ensuite vers Remielle ou Velina.",
+            "en": "Trigger stun (ideally with Velina), pick Phoenix for Chain Attack (high Fire buildup), cancel the next prompt, and hold Basic (90+ Pyre) for her Abloom. Then swap to Remielle or Velina."
+          }
+        },
+        {
+          "phase": { "fr": "RELANCE", "en": "RE-TRIGGER" },
+          "short": { "fr": "2e Enchaînement → EX1", "en": "2nd Chain → EX1" },
+          "detail": {
+            "fr": "Relancez la fenêtre d'Enchaînement (via l'Ultime de Remielle ou avec Velina) pour reprendre Phoenix une 2e fois et déclencher un nouveau Vortex de Brûlure. Placez son EX1 puis laissez Remielle faire son combo principal.",
+            "en": "Re-trigger the Chain prompt (via Remielle's Ultimate or Velina) to Chain on Phoenix a 2nd time for another Burn Vortex. Cast her EX1, then swap to Remielle for her main combo."
+          }
+        },
+        {
+          "phase": { "fr": "DOUBLE ULTIME", "en": "DUAL ULTIMATE" },
+          "short": { "fr": "Ultime 1 → Att. Normale (Ultime 2)", "en": "Ult 1 → Basic (Ult 2)" },
+          "detail": {
+            "fr": "Quand son Ultime est prêt, lancez-le (forte accumulation de Feu) puis cliquez tout de suite sur Attaque normale — ou laissez-le se déclencher automatiquement lors d'un retour classique sur le terrain — pour profiter de l'Éclosion du 2e Ultime.",
+            "en": "Whenever her Ultimate is ready, cast it (heavy Fire buildup) and tap Basic right after—or let it auto-cast on a regular switch-in—to trigger her 2nd Ultimate's empowered Abloom."
+          }
+        },
+        {
+          "phase": { "fr": "FIN DE STUN", "en": "STUN FINISHER" },
+          "short": { "fr": "EX2 + EX3 gratuite", "en": "EX2 + Free EX3" },
+          "detail": {
+            "fr": "Revenez brièvement sur Phoenix avant la fin de l'étourdissement pour enchaîner EX2 et EX3 gratuite (suivies de Normales 3–4 si besoin) afin de déclencher un 3e Vortex de Brûlure.",
+            "en": "Swap back to Phoenix right before stun ends to cast EX2 into her free EX3 (and Basics 3–4 if needed) to squeeze in a 3rd Burn Vortex."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Dépendante de Velina (hors Dysfonction)", "en": "Heavily Reliant on Velina (No Disorder)" },
+        "desc": {
+          "fr": "Ses coups critiques d'Anomalie ne fonctionnent pas sur la Dysfonction : elle dépend énormément de Velina (Vortex de Brûlure) et perd ~25 % sans Remielle. Évitez Jane avec elle (bonus redondants) et ne chargez jamais son EX3 (aucun bonus).",
+          "en": "Her Anomaly CRITs do not work on Disorder: she relies heavily on Velina (Burn Vortex) and drops ~25% without Remielle. Avoid pairing her with Jane (diluted stats), and never charge her EX3 (zero benefit)."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Attention aux changements d'agent", "en": "Watch Your Swaps & Chains" },
+        "desc": {
+          "fr": "L'Éclosion de son Attaque normale renforcée arrive en fin d'animation : si vous changez d'agent, ne revenez pas sur elle trop vite sous peine de l'annuler. Après son 1er Ultime, ne la faites jamais revenir par Enchaînement, sinon le 2e Ultime est perdu.",
+          "en": "Her Enhanced Basic's Abloom triggers near the end of the animation—when swap-canceling, don't switch back too early or you'll cancel it. After her 1st Ultimate, never switch her in via Chain Attack or you'll lose her 2nd Ultimate."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Disques flexibles & Esquive niv. 1", "en": "Flexible Discs & Skip Dodge" },
+        "desc": {
+          "fr": "4p Blues libre (maintenu à 100 % par son passif toutes les 8 s), Jazz chaotique et Plumes du destin se tiennent de très près : prenez vos meilleures sous-stats, toujours avec 2p La mélodie de Phaéthon. Laissez son Esquive niveau 1.",
+          "en": "4pc Freedom Blues (100% uptime via her passive every 8s), Chaos Jazz, and Feathered Fate are all very close—pick whichever has better substats, always with 2pc Phaethon's Melody. Leave Dodge at Lv.1."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Bangbou Feu ou Vent", "en": "Fire or Wind Anomaly Bangboo" },
+      "desc": {
+        "fr": "Choisissez un Bangbou Anomalie Feu ou Vent pour accélérer les déclenchements de Brûlure et de Vortex aux côtés de Velina et Remielle.",
+        "en": "Pick a Fire or Wind Anomaly Bangboo to speed up Burn and Vortex triggers alongside Velina and Remielle."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (après Velina W1)", "en": "Signature (After Velina W1)" },
+        "note": { "fr": "Première plume du nirvana garantit les 255 de Maîtrise d'Anomalie (dispensable avec Ange dans la coquille). Priorité n°1 de l'équipe : Joyau doré sur Velina.", "en": "Plume of Rebirth secures 255 Anomaly Mastery (skippable with Angel in the Shell). Team #1 weapon priority is Velina's Joyau Dore first." },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Meilleure Mindscape", "en": "Best Mindscape" },
+        "note": { "fr": "EX3 dès le début, plus de DGT CRIT d'Anomalie d'équipe et combos plus rapides (moins rentable sans moteur Maîtrise d'Anomalie).", "en": "Opening EX3, extra squad Anomaly CRIT DMG, and faster loops (weaker without an Anomaly Mastery W-Engine)." },
+        "highlight": false
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Arrêt max (Optionnel)", "en": "Max Stop (Optional)" },
+        "note": { "fr": "Brûlure plus longue (+Vortex) et +30 % DGT (Disque 5 passe en Taux de PÉN). Ses Mindscapes sont modestes : M0W1 suffit.", "en": "Longer Burn (+Vortex) and +30% DMG (Slot 5 shifts to PEN Ratio). Her Mindscapes are underwhelming—M0W1 is plenty." },
+        "highlight": false
+      }
+    ]
+  },
   "Evelyn": {
     "mechanics": [
       {
