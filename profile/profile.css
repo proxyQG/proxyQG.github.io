@@ -5519,6 +5519,41 @@
     background: #0a0b11;
 }
 
+/* Note & pied de modale Signal Proxy reçu */
+.pxp-invite-note {
+    margin: 0;
+    font-size: 12px;
+    color: #a1a1aa;
+    line-height: 1.5;
+}
+
+.pxp-invite-note.is-warn {
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fcd34d;
+    font-weight: 600;
+}
+
+.pxp-invite-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+}
+
+.pxp-invite-foot .pxp-btn-primary,
+.pxp-invite-foot .pxp-fae-btn {
+    width: 100%;
+    height: 42px;
+}
+
+@media (min-width: 500px) {
+    .pxp-invite-foot {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 /* Grille Avatar / Agents préférés Picker */
 .pxp-ava-grid {
     display: grid;
@@ -5962,6 +5997,18 @@
     .pxp-card-uid .pxp-copy-uid-btn {
         padding: 0 10px;
         font-size: 9.5px;
+    }
+    .pxp-sub-dialog .pxp-card-uid .pxp-uid-core {
+        padding: 8px 8px 8px 11px;
+        gap: 6px;
+    }
+    .pxp-sub-dialog .pxp-card-uid .pxp-uid-value {
+        font-size: 14px;
+        letter-spacing: 0.04em;
+    }
+    .pxp-sub-dialog .pxp-card-uid .pxp-copy-uid-btn {
+        padding: 0 9px;
+        font-size: 9px;
     }
     .pxp-editor-card .pxp-section-title,
     .pxp-squad-head-left .pxp-section-title {

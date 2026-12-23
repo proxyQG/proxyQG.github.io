@@ -177,7 +177,7 @@
             circleOpt: 'Facultatif',
             circlePh: 'Ex : 12345',
             uidFieldLbl: 'UID Zenless Zone Zero',
-            uidPh: 'Ex : 1501142769 ou lien ZFAE',
+            uidPh: 'Ex : 1500123456 ou lien ZFAE',
             uidHintEmpty: '10 chiffres',
             uidHintBad: '9 à 12 chiffres',
             uidReady: 'Lien FAE prêt',
@@ -232,10 +232,11 @@
             inviteTitle: 'Signal Proxy reçu',
             inviteCatLbl: 'Classer dans ton carnet',
             inviteAdd: 'Ajouter à mes amis',
+            inviteAddAnyway: 'Ajouter quand même',
             inviteUpdate: 'Mettre à jour sa fiche',
             inviteViewFae: 'Voir ses builds FAE',
             inviteIgnore: 'Annuler',
-            inviteSelfMsg: 'Ce lien correspond à ton propre UID enregistré.',
+            inviteSelfMsg: 'Cet UID correspond déjà à ton propre profil. Tu peux quand même l’enregistrer dans ton carnet.',
             inviteExistsMsg: 'Cet UID est déjà dans ton carnet : clique ci-dessous pour actualiser son pseudo, avatar, cercle et ses agents préférés.',
             inviteNewMsg: 'Ajoute ce Proxy à ton carnet pour accéder à ses builds ZFAE en 1 clic.',
             inviteAddedToast: '{name} ajouté à tes amis !',
@@ -330,7 +331,7 @@
             circleOpt: 'Optional',
             circlePh: 'e.g. 12345',
             uidFieldLbl: 'Zenless Zone Zero UID',
-            uidPh: 'e.g. 1501142769 or ZFAE URL',
+            uidPh: 'e.g. 1500123456 or ZFAE URL',
             uidHintEmpty: '10 digits',
             uidHintBad: '9–12 digits required',
             uidReady: 'FAE link ready',
@@ -385,10 +386,11 @@
             inviteTitle: 'Incoming Proxy Signal',
             inviteCatLbl: 'Category in your roster',
             inviteAdd: 'Add to my friends',
+            inviteAddAnyway: 'Add anyway',
             inviteUpdate: 'Update friend card',
             inviteViewFae: 'View FAE builds',
             inviteIgnore: 'Cancel',
-            inviteSelfMsg: 'This link matches your own saved UID.',
+            inviteSelfMsg: 'This UID already matches your own profile. You can still save it to your roster.',
             inviteExistsMsg: 'This UID is already in your roster: click below to refresh their name, avatar, circle, and favorite agents.',
             inviteNewMsg: 'Add this Proxy to your roster for 1-click access to their ZFAE builds.',
             inviteAddedToast: '{name} added to your friends!',
@@ -892,7 +894,7 @@
             let clean = String(str || '').trim();
             if (!clean) return null;
             const m = clean.match(/[?&](?:p|proxy)=([^&#\s]+)/);
-            if (m && m[1]) clean = m[1].replace(/\.+$/, '');
+            if (m && m[1]) clean = m[1].replace(/[.,;>\x29\x5d"']+$/, '');
             if (clean.includes('%')) {
                 try { clean = decodeURIComponent(clean); } catch (_) {}
             }
@@ -1254,7 +1256,7 @@
     function buildCircleBadgeHTML(circleId, accent, compact = false) {
         if (!circleId) return '';
         const t = T();
-        const styleAttr = accent ? ` style="--card-accent:${accent};"` : '';
+        const styleAttr = accent ? ` style="--card-accent:${accent};--card-on-accent:${getContrastInk(accent)};"` : '';
         const keyTxt = compact ? '#' : escapeHTML(t.circlePrefix);
         const valTxt = compact ? escapeHTML(circleId) : `#${escapeHTML(circleId)}`;
         const copyHint = compact ? '' : `<i class="pxp-cp-ico" aria-hidden="true">${ICONS.copyXs}</i>`;
@@ -2247,7 +2249,7 @@
             const metaEl = card.querySelector('.pxp-id-meta');
             if (metaEl) {
                 tagEl = document.createElement('p');
-                tagEl.className = 'pxp-id-tag';
+                tagEl.className = 'pxp-id-tag pxp-hero-tag';
                 tagEl.textContent = entry.tag;
                 metaEl.appendChild(tagEl);
             }
@@ -2486,9 +2488,10 @@
         }
         if (openSubType === 'invite' && /[?&](?:p|proxy)=/.test(window.location.search)) {
             try {
-                window.history.replaceState({}, '', '/');
+                const basePath = window.location.pathname || '/';
+                window.history.replaceState({}, '', basePath);
                 if (!forceAll && !window.history.state?.proxyProfileOpen) {
-                    window.history.pushState({ proxyProfileOpen: true }, '', '/');
+                    window.history.pushState({ proxyProfileOpen: true }, '', basePath);
                 }
             } catch (e) {}
         }
@@ -2943,7 +2946,8 @@
             : ((Store.me.circleId && friend.circleId && Store.me.circleId === friend.circleId) ? 'circle' : 'friend');
 
         const infoMsg = isSelf ? t.inviteSelfMsg : (exists ? t.inviteExistsMsg : t.inviteNewMsg);
-        const catPillsHTML = !isSelf ? `
+        const acceptLabel = exists ? t.inviteUpdate : (isSelf ? t.inviteAddAnyway : t.inviteAdd);
+        const catPillsHTML = `
             <div class="pxp-field">
                 <span class="pxp-label">${escapeHTML(t.inviteCatLbl)}</span>
                 <div class="pxp-cat-grid">
@@ -2952,7 +2956,7 @@
                             <i aria-hidden="true"></i><span>${escapeHTML(isEn ? c.en : c.fr)}</span>
                         </button>`).join('')}
                 </div>
-            </div>` : '';
+            </div>`;
 
         openSubModal('invite', `
             <div class="pxp-sub-head">
@@ -2961,15 +2965,14 @@
             </div>
             <div class="pxp-sub-body custom-scrollbar">
                 ${renderLicenseCardHTML(friend, { interactiveAvatar: false, showActions: false, hideEmptyTag: true })}
-                <p style="margin:0;font-size:12.5px;color:#a1a1aa;line-height:1.5;">${escapeHTML(infoMsg)}</p>
+                <p class="pxp-invite-note${isSelf ? ' is-warn' : ''}">${escapeHTML(infoMsg)}</p>
                 ${catPillsHTML}
             </div>
-            <div class="pxp-sub-foot" style="flex-wrap:wrap;">
-                ${!isSelf ? `
-                    <button type="button" class="pxp-btn-primary" id="pxp-accept-invite" style="flex:1;">
-                        ${ICONS.plus}<span>${escapeHTML(exists ? t.inviteUpdate : t.inviteAdd)}</span>
-                    </button>` : ''}
-                <a href="${zfaeUrl(friend.uid)}" target="_blank" rel="noopener noreferrer" class="pxp-fae-btn" style="flex:1;height:42px;">
+            <div class="pxp-sub-foot pxp-invite-foot">
+                <button type="button" class="pxp-btn-primary" id="pxp-accept-invite">
+                    ${exists ? ICONS.check : ICONS.plus}<span>${escapeHTML(acceptLabel)}</span>
+                </button>
+                <a href="${zfaeUrl(friend.uid)}" target="_blank" rel="noopener noreferrer" class="pxp-fae-btn">
                     <span class="pxp-fae-btn-left">
                         <img src="assets/Icone/LogoZfae.webp" alt="" width="24" height="22" class="pxp-fae-btn-logo">
                         <span>${escapeHTML(t.inviteViewFae)}</span>
@@ -3003,11 +3006,14 @@
                 Store.friends.unshift({ ...friend, category: chosenCat });
                 showToast(t.inviteAddedToast.replace('{name}', friend.pseudo));
             }
+            friendSearch = '';
+            friendCatFilter = 'all';
+            friendRegionFilter = 'all';
             saveStore(Store);
             closeSubModal();
             activeTab = 'friends';
             syncTopbarLabels();
-            renderFriendsTab();
+            renderFriendsTab(true);
         });
     }
 
@@ -3711,6 +3717,7 @@
                 draftMe = { ...Store.me, favAgents: [] };
                 swapState.me = null;
                 swapState.vitrine = null;
+                colorStudioOpen = false;
                 profileEditMode = true;
                 saveStore(Store);
                 renderProfileTab(false);
@@ -4072,7 +4079,7 @@
         }
 
         if (/[?&](?:p|proxy)=/.test(window.location.search)) {
-            try { window.history.replaceState({}, '', '/'); } catch (e) {}
+            try { window.history.replaceState({}, '', window.location.pathname || '/'); } catch (e) {}
         } else if (!fromPopstate && window.history.state?.proxyProfileOpen) {
             try {
                 ignoreNextPop = true;
