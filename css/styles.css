@@ -1463,10 +1463,19 @@ body.modal-open .hdr-pt-pulse {
         letter-spacing: 0.16em;
     }
     .hdr-main-zone {
+        padding: 0 20px;
+    }
+}
+
+@media (min-width: 1360px) {
+    .hdr-main-zone {
         padding: 0 24px;
     }
     .hdr-pt-anchor {
         display: block;
+    }
+    .mob-pt-card {
+        display: none;
     }
 }
 
@@ -1501,6 +1510,8 @@ body.modal-open .hdr-pt-pulse {
     .hdr-emblem,
     .hdr-emblem::after,
     .hdr-pt-pulse,
+    .marquee-track-vertical,
+    .laser-beam,
     #agents-grid.grid-filter-anim,
     .zzz-new-glyph,
     .agent-nameplate {
@@ -2086,15 +2097,12 @@ body.modal-open .hdr-pt-pulse {
         height: 30px;
         border-radius: 8px;
     }
-    .hdr-prof-copy {
-        display: flex;
-    }
 }
 
-/* Entre 1280px et 1399px, garde le bouton compact pour laisser respirer le Patch Timer */
-@media (max-width: 1599px) {
+/* Affiche le pseudo & UID dans le bouton Profil uniquement quand le header dispose d'assez d'espace (>= 1600px) */
+@media (min-width: 1600px) {
     .hdr-prof-copy {
-        display: none;
+        display: flex;
     }
 }
 
