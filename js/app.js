@@ -1443,7 +1443,6 @@ function createCardHTML(agent, isNew = false, index = 0) {
 
     // 1re carte en priorité haute (+2px pour le LCP), les 24 premières en priorité normale et decoding="sync" (zéro carré noir)
     const isLcpHero = index === 0;
-    const heroWrapperStyle = isLcpHero ? 'style="width: calc(100% + 2px); margin-left: -1px; margin-top: -2px;"' : '';
     const imgPath = `assets/Agents/${encodeURIComponent(agent.name)}.webp`;
     const imgAttributes = isLcpHero
         ? `src="${imgPath}" loading="eager" fetchpriority="high" decoding="sync"`
@@ -1451,47 +1450,29 @@ function createCardHTML(agent, isNew = false, index = 0) {
             ? `src="${imgPath}" loading="eager" decoding="sync"`
             : `src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${imgPath}" decoding="sync"`);
 
-    const gradId = `zzz-new-grad-${index}`;
-    const newRibbonHTML = isNew ? `
-        <div class="zzz-new-badge" aria-hidden="true">
-            <svg viewBox="0 0 86 36" class="zzz-new-svg" aria-hidden="true">
-                <defs>
-                    <linearGradient id="${gradId}" x1="6" y1="28" x2="76" y2="6" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#ff9358"/>
-                        <stop offset="48%" stop-color="#ffdd35"/>
-                        <stop offset="100%" stop-color="#f2ff00"/>
-                    </linearGradient>
-                </defs>
-                <g transform="skewX(-8)">
-                    <path class="zzz-new-glyph" style="--i:0; fill: url(#${gradId}) !important;" d="M7 28V7h5.8l4.8 11.2V7h5.6v21h-5.6L12.6 16.8V28Z"/>
-                    <path class="zzz-new-glyph" style="--i:1; fill: url(#${gradId}) !important;" d="M27.2 28V7h13.6v4.8h-7.8v3.2h6.6v4.6h-6.6v3.6h8.1V28Z"/>
-                    <path class="zzz-new-glyph" style="--i:2; fill: url(#${gradId}) !important;" d="M44.5 7h5.6l1.9 11.8L54.3 7h4.6l2.3 11.8L63.1 7h5.5L64.4 28h-5.4l-2.4-11.2L54.2 28h-5.4Z"/>
-                    <path class="zzz-new-glyph" style="--i:3; fill: url(#${gradId}) !important;" d="M72.2 7h6.4l-1 13.8h-4.4ZM72.6 22.8h5.4V28h-5.4Z"/>
-                </g>
-            </svg>
-        </div>` : '';
+    const newRibbonHTML = isNew ? `<span class="zzz-new-badge" aria-hidden="true">NEW</span>` : '';
 
     const encodedName = encodeURIComponent(agent.name);
     const jsSafeName = agent.name.replace(/'/g, "\\'");
 
     return `
     <div data-agent="${agent.name}" class="agent-card-container flex flex-col w-full group" style="--elem-color: ${hexColor};">
-        <div class="agent-shape-wrapper w-full aspect-square bg-zinc-800 relative" ${heroWrapperStyle}>
-            <div class="agent-shape-inner relative overflow-hidden h-full w-full">
-                <a href="/agents/${encodedName}/" onclick="window.handleAgentLinkClick(event, '${jsSafeName}')" class="relative flex items-end justify-center h-full w-full cursor-pointer">
+        <div class="agent-shape-wrapper w-full relative">
+            <a href="/agents/${encodedName}/" onclick="window.handleAgentLinkClick(event, '${jsSafeName}')" class="agent-card-link">
+                <div class="agent-shape-inner">
                     ${newRibbonHTML}
-                    <div class="agent-role-badge absolute top-2 left-2 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#0c0c0e]/90 border border-white/10 flex items-center justify-center z-20 pointer-events-none transition-colors duration-200 shadow-md" title="${roleLabel}">
-                        <img src="assets/Rôles/${agent.role}.webp" alt="${roleLabel}" loading="eager" decoding="sync" class="w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain opacity-90 group-hover:opacity-100">
+                    <div class="agent-role-badge" title="${roleLabel}">
+                        <img src="assets/Rôles/${agent.role}.webp" alt="${roleLabel}" loading="eager" decoding="sync" class="w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain opacity-95 group-hover:opacity-100">
                     </div>
-                    <img ${imgAttributes} alt="${displayName}" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="${cleanHex}" class="agent-image absolute bottom-0 w-full h-auto min-h-full object-cover object-bottom">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent pointer-events-none transition-opacity duration-300 group-hover:opacity-40"></div>
-                </a>
-                <button onclick="window.toggleFavorite(this, '${jsSafeName}', event)" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${getCardFavAriaLabel(displayName, isFav)}" class="absolute bottom-2 right-2 w-9 h-9 rounded-full border ${favBtnStateClass} group-hover:opacity-100 flex items-center justify-center z-30 transition-all hover:scale-110 shadow-lg group/fav"><svg class="w-5 h-5 transition-colors duration-300 ${heartClass} group-hover/fav:text-red-400" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg></button>
-            </div>
+                    <img ${imgAttributes} alt="${displayName}" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="${cleanHex}" class="agent-image">
+                    <div class="agent-portrait-fade" aria-hidden="true"></div>
+                </div>
+                <div class="agent-nameplate">
+                    <span class="agent-name-text">${displayName}</span>
+                </div>
+            </a>
+            <button type="button" onclick="window.toggleFavorite(this, '${jsSafeName}', event)" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${getCardFavAriaLabel(displayName, isFav)}" class="agent-fav-btn ${favBtnStateClass} group/fav"><svg class="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-colors duration-300 ${heartClass} group-hover/fav:text-red-400" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg></button>
         </div>
-        <a href="/agents/${encodedName}/" onclick="window.handleAgentLinkClick(event, '${jsSafeName}')" class="agent-nameplate block mt-2.5 mx-1 bg-[#141417] py-2 px-2 skew-x-[-15deg] border border-zinc-800/90 border-b-[4px] shadow-lg transition-colors duration-200 relative overflow-hidden cursor-pointer" style="border-bottom-color: ${hexColor};">
-            <div class="skew-x-[15deg] text-center w-full px-1 overflow-hidden flex items-center justify-center"><span class="text-zinc-100 group-hover:text-white font-display font-black uppercase text-xs sm:text-[14px] tracking-[0.18em] truncate block drop-shadow-md transition-colors pointer-events-none">${displayName}</span></div>
-        </a>
     </div>`;
 }
 
