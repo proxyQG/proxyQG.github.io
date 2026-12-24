@@ -117,7 +117,7 @@ body.modal-open .zzz-new-glyph {
 }
 
 /* ========================================================
-   GRILLE D'AGENTS — DESIGN SLEEK GLASSMORPHISM
+   GRILLE D'AGENTS — DESIGN V3 FINAL (NÉON CINÉMATIQUE × ZZZ)
 ======================================================== */
 #agents-grid {
     opacity: 1;
@@ -145,18 +145,15 @@ body.modal-open .zzz-new-glyph {
 
 .agent-shape-wrapper {
     position: relative;
-    border-radius: 16px;
+    border-radius: 14px;
     overflow: hidden;
-    background: linear-gradient(
-        180deg,
-        #161822 0%,
-        #0e1017 72%,
-        color-mix(in srgb, var(--elem-color, #d7f70c) 14%, #0b0c12) 100%
-    );
-    border: 1px solid color-mix(in srgb, var(--elem-color, #ffffff) 22%, rgba(255, 255, 255, 0.14));
+    background-color: #090a0f;
+    /* Bordure néon teintée homogène (teintes sombres rehaussées pour répondre à Glace/Feu/Éther) */
+    border: 1px solid color-mix(in srgb, var(--elem-color, #d7f70c) 52%, #2c2f3f);
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        0 8px 22px rgba(0, 0, 0, 0.52);
+        0 10px 24px rgba(0, 0, 0, 0.62),
+        0 0 14px -6px color-mix(in srgb, var(--elem-color, #d7f70c) 36%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--elem-color, #ffffff) 16%, rgba(255, 255, 255, 0.08));
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.3s ease;
     transform-origin: center center;
     contain: layout paint;
@@ -164,7 +161,7 @@ body.modal-open .zzz-new-glyph {
 
 @media (min-width: 640px) {
     .agent-shape-wrapper {
-        border-radius: 18px;
+        border-radius: 16px;
     }
 }
 
@@ -183,7 +180,7 @@ body.modal-open .zzz-new-glyph {
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    background-color: #12141c;
+    background-color: #090a0f;
 }
 
 .agent-image {
@@ -195,10 +192,13 @@ body.modal-open .zzz-new-glyph {
     object-position: center bottom;
     display: block;
     background-color: transparent;
+    /* Zoom 1.03 ancré vers le haut-droit (78% 28%) : absorbe le coin haut-gauche WebP tout en préservant l'étoile S */
+    transform: translateZ(0) scale(1.03);
+    transform-origin: 78% 28%;
     transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    transform-origin: center 75%;
 }
 
+/* Fondu cinématique continu du portrait vers le bas mat */
 .agent-portrait-fade {
     position: absolute;
     inset: 0;
@@ -206,9 +206,10 @@ body.modal-open .zzz-new-glyph {
     z-index: 10;
     background: linear-gradient(
         to top,
-        rgba(11, 13, 20, 0.92) 0%,
-        rgba(11, 13, 20, 0.36) 22%,
-        transparent 48%
+        #090a0f 0%,
+        rgba(9, 10, 15, 0.86) 9%,
+        rgba(9, 10, 15, 0.34) 24%,
+        transparent 46%
     );
     transition: opacity 0.3s ease;
 }
@@ -220,9 +221,9 @@ body.modal-open .zzz-new-glyph {
     width: 28px;
     height: 28px;
     border-radius: 9999px;
-    background: rgba(10, 12, 18, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    background: rgba(9, 10, 15, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -235,83 +236,71 @@ body.modal-open .zzz-new-glyph {
     .agent-role-badge {
         top: 10px;
         left: 10px;
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
     }
 }
 
 .agent-nameplate {
     position: relative;
     z-index: 20;
-    margin-top: -14px;
-    padding: 9px 8px 11px 8px;
+    margin-top: -15px;
+    /* Équilibre optique : plus d'air sous le nom au-dessus du liseré lumineux */
+    padding: 8px 8px 13px 8px;
     background: linear-gradient(
         180deg,
-        rgba(14, 16, 24, 0.84) 0%,
-        color-mix(in srgb, var(--elem-color, #d7f70c) 24%, rgba(11, 13, 20, 0.94)) 100%
+        rgba(9, 10, 15, 0) 0%,
+        rgba(9, 10, 15, 0.96) 34%,
+        color-mix(in srgb, var(--elem-color, #d7f70c) 10%, #090a0f) 100%
     );
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    transition: background 0.25s ease, border-color 0.25s ease;
+    transition: background 0.25s ease;
 }
 
 @media (min-width: 640px) {
     .agent-nameplate {
-        padding: 11px 10px 13px 10px;
+        margin-top: -17px;
+        padding: 9px 10px 15px 10px;
     }
 }
 
-@media (min-width: 768px) {
-    .agent-role-badge,
-    .agent-fav-btn {
-        -webkit-backdrop-filter: blur(8px);
-        backdrop-filter: blur(8px);
-    }
-    .agent-nameplate {
-        background: linear-gradient(
-            180deg,
-            rgba(16, 18, 28, 0.56) 0%,
-            color-mix(in srgb, var(--elem-color, #d7f70c) 24%, rgba(12, 14, 22, 0.88)) 100%
-        );
-        -webkit-backdrop-filter: blur(12px) saturate(130%);
-        backdrop-filter: blur(12px) saturate(130%);
-    }
-}
-
+/* Halo élémentaire subtil au ras du bas */
 .agent-nameplate::before {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
     background: radial-gradient(
-        ellipse 75% 95% at 50% 100%,
-        color-mix(in srgb, var(--elem-color, #d7f70c) 38%, transparent) 0%,
+        ellipse 68% 88% at 50% 100%,
+        color-mix(in srgb, var(--elem-color, #d7f70c) 18%, transparent) 0%,
         transparent 72%
     );
-    opacity: 0.9;
+    opacity: 0.88;
     transition: opacity 0.25s ease;
 }
 
+/* Liseré néon bas teinté par l'élément */
 .agent-nameplate::after {
     content: '';
     position: absolute;
-    left: 12%;
-    right: 12%;
+    left: 15%;
+    right: 15%;
     bottom: 0;
-    height: 3px;
+    height: 2.5px;
     border-radius: 999px 999px 0 0;
     pointer-events: none;
     background: linear-gradient(
         90deg,
         transparent 0%,
-        color-mix(in srgb, var(--elem-color, #d7f70c) 85%, #ffffff) 22%,
+        color-mix(in srgb, var(--elem-color, #d7f70c) 84%, #ffffff) 24%,
         var(--elem-color, #d7f70c) 50%,
-        color-mix(in srgb, var(--elem-color, #d7f70c) 85%, #ffffff) 78%,
+        color-mix(in srgb, var(--elem-color, #d7f70c) 84%, #ffffff) 76%,
         transparent 100%
     );
-    box-shadow:
-        0 0 12px var(--elem-color, #d7f70c),
-        0 -4px 18px color-mix(in srgb, var(--elem-color, #d7f70c) 70%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--elem-color, #d7f70c) 65%, transparent);
     transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), right 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 
@@ -323,15 +312,15 @@ body.modal-open .zzz-new-glyph {
     text-align: center;
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    line-height: 1.25;
+    font-size: 11.5px;
+    letter-spacing: 0.07em;
+    line-height: 1.2;
     text-transform: uppercase;
-    color: #f4f4f6;
+    color: #f8f8fa;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
     pointer-events: none;
     transition: color 0.2s ease, text-shadow 0.2s ease;
 }
@@ -343,39 +332,42 @@ body.modal-open .zzz-new-glyph {
     }
 }
 
+/* Bouton favori : visible sur tactile, révélé au survol/focus sur PC et permanent si actif */
 .agent-shape-wrapper .agent-fav-btn {
     position: absolute;
-    bottom: 42px;
+    bottom: 36px;
     right: 7px;
-    width: 31px;
-    height: 31px;
+    width: 28px;
+    height: 28px;
     border-radius: 9999px;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 30;
     cursor: pointer;
-    background: rgba(10, 12, 18, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-    opacity: 0.88;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    background: rgba(9, 10, 15, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    opacity: 0.78;
+    transform: scale(1);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 @media (min-width: 640px) {
     .agent-shape-wrapper .agent-fav-btn {
-        bottom: 50px;
-        right: 9px;
-        width: 34px;
-        height: 34px;
+        bottom: 40px;
+        right: 8px;
+        width: 30px;
+        height: 30px;
     }
 }
 
 .agent-shape-wrapper .agent-fav-btn[aria-pressed="true"] {
-    background: rgba(34, 10, 16, 0.86);
-    border-color: rgba(239, 68, 68, 0.78);
-    box-shadow: 0 0 14px rgba(239, 68, 68, 0.42);
+    background: rgba(34, 10, 16, 0.9);
+    border-color: rgba(239, 68, 68, 0.85);
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.48);
     opacity: 1;
+    transform: scale(1);
 }
 
 @media (hover: hover) {
@@ -383,58 +375,64 @@ body.modal-open .zzz-new-glyph {
     .agent-image {
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
+    }
+    .agent-shape-wrapper {
         transform: translateZ(0);
+    }
+    /* Sur PC : masque le cœur au repos (grille 100 % propre), sauf si déjà en favori */
+    .agent-shape-wrapper .agent-fav-btn:not([aria-pressed="true"]) {
+        opacity: 0;
+        transform: scale(0.84);
+    }
+    .agent-shape-wrapper .agent-fav-btn:focus-visible,
+    .agent-card-container:hover .agent-shape-wrapper .agent-fav-btn {
+        opacity: 1;
+        transform: scale(1);
+    }
+    .agent-card-container:hover .agent-shape-wrapper .agent-fav-btn:hover {
+        transform: scale(1.12);
+        border-color: rgba(248, 113, 113, 0.88);
     }
     .agent-card-container:hover .agent-shape-wrapper {
         transform: translate3d(0, -4px, 0);
-        border-color: color-mix(in srgb, var(--elem-color, #d7f70c) 82%, #ffffff);
+        border-color: var(--elem-color, #d7f70c);
         box-shadow:
-            0 14px 30px -6px rgba(0, 0, 0, 0.78),
-            0 0 22px -4px color-mix(in srgb, var(--elem-color, #d7f70c) 48%, transparent),
-            inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            0 16px 32px -6px rgba(0, 0, 0, 0.84),
+            0 0 24px -5px color-mix(in srgb, var(--elem-color, #d7f70c) 58%, transparent),
+            inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
     .agent-card-container:hover .agent-portrait-fade {
-        opacity: 0.78;
-    }
-    .agent-card-container:hover .agent-nameplate {
-        border-top-color: color-mix(in srgb, var(--elem-color, #ffffff) 40%, rgba(255, 255, 255, 0.2));
+        opacity: 0.86;
     }
     .agent-card-container:hover .agent-nameplate::before {
         opacity: 1;
     }
     .agent-card-container:hover .agent-nameplate::after {
-        left: 4%;
-        right: 4%;
+        left: 6%;
+        right: 6%;
         box-shadow:
-            0 0 16px var(--elem-color, #d7f70c),
-            0 -5px 22px color-mix(in srgb, var(--elem-color, #d7f70c) 85%, transparent);
+            0 0 15px color-mix(in srgb, var(--elem-color, #d7f70c) 90%, transparent),
+            0 -3px 18px color-mix(in srgb, var(--elem-color, #d7f70c) 48%, transparent);
     }
     .agent-card-container:hover .agent-name-text {
         color: #ffffff;
-        text-shadow: 0 0 14px color-mix(in srgb, var(--elem-color, #d7f70c) 45%, transparent), 0 2px 8px rgba(0, 0, 0, 0.9);
+        text-shadow: 0 0 14px color-mix(in srgb, var(--elem-color, #d7f70c) 45%, transparent), 0 2px 10px rgba(0, 0, 0, 0.95);
     }
     .agent-card-container:hover .agent-role-badge {
-        border-color: color-mix(in srgb, var(--elem-color, #d7f70c) 75%, #ffffff);
-        background: rgba(14, 16, 24, 0.85);
-    }
-    .agent-card-container:hover .agent-fav-btn {
-        opacity: 1;
-    }
-    .agent-shape-wrapper .agent-fav-btn:hover {
-        transform: scale(1.1);
-        border-color: rgba(248, 113, 113, 0.8);
+        border-color: var(--elem-color, #d7f70c);
+        background: rgba(12, 14, 20, 0.94);
     }
     .agent-card-container:hover .agent-image {
-        transform: translateZ(0) scale(1.06);
+        transform: translateZ(0) scale(1.075);
     }
     .agent-shape-wrapper::after {
         content: '';
         position: absolute;
         top: 0;
         left: 0;
-        width: 48%;
+        width: 46%;
         height: 100%;
-        background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.16), transparent);
+        background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.14), transparent);
         transform: translate3d(-260%, 0, 0) skewX(-24deg);
         transition: none;
         z-index: 25;
@@ -513,44 +511,56 @@ body.modal-open .zzz-new-glyph {
 
 
 /* ========================================================
-   CAPSULE « NEW » GLASSMORPHISM (GRILLE D'AGENTS)
+   STICKER VECTORIEL « NEW! » OFFICIEL ZZZ
 ======================================================== */
 
 .zzz-new-badge {
     position: absolute;
-    top: 10px;
-    left: 41px;
+    top: 9px;
+    left: 42px;
     z-index: 25;
     pointer-events: none;
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 8px;
-    border-radius: 9999px;
-    background: rgba(10, 15, 12, 0.78);
-    border: 1px solid rgba(215, 247, 12, 0.72);
-    color: #d7f70c;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 9px;
-    letter-spacing: 0.11em;
-    line-height: 1;
-    text-transform: uppercase;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), 0 0 10px rgba(215, 247, 12, 0.25);
+    transform: rotate(-4deg);
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9));
+}
+
+.zzz-new-svg {
+    width: 48px;
+    height: 21px;
+    overflow: visible;
+    display: block;
 }
 
 @media (min-width: 640px) {
     .zzz-new-badge {
-        top: 13px;
+        top: 9px;
         left: 47px;
-        padding: 4.5px 9px;
-        font-size: 9.5px;
+    }
+    .zzz-new-svg {
+        width: 60px;
+        height: 26px;
     }
 }
 
-@media (min-width: 768px) {
-    .zzz-new-badge {
-        -webkit-backdrop-filter: blur(8px);
-        backdrop-filter: blur(8px);
+.zzz-new-glyph {
+    stroke: #050505;
+    stroke-width: 6.5px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    paint-order: stroke fill;
+    animation: zzzWaveLoop 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation-delay: calc(var(--i, 0) * 0.11s);
+}
+
+@keyframes zzzWaveLoop {
+    0%, 26%, 100% {
+        transform: translateY(0);
+    }
+    11% {
+        transform: translateY(-3.2px);
+    }
+    19% {
+        transform: translateY(1px);
     }
 }
 
@@ -782,7 +792,7 @@ body.modal-open .zzz-new-glyph {
 
 @media (max-width: 390px) {
     .agent-name-text {
-        font-size: 10px;
+        font-size: 10.5px;
         letter-spacing: 0.03em;
     }
 }
@@ -1757,7 +1767,8 @@ body.modal-open .hdr-pt-pulse {
     .agent-shape-wrapper::after,
     .agent-image,
     .agent-nameplate,
-    .agent-nameplate::after {
+    .agent-nameplate::after,
+    .agent-fav-btn {
         animation: none !important;
         transition: none !important;
     }
