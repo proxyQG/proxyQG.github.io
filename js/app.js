@@ -42,7 +42,11 @@ let factionsData = [];
     }
 
     function retryImage(img, resetCount = false) {
-        if (!img || !img.isConnected) return;
+        if (!img) return;
+        if (!img.isConnected) {
+            failedImgs.delete(img);
+            return;
+        }
         const origSrc = getCleanSrc(img);
         if (!origSrc) return;
 
@@ -724,7 +728,7 @@ function updateDropdownUI(query) {
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchSelect('${agent.name.replace(/'/g, "\\'")}')">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${agent.name}.webp" width="40" height="40" loading="lazy" decoding="async" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="ffffff" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${encodeURIComponent(agent.name)}.webp" width="40" height="40" loading="lazy" decoding="async" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="ffffff" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0"><span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${displayName}</span><div class="flex items-center gap-1.5 mt-0.5"><img src="assets/Icone/${iconFile}" width="14" height="14" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain opacity-80"><span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest">${tTerm(agent.element)}</span></div></div>
                 </div>
                 <svg class="w-4 h-4 text-zinc-600 group-hover:text-[#d7f70c] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
@@ -944,7 +948,7 @@ window.translateFactionName = function(rawFaction) {
 let modalFactionsRendered = false;
 
 function generateFactionCardHTML(faction, isSidebar, index = 0) {
-    const imgPath = `assets/Faction/${faction}.webp`;
+    const imgPath = `assets/Faction/${encodeURIComponent(faction)}.webp`;
     const fbCode = faction.substring(0, 3).toUpperCase();
     const kbAttrs = `role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"`;
 
@@ -1391,7 +1395,7 @@ function createCardHTML(agent, isNew = false, index = 0) {
     // 1re carte en priorité haute (+2px pour le LCP), les 24 premières en priorité normale et decoding="sync" (zéro carré noir)
     const isLcpHero = index === 0;
     const heroWrapperStyle = isLcpHero ? 'style="width: calc(100% + 2px); margin-left: -1px; margin-top: -2px;"' : '';
-    const imgPath = `assets/Agents/${agent.name}.webp`;
+    const imgPath = `assets/Agents/${encodeURIComponent(agent.name)}.webp`;
     const imgAttributes = isLcpHero
         ? `src="${imgPath}" loading="eager" fetchpriority="high" decoding="sync"`
         : (index < INITIAL_EAGER_CARDS
@@ -1494,7 +1498,7 @@ window.preloadSplash = function(agentName, isPriority = false, includeGuideAsset
         };
         img.onerror = () => resolve();
     });
-    img.src = `assets/splash/${agentName}.webp`;
+    img.src = `assets/splash/${encodeURIComponent(agentName)}.webp`;
     splashCache.set(agentName, { img, loaded });
     if (splashCache.size > SPLASH_CACHE_MAX) splashCache.delete(splashCache.keys().next().value);
 
@@ -1554,7 +1558,7 @@ function updateBackToAgentButton() {
 
     if (State.agentHistory.length > 0) {
         const prevAgent = State.agentHistory[State.agentHistory.length - 1];
-        img.src = `assets/Agents/${prevAgent}.webp`;
+        img.src = `assets/Agents/${encodeURIComponent(prevAgent)}.webp`;
         img.alt = prevAgent;
         nameEl.textContent = tAgentName(prevAgent);
         btn.classList.remove('hidden');
@@ -1583,31 +1587,39 @@ window.closeModal = function(id, updateUrl = true) {
     // (identique au bouton Retour Android : popstate lance ensuite le fondu sans flash GPU)
     if (updateUrl) {
         const isAgentHistory = id === 'agentDetailModal' && window.history.state?.agentModal === true;
+        const directTeammateDepth = (id === 'agentDetailModal' && !isAgentHistory) ? (window.history.state?.teammateDepth || 0) : 0;
         const isSubModalHistory = (id === 'factionModal' || id === 'mobileFilterModal') && window.history.state?.modalId === id;
 
-        if (isAgentHistory || isSubModalHistory) {
+        if (isAgentHistory || directTeammateDepth > 0 || isSubModalHistory) {
             if (m.dataset.closingViaHistory === '1') return;
             m.dataset.closingViaHistory = '1';
             m.classList.add('pointer-events-none');
             if (document.activeElement && m.contains(document.activeElement)) {
                 document.activeElement.blur();
             }
-            if (isAgentHistory) {
+            if (isAgentHistory || directTeammateDepth > 0) {
                 openAgentToken++;
                 if (typeof window.hideTooltip === 'function') window.hideTooltip(true);
                 if (typeof window.hideDiscTooltip === 'function') window.hideDiscTooltip(true);
             }
-            const stepsBack = isAgentHistory ? ((window.history.state.teammateDepth || 0) + 1) : 1;
+            if (directTeammateDepth > 0) {
+                window.__closingDirectAgent = true;
+            }
+            const stepsBack = isAgentHistory
+                ? ((window.history.state.teammateDepth || 0) + 1)
+                : (directTeammateDepth > 0 ? directTeammateDepth : 1);
             const safetyTimer = setTimeout(() => {
+                window.__closingDirectAgent = false;
                 delete m.dataset.closingViaHistory;
                 modalCloseCleanups.delete(id);
                 window.closeModal(id, false);
-                if (isAgentHistory && window.location.pathname !== '/') {
+                if ((isAgentHistory || directTeammateDepth > 0) && window.location.pathname !== '/') {
                     window.history.replaceState({}, '', '/');
                 }
             }, 300);
             modalCloseCleanups.set(id, () => {
                 clearTimeout(safetyTimer);
+                window.__closingDirectAgent = false;
                 delete m.dataset.closingViaHistory;
             });
             window.history.go(-stepsBack);
@@ -1759,10 +1771,11 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute('href', `https://proxyqg.github.io/agents/${encodeURIComponent(agentName)}/`);
 
-    const expectedSplash = `assets/splash/${agentName}.webp`;
+    const expectedSplash = `assets/splash/${encodeURIComponent(agentName)}.webp`;
+    const expectedSplashDecoded = `assets/splash/${agentName}.webp`;
     let currentSplashSrc = splashImg ? (splashImg.getAttribute('src') || '') : '';
     try { currentSplashSrc = decodeURIComponent(currentSplashSrc); } catch (e) {}
-    const isDirectSplashPreset = isDirectInitialLoad && !!splashImg && currentSplashSrc === expectedSplash;
+    const isDirectSplashPreset = isDirectInitialLoad && !!splashImg && currentSplashSrc === expectedSplashDecoded;
 
     // Si on a défilé vers le bas sur mobile, on coupe l'ancien splash en 0ms avant de remonter
     const shouldAnimateFadeOut = !!splashImg && splashImg.style.opacity === '1' && !isScrolledDown && !isDirectSplashPreset;
@@ -2059,6 +2072,15 @@ window.addEventListener('popstate', (e) => {
         e.stopImmediatePropagation();
         return;
     }
+    if (window.__closingDirectAgent) {
+        window.__closingDirectAgent = false;
+        e.stopImmediatePropagation();
+        if (window.location.pathname !== '/') {
+            window.history.replaceState({}, '', '/');
+        }
+        window.closeModal('agentDetailModal', false);
+        return;
+    }
     const modal = document.getElementById('agentDetailModal');
     const agentParam = getAgentFromUrl();
     const tooltip = document.getElementById('proxy-tooltip');
@@ -2188,6 +2210,7 @@ async function checkUrlForAgent() {
 
 let currentPlayer = null;
 let videoSessionToken = 0;
+let videoCloseTimer = null;
 
 function initYTPlayer(videoId, startTime, expectedToken) {
     const modal = document.getElementById('videoModal');
@@ -2234,6 +2257,13 @@ window.openVideoModal = function(videoId, startTime, event) {
     const container = document.getElementById('youtubeContainer');
     const content = document.getElementById('videoModalContent');
     if (!modal || !container) return;
+
+    clearTimeout(videoCloseTimer);
+    videoCloseTimer = null;
+    if (currentPlayer && typeof currentPlayer.destroy === 'function') {
+        try { currentPlayer.destroy(); } catch (e) {}
+        currentPlayer = null;
+    }
 
     // Rétablit l'animation Bangboo et charge le GIF à la demande
     const bgLoader = document.getElementById('bangbooLoader');
@@ -2283,7 +2313,8 @@ window.closeVideoModal = function(fromPopstate = false) {
     const container = document.getElementById('youtubeContainer');
     const content = document.getElementById('videoModalContent');
     if (!modal || modal.classList.contains('hidden') || !modal.classList.contains('opacity-100')) return;
-    videoSessionToken++;
+    const closeToken = ++videoSessionToken;
+    clearTimeout(videoCloseTimer);
 
     // Coupe le son immédiatement dès l'appui sur fermer (sans attendre les 300ms)
     if (currentPlayer && typeof currentPlayer.stopVideo === 'function') {
@@ -2299,13 +2330,15 @@ window.closeVideoModal = function(fromPopstate = false) {
     content.classList.remove('scale-100');
     content.classList.add('scale-95');
 
-    setTimeout(() => {
+    videoCloseTimer = setTimeout(() => {
+        videoCloseTimer = null;
+        if (closeToken !== videoSessionToken) return;
         modal.classList.add('hidden');
         if (currentPlayer && typeof currentPlayer.destroy === 'function') {
             currentPlayer.destroy();
             currentPlayer = null;
         }
-        if (container) container.innerHTML = ''; 
+        if (container) container.innerHTML = '';
     }, 300);
 };
 
@@ -2544,7 +2577,11 @@ async function initPatchCountdown() {
 
     const setDesktopPopover = (open) => {
         if (!desktopBox || !desktopPopover) return;
+        if (!open && document.activeElement && desktopPopover.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
         desktopPopover.classList.toggle('is-open', open);
+        desktopPopover.inert = !open;
         desktopPopover.setAttribute('aria-hidden', open ? 'false' : 'true');
         desktopBox.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
@@ -2623,7 +2660,7 @@ async function initPatchCountdown() {
                     const col = colorMap[a.element] || '#d7f70c';
                     return `
                     <button type="button" class="pt-pop-agent" data-pt-agent="${a.name.replace(/"/g, '&quot;')}" style="--ag-col:${col};">
-                        <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${disp}" loading="lazy" decoding="async">
+                        <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${disp}" width="30" height="30" loading="lazy" decoding="async">
                         <span>${disp}</span>
                     </button>`;
                 }).join('')}
@@ -2716,7 +2753,7 @@ async function initPatchCountdown() {
         if (forceText) {
             clocks.forEach(el => { el.innerHTML = clockHTML; });
         } else {
-            const visibleClock = (window.innerWidth >= 1280 ? desktopBox : mobileBox)?.querySelector('.patch-timer-clock');
+            const visibleClock = (window.innerWidth >= 1360 ? desktopBox : mobileBox)?.querySelector('.patch-timer-clock');
             if (visibleClock) visibleClock.innerHTML = clockHTML;
         }
 
