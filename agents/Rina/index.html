@@ -94,7 +94,7 @@
               var img = new Image();
               img.decoding = 'sync';
               if (i === 1) img.fetchPriority = 'high';
-              img.src = 'assets/Agents/' + agents[agents.length - i].name + '.webp';
+              img.src = 'assets/Agents/' + encodeURIComponent(agents[agents.length - i].name) + '.webp';
               window.__preloadedImgs.push(img);
             }
           }
@@ -103,14 +103,9 @@
         fetch('./js/data/factions.json').then(function(r) { return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=5">
-    <script type="module" src="js/app.js?v=5"></script>
+    <link rel="modulepreload" href="./js/app.js?v=6">
+    <script type="module" src="js/app.js?v=6"></script>
     <link rel="modulepreload" href="./js/i18n.js">
-    <link rel="modulepreload" href="./js/guides/index.js">
-    <link rel="modulepreload" href="./js/guides/template.js">
-    <link rel="modulepreload" href="./js/guides/generic.js">
-    <link rel="preload" href="assets/Agents/Rina.webp" as="image" fetchpriority="high">
-    <link rel="preload" href="assets/splash/Rina.webp" as="image" media="(min-width: 768px)" fetchpriority="high">
         <!-- Polices auto-hébergées (crossorigin obligatoire sur un preload de police, même en same-origin) -->
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -161,7 +156,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=27" rel="stylesheet">
+    <link href="css/styles.css?v=28" rel="stylesheet">
 
     <script>
       (function() {
@@ -225,7 +220,7 @@
                         </span>
                     </span>
                 </span>
-                <span class="hdr-brand-copy">
+                <div class="hdr-brand-copy">
                     <span class="hdr-wordmark">
                         <span class="hdr-wm-proxy">PROXY</span><span class="hdr-wm-qg">QG</span>
                     </span>
@@ -233,7 +228,7 @@
                         <span class="hdr-tagline-dot" aria-hidden="true"></span>
                         <span>ZENLESS ZONE ZERO</span>
                     </span>
-                </span>
+                </div>
             </a>
         </div>
 
@@ -300,7 +295,7 @@
                             <span class="patch-timer-progress-fill hdr-pt-progress-fill"></span>
                         </span>
                     </button>
-                    <div id="patchTimerPopover" class="hdr-pt-popover" role="dialog" aria-hidden="true"></div>
+                    <div id="patchTimerPopover" class="hdr-pt-popover" role="dialog" aria-hidden="true" inert></div>
                 </div>
 
                 <div class="hdr-divider" aria-hidden="true"></div>
@@ -404,11 +399,11 @@
                 <!-- Bouton Favoris & Faction Active -->
                 <div class="flex flex-col gap-2">
                     <button class="favorite-filter-btn w-full py-2.5 px-4 rounded-xl bg-[#111] border border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all cursor-pointer group">
-                        <div class="flex items-center gap-2">
+                        <span class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-zinc-500 group-hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             <span data-i18n="favorites">Mes Favoris</span>
-                        </div>
-                        <div class="fav-count-badge bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md text-[10px] font-black">0</div>
+                        </span>
+                        <span class="fav-count-badge bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md text-[10px] font-black">0</span>
                     </button>
 
                     <div class="active-faction-tag hidden items-center justify-between bg-yellow-400/10 border-2 border-yellow-400/50 px-3.5 py-2 rounded-xl backdrop-blur-md transition-all duration-300">
@@ -429,7 +424,7 @@
             <!-- Boutons Bas de Sidebar (Toutes les factions + ZFAE) -->
             <div class="p-4 bg-[#09090b] shrink-0 md:border-t border-zinc-800/80 relative z-10 md:shadow-[0_-15px_30px_rgba(0,0,0,0.8)]">
                 <button onclick="window.openModal('factionModal')" class="w-full bg-[#d7f70c] hover:bg-[#c4e30b] text-black font-black uppercase text-xs tracking-wider py-3.5 rounded-xl shadow-[0_0_20px_rgba(215,247,12,0.2)] transition-all duration-300 hover:shadow-[0_0_35px_rgba(215,247,12,0.5)] hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2.5 group overflow-hidden relative cursor-pointer">
-                    <div class="absolute inset-0 bg-white/20 transform -skew-x-12 -translate-x-full group-hover:animate-[shimmer_1s_forwards]"></div>
+                    <span aria-hidden="true" class="absolute inset-0 bg-white/20 transform -skew-x-12 -translate-x-full group-hover:animate-[shimmer_1s_forwards]"></span>
                     <svg class="w-4 h-4 transition-transform group-hover:rotate-90 duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
                     <span data-i18n="allFactions">Toutes les factions</span>
                 </button>
@@ -455,7 +450,7 @@
         <main class="flex-1 overflow-y-auto p-4 sm:p-6 main-grid-area relative z-20">
 
             <!-- Bandeau Compte à rebours Patch Mobile/Tablette -->
-            <div id="patchTimerMobile" class="xl:hidden mob-pt-card mb-3.5">
+            <div id="patchTimerMobile" class="mob-pt-card mb-3.5">
                 <button type="button" id="patchTimerMobileToggle" class="mob-pt-btn" aria-expanded="false" aria-controls="patchTimerMobileDetails">
                     <span class="mob-pt-left">
                         <span class="hdr-pt-pulse" aria-hidden="true"></span>
@@ -529,29 +524,29 @@
     </div>
 </div>
                 <button onclick="window.scrollToTop()" class="ascension-btn group relative w-[280px] sm:w-[360px] h-20 sm:h-24 bg-[#0a0a0a] rounded-2xl border-2 border-zinc-800 overflow-hidden transition-all duration-500 hover:border-[#d7f70c] hover:shadow-[0_0_40px_rgba(215,247,12,0.3)] hover:-translate-y-2 transform-gpu">
-                    <div class="absolute inset-0 bg-[#d7f70c] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"></div>
-                    <div class="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500" style="background-image: radial-gradient(black 1px, transparent 1px); background-size: 15px 15px;"></div>
-                    <div class="relative z-10 w-full h-full flex items-center justify-between px-6 sm:px-8">
-                        <div class="flex flex-col items-start overflow-hidden w-full">
+                    <span aria-hidden="true" class="absolute inset-0 bg-[#d7f70c] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"></span>
+                    <span aria-hidden="true" class="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500" style="background-image: radial-gradient(black 1px, transparent 1px); background-size: 15px 15px;"></span>
+                    <span class="relative z-10 w-full h-full flex items-center justify-between px-6 sm:px-8">
+                        <span class="flex flex-col items-start overflow-hidden w-full">
                             <span class="text-zinc-500 group-hover:text-black/60 text-[8px] sm:text-[10px] font-black uppercase tracking-[0.3em] transition-colors duration-500 flex items-center gap-2">
-                                <div class="w-1.5 h-1.5 rounded-full bg-zinc-600 group-hover:bg-black animate-pulse"></div>
+                                <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-zinc-600 group-hover:bg-black animate-pulse"></span>
                                 <span data-i18n="endOfZone">Fin de la zone</span>
                             </span>
-                            <div class="relative h-6 sm:h-8 overflow-hidden w-full mt-0.5">
+                            <span class="block relative h-6 sm:h-8 overflow-hidden w-full mt-0.5">
                                 <span class="text-white font-display font-black italic text-xl sm:text-3xl tracking-widest uppercase group-hover:-translate-y-full transition-transform duration-500 absolute left-0 top-0 w-full flex items-center">Ascension</span>
                                 <span class="text-black font-display font-black italic text-xl sm:text-3xl tracking-widest uppercase translate-y-full group-hover:translate-y-0 transition-transform duration-500 absolute left-0 top-0 w-full flex items-center">Ascension</span>
-                            </div>
-                        </div>
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 border-zinc-700 group-hover:border-black bg-[#151515] group-hover:bg-transparent flex items-center justify-center relative overflow-hidden transition-colors duration-500 shadow-inner flex-shrink-0">
+                            </span>
+                        </span>
+                        <span aria-hidden="true" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 border-zinc-700 group-hover:border-black bg-[#151515] group-hover:bg-transparent flex items-center justify-center relative overflow-hidden transition-colors duration-500 shadow-inner flex-shrink-0">
                             <svg class="w-6 h-6 sm:w-7 sm:h-7 text-zinc-400 group-hover:text-black transform group-hover:-translate-y-[200%] transition-transform duration-500 ease-in-out absolute" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
                             <svg class="w-6 h-6 sm:w-7 sm:h-7 text-black transform translate-y-[200%] group-hover:translate-y-0 transition-transform duration-500 ease-in-out absolute" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-                        </div>
-                    </div>
-                    <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <div class="absolute w-[2px] h-16 bg-black/10 left-[15%] group-hover:animate-[rainUp_0.6s_linear_infinite]" style="animation-delay: 0.1s"></div>
-                        <div class="absolute w-[2px] h-24 bg-black/15 left-[45%] group-hover:animate-[rainUp_0.8s_linear_infinite]" style="animation-delay: 0.3s"></div>
-                        <div class="absolute w-[2px] h-12 bg-black/10 left-[85%] group-hover:animate-[rainUp_0.5s_linear_infinite]" style="animation-delay: 0.2s"></div>
-                    </div>
+                        </span>
+                    </span>
+                    <span aria-hidden="true" class="absolute inset-0 pointer-events-none overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <span class="absolute w-[2px] h-16 bg-black/10 left-[15%] group-hover:animate-[rainUp_0.6s_linear_infinite]" style="animation-delay: 0.1s"></span>
+                        <span class="absolute w-[2px] h-24 bg-black/15 left-[45%] group-hover:animate-[rainUp_0.8s_linear_infinite]" style="animation-delay: 0.3s"></span>
+                        <span class="absolute w-[2px] h-12 bg-black/10 left-[85%] group-hover:animate-[rainUp_0.5s_linear_infinite]" style="animation-delay: 0.2s"></span>
+                    </span>
                 </button>
             </div>
 
@@ -637,11 +632,11 @@
             <!-- Favoris, factions et FAE -->
 <div class="pt-4 border-t border-zinc-800 mb-2">
     <button class="favorite-filter-btn mb-2.5 w-full py-3.5 px-4 rounded-xl bg-[#151515] border border-zinc-800 text-zinc-400 font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all">
-        <div class="flex items-center gap-2">
+        <span class="flex items-center gap-2">
             <svg class="w-4 h-4 text-zinc-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             <span data-i18n="favorites">Mes Favoris</span>
-        </div>
-        <div class="fav-count-badge bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md text-[10px] font-black">0</div>
+        </span>
+        <span class="fav-count-badge bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md text-[10px] font-black">0</span>
     </button>
 
     <div class="active-faction-tag hidden items-center justify-between bg-[#151515] border-2 border-yellow-400/50 px-4 py-2.5 rounded-xl mb-2.5">
@@ -694,10 +689,10 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                 </svg>
 
-                <div class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden border border-zinc-700 
+                <span class="block relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden border border-zinc-700 
                             group-hover:border-[#d7f70c] bg-zinc-900 shrink-0 transition-colors duration-300">
                     <img id="backToAgentImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Retour" class="w-full h-full object-cover object-top scale-110">
-                </div>
+                </span>
 
                 <span id="backToAgentName" class="hidden sm:inline text-xs font-display font-black uppercase tracking-wider text-white pr-2 group-hover:text-[#d7f70c] transition-colors"></span>
             </button>
@@ -721,7 +716,7 @@
                     </svg>
                 </button>
                 <button id="shareAgentBtn" onclick="window.shareCurrentAgent()" aria-label="Partager ce guide" class="bg-black/70 hover:bg-[#d7f70c] text-zinc-300 hover:text-black w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full border border-zinc-700/80 hover:border-transparent flex items-center justify-center transition-all duration-300 backdrop-blur-xl shadow-xl group overflow-hidden relative cursor-pointer">
-                    <div class="absolute inset-0 bg-gradient-to-tr from-yellow-400 to-[#f23c8a] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <span aria-hidden="true" class="absolute inset-0 bg-gradient-to-tr from-yellow-400 to-[#f23c8a] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></span>
                     <svg class="w-5 h-5 md:w-6 md:h-6 relative z-10 transform group-hover:scale-110 transition-all duration-300" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/></svg>
                 </button>
                 <button onclick="window.closeModal('agentDetailModal')" aria-label="Fermer" class="bg-black/70 hover:bg-yellow-400 text-zinc-300 hover:text-black w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full border border-zinc-700/80 hover:border-transparent flex items-center justify-center transition-all duration-300 backdrop-blur-xl shadow-xl group cursor-pointer">
@@ -765,10 +760,10 @@
             </div>
         </div>
         <button type="button" onclick="window.closeModal('factionModal')" aria-label="Retour" class="fm-close-desktop fixed right-0 top-1/2 -translate-y-1/2 bg-black border-l-2 border-y-2 border-zinc-700 rounded-l-3xl py-12 px-3 z-20 hover:bg-[#111] transition-all duration-300 group hover:pl-6 shadow-[0_0_50px_rgba(0,0,0,1)] hover:shadow-[0_0_60px_rgba(215,247,12,0.2)]">
-            <div class="flex flex-col items-center gap-5">
+            <span class="flex flex-col items-center gap-5">
                 <svg class="w-8 h-8 text-zinc-500 group-hover:text-yellow-400 transition-colors duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg>
                 <span class="text-[#d7f70c] font-display font-black uppercase text-2xl tracking-widest drop-shadow-lg" style="writing-mode: vertical-rl; text-orientation: mixed;"><span data-i18n="return">Retour</span> <span class="hidden md:block text-xs text-zinc-500 ml-1 group-hover:text-yellow-400/50 mt-2" style="writing-mode: vertical-rl;">(ECHAP)</span></span>
-            </div>
+            </span>
         </button>
     </div>
 
@@ -1108,7 +1103,7 @@
                             const sp = new Image();
                             sp.decoding = 'async';
                             sp.fetchPriority = 'high';
-                            sp.src = 'assets/splash/' + targetSplash + '.webp';
+                            sp.src = 'assets/splash/' + encodeURIComponent(targetSplash) + '.webp';
                             window.__gachaPreloadedSplash = sp;
                         }
                     }
@@ -1328,14 +1323,14 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-profile-css';
                         l.rel = 'stylesheet';
-                        l.href = 'profile/profile.css?v=13';
+                        l.href = 'profile/profile.css?v=23';
                         l.onload = res;
                         l.onerror = res;
                         document.head.appendChild(l);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'profile/profile.js?v=14';
+                    s.src = 'profile/profile.js?v=24';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); profPromise = null; reject(err); };
                     document.body.appendChild(s);
