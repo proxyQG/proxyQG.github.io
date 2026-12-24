@@ -1443,7 +1443,6 @@ function createCardHTML(agent, isNew = false, index = 0) {
 
     // 1re carte en priorité haute (+2px pour le LCP), les 24 premières en priorité normale et decoding="sync" (zéro carré noir)
     const isLcpHero = index === 0;
-    const heroWrapperStyle = isLcpHero ? 'style="width: calc(100% + 2px); margin-left: -1px; margin-top: -2px;"' : '';
     const imgPath = `assets/Agents/${encodeURIComponent(agent.name)}.webp`;
     const imgAttributes = isLcpHero
         ? `src="${imgPath}" loading="eager" fetchpriority="high" decoding="sync"`
@@ -1476,7 +1475,7 @@ function createCardHTML(agent, isNew = false, index = 0) {
 
     return `
     <div data-agent="${agent.name}" class="agent-card-container flex flex-col w-full group" style="--elem-color: ${hexColor};">
-        <div class="agent-shape-wrapper w-full relative" ${heroWrapperStyle}>
+        <div class="agent-shape-wrapper w-full relative">
             <a href="/agents/${encodedName}/" onclick="window.handleAgentLinkClick(event, '${jsSafeName}')" class="agent-card-link">
                 <div class="agent-shape-inner">
                     ${newRibbonHTML}
