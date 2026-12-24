@@ -184,11 +184,20 @@ let firstSearchMatch = null;
 let searchMatches = [];
 let activeSearchIdx = -1;
 
+function getCardFavAriaLabel(displayName, isFav) {
+    if (currentLang === 'en') {
+        return isFav ? `Remove ${displayName} from favorites` : `Add ${displayName} to favorites`;
+    }
+    return isFav ? `Retirer ${displayName} des favoris` : `Ajouter ${displayName} aux favoris`;
+}
+
 function updateExtraUI() {
     const isEn = currentLang === 'en';
     const shareSvg = '<svg class="inline w-5 h-5 mx-1 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>';
+    const signalLabel = isEn ? 'Signal Search' : 'Recherche Signal';
     const map = {
-        signalSearch: isEn ? 'Signal Search' : 'Recherche Signal',
+        signalSearch: signalLabel,
+        escKey: isEn ? '(ESC)' : '(ECHAP)',
         iosTitle: isEn ? 'Install on iPhone' : 'Installer sur iPhone',
         iosDesc: isEn
             ? 'Apple blocks one-click installation. To add ProxyQG to your device:'
@@ -204,6 +213,10 @@ function updateExtraUI() {
         const key = el.getAttribute('data-i18n-extra');
         if (map[key]) el.innerHTML = map[key];
     });
+    document.querySelectorAll('button[onclick*="openGachaModal"]').forEach(btn => {
+        btn.setAttribute('aria-label', signalLabel);
+        if (btn.hasAttribute('title')) btn.setAttribute('title', signalLabel);
+    });
 }
 
 // ==========================================
@@ -211,9 +224,29 @@ function updateExtraUI() {
 // ==========================================
 // 1. Récupère la promesse lancée dès le <head> HTML (zéro temps mort)
 const dataPromise = window.__initialData || Promise.all([
-    fetch('./js/data/agents.json').then(r => r.json()),
-    fetch('./js/data/factions.json').then(r => r.json())
+    fetch('./js/data/agents.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+    fetch('./js/data/factions.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
 ]);
+
+let initialDataFailed = false;
+function renderLoadErrorState() {
+    clearDirectHydrating();
+    document.documentElement.classList.remove('direct-agent-load');
+    if (!DOM.empty) return;
+    const isEn = currentLang === 'en';
+    const titleEl = DOM.empty.querySelector('[data-i18n="noSignal"]');
+    const descEl = DOM.empty.querySelector('[data-i18n="emptyStateDesc"]');
+    const btnEl = DOM.empty.querySelector('button');
+    if (titleEl) titleEl.textContent = isEn ? 'Loading failed' : 'Chargement impossible';
+    if (descEl) descEl.textContent = isEn ? 'Unable to load agent data. Click to retry.' : 'Chargement impossible. Clique pour réessayer.';
+    if (btnEl) {
+        const lbl = btnEl.querySelector('[data-i18n="resetFilters"]');
+        if (lbl) lbl.textContent = isEn ? 'Retry' : 'Réessayer';
+        btnEl.onclick = () => window.location.reload();
+    }
+    DOM.empty.classList.remove('hidden');
+    requestAnimationFrame(() => DOM.empty.classList.add('opacity-100'));
+}
 
 const directGuideModulePromise = window.__isDirectAgent
     ? import('./guides/index.js').catch(() => null)
@@ -251,7 +284,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateExtraUI();
 
     // Les données sont déjà prêtes ou déjà en cours de réception (copie pour ne pas muter window.__initialData)
-    const [rawAgents, rawFactions] = await dataPromise;
+    let rawAgents, rawFactions;
+    try {
+        [rawAgents, rawFactions] = await dataPromise;
+        if (!Array.isArray(rawAgents) || !Array.isArray(rawFactions)) {
+            throw new Error('INVALID_DATA');
+        }
+    } catch (err) {
+        console.error('Erreur lors du chargement des données :', err);
+        initialDataFailed = true;
+        initLanguageSwitcher();
+        initKeyboardNavigation();
+        renderLoadErrorState();
+        return;
+    }
     agentsData = [...rawAgents].reverse();
     factionsData = [...rawFactions];
     initTabs();
@@ -558,6 +604,7 @@ function initSearch() {
                     else window.triggerSearchItemSelect(target.type, target.key);
                     return;
                 }
+                if (!input.value.trim()) return;
                 handleSearch(input.value);
                 if (firstSearchMatch) {
                     if (firstSearchMatch.type === 'agent') {
@@ -880,6 +927,8 @@ window.toggleFavorite = function(btn, agentName, event) {
         targetBtn.classList.toggle('border-zinc-700/80', !isNowFav);
         targetBtn.classList.toggle('bg-[#111]/90', !isNowFav);
         targetBtn.classList.toggle('opacity-80', !isNowFav);
+        targetBtn.setAttribute('aria-pressed', isNowFav ? 'true' : 'false');
+        targetBtn.setAttribute('aria-label', getCardFavAriaLabel(tAgentName(agentName), isNowFav));
     }
     if (svg) {
         svg.classList.toggle('text-red-500', isNowFav);
@@ -1437,7 +1486,7 @@ function createCardHTML(agent, isNew = false, index = 0) {
                     <img ${imgAttributes} alt="${displayName}" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="${cleanHex}" class="agent-image absolute bottom-0 w-full h-auto min-h-full object-cover object-bottom">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent pointer-events-none transition-opacity duration-300 group-hover:opacity-40"></div>
                 </a>
-                <button onclick="window.toggleFavorite(this, '${jsSafeName}', event)" aria-label="Ajouter ${displayName} aux favoris" class="absolute bottom-2 right-2 w-9 h-9 rounded-full border ${favBtnStateClass} group-hover:opacity-100 flex items-center justify-center z-30 transition-all hover:scale-110 shadow-lg group/fav"><svg class="w-5 h-5 transition-colors duration-300 ${heartClass} group-hover/fav:text-red-400" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg></button>
+                <button onclick="window.toggleFavorite(this, '${jsSafeName}', event)" aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${getCardFavAriaLabel(displayName, isFav)}" class="absolute bottom-2 right-2 w-9 h-9 rounded-full border ${favBtnStateClass} group-hover:opacity-100 flex items-center justify-center z-30 transition-all hover:scale-110 shadow-lg group/fav"><svg class="w-5 h-5 transition-colors duration-300 ${heartClass} group-hover/fav:text-red-400" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg></button>
             </div>
         </div>
         <a href="/agents/${encodedName}/" onclick="window.handleAgentLinkClick(event, '${jsSafeName}')" class="agent-nameplate block mt-2.5 mx-1 bg-[#141417] py-2 px-2 skew-x-[-15deg] border border-zinc-800/90 border-b-[4px] shadow-lg transition-colors duration-200 relative overflow-hidden cursor-pointer" style="border-bottom-color: ${hexColor};">
@@ -2211,6 +2260,24 @@ async function checkUrlForAgent() {
 let currentPlayer = null;
 let videoSessionToken = 0;
 let videoCloseTimer = null;
+let ytApiFailed = false;
+let pendingVideo = null;
+
+function renderVideoFallbackIframe(videoId, startTime, expectedToken) {
+    const modal = document.getElementById('videoModal');
+    const container = document.getElementById('youtubeContainer');
+    if (expectedToken !== videoSessionToken || !modal || !container || modal.classList.contains('hidden')) return;
+    const hideBangboo = () => {
+        const bgLoader = document.getElementById('bangbooLoader');
+        if (bgLoader) bgLoader.style.opacity = '0';
+    };
+    const safeId = encodeURIComponent(String(videoId || ''));
+    const safeStart = Math.max(0, parseInt(startTime || 0, 10) || 0);
+    container.innerHTML = `<iframe class="w-full h-full bg-black" src="https://www.youtube.com/embed/${safeId}?autoplay=1&rel=0&start=${safeStart}&playsinline=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    const iframe = container.querySelector('iframe');
+    if (iframe) iframe.addEventListener('load', hideBangboo, { once: true });
+    setTimeout(hideBangboo, 1200);
+}
 
 function initYTPlayer(videoId, startTime, expectedToken) {
     const modal = document.getElementById('videoModal');
@@ -2289,18 +2356,26 @@ modal.classList.remove('hidden');
     content.classList.add('scale-100');
 
     const token = ++videoSessionToken;
+    pendingVideo = { videoId, startTime, token };
     if (typeof YT !== 'undefined' && YT.Player) {
         initYTPlayer(videoId, startTime, token);
+    } else if (ytApiFailed) {
+        renderVideoFallbackIframe(videoId, startTime, token);
     } else {
-        window.onYouTubeIframeAPIReady = () => initYTPlayer(videoId, startTime, token);
+        window.onYouTubeIframeAPIReady = () => {
+            if (pendingVideo) initYTPlayer(pendingVideo.videoId, pendingVideo.startTime, pendingVideo.token);
+        };
 
         if (!document.getElementById('yt-api')) {
             const tag = document.createElement('script');
             tag.id = 'yt-api';
             tag.src = "https://www.youtube.com/iframe_api";
             tag.onerror = () => {
-                if (token !== videoSessionToken || modal.classList.contains('hidden')) return;
-                container.innerHTML = `<iframe class="w-full h-full bg-black" src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&start=${startTime || 0}&playsinline=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+                ytApiFailed = true;
+                tag.remove();
+                if (pendingVideo) {
+                    renderVideoFallbackIframe(pendingVideo.videoId, pendingVideo.startTime, pendingVideo.token);
+                }
             };
             document.head.appendChild(tag);
         }
@@ -2314,6 +2389,7 @@ window.closeVideoModal = function(fromPopstate = false) {
     const content = document.getElementById('videoModalContent');
     if (!modal || modal.classList.contains('hidden') || !modal.classList.contains('opacity-100')) return;
     const closeToken = ++videoSessionToken;
+    pendingVideo = null;
     clearTimeout(videoCloseTimer);
 
     // Coupe le son immédiatement dès l'appui sur fermer (sans attendre les 300ms)
@@ -2351,6 +2427,10 @@ function initLanguageSwitcher() {
             langSwitcher.setAttribute('data-active', newLang); 
             setLanguage(newLang);
             updateExtraUI();
+            if (initialDataFailed) {
+                renderLoadErrorState();
+                return;
+            }
             if (typeof window.refreshPatchTimerLang === 'function') window.refreshPatchTimerLang();
             DOM.agentCards.forEach(c => {
                 const displayName = tAgentName(c.agent.name);
@@ -2358,6 +2438,10 @@ function initLanguageSwitcher() {
                 if (nameSpan) nameSpan.textContent = displayName;
                 const portrait = c.el.querySelector('.agent-image');
                 if (portrait) portrait.setAttribute('alt', displayName);
+                const favBtn = c.el.querySelector('button.group\\/fav');
+                if (favBtn) {
+                    favBtn.setAttribute('aria-label', getCardFavAriaLabel(displayName, State.favorites.includes(c.agent.name)));
+                }
                 const badge = c.el.querySelector('.agent-role-badge');
                 if (badge) {
                     const lbl = tTerm(c.agent.role);
@@ -2574,11 +2658,15 @@ async function initPatchCountdown() {
     let lastSubTxt = '';
     let lastPopoverSig = '';
     let hoverCloseTimer = null;
+    let desktopPinned = false;
 
     const setDesktopPopover = (open) => {
         if (!desktopBox || !desktopPopover) return;
-        if (!open && document.activeElement && desktopPopover.contains(document.activeElement)) {
-            document.activeElement.blur();
+        if (!open) {
+            desktopPinned = false;
+            if (document.activeElement && desktopPopover.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
         }
         desktopPopover.classList.toggle('is-open', open);
         desktopPopover.inert = !open;
@@ -2588,7 +2676,11 @@ async function initPatchCountdown() {
 
     const setMobileDetails = (open) => {
         if (!mobileBox || !mobileToggle || !mobileDetails) return;
+        if (!open && document.activeElement && mobileDetails.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
         mobileBox.classList.toggle('is-open', open);
+        mobileDetails.inert = !open;
         mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         mobileDetails.setAttribute('aria-hidden', open ? 'false' : 'true');
     };
@@ -2601,11 +2693,22 @@ async function initPatchCountdown() {
         });
         anchorEl.addEventListener('mouseleave', () => {
             if (!window.matchMedia('(hover: hover)').matches) return;
-            hoverCloseTimer = setTimeout(() => setDesktopPopover(false), 140);
+            if (desktopPinned) return;
+            hoverCloseTimer = setTimeout(() => {
+                if (!desktopPinned) setDesktopPopover(false);
+            }, 140);
         });
         desktopBox.addEventListener('click', (e) => {
             e.stopPropagation();
-            setDesktopPopover(!desktopPopover.classList.contains('is-open'));
+            clearTimeout(hoverCloseTimer);
+            const isOpen = desktopPopover.classList.contains('is-open');
+            if (isOpen && !desktopPinned) {
+                desktopPinned = true;
+                return;
+            }
+            const next = !isOpen;
+            desktopPinned = next;
+            setDesktopPopover(next);
         });
         desktopPopover.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-pt-agent]');
