@@ -85,7 +85,7 @@
         }
       })();
       window.__initialData = Promise.all([
-        fetch('./js/data/agents.json').then(function(r) { return r.json(); }).then(function(agents) {
+        fetch('./js/data/agents.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(agents) {
           if (!window.__isDirectAgent) {
             var vw = window.innerWidth || 1024;
             var maxEager = vw < 640 ? 6 : (vw < 1024 ? 12 : 18);
@@ -100,11 +100,11 @@
           }
           return agents;
         }),
-        fetch('./js/data/factions.json').then(function(r) { return r.json(); })
+        fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=6">
-    <script type="module" src="js/app.js?v=6"></script>
+    <link rel="modulepreload" href="./js/app.js?v=7">
+    <script type="module" src="js/app.js?v=7"></script>
     <link rel="modulepreload" href="./js/i18n.js">
         <!-- Polices auto-hébergées (crossorigin obligatoire sur un preload de police, même en same-origin) -->
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -156,7 +156,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=28" rel="stylesheet">
+    <link href="css/styles.css?v=29" rel="stylesheet">
 
     <script>
       (function() {
@@ -465,7 +465,7 @@
                         <span class="patch-timer-progress-fill hdr-pt-progress-fill"></span>
                     </span>
                 </button>
-                <div id="patchTimerMobileDetails" class="mob-pt-details" aria-hidden="true"></div>
+                <div id="patchTimerMobileDetails" class="mob-pt-details" aria-hidden="true" inert></div>
             </div>
             
             <!-- Barre de Recherche, Gacha & Bouton Menu/Filtres Mobile -->
@@ -762,7 +762,7 @@
         <button type="button" onclick="window.closeModal('factionModal')" aria-label="Retour" class="fm-close-desktop fixed right-0 top-1/2 -translate-y-1/2 bg-black border-l-2 border-y-2 border-zinc-700 rounded-l-3xl py-12 px-3 z-20 hover:bg-[#111] transition-all duration-300 group hover:pl-6 shadow-[0_0_50px_rgba(0,0,0,1)] hover:shadow-[0_0_60px_rgba(215,247,12,0.2)]">
             <span class="flex flex-col items-center gap-5">
                 <svg class="w-8 h-8 text-zinc-500 group-hover:text-yellow-400 transition-colors duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg>
-                <span class="text-[#d7f70c] font-display font-black uppercase text-2xl tracking-widest drop-shadow-lg" style="writing-mode: vertical-rl; text-orientation: mixed;"><span data-i18n="return">Retour</span> <span class="hidden md:block text-xs text-zinc-500 ml-1 group-hover:text-yellow-400/50 mt-2" style="writing-mode: vertical-rl;">(ECHAP)</span></span>
+                <span class="text-[#d7f70c] font-display font-black uppercase text-2xl tracking-widest drop-shadow-lg" style="writing-mode: vertical-rl; text-orientation: mixed;"><span data-i18n="return">Retour</span> <span data-i18n-extra="escKey" class="hidden md:block text-xs text-zinc-500 ml-1 group-hover:text-yellow-400/50 mt-2" style="writing-mode: vertical-rl;">(ECHAP)</span></span>
             </span>
         </button>
     </div>
