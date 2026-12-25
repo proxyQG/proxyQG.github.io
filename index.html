@@ -157,7 +157,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=35" rel="stylesheet">
+    <link href="css/styles.css?v=36" rel="stylesheet">
 
     <script>
       (function() {
@@ -675,7 +675,7 @@
         <div class="crt-overlay"></div>
         
         <!-- BANDEMENT D'EN-TÊTE (Hauteur compacte sur mobile, boutons en ligne) -->
-        <div class="absolute top-0 left-0 right-0 h-16 sm:h-20 md:h-24 bg-gradient-to-b from-black/95 via-black/80 to-transparent z-[160] flex justify-between items-center px-4 sm:px-6 md:px-10 pointer-events-none">
+        <div class="guide-modal-topbar absolute top-0 left-0 right-0 h-16 sm:h-20 md:h-24 bg-gradient-to-b from-black/95 via-black/80 to-transparent z-[160] flex justify-between items-center px-4 sm:px-6 md:px-10 pointer-events-none">
             
             <!-- Bouton Retour Compact -->
             <button id="backToAgentBtn" onclick="window.goBackToPreviousAgent()" 
@@ -698,7 +698,7 @@
             </button>
 
             <!-- Conteneur des boutons Fermer, Partager et Favori (En ligne horizontale sur mobile) -->
-            <div class="flex flex-row items-center gap-2 sm:gap-3 md:gap-4 pointer-events-auto ml-auto">
+            <div class="guide-modal-actions flex flex-row items-center gap-2 sm:gap-3 md:gap-4 pointer-events-auto ml-auto">
                 <button id="favAgentModalBtn" type="button" onclick="window.toggleCurrentAgentFavorite(event)" aria-pressed="false" aria-label="Favori" class="fav-modal-btn bg-black/70 text-zinc-300 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full border border-zinc-700/80 flex items-center justify-center transition-all duration-300 backdrop-blur-xl shadow-xl group relative cursor-pointer">
                     <span class="fav-shockwave-ring pointer-events-none"></span>
                     <svg class="fav-sparks pointer-events-none" viewBox="0 0 40 40" fill="none">
