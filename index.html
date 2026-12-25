@@ -103,8 +103,8 @@
         fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=13">
-    <script type="module" src="js/app.js?v=13"></script>
+    <link rel="modulepreload" href="./js/app.js?v=14">
+    <script type="module" src="js/app.js?v=14"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
         <!-- Polices auto-hébergées (crossorigin obligatoire sur un preload de police, même en same-origin) -->
@@ -868,10 +868,6 @@
         };
         window.showEngineTooltip = stubEngine;
         window.showDiscTooltip = stubDisc;
-
-        if (window.__isDirectAgent) {
-            window.__ensureTooltips().catch(() => {});
-        }
 
         document.addEventListener('click', (e) => {
             if (window.__zzzTooltipsLoaded) return;
