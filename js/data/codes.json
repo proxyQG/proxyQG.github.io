@@ -1,0 +1,79 @@
+{
+  "updatedAt": "2026-12-25T23:00:00Z",
+  "sources": [
+    "zenlesscodes.com",
+    "hoyo-codes.seria.moe"
+  ],
+  "codes": [
+    {
+      "code": "ZZZ34SUNBRINGER",
+      "polychromes": 60,
+      "type": "patch",
+      "addedAt": "2026-12-17",
+      "expiresAt": null
+    },
+    {
+      "code": "RETURN2ZZZ",
+      "polychromes": 60,
+      "type": "patch",
+      "addedAt": "2026-12-04",
+      "expiresAt": null
+    },
+    {
+      "code": "ZZZHSRCOLLAB",
+      "polychromes": 50,
+      "type": "event",
+      "addedAt": "2026-12-17",
+      "expiresAt": null
+    },
+    {
+      "code": "HOLLOWRUN34",
+      "polychromes": 20,
+      "type": "patch",
+      "addedAt": "2026-12-17",
+      "expiresAt": null
+    },
+    {
+      "code": "INKSHIFT34",
+      "polychromes": 20,
+      "type": "patch",
+      "addedAt": "2026-12-17",
+      "expiresAt": null
+    },
+    {
+      "code": "LEVELUP34",
+      "polychromes": 20,
+      "type": "patch",
+      "addedAt": "2026-12-17",
+      "expiresAt": null
+    },
+    {
+      "code": "HOLLOWRUN33",
+      "polychromes": 20,
+      "type": "patch",
+      "addedAt": "2026-11-10",
+      "expiresAt": null
+    },
+    {
+      "code": "INKSHIFT33",
+      "polychromes": 20,
+      "type": "patch",
+      "addedAt": "2026-11-10",
+      "expiresAt": null
+    },
+    {
+      "code": "LEVELUP33",
+      "polychromes": 20,
+      "type": "patch",
+      "addedAt": "2026-11-10",
+      "expiresAt": null
+    },
+    {
+      "code": "ZENLESSGIFT",
+      "polychromes": 50,
+      "type": "permanent",
+      "addedAt": "2024-07-04",
+      "expiresAt": null
+    }
+  ]
+}
