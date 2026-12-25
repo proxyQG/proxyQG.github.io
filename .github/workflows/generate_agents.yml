@@ -361,12 +361,11 @@ jobs:
               # 1. Active immédiatement la classe direct-agent-load sur <html>
               page_html = page_html.replace('<html lang="fr">', '<html lang="fr" class="direct-agent-load">', 1)
 
-              # 2. Précharge les modules du guide, l'avatar (mobile) et la splash art (PC)
+              # 2. Précharge les modules du guide et (sur PC uniquement) la splash art de l'agent
               agent_preloads = (
                   '<link rel="modulepreload" href="./js/guides/index.js">\n'
                   '    <link rel="modulepreload" href="./js/guides/template.js">\n'
                   '    <link rel="modulepreload" href="./js/guides/generic.js">\n'
-                  f'    <link rel="preload" href="assets/Agents/{encoded}.webp" as="image" media="(max-width: 767px)" fetchpriority="high">\n'
                   f'    <link rel="preload" href="assets/splash/{encoded}.webp" as="image" media="(min-width: 768px)" fetchpriority="high">'
               )
               if re.search(r'<link rel="preload" href="assets/Agents/[^"]+\.webp" as="image"[^>]*>', page_html):
