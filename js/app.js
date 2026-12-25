@@ -352,6 +352,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (fModal && !fModal.classList.contains('hidden')) {
             window.renderModalFactions(true);
         }
+        const aModal = document.getElementById('agentDetailModal');
+        if (window.innerWidth >= 768 && State.currentAgent && aModal && !aModal.classList.contains('hidden')) {
+            const splashImg = document.getElementById('agentSplashImage');
+            if (splashImg && splashImg.dataset.loadedAgent !== State.currentAgent) {
+                loadSplashIntoModal(State.currentAgent, openAgentToken, false, false);
+            }
+        }
     });
 
     // 1. Hydratation du reste de la grille UNIQUEMENT au défilement réel de la grille (jamais au mousemove ou clic)
@@ -1565,6 +1572,65 @@ window.preloadSplash = function(agentName, isPriority = false, includeGuideAsset
 
     return loaded;
 };
+async function loadSplashIntoModal(agentName, token, isDirectInitialLoad = false, shouldAnimateFadeOut = false) {
+    const splashImg = document.getElementById('agentSplashImage');
+    if (!splashImg || window.innerWidth < 768) return;
+
+    const expectedSplash = `assets/splash/${encodeURIComponent(agentName)}.webp`;
+    if (!isDirectInitialLoad) {
+        await Promise.all([
+            Promise.race([window.preloadSplash(agentName, true, false), wait(SPLASH_DECODE_TIMEOUT_MS)]),
+            wait(shouldAnimateFadeOut ? SPLASH_FADE_OUT_MS + 10 : 0)
+        ]);
+        if (token !== openAgentToken) return;
+    }
+
+    // Réinitialise l'état de secours d'un éventuel agent précédent sans splash
+    delete splashImg.dataset.imgFallback;
+    delete splashImg.dataset.retryCount;
+    delete splashImg.dataset.retrying;
+    delete splashImg.dataset.origSrc;
+    splashImg.dataset.fallbackHide = '1';
+    splashImg.dataset.loadedAgent = agentName;
+    splashImg.src = expectedSplash;
+
+    const decoded = splashImg.decode ? splashImg.decode().catch(() => {}) : Promise.resolve();
+    await Promise.race([decoded, wait(SPLASH_DECODE_TIMEOUT_MS)]);
+    if (token !== openAgentToken) return;
+
+    if (isDirectInitialLoad) {
+        splashImg.style.transitionDuration = '0ms';
+        splashImg.classList.add('is-splash-ready');
+        splashImg.style.opacity = '1';
+        requestAnimationFrame(() => { splashImg.style.transitionDuration = ''; });
+    } else {
+        splashImg.style.transitionDuration = '0ms';
+        splashImg.classList.remove('is-splash-ready');
+        void splashImg.offsetWidth; // Valide la position de départ avant le fondu + glissement GPU
+        splashImg.style.transitionDuration = '';
+        splashImg.classList.add('is-splash-ready');
+        splashImg.style.opacity = '1';
+    }
+}
+
+function bindModalWheelRelay() {
+    const modal = document.getElementById('agentDetailModal');
+    if (!modal || modal.__wheelRelayBound) return;
+    modal.__wheelRelayBound = true;
+    modal.addEventListener('wheel', (e) => {
+        if (window.innerWidth < 768 || e.ctrlKey) return;
+        const guideContainer = document.getElementById('agentGuideContainer');
+        if (!guideContainer || guideContainer.contains(e.target)) return;
+        if (e.target.closest('#proxy-tooltip, #disc-tooltip-modal, #videoModal')) return;
+        const delta = e.deltaMode === 1
+            ? e.deltaY * 32
+            : (e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY);
+        if (delta !== 0) {
+            guideContainer.scrollTop += delta;
+            e.preventDefault();
+        }
+    }, { passive: false });
+}
 // -------------------------------------------------------------------------
 
 const modalCloseCleanups = new Map();
@@ -1724,6 +1790,8 @@ window.closeModal = function(id, updateUrl = true) {
                 if (splash) {
                     splash.style.transitionDuration = '0ms';
                     splash.style.opacity = '0';
+                    splash.classList.remove('is-splash-ready');
+                    delete splash.dataset.loadedAgent;
                 }
                 const guideEl = document.getElementById('agentGuideContainer');
                 if (guideEl) {
@@ -1776,6 +1844,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     if (!modal) return;
     if (window.__ensureTooltips) window.__ensureTooltips();
     if (modal.parentElement !== document.body) { document.body.appendChild(modal); }
+    bindModalWheelRelay();
 
     if (fromTeammate && State.currentAgent) {
         if (State.currentAgent === agentName) return;
@@ -1832,8 +1901,10 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
         splashImg.loading = 'eager';
         splashImg.fetchPriority = 'high';
         if (!isDirectSplashPreset) {
+            delete splashImg.dataset.loadedAgent;
             splashImg.style.transitionDuration = shouldAnimateFadeOut ? `${SPLASH_FADE_OUT_MS}ms` : '0ms';
             splashImg.style.opacity = '0';
+            if (!shouldAnimateFadeOut) splashImg.classList.remove('is-splash-ready');
         }
     }
     if (giantName) giantName.textContent = tAgentName(agentName);
@@ -1867,34 +1938,16 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     const isDesktop = window.innerWidth >= 768;
     if (isDesktop && splashImg) {
         if (isDirectSplashPreset) {
+            delete splashImg.dataset.imgFallback;
             splashImg.dataset.fallbackHide = '1';
+            splashImg.dataset.loadedAgent = agentName;
+            splashImg.style.transitionDuration = '0ms';
+            splashImg.classList.add('is-splash-ready');
             splashImg.style.opacity = '1';
-        } else (async () => {
-            if (!isDirectInitialLoad) {
-                await Promise.all([
-                    Promise.race([window.preloadSplash(agentName, true, false), wait(SPLASH_DECODE_TIMEOUT_MS)]),
-                    wait(shouldAnimateFadeOut ? SPLASH_FADE_OUT_MS + 10 : 0)
-                ]);
-                if (token !== openAgentToken) return;
-            }
-
-            splashImg.dataset.fallbackHide = '1';
-            splashImg.src = expectedSplash;
-
-            const decoded = splashImg.decode ? splashImg.decode().catch(() => {}) : Promise.resolve();
-            await Promise.race([decoded, wait(SPLASH_DECODE_TIMEOUT_MS)]);
-            if (token !== openAgentToken) return;
-
-            if (isDirectInitialLoad) {
-                splashImg.style.transitionDuration = '0ms';
-                splashImg.style.opacity = '1';
-                requestAnimationFrame(() => { splashImg.style.transitionDuration = ''; });
-            } else {
-                void splashImg.offsetWidth; // Garantit le déclenchement du fondu de 200ms même en cache RAM
-                splashImg.style.transitionDuration = '';
-                splashImg.style.opacity = '1';
-            }
-        })();
+            requestAnimationFrame(() => { splashImg.style.transitionDuration = ''; });
+        } else {
+            loadSplashIntoModal(agentName, token, isDirectInitialLoad, shouldAnimateFadeOut);
+        }
     }
 
     // 3. Charge et injecte le guide (affichage instantané sur accès direct, fondu groupé en navigation interne)
