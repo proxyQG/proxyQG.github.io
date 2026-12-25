@@ -2133,12 +2133,8 @@ body.modal-open .hdr-pt-pulse {
 }
 
 /* ========================================================
-   EN-TÊTE DE GUIDE PC — ARCHITECTURE TACTIQUE ZZZ (2 NIVEAUX)
+   EN-TÊTE DE GUIDE PC — DOCK & ÉCUSSON RANG
 ======================================================== */
-.gh-desk {
-    display: none;
-}
-
 @media (min-width: 768px) {
     .guide-modal-topbar {
         height: 64px !important;
@@ -2223,20 +2219,6 @@ body.modal-open .hdr-pt-pulse {
     }
     .guide-content-wrap {
         padding-top: 0;
-    }
-
-    .gh-desk {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        margin-bottom: 22px;
-    }
-
-    .gh-hero-row {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        min-width: 0;
     }
 
     /* Écusson Rang S / A biseauté (même ADN que le logo PROXYQG) */
