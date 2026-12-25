@@ -742,7 +742,8 @@ body.modal-open .zzz-new-glyph {
 ======================================================== */
 .direct-agent-load main { opacity: 0 !important; pointer-events: none; }
 .direct-agent-load #agentDetailModal { display: block !important; opacity: 1 !important; }
-.direct-hydrating #agentGuideContainer [data-seo-prerender="true"] { opacity: 0; visibility: hidden; pointer-events: none; }
+.direct-hydrating #agentGuideContainer [data-seo-prerender="true"],
+.direct-hydrating .guide-modal-topbar { opacity: 0; visibility: hidden; pointer-events: none; }
 #agentGuideContainer [data-seo-prerender="true"] { max-width: 52rem; color: #d4d4d8; line-height: 1.65; }
 #agentGuideContainer [data-seo-prerender="true"] h1 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic; font-size: clamp(1.75rem, 4vw, 2.75rem); color: #ffffff; text-transform: uppercase; margin-bottom: 0.75rem; }
 #agentGuideContainer [data-seo-prerender="true"] h2 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.05rem; color: #d7f70c; text-transform: uppercase; letter-spacing: 0.06em; margin: 1.5rem 0 0.5rem; }
