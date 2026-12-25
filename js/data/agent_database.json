@@ -14899,8 +14899,8 @@
                 },
                 "value": "410 - 446+",
                 "note": {
-                    "fr": "Hors combat — monte à 500–536+ en combat (signature / alliés)",
-                    "en": "Out of combat — reaches 500–536+ in combat (sig / allies)"
+                    "fr": "Hors combat — +90 via son passif (et +90 avec sa signature) en combat",
+                    "en": "Out of combat — +90 from Core Passive (plus +90 with signature) in combat"
                 }
             },
             {
@@ -14910,8 +14910,8 @@
                 },
                 "value": "2,16 - 2,88",
                 "note": {
-                    "fr": "2,16 sans signature • 2,88 plafond exact avec signature",
-                    "en": "2.16 without signature • 2.88 exact cap with signature"
+                    "fr": "2,16 sans signature (Disque 6 + 2p) • 2,88 plafond exact avec signature",
+                    "en": "2.16 without signature (Slot 6 + 2pc) • 2.88 exact cap with signature"
                 }
             },
             {
@@ -14921,8 +14921,8 @@
                 },
                 "value": "192 - 252",
                 "note": {
-                    "fr": "En combat (112 de base — gagnée via conversion d'énergie)",
-                    "en": "In combat (112 base — gained via Energy conversion)"
+                    "fr": "En combat (112 de base + 80 à 140 gagnés via sa Réc. d'énergie)",
+                    "en": "In combat (112 base + 80–140 gained from her Energy Regen)"
                 }
             }
         ],
@@ -14932,54 +14932,54 @@
                     "fr": "Build Optimal 👑",
                     "en": "Optimal Build 👑"
                 },
-                "set1": "Freedom_Blues",
-                "set2": "Swing_Jazz",
-                "set1Name": "4pc Freedom Blues",
-                "set2Name": "+ 2pc Swing Jazz / Moonlight Lullaby",
-                "note": {
-                    "fr": "Le set de référence : +30 d'Adresse d'anomalie et -20 % de résistance ennemie à l'accumulation d'Anomalie Électrique pendant 8 s dès l'EX, tandis que le 2-pièces (+20 % Réc. d'énergie) valide le palier exact de 2,88 (ou 2,16 sans signature).",
-                    "en": "The go-to set: +30 Anomaly Proficiency and -20% enemy Electric Anomaly Buildup RES for 8s on EX Special, while the 2pc (+20% Energy Regen) hits the exact 2.88 cap (or 2.16 without signature)."
-                }
-            },
-            {
-                "tag": {
-                    "fr": "Alternative Adresse Pure",
-                    "en": "Pure AP Alternative"
-                },
-                "set1": "Freedom_Blues",
-                "set2": "Chaos_Jazz",
-                "set1Name": "4pc Freedom Blues",
-                "set2Name": "+ 2pc Chaos Jazz / Fated Feathers",
-                "note": {
-                    "fr": "Remplace les +20 % d'Énergie par +30 d'Adresse d'anomalie supplémentaire si ton cycle d'EX est déjà fluide (au prix de 20 points de Maîtrise d'anomalie convertie).",
-                    "en": "Trades +20% Energy Regen for +30 extra Anomaly Proficiency if your EX Special rotation is already smooth (sacrificing 20 converted Anomaly Mastery)."
-                }
-            },
-            {
-                "tag": {
-                    "fr": "Alternative Dégâts",
-                    "en": "Damage Alternative"
-                },
                 "set1": "Chaos_Jazz",
                 "set2": "Swing_Jazz",
                 "set1Name": "4pc Chaos Jazz",
                 "set2Name": "+ 2pc Swing Jazz / Moonlight Lullaby",
                 "note": {
-                    "fr": "Apporte +30 d'Adresse d'anomalie et +15 % de DGT Électriques, mais une partie du 4-pièces favorise le jeu hors terrain alors que Kafka préfère enchaîner ses EX sur le terrain.",
-                    "en": "Grants +30 Anomaly Proficiency and +15% Electric DMG, though part of the 4pc favors off-field play while Kafka prefers chaining EX Specials on-field."
+                    "fr": "Le choix le plus fiable au quotidien : +30 Adresse d'Anomalie et +15 % DGT Électriques. En 2-pièces, mettez toujours un set +20 % Réc. d'énergie (Jazz swing, Berceuse au clair de lune ou Nocturne des ailes écarlates).",
+                    "en": "The most reliable all-around choice: +30 Anomaly Proficiency and +15% Electric DMG. For the 2pc, always use any +20% Energy Regen set (Swing Jazz, Moonlight Lullaby, or Crimson Wing Nocturne)."
+                }
+            },
+            {
+                "tag": {
+                    "fr": "Sans Signature / Remielle & Velina",
+                    "en": "No Signature / Remielle & Velina"
+                },
+                "set1": "Freedom_Blues",
+                "set2": "Swing_Jazz",
+                "set1Name": "4pc Freedom Blues",
+                "set2Name": "+ 2pc Swing Jazz / Moonlight Lullaby",
+                "note": {
+                    "fr": "Souvent son meilleur set sans sa signature (pour compenser la perte d'accumulation), contre un boss résistant à l'Électrique, ou avec Remielle / Velina pour déclencher plus de rotations et de Vortex.",
+                    "en": "Often her best set without her signature (to make up for lower buildup), against Electric-resistant bosses, or with Remielle / Velina to trigger extra rotations and Vortex procs."
+                }
+            },
+            {
+                "tag": {
+                    "fr": "Alternative Nangong Yu",
+                    "en": "Nangong Yu Alternative"
+                },
+                "set1": "Thunder_Metal",
+                "set2": "Swing_Jazz",
+                "set1Name": "4pc Thunder Metal",
+                "set2Name": "+ 2pc Swing Jazz / Moonlight Lullaby",
+                "note": {
+                    "fr": "Très compétitif aux côtés de Nangong Yu (+28 % ATQ tant que l'ennemi est sous Électrocution). 4p Plumes du destin reste aussi viable : en pratique, privilégiez surtout vos meilleures sous-stats.",
+                    "en": "Very competitive alongside Nangong Yu (+28% ATK while the enemy is Shocked). 4pc Feathered Fate is also viable—overall, prioritize whichever 4pc gives you the best substats."
                 }
             }
         ],
         "skills": [
             {
-                "name": "Basic",
-                "level": "12",
-                "icon": "Attaque_basic.webp"
-            },
-            {
                 "name": "Ex",
                 "level": "12",
                 "icon": "Ex.webp"
+            },
+            {
+                "name": "Basic",
+                "level": "12",
+                "icon": "Attaque_basic.webp"
             },
             {
                 "name": "Ult",
@@ -14988,12 +14988,12 @@
             },
             {
                 "name": "Assist",
-                "level": "7",
+                "level": "8",
                 "icon": "Assist.webp"
             },
             {
                 "name": "Dodge",
-                "level": "7",
+                "level": "1",
                 "icon": "Esquive.webp"
             }
         ],
@@ -15002,22 +15002,22 @@
                 {
                     "slot": "6",
                     "label": {
-                        "fr": "Réc. d'énergie > ATQ %",
-                        "en": "Energy Regen > ATK %"
+                        "fr": "Réc. d'énergie (Obligatoire)",
+                        "en": "Energy Regen (Mandatory)"
                     }
                 },
                 {
                     "slot": "5",
                     "label": {
-                        "fr": "DGT Électrique % = Taux de PÉN > ATQ %",
-                        "en": "Electric DMG % = PEN Ratio > ATK %"
+                        "fr": "Taux de PÉN = DGT Électrique % > ATQ %",
+                        "en": "PEN Ratio = Electric DMG % > ATK %"
                     }
                 },
                 {
                     "slot": "4",
                     "label": {
-                        "fr": "Adresse d'Anomalie > ATQ %",
-                        "en": "Anomaly Proficiency > ATK %"
+                        "fr": "Adresse d'Anomalie",
+                        "en": "Anomaly Proficiency"
                     }
                 }
             ],
@@ -15055,32 +15055,40 @@
         "engines": [
             {
                 "tag": {
-                    "fr": "Signature (100 %) 👑",
-                    "en": "Signature (100%) 👑"
+                    "fr": "Signature • R1 (100 %) 👑",
+                    "en": "Signature • R1 (100%) 👑"
                 },
                 "name": "Elegy of the Molted Spider",
                 "img": "W-Engine_Elegy_of_the_Molted_Spider.webp"
             },
             {
                 "tag": {
-                    "fr": "Alternative S",
-                    "en": "S-Rank Alternative"
+                    "fr": "Alt. S • R5 (93,5 %)",
+                    "en": "S-Rank Alt • R5 (93.5%)"
+                },
+                "name": "Fusion Compiler",
+                "img": "W-Engine_Fusion_Compiler.webp"
+            },
+            {
+                "tag": {
+                    "fr": "Alt. S • R1 (91,0 %)",
+                    "en": "S-Rank Alt • R1 (91.0%)"
                 },
                 "name": "Timeweaver",
                 "img": "W-Engine_Timeweaver.webp"
             },
             {
                 "tag": {
-                    "fr": "Alternative F2P (A)",
-                    "en": "F2P Alternative (A)"
+                    "fr": "F2P • R5 (87,4 %)",
+                    "en": "F2P • R5 (87.4%)"
                 },
                 "name": "Weeping Gemini",
                 "img": "W-Engine_Weeping_Gemini.webp"
             },
             {
                 "tag": {
-                    "fr": "Alternative BP (A)",
-                    "en": "BP Alternative (A)"
+                    "fr": "Battle Pass • R5 (87,2 %)",
+                    "en": "Battle Pass • R5 (87.2%)"
                 },
                 "name": "Electro-Lip Gloss",
                 "img": "W-Engine_Electro-Lip_Gloss.webp"
@@ -15090,9 +15098,37 @@
             {
                 "name": "TEAM 01",
                 "tag": {
-                    "fr": "Triple Désordres 👑",
-                    "en": "Triple Disorder 👑"
+                    "fr": "Plafond Max • Avancé 👑",
+                    "en": "Max Ceiling • Advanced 👑"
                 },
+                "videoId": "wR-Pde_4lqQ",
+                "startTime": 857,
+                "members": [
+                    {
+                        "img": "Kafka.webp",
+                        "color": "#3182eb",
+                        "initial": "K"
+                    },
+                    {
+                        "img": "Vivian.webp",
+                        "color": "#f23c8a",
+                        "initial": "V"
+                    },
+                    {
+                        "img": "Remielle.webp",
+                        "color": "#fba2d0",
+                        "initial": "R"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 02",
+                "tag": {
+                    "fr": "Dysfonction Confort",
+                    "en": "Comfy Disorder"
+                },
+                "videoId": "wR-Pde_4lqQ",
+                "startTime": 857,
                 "members": [
                     {
                         "img": "Kafka.webp",
@@ -15112,11 +15148,39 @@
                 ]
             },
             {
-                "name": "TEAM 02",
+                "name": "TEAM 03",
                 "tag": {
-                    "fr": "Stun & Polarité",
-                    "en": "Stun & Polarity"
+                    "fr": "Simple à jouer",
+                    "en": "Easy to Play"
                 },
+                "videoId": "wR-Pde_4lqQ",
+                "startTime": 886,
+                "members": [
+                    {
+                        "img": "Kafka.webp",
+                        "color": "#3182eb",
+                        "initial": "K"
+                    },
+                    {
+                        "img": "Velina.webp",
+                        "color": "#4da2f8",
+                        "initial": "V"
+                    },
+                    {
+                        "img": "Remielle.webp",
+                        "color": "#fba2d0",
+                        "initial": "R"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 04",
+                "tag": {
+                    "fr": "Stun & Contrôle",
+                    "en": "Stun & Control"
+                },
+                "videoId": "wR-Pde_4lqQ",
+                "startTime": 875,
                 "members": [
                     {
                         "img": "Kafka.webp",
@@ -15136,11 +15200,13 @@
                 ]
             },
             {
-                "name": "TEAM 03",
+                "name": "TEAM 05",
                 "tag": {
-                    "fr": "Duo Anomalie",
-                    "en": "Dual Anomaly"
+                    "fr": "Sans 2e Anomalie • Rina M1",
+                    "en": "No 2nd Anomaly • Rina M1"
                 },
+                "videoId": "wR-Pde_4lqQ",
+                "startTime": 902,
                 "members": [
                     {
                         "img": "Kafka.webp",
@@ -15148,22 +15214,22 @@
                         "initial": "K"
                     },
                     {
-                        "img": "Burnice.webp",
-                        "color": "#f05432",
-                        "initial": "B"
+                        "img": "Yuzuha.webp",
+                        "color": "#e8a838",
+                        "initial": "Y"
                     },
                     {
-                        "img": "Remielle.webp",
-                        "color": "#fba2d0",
+                        "img": "Rina.webp",
+                        "color": "#3182eb",
                         "initial": "R"
                     }
                 ]
             },
             {
-                "name": "TEAM 04",
+                "name": "TEAM 06",
                 "tag": {
-                    "fr": "F2P / Accessible",
-                    "en": "F2P / Accessible"
+                    "fr": "F2P / Débutant",
+                    "en": "F2P / Beginner"
                 },
                 "members": [
                     {
