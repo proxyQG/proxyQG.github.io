@@ -3833,7 +3833,7 @@
   "Elegy of the Molted Spider": {
     "name": {
       "fr": "Requiem Araneae",
-      "en": "Elegy of the Molted Spider"
+      "en": "Requiem Araneae"
     },
     "rank": "S",
     "specialty": "Anomaly",
@@ -3853,8 +3853,8 @@
     },
     "overclocks": [
       {
-        "fr": "Lorsque l'{Attaque spéciale EX} de l'équipementier inflige des {DGT Électriques}, son {Adresse d'Anomalie} augmente de [30] pendant 30s (cumulable jusqu'à 3 fois). La durée de chaque cumul est calculée séparément. Cet effet peut se déclencher une fois par compétence. À 3 cumuls, les DGT de l'équipementier augmentent de [30 %] et ses DGT de {Désordre} augmentent de [20 %].",
-        "en": "When the equipper's {EX Special Attack} deals {Electric DMG}, their {Anomaly Proficiency} increases by [30] for 30s, stacking up to 3 times. The duration of each stack is calculated separately. This effect can trigger once per skill. At 3 stacks, the equipper's DMG increases by [30%], and their {Disorder} DMG increases by [20%]."
+        "fr": "Lorsque l'{Attaque spéciale EX} de l'équipementier inflige des {DGT Électriques}, son {Adresse d'Anomalie} augmente de [30] pendant 30s (cumulable jusqu'à 3 fois). La durée de chaque cumul est calculée séparément. Cet effet peut se déclencher une fois par compétence. À 3 cumuls, les DGT de l'équipementier augmentent de [35 %] et ses DGT de {Désordre} augmentent de [15 %].",
+        "en": "When the equipper's {EX Special Attack} deals {Electric DMG}, their {Anomaly Proficiency} increases by [30] for 30s, stacking up to 3 times. The duration of each stack is calculated separately. This effect can trigger once per skill. At 3 stacks, the equipper's DMG increases by [35%], and their {Disorder} DMG increases by [15%]."
       },
       {
         "fr": "Lorsque l'{Attaque spéciale EX} de l'équipementier inflige des {DGT Électriques}, son {Adresse d'Anomalie} augmente de [34,5] pendant 30s (cumulable jusqu'à 3 fois). La durée de chaque cumul est calculée séparément. Cet effet peut se déclencher une fois par compétence. À 3 cumuls, les DGT de l'équipementier augmentent de [34,5 %] et ses DGT de {Désordre} augmentent de [23 %].",
