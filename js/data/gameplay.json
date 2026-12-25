@@ -142,6 +142,134 @@
       }
     ]
   },
+  "Kafka": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • 2 EX EN L'AIR (3 COUPS)", "en": "01 • 2 MIDAIR EX (3 HITS)" },
+        "title": { "fr": "Base pour exploser, EX pour charger", "en": "Basic to Detonate, EX to Build" },
+        "desc": {
+          "fr": "Dès 20 d'énergie, appuyer sur EX la fait sauter sur ses fils pour enchaîner jusqu'à 3 coups (20 d'énergie chacun). La règle est simple : l'ennemi a déjà une Anomalie ? Appuyez sur Attaque normale (gros dégâts de Dysfonction sans retirer l'Anomalie). Aucune Anomalie active ? Appuyez sur EX (+50 % d'accumulation d'Électrocution).",
+          "en": "At 20+ Energy, pressing EX makes her jump onto her strings for up to 3 follow-up casts (20 Energy each). Simple rule: enemy already has an Anomaly? Press Basic Attack (big Disorder burst without removing the Anomaly). No Anomaly active? Press EX (+50% Shock buildup)."
+        }
+      },
+      {
+        "badge": { "fr": "02 • BARRE SOUS LES PV (90 / 120)", "en": "02 • GAUGE UNDER HP (90/120)" },
+        "title": { "fr": "Maintenez Att. normale à 90+", "en": "Hold Basic Attack at 90+" },
+        "desc": {
+          "fr": "Chaque EX en l'air remplit sa barre de +15 points (max 120). Dès qu'elle atteint 90 points, maintenez Attaque normale pour déclencher une Dysfonction de polarité qui prolonge l'Électrocution jusqu'à 13 s. Attention : impossible de changer d'agent pendant l'animation.",
+          "en": "Each midair EX fills her bar by +15 points (max 120). Once at 90+, hold Basic Attack to trigger a Polarity Disorder that also extends Shock up to 13s. Note: you cannot swap out during its animation."
+        }
+      },
+      {
+        "badge": { "fr": "03 • BONUS HORS STUN & ÉNERGIE", "en": "03 • OUT-OF-STUN BUFF & ER" },
+        "title": { "fr": "Dégâts constants & Conversion Énergie", "en": "Steady Disorder & ER Scaling" },
+        "desc": {
+          "fr": "Son passif offre +90 Adresse d'Anomalie et garantit au moins +35 % de multiplicateur de Stun sur toutes les Dysfonctions de l'équipe, même hors étourdissement. Avec un allié Soutien ou Anomalie, sa Réc. d'énergie initiale au-delà de 1,2 lui confère jusqu'à +140 Maîtrise d'Anomalie (plafond à 2,88).",
+          "en": "Her Core grants +90 Anomaly Proficiency and at least a 35% Stun DMG multiplier on squad Disorders even outside of stun. With a Support or Anomaly ally, initial Energy Regen above 1.2 grants up to +140 combat Anomaly Mastery (caps at 2.88)."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "BOUCLE DYSFONCTION • ADAPTATIVE", "en": "DISORDER LOOP • ADAPTIVE" },
+      "title": { "fr": "Routine de combat en 4 étapes", "en": "4-Step Combat Loop" },
+      "steps": [
+        {
+          "phase": { "fr": "OUVERTURE", "en": "OPENER" },
+          "short": { "fr": "Buffs + 1re Anomalie", "en": "Buffs + 1st Anomaly" },
+          "detail": {
+            "fr": "Posez vos buffs (Yuzuha, Remielle ou Rina) et appliquez une première Anomalie sur le boss (Éther avec Vivian, Vent avec Velina, ou Électrocution en faisant EX → EX sur Kafka).",
+            "en": "Set up your support buffs (Yuzuha, Remielle, or Rina) and apply an initial Anomaly on the boss (Ether with Vivian, Wind with Velina, or Shock using Kafka's EX → EX)."
+          }
+        },
+        {
+          "phase": { "fr": "SUR SES FILS", "en": "MIDAIR LOOP" },
+          "short": { "fr": "Saut EX → 3× Base (ou EX)", "en": "Jump EX → 3× Basic (or EX)" },
+          "detail": {
+            "fr": "Une fois l'Anomalie posée, appuyez sur EX pour sauter sur ses fils puis enchaînez jusqu'à 3 coups sur Attaque normale (Onde de foudre). Si l'Anomalie expire — ou pour charger vite les balles de Remielle / Vortex de Velina — appuyez sur EX à la place (le 3e coup charge encore plus vite).",
+            "en": "With an Anomaly active, press EX to jump onto her strings and cast up to 3 Basic Attack EXs (Lightning Surge). If the Anomaly runs out—or to quickly build Remielle's bullets / Velina's Vortexes—press EX instead (the 3rd hit builds extra fast)."
+          }
+        },
+        {
+          "phase": { "fr": "BARRE À 90+", "en": "AT 90+ GAUGE" },
+          "short": { "fr": "Maintenir Att. Normale", "en": "Hold Basic Attack" },
+          "detail": {
+            "fr": "Dès que la barre sous ses PV atteint 90, maintenez Attaque normale pour lancer sa Dysfonction de polarité (juste avant une nouvelle série d'EX sur Attaque normale). Entre deux cycles d'énergie, sa 4e Attaque normale recharge aussi bien son énergie que l'Anomalie.",
+            "en": "Once the bar under her HP reaches 90, hold Basic Attack to trigger her Polarity Disorder (ideally right before another midair Basic EX round). Between energy cycles, her 4th Basic Attack generates strong energy and buildup."
+          }
+        },
+        {
+          "phase": { "fr": "ÉTOURDISSEMENT", "en": "STUN STRATEGY" },
+          "short": { "fr": "Adaptez selon le boss", "en": "Adapt to the Boss" },
+          "detail": {
+            "fr": "Contre un boss à faible multiplicateur de Stun (125 %), dépensez vos EX et votre Attaque chargée en continu hors Stun. Contre un boss à gros Stun (200 %, ex. Typhon), gardez votre énergie, votre barre à 90+ et votre Ultime pour tout vider pendant l'étourdissement.",
+            "en": "Against low stun-multiplier bosses (125%), dump your EX skills and Enhanced Basic freely outside of stun. Against high stun-multiplier bosses (200%, e.g. Typhon), save Energy, 90+ gauge, and Ultimate to unload during the stun window."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Disque 6 Énergie obligatoire", "en": "Slot 6 Energy Regen Is Mandatory" },
+        "desc": {
+          "fr": "Ne mettez jamais Maîtrise d'Anomalie en Disque 6 (-8 % de dégâts d'équipe) : la Réc. d'énergie lui offre à la fois plus d'EX et jusqu'à +140 de Maîtrise d'Anomalie gratuite. Attention aussi : Compilateur chimérique R1 (85 %) reste derrière Gémeaux éplorés R5 (87,4 %) et perd en efficacité avec Remielle.",
+          "en": "Never run Anomaly Mastery on Slot 6 (-8% team DPS): Energy Regen gives her both more EX casts and up to +140 free combat Anomaly Mastery. Also note: Fusion Compiler R1 (85%) falls behind F2P Weeping Gemini R5 (87.4%) and has worse uptime with Remielle."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Priorité aux compétences & bonnes sous-stats", "en": "Level Her Skills & Pick Best Substats" },
+        "desc": {
+          "fr": "Ses dégâts dépendent directement des niveaux de ses compétences : montez EX (12), Normale (12) et Ultime (11) en priorité (Esquive niv. 1). Pour le 4-pièces (Jazz chaotique / Blues libre / Métal tonitruant / Plumes du destin), les écarts sont serrés : prenez vos meilleures sous-stats en Adresse d'Anomalie.",
+          "en": "Her AP scalings make skill levels important: level EX (12), Basic (12), and Ult (11) first (leave Dodge at Lv.1). Her 4pc options (Chaos Jazz / Freedom Blues / Thunder Metal / Feathered Fate) are close—prioritize whichever gives the most Anomaly Proficiency substats."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Quelle équipe choisir pour débuter ?", "en": "Which Team Is Easiest to Play?" },
+        "desc": {
+          "fr": "Vivian + Remielle a le plus haut potentiel, mais demande une gestion stricte des durées d'Anomalie. Pour débuter confortablement, préférez Velina + Remielle (très fluide en spammant EX → EX) ou Vivian + Yuzuha.",
+          "en": "Vivian + Remielle has the highest damage ceiling, but requires tight Anomaly uptime management. For a smoother beginner experience, start with Velina + Remielle (very easy using EX → EX) or Vivian + Yuzuha."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Plugbou ou selon vos alliés", "en": "Plugboo or Squad-Synergy Bangboo" },
+      "desc": {
+        "fr": "Équipez Plugbou si vous jouez avec un 2e agent Électrique (Rina, Seth) ; sinon choisissez le Bangbou de vos partenaires (Robin / Résonabou avec Vivian, ou Miss Esme avec Yuzuha).",
+        "en": "Run Plugboo alongside a 2nd Electric ally (Rina, Seth); otherwise match your teammates (Robin / Resonaboo with Vivian, or Miss Esme with Yuzuha)."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (Priorité n°1)", "en": "Signature (Top Priority)" },
+        "note": {
+          "fr": "Requiem Araneae : gros confort d'énergie et +9 à +13 % de dégâts. Dispensable si tu as Chronotisseur ou Compilateur chimérique R5 (Gémeaux éplorés R5 suffit en F2P).",
+          "en": "Requiem Araneae: huge Energy comfort and +9–13% team DMG. Skippable if you own Timeweaver or Fusion Compiler R5 (Weeping Gemini R5 works great for F2P)."
+        },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Optionnel (Saturé)", "en": "Optional (Diluted)" },
+        "note": {
+          "fr": "+25 % DGT Dysfonction d'équipe (souvent déjà saturé avec Vivian / Yuzuha), 15 % RÉS ignorée sur Onde de foudre et +10 énergie à l'Ultime.",
+          "en": "+25% squad Disorder DMG (heavily diluted with Vivian / Yuzuha), 15% RES ignore on Lightning Surge, and +10 Energy on Ult."
+        },
+        "highlight": false
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Non recommandé (M0W1)", "en": "Skip (Stop at M0W1)" },
+        "note": {
+          "fr": "Simplement +35 Adresse d'Anomalie et +25 % DGT. Ses Mindscapes M1 à M4 sont modestes (seule la M6 est énorme) : arrêtez-vous à M0W0 ou M0W1.",
+          "en": "Just +35 AP and +25% DMG. Her M1–M4 Mindscapes are underwhelming (only M6 is massive)—stop at M0W0 or M0W1."
+        },
+        "highlight": false
+      }
+    ]
+  },
   "Claret": {
     "mechanics": [
       {
