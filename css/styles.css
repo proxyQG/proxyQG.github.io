@@ -2124,16 +2124,417 @@ body.modal-open .hdr-pt-pulse {
     100% { transform: translateX(200%) skewX(-12deg); }
 }
 
+.guide-content-wrap {
+    padding-top: 16px;
+}
+
 .guide-faction-btn {
     border-color: #232535;
+}
+
+/* ========================================================
+   EN-TÊTE DE GUIDE PC — ARCHITECTURE TACTIQUE ZZZ (2 NIVEAUX)
+======================================================== */
+.gh-desk {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .guide-modal-topbar {
+        height: 64px !important;
+    }
+    /* Dock tactique unifié (Favori • Partager | Fermer) raccord avec la topbar */
+    .guide-modal-actions {
+        gap: 4px !important;
+        padding: 4px;
+        border-radius: 14px;
+        background: rgba(10, 11, 16, 0.92);
+        border: 1px solid #252736;
+        box-shadow:
+            0 10px 28px rgba(0, 0, 0, 0.78),
+            inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .guide-modal-actions > button {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 10px !important;
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    .guide-modal-actions > button > svg:not(.fav-sparks) {
+        width: 18px !important;
+        height: 18px !important;
+    }
+    /* Forme carrée arrondie sur l'onde du favori + état actif */
+    .guide-modal-actions .fav-shockwave-ring {
+        border-radius: 10px;
+    }
+    .guide-modal-actions #favAgentModalBtn.is-fav {
+        background: rgba(239, 68, 68, 0.2) !important;
+        border-color: rgba(239, 68, 68, 0.65) !important;
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.28) !important;
+    }
+    /* Supprime l'ancien dégradé jaune/rose du bouton Partager sur PC */
+    .guide-modal-actions #shareAgentBtn > span {
+        display: none;
+    }
+    /* Séparateur vertical + léger relief pour détacher le bouton Fermer */
+    .guide-modal-actions > button:last-child {
+        position: relative;
+        margin-left: 8px;
+        background: #141724 !important;
+        border-color: #2b2f45 !important;
+        color: #e4e4e7 !important;
+    }
+    .guide-modal-actions > button:last-child::before {
+        content: "";
+        position: absolute;
+        left: -7px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 1px;
+        height: 20px;
+        background: #27293a;
+        pointer-events: none;
+    }
+    /* Survols nets et différenciés */
+    .guide-modal-actions #favAgentModalBtn:hover:not(.is-fav) {
+        background: rgba(239, 68, 68, 0.14) !important;
+        border-color: rgba(239, 68, 68, 0.45) !important;
+        color: #f87171 !important;
+    }
+    .guide-modal-actions #shareAgentBtn:hover {
+        background: rgba(215, 247, 12, 0.14) !important;
+        border-color: rgba(215, 247, 12, 0.55) !important;
+        color: #d7f70c !important;
+        box-shadow: 0 0 14px rgba(215, 247, 12, 0.18) !important;
+    }
+    .guide-modal-actions > button:last-child:hover {
+        background: #d7f70c !important;
+        border-color: #d7f70c !important;
+        color: #050507 !important;
+        box-shadow: 0 0 16px rgba(215, 247, 12, 0.35) !important;
+    }
+    #agentGuideContainer {
+        padding-top: 72px !important;
+    }
+    .guide-content-wrap {
+        padding-top: 0;
+    }
+
+    .gh-desk {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .gh-hero-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    /* Écusson Rang S / A biseauté (même ADN que le logo PROXYQG) */
+    .gh-rank-wrap {
+        display: inline-flex;
+        flex-shrink: 0;
+        user-select: none;
+    }
+    .gh-rank-wrap.is-s {
+        filter: drop-shadow(0 0 12px rgba(255, 174, 0, 0.34)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
+    }
+    .gh-rank-wrap.is-a {
+        filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.36)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
+    }
+    .gh-rank-emblem {
+        display: block;
+        width: 50px;
+        height: 50px;
+        padding: 1.5px;
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        border-radius: 11px 11px 2px 11px;
+    }
+    .gh-rank-wrap.is-s .gh-rank-emblem {
+        background: linear-gradient(145deg, #fff176 0%, #ffb300 52%, #b45309 100%);
+    }
+    .gh-rank-wrap.is-a .gh-rank-emblem {
+        background: linear-gradient(145deg, #f5d0fe 0%, #c084fc 52%, #6d28d9 100%);
+    }
+    .gh-rank-inner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+        border-radius: 9.5px 9.5px 2px 9.5px;
+    }
+    .gh-rank-wrap.is-s .gh-rank-inner {
+        background: radial-gradient(circle at 30% 22%, #2b2111 0%, #0b0c12 84%);
+    }
+    .gh-rank-wrap.is-a .gh-rank-inner {
+        background: radial-gradient(circle at 30% 22%, #231433 0%, #0b0c12 84%);
+    }
+    .gh-rank-glyph {
+        display: block;
+        width: 34px;
+        height: 34px;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+    }
+    .gh-rank-wrap.is-s .gh-rank-glyph {
+        background: linear-gradient(155deg, #fff699 0%, #ffb700 54%, #ff6a00 100%);
+    }
+    .gh-rank-wrap.is-a .gh-rank-glyph {
+        background: linear-gradient(155deg, #fae8ff 0%, #c084fc 54%, #8b5cf6 100%);
+    }
+
+    .gh-title {
+        margin: 0;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-style: italic;
+        text-transform: uppercase;
+        color: #ffffff;
+        line-height: 1.02;
+        font-size: clamp(2rem, 3.2vw, 3.5rem);
+        letter-spacing: 0.015em;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+        cursor: default;
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+
+    /* Barre tactique unifiée (Élément • Rôle | Faction cliquable) */
+    .gh-spec-bar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        padding: 10px 14px 10px 17px;
+        border-radius: 12px;
+        border: 1px solid #232535;
+        background: linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--agent-c, #d7f70c) 10%, #0d0f18) 0%,
+            #0b0c12 48%,
+            #0b0c12 100%
+        );
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        overflow: hidden;
+        user-select: none;
+    }
+    .gh-spec-bar::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 3px;
+        background-color: var(--agent-c, #d7f70c);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--agent-c, #d7f70c) 70%, transparent);
+        pointer-events: none;
+    }
+
+    .gh-specs-group {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 0;
+        min-width: 0;
+    }
+    .gh-spec-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .gh-spec-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #131520;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .gh-spec-icon.is-elem {
+        border: 1px solid color-mix(in srgb, var(--agent-c, #d7f70c) 42%, #25283a);
+        box-shadow: inset 0 0 10px color-mix(in srgb, var(--agent-c, #d7f70c) 16%, transparent);
+    }
+    .gh-spec-icon.is-role {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .gh-spec-icon img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        display: block;
+    }
+    .gh-spec-icon.is-elem img {
+        filter: drop-shadow(0 0 6px var(--agent-c, #d7f70c));
+    }
+    .gh-spec-icon.is-role img {
+        width: 20px;
+        height: 20px;
+        opacity: 0.95;
+    }
+    .gh-spec-copy {
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+        gap: 4px;
+        min-width: 0;
+    }
+    .gh-spec-kicker {
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+        font-size: 9.5px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: #9ca3af;
+    }
+    .gh-spec-val {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: 12.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    .gh-spec-val.is-elem {
+        color: color-mix(in srgb, var(--agent-c, #d7f70c) 72%, #ffffff);
+    }
+    .gh-spec-val.is-role {
+        color: #ffffff;
+    }
+    .gh-spec-sep {
+        width: 1px;
+        height: 26px;
+        background: #232535;
+        margin: 0 16px;
+        flex-shrink: 0;
+    }
+
+    /* Bouton Faction intégré (seule zone cliquable de la barre) */
+    .gh-faction-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        max-width: 100%;
+        min-width: 0;
+        padding: 5px 11px 5px 7px;
+        border-radius: 10px;
+        background: #141724;
+        border: 1px solid #2b2f45;
+        color: #f4f4f5;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+    }
+    .gh-faction-btn:active {
+        transform: scale(0.97);
+    }
+    .gh-faction-static {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 9px;
+        background: #11131e;
+        border: 1px solid #232535;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 800;
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #a1a1aa;
+    }
+    .gh-faction-icon-wrap {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: #090a0f;
+        border: 1px solid #25283a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 2px;
+        transition: border-color 0.2s ease;
+    }
+    .gh-faction-icon-wrap img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        display: block;
+    }
+    .gh-faction-copy {
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+        gap: 3px;
+        min-width: 0;
+    }
+    .gh-faction-kicker {
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+        font-size: 8.5px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: #9ca3af;
+    }
+    .gh-faction-name {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 800;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #f4f4f5;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 250px;
+        transition: color 0.2s ease;
+    }
+    .gh-faction-chev {
+        width: 13px;
+        height: 13px;
+        color: #8c8c9e;
+        flex-shrink: 0;
+        transition: color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 }
 
 @media (hover: hover) {
     .guide-faction-btn:hover {
         border-color: rgba(215, 247, 12, 0.48);
     }
-    .guide-agent-title:hover {
-        color: var(--agent-c, #d7f70c);
+    .gh-faction-btn:hover {
+        border-color: rgba(215, 247, 12, 0.65);
+        background: #191d2e;
+        box-shadow: 0 0 16px rgba(215, 247, 12, 0.14);
+    }
+    .gh-faction-btn:hover .gh-faction-icon-wrap {
+        border-color: rgba(215, 247, 12, 0.45);
+    }
+    .gh-faction-btn:hover .gh-faction-name,
+    .gh-faction-btn:hover .gh-faction-chev {
+        color: #d7f70c;
+    }
+    .gh-faction-btn:hover .gh-faction-chev {
+        transform: translateX(2px);
     }
 }
 
@@ -2377,3 +2778,46 @@ body.modal-open .hdr-pt-pulse {
     box-shadow: 0 0 7px #d7f70c;
     flex-shrink: 0;
 }
+/* ===== EN-TÊTE DE GUIDE PC V3 ===== */
+.hx { display: none; }
+
+@media (min-width: 768px) {
+    .guide-modal-topbar { background-image: none !important; }
+    .guide-modal-actions { position: absolute; top: 52px; right: calc(4.75rem + 24px + max(0px, (60vw - 8.25rem - 6px - 1400px) / 2)); }
+    .guide-modal-actions > button { width: 42px !important; height: 42px !important; }
+    .guide-modal-actions > button:last-child { background: transparent !important; border-color: transparent !important; }
+    #agentGuideContainer { padding-top: 24px !important; }
+
+    .hx { display: block; position: relative; isolation: isolate; overflow: hidden; container-type: inline-size; margin-bottom: 24px; border: 1px solid color-mix(in srgb, var(--agent-c) 30%, #232535); border-radius: 4px; background: linear-gradient(100deg, color-mix(in srgb, var(--agent-c) 26%, #0b0c12), #0b0c12 62%); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%); }
+    .hx::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .45; background: radial-gradient(color-mix(in srgb, var(--agent-c) 60%, transparent) 1px, transparent 1.6px) 0 0 / 9px 9px; -webkit-mask-image: linear-gradient(105deg, transparent 38%, #000); mask-image: linear-gradient(105deg, transparent 38%, #000); }
+    .hx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--agent-c); }
+    .hx-mark { position: absolute; right: 150px; top: -22px; height: 168px; z-index: -1; opacity: .14; filter: grayscale(1) brightness(1.9); transform: rotate(-8deg); pointer-events: none; animation: hxMark .8s .15s ease-out backwards; }
+
+    .hx-body { position: relative; display: flex; align-items: center; gap: 32px; height: 116px; padding-right: 196px; }
+    .hx-body::before { content: ""; position: absolute; left: 108px; top: 0; bottom: 0; width: 38px; opacity: .45; background: var(--agent-c); clip-path: polygon(28px 0, 100% 0, 10px 100%, 0 100%); }
+    .hx-slab { align-self: stretch; flex: 0 0 128px; display: flex; align-items: center; justify-content: center; padding-right: 16px; background: linear-gradient(160deg, var(--agent-c), color-mix(in srgb, var(--agent-c) 38%, #05060a)); clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%); animation: hxSlab .5s cubic-bezier(.2,.8,.2,1) backwards; }
+    .hx-slab .gh-rank-wrap { animation: hxRank .5s .25s cubic-bezier(.2,1.6,.4,1) backwards; }
+    .hx-slab .gh-rank-emblem { width: 68px; height: 68px; }
+    .hx-slab .gh-rank-glyph { width: 47px; height: 47px; }
+    .hx-title { margin: 0; min-width: 0; padding: 0 .14em .04em 0; overflow-wrap: break-word; font: italic 900 clamp(2.5rem, 8.5cqi, 5.25rem)/.95 'Montserrat', sans-serif; letter-spacing: -.015em; text-transform: uppercase; color: #fff; text-shadow: 5px 5px 0 color-mix(in srgb, var(--agent-c) 60%, #000); animation: hxWipe .55s .1s cubic-bezier(.2,.8,.2,1) backwards; }
+    .hx-title.is-long { font-size: clamp(1.9rem, 5.6cqi, 3.5rem); }
+
+    .hx-rail { display: flex; align-items: stretch; min-height: 50px; padding-bottom: 3px; border-top: 1px solid rgba(255,255,255,.09); background: rgba(3,4,8,.6); }
+    .hx-cell { display: inline-flex; align-items: center; gap: 10px; padding: 0 24px; border: 0; border-right: 1px solid rgba(255,255,255,.09); background: transparent; font: 800 14px/1 'Montserrat', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #fff; animation: hxRise .4s .25s ease-out backwards; }
+    .hx-cell:nth-child(2) { animation-delay: .32s; }
+    .hx-cell img { width: 24px; height: 24px; object-fit: contain; }
+    .hx-cell.is-elem { color: color-mix(in srgb, var(--agent-c) 65%, #fff); }
+    .hx-cell.is-elem img { filter: drop-shadow(0 0 7px var(--agent-c)); }
+    .hx-faction { flex: 1; min-width: 0; border-right: 0; padding-right: 40px; text-align: left; cursor: pointer; transition: background-color .2s; }
+    .hx-faction svg { width: 14px; height: 14px; margin-left: auto; opacity: .55; transition: transform .2s, opacity .2s; }
+    .hx-faction:hover, .hx-faction:focus-visible { background: color-mix(in srgb, var(--agent-c) 24%, transparent); }
+    .hx-faction:hover svg { transform: translateX(4px); opacity: 1; }
+    .hx-faction:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+}
+
+@keyframes hxWipe { from { clip-path: inset(-30% 100% -30% -10%); transform: translateX(-14px); } to { clip-path: inset(-30% -10% -30% -10%); transform: none; } }
+@keyframes hxRank { from { opacity: 0; transform: scale(.4) rotate(-20deg); } }
+@keyframes hxSlab { from { transform: translateX(-100%); } }
+@keyframes hxRise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes hxMark { from { opacity: 0; transform: translateX(32px); } }
+@media (prefers-reduced-motion: reduce) { .hx * { animation: none !important; } }
