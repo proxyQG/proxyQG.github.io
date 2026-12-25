@@ -1,0 +1,277 @@
+name: Auto-Update ZZZ Redeem Codes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 */3 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-zzz-codes
+  cancel-in-progress: true
+
+jobs:
+  sync-codes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v5
+
+      - name: Synchronisation automatique des codes Polychromes ZZZ
+        run: |
+          python3 - << 'EOF'
+          import json
+          import os
+          import re
+          import sys
+          import urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          OUT_PATH = Path("js/data/codes.json")
+          PERMANENT_CODES = {"ZENLESSGIFT"}
+
+          def write_summary(lines):
+              summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+              if summary_path:
+                  with open(summary_path, "a", encoding="utf-8") as sf:
+                      sf.write("\n".join(lines) + "\n")
+
+          def fetch_json(url, timeout=15):
+              req = urllib.request.Request(
+                  url,
+                  headers={
+                      "User-Agent": "ProxyQG-Codes-Bot/1.0 (+https://proxyqg.github.io/)",
+                      "Accept": "application/json",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=timeout) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
+
+          def parse_polychromes(raw_poly, rewards_field):
+              if isinstance(raw_poly, (int, float)) and raw_poly > 0:
+                  return int(raw_poly)
+              text = ""
+              if isinstance(rewards_field, str):
+                  text = rewards_field
+              elif isinstance(rewards_field, list):
+                  parts = []
+                  for r in rewards_field:
+                      if isinstance(r, str):
+                          parts.append(r)
+                      elif isinstance(r, dict):
+                          parts.append(f"{r.get('name', '')} {r.get('item', '')} {r.get('amount', '')} {r.get('quantity', '')}")
+                  text = " | ".join(parts)
+              elif isinstance(rewards_field, dict):
+                  text = json.dumps(rewards_field)
+
+              patterns = [
+                  r"polychromes?\s*[×xX:\-]?\s*(\d{1,4})",
+                  r"(\d{1,4})\s*[×xX]?\s*polychromes?",
+              ]
+              for pat in patterns:
+                  m = re.search(pat, text, flags=re.IGNORECASE)
+                  if m:
+                      val = int(m.group(1))
+                      if val > 0:
+                          return val
+              return 0
+
+          def normalize_iso(val):
+              if not val:
+                  return None
+              if isinstance(val, (int, float)) and val > 1_000_000_000:
+                  return datetime.fromtimestamp(val, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+              s = str(val).strip()
+              if not s:
+                  return None
+              if re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+                  return s
+              try:
+                  dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+                  if dt.tzinfo is None:
+                      dt = dt.replace(tzinfo=timezone.utc)
+                  return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+              except Exception:
+                  return None
+
+          def is_expired(exp_iso, now_utc):
+              if not exp_iso:
+                  return False
+              try:
+                  s = exp_iso if "T" in exp_iso else f"{exp_iso}T23:59:59+00:00"
+                  dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+                  if dt.tzinfo is None:
+                      dt = dt.replace(tzinfo=timezone.utc)
+                  return dt <= now_utc
+              except Exception:
+                  return False
+
+          def detect_type(code_upper, item, poly, exp_iso):
+              if code_upper in PERMANENT_CODES:
+                  return "permanent"
+              raw_type = str(item.get("type") or item.get("category") or "").lower()
+              if item.get("is_livestream") or "stream" in raw_type or "special" in raw_type or poly >= 100:
+                  return "livestream"
+              if "perm" in raw_type:
+                  return "permanent"
+              if exp_iso and "T" in exp_iso:
+                  return "event"
+              return "patch"
+
+          now_utc = datetime.now(timezone.utc)
+          merged = {}
+          used_sources = []
+          source_reports = []
+
+          # 1. Source principale : zenlesscodes.com (JSON dédié ZZZ)
+          try:
+              zc = fetch_json("https://zenlesscodes.com/api/codes")
+              raw_list = zc.get("codes") if isinstance(zc, dict) else (zc if isinstance(zc, list) else [])
+              kept_zc = 0
+              if isinstance(raw_list, list) and len(raw_list) > 0:
+                  used_sources.append("zenlesscodes.com")
+                  for item in raw_list:
+                      if not isinstance(item, dict):
+                          continue
+                      status = str(item.get("status") or "active").lower()
+                      if status in ("expired", "invalid", "inactive"):
+                          continue
+                      code = str(item.get("code") or "").strip().upper()
+                      if not code or not re.match(r"^[A-Z0-9_-]{4,32}$", code):
+                          continue
+                      poly = parse_polychromes(item.get("polychromes"), item.get("rewards"))
+                      if poly <= 0:
+                          continue
+                      exp_iso = normalize_iso(item.get("expires_at") or item.get("expires_date") or item.get("expiresAt"))
+                      if is_expired(exp_iso, now_utc):
+                          continue
+                      added_iso = normalize_iso(item.get("discovered_date") or item.get("added_at") or item.get("addedAt"))
+                      merged[code] = {
+                          "code": code,
+                          "polychromes": poly,
+                          "type": detect_type(code, item, poly, exp_iso),
+                          "addedAt": added_iso[:10] if added_iso else None,
+                          "expiresAt": exp_iso,
+                      }
+                      kept_zc += 1
+              source_reports.append(f"| `zenlesscodes.com` | OK | {len(raw_list)} bruts / {kept_zc} Polychromes actifs |")
+          except Exception as e:
+              print(f"[WARN] zenlesscodes.com indisponible : {e}", file=sys.stderr)
+              source_reports.append(f"| `zenlesscodes.com` | Erreur | `{str(e)[:120]}` |")
+
+          # 2. Source secondaire / croisement : hoyo-codes.seria.moe (vérifié HoYoLAB)
+          try:
+              hc = fetch_json("https://hoyo-codes.seria.moe/codes?game=nap")
+              raw_list = hc.get("codes") if isinstance(hc, dict) else (hc if isinstance(hc, list) else [])
+              kept_hc = 0
+              if isinstance(raw_list, list) and len(raw_list) > 0:
+                  used_sources.append("hoyo-codes.seria.moe")
+                  for item in raw_list:
+                      if not isinstance(item, dict):
+                          continue
+                      status = str(item.get("status") or "ok").lower()
+                      if status in ("expired", "invalid", "inactive"):
+                          continue
+                      code = str(item.get("code") or "").strip().upper()
+                      if not code or not re.match(r"^[A-Z0-9_-]{4,32}$", code):
+                          continue
+                      poly = parse_polychromes(item.get("polychromes"), item.get("rewards"))
+                      if poly <= 0:
+                          continue
+                      kept_hc += 1
+                      if code not in merged:
+                          exp_iso = normalize_iso(item.get("expires_at") or item.get("expiresAt"))
+                          if is_expired(exp_iso, now_utc):
+                              continue
+                          merged[code] = {
+                              "code": code,
+                              "polychromes": poly,
+                              "type": detect_type(code, item, poly, exp_iso),
+                              "addedAt": now_utc.strftime("%Y-%m-%d"),
+                              "expiresAt": exp_iso,
+                          }
+                      elif merged[code]["polychromes"] <= 0:
+                          merged[code]["polychromes"] = poly
+              source_reports.append(f"| `hoyo-codes.seria.moe` | OK | {len(raw_list)} bruts / {kept_hc} Polychromes actifs |")
+          except Exception as e:
+              print(f"[WARN] hoyo-codes.seria.moe indisponible : {e}", file=sys.stderr)
+              source_reports.append(f"| `hoyo-codes.seria.moe` | Erreur | `{str(e)[:120]}` |")
+
+          summary_lines = [
+              "### Synchronisation Codes Redeem ZZZ",
+              "| Source | Statut | Détail |",
+              "| :--- | :---: | :--- |",
+              *source_reports,
+              "",
+          ]
+
+          if not used_sources:
+              summary_lines.append("**Résultat :** aucune source joignable — conservation de `js/data/codes.json` existant.")
+              write_summary(summary_lines)
+              print("Aucune source joignable sur ce run : conservation de js/data/codes.json existant.")
+              sys.exit(0)
+
+          if not merged:
+              summary_lines.append("**Résultat :** 0 code Polychrome retourné — conservation par sécurité.")
+              write_summary(summary_lines)
+              print("0 code Polychrome retourné (possible panne amont) : conservation par sécurité.")
+              sys.exit(0)
+
+          TYPE_ORDER = {"livestream": 0, "event": 1, "patch": 2, "permanent": 3}
+          sorted_codes = sorted(
+              merged.values(),
+              key=lambda c: (
+                  TYPE_ORDER.get(c["type"], 9),
+                  -c["polychromes"],
+                  -(int(c["addedAt"].replace("-", "")) if c.get("addedAt") and re.match(r"^\d{4}-\d{2}-\d{2}$", c["addedAt"]) else 0),
+                  c["code"],
+              ),
+          )
+          total_poly = sum(c["polychromes"] for c in sorted_codes)
+
+          old_codes = None
+          if OUT_PATH.exists():
+              try:
+                  old_data = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+                  old_codes = old_data.get("codes")
+              except Exception:
+                  old_codes = None
+
+          if old_codes == sorted_codes:
+              summary_lines.append(f"**Résultat :** aucun changement ({len(sorted_codes)} codes actifs, {total_poly} Polychromes).")
+              write_summary(summary_lines)
+              print(f"Aucun changement ({len(sorted_codes)} codes actifs identiques).")
+              sys.exit(0)
+
+          OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+          payload = {
+              "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "sources": used_sources,
+              "codes": sorted_codes,
+          }
+          OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          summary_lines.append(f"**Résultat :** `js/data/codes.json` mis à jour (**{len(sorted_codes)} codes actifs**, **{total_poly} Polychromes**).")
+          write_summary(summary_lines)
+          print(f"js/data/codes.json mis à jour : {len(sorted_codes)} codes actifs ({total_poly} Polychromes).")
+          EOF
+
+      - name: Commit si nouveaux codes détectés
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add js/data/codes.json
+          if git diff --staged --quiet; then
+            echo "Aucune mise à jour à publier."
+          else
+            git commit -m "chore(codes): sync active ZZZ Polychrome codes"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main && git push origin main && exit 0
+              git rebase --abort 2>/dev/null || true
+              sleep $((i * 3))
+            done
+            echo "Échec du push après 5 tentatives" >&2
+            exit 1
+          fi
