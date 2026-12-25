@@ -1551,7 +1551,10 @@ window.preloadSplash = function(agentName, isPriority = false, includeGuideAsset
             if (img.decode) img.decode().catch(() => {}).finally(resolve);
             else resolve();
         };
-        img.onerror = () => resolve();
+        img.onerror = () => {
+            splashCache.delete(agentName);
+            resolve();
+        };
     });
     img.src = `assets/splash/${encodeURIComponent(agentName)}.webp`;
     splashCache.set(agentName, { img, loaded });
@@ -1610,7 +1613,17 @@ async function loadSplashIntoModal(agentName, token, isDirectInitialLoad = false
         splashImg.style.transitionDuration = '';
         splashImg.classList.add('is-splash-ready');
         splashImg.style.opacity = '1';
+        preloadAdjacentSplashes(token);
     }
+}
+
+function preloadAdjacentSplashes(token) {
+    if (window.innerWidth < 768 || token !== openAgentToken) return;
+    if (State.modalIndex < 0 || !State.filteredAgents.length) return;
+    const nextAgent = State.filteredAgents[State.modalIndex + 1];
+    const prevAgent = State.filteredAgents[State.modalIndex - 1];
+    if (nextAgent) window.preloadSplash(nextAgent.name, false, false);
+    if (prevAgent) window.preloadSplash(prevAgent.name, false, false);
 }
 
 function bindModalWheelRelay() {
@@ -1842,7 +1855,6 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
 
     const modal = document.getElementById('agentDetailModal');
     if (!modal) return;
-    if (window.__ensureTooltips) window.__ensureTooltips();
     if (modal.parentElement !== document.body) { document.body.appendChild(modal); }
     bindModalWheelRelay();
 
@@ -1989,6 +2001,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
                         window.removeEventListener(evt, triggerOnFirstContact);
                     });
                     prefetchTooltipDatabases();
+                    preloadAdjacentSplashes(openAgentToken);
                 };
                 ['mousemove', 'wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(evt => {
                     window.addEventListener(evt, triggerOnFirstContact, { once: true, passive: true });
@@ -2005,6 +2018,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
 let tooltipDbsPrefetched = false;
 let tooltipPrefetchArmed = false;
 function prefetchTooltipDatabases() {
+    if (window.__ensureTooltips) window.__ensureTooltips().catch(() => {});
     if (tooltipDbsPrefetched || typeof window.__zzzDbFetch !== 'function') return;
     tooltipDbsPrefetched = true;
     window.__zzzDbFetch('./js/data/discs.json', 'zzz_discs_db').catch(() => {});
