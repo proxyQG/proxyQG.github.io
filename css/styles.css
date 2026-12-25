@@ -1181,6 +1181,33 @@ body.modal-open .zzz-new-glyph {
         color: #a5b4fc;
         box-shadow: 0 0 14px rgba(129, 140, 248, 0.24);
     }
+    .hdr-dock-btn.is-codes:hover {
+        background: rgba(250, 204, 21, 0.14);
+        border-color: rgba(250, 204, 21, 0.58);
+        color: #fde047;
+        box-shadow: 0 0 14px rgba(250, 204, 21, 0.22);
+    }
+}
+
+.codes-count-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #facc15;
+    color: #050507;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 9.5px;
+    line-height: 1;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+}
+
+.codes-count-badge.is-visible {
+    display: inline-flex;
 }
 
 .hdr-dock-label {
@@ -1600,13 +1627,20 @@ body.modal-open .hdr-pt-pulse {
 }
 
 /* Mini-dock mobile */
-.mob-nav-dock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 3px; margin-bottom: 10px; border-radius: 12px; background: #0a0b10; border: 1px solid #252736; box-shadow: inset 0 2px 6px rgba(0,0,0,.65); }
+.mob-nav-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; margin-bottom: 10px; border-radius: 12px; background: #0a0b10; border: 1px solid #252736; box-shadow: inset 0 2px 6px rgba(0,0,0,.65); }
 @media (min-width: 768px) { .mob-nav-dock { display: none; } }
-.mob-dock-btn { height: 34px; padding: 0 6px; border-radius: 9px; border: 1px solid transparent; background: #13141c; color: #e4e4e7; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 10px; letter-spacing: .03em; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, transform .12s ease; }
+.mob-dock-btn { position: relative; height: 34px; padding: 0 4px; border-radius: 9px; border: 1px solid transparent; background: #13141c; color: #e4e4e7; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 9.2px; letter-spacing: .02em; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, transform .12s ease; }
+.mob-dock-btn svg { width: 14px; height: 14px; }
 .mob-dock-btn:active { transform: scale(.96); }
 .mob-dock-btn.is-tierlist:active { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.55); }
 .mob-dock-btn.is-academie:active { background: rgba(129,140,248,.18); border-color: rgba(129,140,248,.6); }
 .mob-dock-btn.is-signal:active { background: rgba(215,247,12,.16); border-color: rgba(215,247,12,.55); }
+.mob-dock-btn.is-codes:active { background: rgba(250,204,21,.18); border-color: rgba(250,204,21,.6); }
+.mob-dock-btn .codes-count-badge { position: absolute; top: -4px; right: -3px; min-width: 15px; height: 15px; padding: 0 4px; font-size: 8.5px; border: 1.5px solid #0a0b10; }
+@media (max-width: 360px) {
+    .mob-dock-btn { font-size: 8.4px; gap: 3px; padding: 0 2px; }
+    .mob-dock-btn svg { width: 12.5px; height: 12.5px; }
+}
 
 .hdr-divider {
     display: none;
@@ -1743,7 +1777,18 @@ body.modal-open .hdr-pt-pulse {
     }
 }
 
-@media (min-width: 1520px) {
+@media (min-width: 1024px) and (max-width: 1479px) {
+    .hdr-dock-btn {
+        padding: 0 8px;
+        gap: 5px;
+        font-size: 10px;
+    }
+    .hdr-search-wrap {
+        min-width: 112px;
+    }
+}
+
+@media (min-width: 1720px) {
     .hdr-pwa-label-full {
         display: inline;
     }
