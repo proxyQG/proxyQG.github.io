@@ -2297,245 +2297,6 @@ body.modal-open .hdr-pt-pulse {
     .gh-rank-wrap.is-a .gh-rank-glyph {
         background: linear-gradient(155deg, #fae8ff 0%, #c084fc 54%, #8b5cf6 100%);
     }
-
-    .gh-title {
-        margin: 0;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 900;
-        font-style: italic;
-        text-transform: uppercase;
-        color: #ffffff;
-        line-height: 1.02;
-        font-size: clamp(2rem, 3.2vw, 3.5rem);
-        letter-spacing: 0.015em;
-        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
-        cursor: default;
-        min-width: 0;
-        overflow-wrap: break-word;
-    }
-
-    /* Barre tactique unifiée (Élément • Rôle | Faction cliquable) */
-    .gh-spec-bar {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 10px 16px;
-        padding: 10px 14px 10px 17px;
-        border-radius: 12px;
-        border: 1px solid #232535;
-        background: linear-gradient(
-            90deg,
-            color-mix(in srgb, var(--agent-c, #d7f70c) 10%, #0d0f18) 0%,
-            #0b0c12 48%,
-            #0b0c12 100%
-        );
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
-        overflow: hidden;
-        user-select: none;
-    }
-    .gh-spec-bar::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 3px;
-        background-color: var(--agent-c, #d7f70c);
-        box-shadow: 0 0 10px color-mix(in srgb, var(--agent-c, #d7f70c) 70%, transparent);
-        pointer-events: none;
-    }
-
-    .gh-specs-group {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px 0;
-        min-width: 0;
-    }
-    .gh-spec-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-    }
-    .gh-spec-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
-        background: #131520;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-    .gh-spec-icon.is-elem {
-        border: 1px solid color-mix(in srgb, var(--agent-c, #d7f70c) 42%, #25283a);
-        box-shadow: inset 0 0 10px color-mix(in srgb, var(--agent-c, #d7f70c) 16%, transparent);
-    }
-    .gh-spec-icon.is-role {
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .gh-spec-icon img {
-        width: 22px;
-        height: 22px;
-        object-fit: contain;
-        display: block;
-    }
-    .gh-spec-icon.is-elem img {
-        filter: drop-shadow(0 0 6px var(--agent-c, #d7f70c));
-    }
-    .gh-spec-icon.is-role img {
-        width: 20px;
-        height: 20px;
-        opacity: 0.95;
-    }
-    .gh-spec-copy {
-        display: flex;
-        flex-direction: column;
-        line-height: 1;
-        gap: 4px;
-        min-width: 0;
-    }
-    .gh-spec-kicker {
-        font-family: 'Inter', sans-serif;
-        font-weight: 800;
-        font-size: 9.5px;
-        letter-spacing: 0.13em;
-        text-transform: uppercase;
-        color: #9ca3af;
-    }
-    .gh-spec-val {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 900;
-        font-size: 12.5px;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        white-space: nowrap;
-    }
-    .gh-spec-val.is-elem {
-        color: color-mix(in srgb, var(--agent-c, #d7f70c) 72%, #ffffff);
-    }
-    .gh-spec-val.is-role {
-        color: #ffffff;
-    }
-    .gh-spec-sep {
-        width: 1px;
-        height: 26px;
-        background: #232535;
-        margin: 0 16px;
-        flex-shrink: 0;
-    }
-
-    /* Bouton Faction intégré (seule zone cliquable de la barre) */
-    .gh-faction-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        max-width: 100%;
-        min-width: 0;
-        padding: 5px 11px 5px 7px;
-        border-radius: 10px;
-        background: #141724;
-        border: 1px solid #2b2f45;
-        color: #f4f4f5;
-        cursor: pointer;
-        text-align: left;
-        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
-    }
-    .gh-faction-btn:active {
-        transform: scale(0.97);
-    }
-    .gh-faction-static {
-        display: inline-flex;
-        align-items: center;
-        padding: 6px 10px;
-        border-radius: 9px;
-        background: #11131e;
-        border: 1px solid #232535;
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: 10.5px;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: #a1a1aa;
-    }
-    .gh-faction-icon-wrap {
-        width: 28px;
-        height: 28px;
-        border-radius: 7px;
-        background: #090a0f;
-        border: 1px solid #25283a;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        padding: 2px;
-        transition: border-color 0.2s ease;
-    }
-    .gh-faction-icon-wrap img {
-        width: 22px;
-        height: 22px;
-        object-fit: contain;
-        display: block;
-    }
-    .gh-faction-copy {
-        display: flex;
-        flex-direction: column;
-        line-height: 1;
-        gap: 3px;
-        min-width: 0;
-    }
-    .gh-faction-kicker {
-        font-family: 'Inter', sans-serif;
-        font-weight: 800;
-        font-size: 8.5px;
-        letter-spacing: 0.13em;
-        text-transform: uppercase;
-        color: #9ca3af;
-    }
-    .gh-faction-name {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #f4f4f5;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 250px;
-        transition: color 0.2s ease;
-    }
-    .gh-faction-chev {
-        width: 13px;
-        height: 13px;
-        color: #8c8c9e;
-        flex-shrink: 0;
-        transition: color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-}
-
-@media (hover: hover) {
-    .guide-faction-btn:hover {
-        border-color: rgba(215, 247, 12, 0.48);
-    }
-    .gh-faction-btn:hover {
-        border-color: rgba(215, 247, 12, 0.65);
-        background: #191d2e;
-        box-shadow: 0 0 16px rgba(215, 247, 12, 0.14);
-    }
-    .gh-faction-btn:hover .gh-faction-icon-wrap {
-        border-color: rgba(215, 247, 12, 0.45);
-    }
-    .gh-faction-btn:hover .gh-faction-name,
-    .gh-faction-btn:hover .gh-faction-chev {
-        color: #d7f70c;
-    }
-    .gh-faction-btn:hover .gh-faction-chev {
-        transform: translateX(2px);
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2793,26 +2554,56 @@ body.modal-open .hdr-pt-pulse {
     .hx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--agent-c); }
     .hx-mark { position: absolute; right: 150px; top: -22px; height: 168px; z-index: -1; opacity: .14; filter: grayscale(1) brightness(1.9); transform: rotate(-8deg); pointer-events: none; animation: hxMark .8s .15s ease-out backwards; }
 
-    .hx-body { position: relative; display: flex; align-items: center; gap: 32px; height: 116px; padding-right: 196px; }
-    .hx-body::before { content: ""; position: absolute; left: 108px; top: 0; bottom: 0; width: 38px; opacity: .45; background: var(--agent-c); clip-path: polygon(28px 0, 100% 0, 10px 100%, 0 100%); }
+    .hx-body { position: relative; display: flex; align-items: center; gap: 32px; min-height: 116px; padding-right: 196px; }
+    .hx-body::before { content: ""; position: absolute; left: 108px; top: 0; bottom: 0; width: 38px; opacity: .45; background: var(--agent-c); clip-path: polygon(28px 0, 100% 0, 10px 100%, 0 100%); animation: hxSlab .5s .04s cubic-bezier(.2,.8,.2,1) backwards; }
     .hx-slab { align-self: stretch; flex: 0 0 128px; display: flex; align-items: center; justify-content: center; padding-right: 16px; background: linear-gradient(160deg, var(--agent-c), color-mix(in srgb, var(--agent-c) 38%, #05060a)); clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%); animation: hxSlab .5s cubic-bezier(.2,.8,.2,1) backwards; }
     .hx-slab .gh-rank-wrap { animation: hxRank .5s .25s cubic-bezier(.2,1.6,.4,1) backwards; }
     .hx-slab .gh-rank-emblem { width: 68px; height: 68px; }
     .hx-slab .gh-rank-glyph { width: 47px; height: 47px; }
-    .hx-title { margin: 0; min-width: 0; padding: 0 .14em .04em 0; overflow-wrap: break-word; font: italic 900 clamp(2.5rem, 8.5cqi, 5.25rem)/.95 'Montserrat', sans-serif; letter-spacing: -.015em; text-transform: uppercase; color: #fff; text-shadow: 5px 5px 0 color-mix(in srgb, var(--agent-c) 60%, #000); animation: hxWipe .55s .1s cubic-bezier(.2,.8,.2,1) backwards; }
-    .hx-title.is-long { font-size: clamp(1.9rem, 5.6cqi, 3.5rem); }
+    .hx-title { margin: 0; min-width: 0; padding: 10px .14em 10px 0; overflow-wrap: break-word; font: italic 900 clamp(2.2rem, 7.8cqi, 5.25rem)/.95 'Montserrat', sans-serif; letter-spacing: -.015em; text-transform: uppercase; color: #fff; text-shadow: 5px 5px 0 color-mix(in srgb, var(--agent-c) 60%, #000); animation: hxWipe .55s .1s cubic-bezier(.2,.8,.2,1) backwards; }
+    .hx-title.is-long { font-size: clamp(1.75rem, 5.5cqi, 3.5rem); }
 
     .hx-rail { display: flex; align-items: stretch; min-height: 50px; padding-bottom: 3px; border-top: 1px solid rgba(255,255,255,.09); background: rgba(3,4,8,.6); }
-    .hx-cell { display: inline-flex; align-items: center; gap: 10px; padding: 0 24px; border: 0; border-right: 1px solid rgba(255,255,255,.09); background: transparent; font: 800 14px/1 'Montserrat', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #fff; animation: hxRise .4s .25s ease-out backwards; }
+    .hx-cell { display: inline-flex; align-items: center; gap: 10px; padding: 0 24px; border: 0; border-right: 1px solid rgba(255,255,255,.09); background: transparent; font: 800 14px/1 'Montserrat', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #fff; white-space: nowrap; animation: hxRise .4s .25s ease-out backwards; }
     .hx-cell:nth-child(2) { animation-delay: .32s; }
-    .hx-cell img { width: 24px; height: 24px; object-fit: contain; }
+    .hx-cell:nth-child(3) { animation-delay: .39s; }
+    .hx-cell img { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
     .hx-cell.is-elem { color: color-mix(in srgb, var(--agent-c) 65%, #fff); }
     .hx-cell.is-elem img { filter: drop-shadow(0 0 7px var(--agent-c)); }
-    .hx-faction { flex: 1; min-width: 0; border-right: 0; padding-right: 40px; text-align: left; cursor: pointer; transition: background-color .2s; }
-    .hx-faction svg { width: 14px; height: 14px; margin-left: auto; opacity: .55; transition: transform .2s, opacity .2s; }
+    .hx-faction { flex: 1; min-width: 0; border-right: 0; padding-right: 36px; text-align: left; cursor: pointer; transition: background-color .2s; }
+    .hx-faction span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hx-faction svg { width: 14px; height: 14px; margin-left: auto; flex-shrink: 0; opacity: .55; transition: transform .2s, opacity .2s; }
     .hx-faction:hover, .hx-faction:focus-visible { background: color-mix(in srgb, var(--agent-c) 24%, transparent); }
     .hx-faction:hover svg { transform: translateX(4px); opacity: 1; }
     .hx-faction:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+
+    /* Rail sur 2 lignes propres sous 660px (zéro rognage sur Flambeau de la genèse / longues factions) */
+    @container (max-width: 660px) {
+        .hx-rail { flex-wrap: wrap; min-height: 0; }
+        .hx-cell { padding: 10px 14px; gap: 8px; font-size: 12px; }
+        .hx-cell img { width: 20px; height: 20px; }
+        .hx-cell.is-elem { flex: 1 1 auto; }
+        .hx-cell:nth-child(2):not(.hx-faction) { border-right: 0; }
+        .hx-faction { flex: 1 0 100%; border-top: 1px solid rgba(255,255,255,.09); padding: 10px 34px 10px 14px; }
+    }
+
+    /* Bannière compacte en demi-écran (768px – 1120px) : zéro titre écrasé */
+    @container (max-width: 620px) {
+        .hx-mark { right: 100px; top: -12px; height: 120px; }
+        .hx-body { min-height: 92px; gap: 16px; padding-right: 152px; }
+        .hx-body::before { left: 68px; width: 26px; clip-path: polygon(18px 0, 100% 0, 8px 100%, 0 100%); }
+        .hx-slab { flex: 0 0 82px; padding-right: 10px; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+        .hx-slab .gh-rank-emblem { width: 48px; height: 48px; }
+        .hx-slab .gh-rank-glyph { width: 33px; height: 33px; }
+        .hx-title { font-size: clamp(1.2rem, 5.4cqi, 2.25rem); text-shadow: 3px 3px 0 color-mix(in srgb, var(--agent-c) 60%, #000); }
+        .hx-title.is-long { font-size: clamp(1.05rem, 4.4cqi, 1.85rem); }
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1120px) {
+    .guide-modal-actions { top: 49px; right: calc(4.75rem + 18px); }
+    .guide-modal-actions > button { width: 34px !important; height: 34px !important; }
+    .guide-modal-actions > button > svg:not(.fav-sparks) { width: 16px !important; height: 16px !important; }
 }
 
 @keyframes hxWipe { from { clip-path: inset(-30% 100% -30% -10%); transform: translateX(-14px); } to { clip-path: inset(-30% -10% -30% -10%); transform: none; } }
@@ -2820,4 +2611,4 @@ body.modal-open .hdr-pt-pulse {
 @keyframes hxSlab { from { transform: translateX(-100%); } }
 @keyframes hxRise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes hxMark { from { opacity: 0; transform: translateX(32px); } }
-@media (prefers-reduced-motion: reduce) { .hx * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .hx *, .hx *::before, .hx *::after { animation: none !important; } }
