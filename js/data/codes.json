@@ -1,17 +1,10 @@
 {
-  "updatedAt": "2026-12-25T23:00:00Z",
+  "updatedAt": "2026-12-25T23:42:25Z",
   "sources": [
     "zenlesscodes.com",
     "hoyo-codes.seria.moe"
   ],
   "codes": [
-    {
-      "code": "ZZZ34SUNBRINGER",
-      "polychromes": 60,
-      "type": "patch",
-      "addedAt": "2026-12-17",
-      "expiresAt": null
-    },
     {
       "code": "RETURN2ZZZ",
       "polychromes": 60,
@@ -20,52 +13,45 @@
       "expiresAt": null
     },
     {
+      "code": "ZZZ34SUNBRINGER",
+      "polychromes": 60,
+      "type": "patch",
+      "addedAt": "2026-11-20",
+      "expiresAt": null
+    },
+    {
+      "code": "SUNBRINGERBANGBOO34",
+      "polychromes": 50,
+      "type": "patch",
+      "addedAt": "2026-12-19",
+      "expiresAt": null
+    },
+    {
       "code": "ZZZHSRCOLLAB",
       "polychromes": 50,
-      "type": "event",
-      "addedAt": "2026-12-17",
+      "type": "patch",
+      "addedAt": "2026-11-20",
       "expiresAt": null
     },
     {
       "code": "HOLLOWRUN34",
       "polychromes": 20,
       "type": "patch",
-      "addedAt": "2026-12-17",
+      "addedAt": "2026-11-21",
       "expiresAt": null
     },
     {
       "code": "INKSHIFT34",
       "polychromes": 20,
       "type": "patch",
-      "addedAt": "2026-12-17",
+      "addedAt": "2026-11-21",
       "expiresAt": null
     },
     {
       "code": "LEVELUP34",
       "polychromes": 20,
       "type": "patch",
-      "addedAt": "2026-12-17",
-      "expiresAt": null
-    },
-    {
-      "code": "HOLLOWRUN33",
-      "polychromes": 20,
-      "type": "patch",
-      "addedAt": "2026-11-10",
-      "expiresAt": null
-    },
-    {
-      "code": "INKSHIFT33",
-      "polychromes": 20,
-      "type": "patch",
-      "addedAt": "2026-11-10",
-      "expiresAt": null
-    },
-    {
-      "code": "LEVELUP33",
-      "polychromes": 20,
-      "type": "patch",
-      "addedAt": "2026-11-10",
+      "addedAt": "2026-11-21",
       "expiresAt": null
     },
     {
