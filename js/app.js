@@ -382,6 +382,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         const load = () => {
+            if (window.__ensureTooltips) window.__ensureTooltips().catch(() => {});
             import('./guides/index.js')
                 .then(m => m.preloadGuideDatabases && m.preloadGuideDatabases())
                 .catch(() => {});
