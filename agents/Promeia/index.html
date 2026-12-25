@@ -161,7 +161,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=38" rel="stylesheet">
+    <link href="css/styles.css?v=39" rel="stylesheet">
 
     <script>
       (function() {
@@ -278,6 +278,15 @@
                             <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                         </svg>
                         <span data-i18n="academie" class="hdr-dock-label">Académie</span>
+                    </button>
+                    <span class="hdr-dock-sep" aria-hidden="true"></span>
+                    <button type="button" onclick="window.openCodesModal()" aria-label="Codes Redeem ZZZ" title="Codes Redeem ZZZ" class="hdr-dock-btn is-codes">
+                        <svg class="w-4 h-4 shrink-0" style="color: #facc15;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                            <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                        </svg>
+                        <span class="hdr-dock-label">Codes</span>
+                        <span class="codes-count-badge" data-codes-badge aria-hidden="true"></span>
                     </button>
                 </nav>
             </div>
@@ -503,6 +512,11 @@
     <button type="button" onclick="window.openGachaModal()" class="mob-dock-btn is-signal">
         <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="14" rx="2.5"/><polyline points="17 2.5 12 6.5 7 2.5"/><circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/></svg>
         <span>Signal</span>
+    </button>
+    <button type="button" onclick="window.openCodesModal()" class="mob-dock-btn is-codes" aria-label="Codes Redeem ZZZ">
+        <svg class="w-4 h-4 shrink-0" style="color:#facc15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+        <span>Codes</span>
+        <span class="codes-count-badge" data-codes-badge aria-hidden="true"></span>
     </button>
 </nav>
 
@@ -1369,6 +1383,106 @@
                 document.addEventListener('DOMContentLoaded', launchInvite, { once: true });
             } else {
                 launchInvite();
+            }
+        }
+    })();
+    </script>
+    <script>
+    (function () {
+        const CLAIMED_KEY = 'zzz_proxyqg_claimed_codes_v1';
+        let codesPromise = null;
+        let badgeChecked = false;
+
+        window.__setCodesBadgeCount = function (n) {
+            const count = Math.max(0, Number(n) || 0);
+            document.querySelectorAll('[data-codes-badge]').forEach(el => {
+                el.textContent = count > 99 ? '99+' : (count > 0 ? String(count) : '');
+                el.classList.toggle('is-visible', count > 0);
+            });
+        };
+
+        function recomputeCodesBadgeFromCache() {
+            const data = window.__zzzCodesData;
+            if (!data || !Array.isArray(data.codes)) return;
+            let claimed = new Set();
+            try {
+                const raw = JSON.parse(localStorage.getItem(CLAIMED_KEY) || '[]');
+                if (Array.isArray(raw)) claimed = new Set(raw.map(x => String(x).toUpperCase()));
+            } catch (e) {}
+            const now = Date.now();
+            const unclaimed = data.codes.filter(c => {
+                if (!c || !c.code || !(Number(c.polychromes) > 0)) return false;
+                if (c.expiresAt) {
+                    const exp = Date.parse(c.expiresAt);
+                    if (!Number.isNaN(exp) && exp <= now) return false;
+                }
+                return !claimed.has(String(c.code).toUpperCase());
+            }).length;
+            window.__setCodesBadgeCount(unclaimed);
+        }
+
+        function checkCodesBadgeOnce() {
+            if (badgeChecked) return;
+            badgeChecked = true;
+            ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(evt => {
+                window.removeEventListener(evt, checkCodesBadgeOnce);
+            });
+            fetch('./js/data/codes.json', { cache: 'no-cache' })
+                .then(r => (r.ok ? r.json() : null))
+                .then(data => {
+                    if (!data || !Array.isArray(data.codes)) return;
+                    window.__zzzCodesData = data;
+                    window.__zzzCodesFetchedAt = Date.now();
+                    recomputeCodesBadgeFromCache();
+                })
+                .catch(() => {});
+        }
+
+        // Strictement à la 1re interaction utilisateur (0 requête au démarrage Lighthouse)
+        ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, checkCodesBadgeOnce, { once: true, passive: true });
+        });
+
+        // Synchro multi-onglets de la pastille même avant chargement du module codes.js
+        window.addEventListener('storage', (e) => {
+            if (e.key === CLAIMED_KEY) recomputeCodesBadgeFromCache();
+        });
+
+        window.openCodesModal = function (isAutoOpen) {
+            if (!codesPromise) {
+                const cssReady = document.getElementById('zzz-codes-css')
+                    ? Promise.resolve()
+                    : new Promise((res) => {
+                        const l = document.createElement('link');
+                        l.id = 'zzz-codes-css';
+                        l.rel = 'stylesheet';
+                        l.href = 'codes/codes.css?v=2';
+                        l.onload = res;
+                        l.onerror = res;
+                        document.head.appendChild(l);
+                    });
+                const jsReady = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'codes/codes.js?v=2';
+                    s.onload = resolve;
+                    s.onerror = (err) => { s.remove(); codesPromise = null; reject(err); };
+                    document.body.appendChild(s);
+                });
+                codesPromise = Promise.all([cssReady, jsReady]);
+            }
+            return codesPromise.then(() => {
+                if (typeof window.__realOpenCodesModal === 'function') {
+                    return window.__realOpenCodesModal(Boolean(isAutoOpen));
+                }
+            }).catch(() => { codesPromise = null; });
+        };
+
+        if (new URLSearchParams(window.location.search).has('codes')) {
+            const launch = () => window.openCodesModal(true);
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', launch, { once: true });
+            } else {
+                launch();
             }
         }
     })();
