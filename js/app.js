@@ -1982,8 +1982,8 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
             guideContainer.innerHTML = guideHTML;
             clearDirectHydrating();
             guideContainer.scrollTo(0, 0);
-            if (isDirectInitialLoad) {
-                guideContainer.style.transition = '';
+            if (isDirectInitialLoad || modalWasHidden || !isDesktop) {
+                guideContainer.style.transition = 'none';
                 guideContainer.style.opacity = '1';
             } else {
                 void guideContainer.offsetWidth;
