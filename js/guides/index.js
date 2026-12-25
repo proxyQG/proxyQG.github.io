@@ -5,6 +5,33 @@ let cachedDatabase = null;
 let cachedMindscapes = null;
 let cachedGameplay = null;
 const singleAgentCache = new Map();
+const singleAgentInFlight = new Map();
+
+function isLocalDevHost() {
+    if (typeof location === 'undefined') return false;
+    return location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
+}
+
+function fetchSingleAgentData(agentName) {
+    const key = String(agentName).toLowerCase();
+    if (singleAgentCache.has(key)) return Promise.resolve(singleAgentCache.get(key));
+    if (singleAgentInFlight.has(key)) return singleAgentInFlight.get(key);
+
+    const p = fetch(`./agents/${encodeURIComponent(agentName)}/data.json`)
+        .then(r => (r.ok ? r.json() : null))
+        .then(payload => {
+            if (payload && payload.name) {
+                singleAgentCache.set(key, payload);
+                return payload;
+            }
+            return null;
+        })
+        .catch(() => null)
+        .finally(() => { singleAgentInFlight.delete(key); });
+
+    singleAgentInFlight.set(key, p);
+    return p;
+}
 
 function readSessionJSON(key) {
     try {
@@ -97,8 +124,22 @@ export async function getGuideHTML(agentName, agentMeta = null) {
         } catch (e) {}
     }
 
-    const single = !cachedDatabase ? singleAgentCache.get(String(agentName).toLowerCase()) : null;
-    if (single) {
+    const key = String(agentName).toLowerCase();
+    let single = !cachedDatabase ? singleAgentCache.get(key) : null;
+
+    // 1er clic depuis l'accueil (hors localhost) : charge le micro-JSON (~5 Ko) sans attendre les 711 Ko de agent_database.json
+    if (!cachedDatabase && !single && !isLocalDevHost()) {
+        const dbPromise = ensureAgentDatabase().catch(() => null);
+        const fastResult = await Promise.race([
+            fetchSingleAgentData(agentName).then(payload => (payload ? { type: 'single', payload } : null)),
+            dbPromise.then(db => (db ? { type: 'db', db } : null))
+        ]);
+        if (fastResult && fastResult.type === 'single') {
+            single = fastResult.payload;
+        }
+    }
+
+    if (!cachedDatabase && single) {
         if (single.data) {
             return generateGuideFromData(
                 agentName,
