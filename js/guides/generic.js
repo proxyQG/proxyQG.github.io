@@ -41,7 +41,7 @@ export function generateGenericGuide(agentName, agentMeta = null) {
         : txt.encryptedArchive.replace('{name}', safeName);
 
     return `
-    <div class="max-w-[1400px] w-full mx-auto pb-20 pt-4 text-zinc-100">
+    <div class="guide-content-wrap max-w-[1400px] w-full mx-auto pb-20 text-zinc-100">
         ${headerHTML}
         <div class="relative rounded-2xl border px-6 py-12 sm:py-16 flex flex-col items-center justify-center text-center overflow-hidden shadow-2xl stagger-anim" style="background-color: #0b0c12; border-color: #232535;">
             <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 0%, ${c}18 0%, transparent 62%);"></div>

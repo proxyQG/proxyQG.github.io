@@ -195,16 +195,15 @@ function buildRankStarburst(rankRaw) {
     }
 
     const imgUrl = isS ? 'assets/Icone/Rank_S.webp' : 'assets/Icone/Rank_A.webp';
-    const bgGrad = isS
-        ? 'linear-gradient(155deg, #fff58a 0%, #ffb700 52%, #ff6a00 100%)'
-        : 'linear-gradient(155deg, #f5d0fe 0%, #c084fc 52%, #8b5cf6 100%)';
-    const glow = isS
-        ? 'drop-shadow(0 0 12px rgba(255, 170, 0, 0.45)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75))'
-        : 'drop-shadow(0 0 12px rgba(168, 85, 247, 0.48)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75))';
+    const rankCls = isS ? 'is-s' : 'is-a';
 
     return `
-    <div role="img" title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="flex items-center justify-center shrink-0 select-none" style="width: 48px; height: 48px; filter: ${glow};">
-        <span aria-hidden="true" style="display: block; width: 100%; height: 100%; background: ${bgGrad}; -webkit-mask-image: url('${imgUrl}'); mask-image: url('${imgUrl}'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"></span>
+    <div role="img" title="${escapeHTML(rankTitle)}" aria-label="${escapeHTML(rankTitle)}" class="gh-rank-wrap ${rankCls}">
+        <span class="gh-rank-emblem" aria-hidden="true">
+            <span class="gh-rank-inner">
+                <span class="gh-rank-glyph" style="-webkit-mask-image: url('${imgUrl}'); mask-image: url('${imgUrl}');"></span>
+            </span>
+        </span>
     </div>`;
 }
 
@@ -233,46 +232,28 @@ export function buildHeader(agentName, data, c, iconName, agentMeta = null) {
     const deskTitleTag = isDesktopViewport ? (useH1 ? 'h1' : 'h2') : 'div';
     const mobTitleTag = !isDesktopViewport ? (useH1 ? 'h1' : 'h2') : 'div';
 
-    // --- VERSION PC (INCHANGÉE) ---
-    const factionHTML = rawFaction
-        ? `<button type="button" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');" title="${factionFilterHint}" class="guide-faction-btn inline-flex items-center gap-2 w-fit mb-2.5 rounded-lg border transition-all duration-200 cursor-pointer group/fac text-left" style="background: #0b0c12; padding: 5px 10px 5px 7px;">
-               <img src="${factionImgPath}" alt="" loading="eager" decoding="sync" class="object-contain shrink-0" style="width: 24px; height: 24px;" onerror="this.style.display='none'">
-               <span class="text-zinc-200 group-hover/fac:text-[#d7f70c] font-display font-bold uppercase text-[10px] sm:text-[11px] leading-none transition-colors truncate" style="letter-spacing: 0.14em; max-width: 240px;">${escapeHTML(factionDisplay)}</span>
-               <svg class="w-3 h-3 text-zinc-500 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+    // --- VERSION PC : EN-TÊTE TACTIQUE ZZZ (2 NIVEAUX) ---
+        const factionHTML = rawFaction
+        ? `<button type="button" class="hx-cell hx-faction" title="${factionFilterHint}" onclick="window.closeModal('agentDetailModal'); window.setFactionFilter('${jsSafeFaction}');">
+               <img src="${factionImgPath}" alt="" onerror="this.remove()">
+               <span>${escapeHTML(factionDisplay)}</span>
+               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
            </button>`
-        : `<span class="text-zinc-400 font-bold tracking-[0.2em] text-[10px] sm:text-xs uppercase mb-2 leading-snug">${escapeHTML(factionDisplay)}</span>`;
+        : (factionDisplay ? `<span class="hx-cell">${escapeHTML(factionDisplay)}</span>` : '');
+
+    const isLongName = String(displayAgentName).length > 10;
 
     const desktopHeaderHTML = `
-    <div class="hidden md:flex relative md:flex-row md:items-end justify-between flex-wrap mb-8 pb-6 gap-4" style="border-bottom: 1px solid #232535;">
-        <div class="absolute pointer-events-none" style="left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, ${c}99 0%, ${c}30 42%, transparent 88%);"></div>
-        <div class="flex flex-col" style="flex: 1 1 360px; min-width: min(100%, 360px);">
-            ${factionHTML}
-            <${deskTitleTag} class="guide-agent-title font-display font-black italic text-white leading-none uppercase drop-shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-colors duration-500 cursor-default break-words" style="font-size: clamp(1.85rem, 3.6vw, 4.25rem); text-shadow: 0 0 20px ${c}40; --agent-c: ${c};">${escapeHTML(displayAgentName)}</${deskTitleTag}>
+    <div class="hx" style="--agent-c: ${c};">
+        <div class="hx-body">
+            ${rawFaction ? `<img class="hx-mark" src="${factionImgPath}" alt="" aria-hidden="true" onerror="this.remove()">` : ''}
+            <div class="hx-slab">${buildRankStarburst(rank)}</div>
+            <${deskTitleTag} class="hx-title${isLongName ? ' is-long' : ''}">${escapeHTML(displayAgentName)}</${deskTitleTag}>
         </div>
-        <div class="flex items-center flex-wrap gap-3 max-w-full shrink-0 self-end select-none">
-            <div class="inline-flex items-center rounded-xl border" style="background: #0b0c12; border-color: #232535; padding: 7px 16px 7px 10px; box-shadow: 0 10px 26px rgba(0,0,0,0.5);">
-                <div class="flex items-center gap-2.5">
-                    <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 40px; height: 40px; background: #131520; border: 1px solid ${c}45; box-shadow: inset 0 0 12px ${c}18;">
-                        <img src="assets/Icone/${webpIcon}" alt="${escapeHTML(elemLabel)}" loading="eager" decoding="sync" style="width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 0 8px ${c});">
-                    </div>
-                    <div class="flex flex-col leading-none">
-                        <span class="font-bold uppercase text-zinc-500" style="font-size: 9px; letter-spacing: 0.14em; margin-bottom: 4px;">${elemMicro}</span>
-                        <span class="font-display font-black uppercase whitespace-nowrap" style="font-size: 12.5px; letter-spacing: 0.05em; color: ${c};">${escapeHTML(elemLabel)}</span>
-                    </div>
-                </div>
-                ${role ? `
-                <div style="width: 1px; height: 30px; background: #232535; margin: 0 16px;"></div>
-                <div class="flex items-center gap-2.5">
-                    <div class="flex items-center justify-center rounded-lg shrink-0" style="width: 40px; height: 40px; background: #131520; border: 1px solid rgba(255,255,255,0.1);">
-                        <img src="assets/Rôles/${escapeHTML(role)}.webp" alt="${escapeHTML(roleLabel)}" loading="eager" decoding="sync" style="width: 24px; height: 24px; object-fit: contain; opacity: 0.95;">
-                    </div>
-                    <div class="flex flex-col leading-none">
-                        <span class="font-bold uppercase text-zinc-500" style="font-size: 9px; letter-spacing: 0.14em; margin-bottom: 4px;">${roleMicro}</span>
-                        <span class="font-display font-black uppercase text-zinc-100 whitespace-nowrap" style="font-size: 12.5px; letter-spacing: 0.05em;">${escapeHTML(roleLabel)}</span>
-                    </div>
-                </div>` : ''}
-            </div>
-            ${buildRankStarburst(rank)}
+        <div class="hx-rail">
+            <span class="hx-cell is-elem" title="${elemMicro}"><img src="assets/Icone/${webpIcon}" alt="">${escapeHTML(elemLabel)}</span>
+            ${role ? `<span class="hx-cell" title="${roleMicro}"><img src="assets/Rôles/${escapeHTML(role)}.webp" alt="">${escapeHTML(roleLabel)}</span>` : ''}
+            ${factionHTML}
         </div>
     </div>`;
 
@@ -1196,7 +1177,7 @@ export function generateGuideFromData(agentName, data, mindscapesDB, agentMeta =
     const statusBannerHTML = buildStatusBanner(agentMeta?.status || (hasPlaceholder ? 'upcoming' : null));
 
     return `
-    <div class="max-w-[1400px] w-full mx-auto pb-20 pt-4 text-zinc-100">
+    <div class="guide-content-wrap max-w-[1400px] w-full mx-auto pb-20 text-zinc-100">
         ${buildHeader(agentName, data, c, iconName, agentMeta)}
         ${statusBannerHTML}
         ${buildStats(data, c, txt)}
