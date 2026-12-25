@@ -154,6 +154,7 @@ export const discsDict = {
 
 // Corrections de noms EN officiels (préserve les clés internes pour ne pas casser les sauvegardes Gacha)
 const enginesEnOverrides = {
+    "Elegy of the Molted Spider": "Requiem Araneae",
     "Sin-Ban Cage": "Incarcerating Grip",
     "Nirvana's First Plume": "Plume of Rebirth",
     "Lunar - Noviluna": "[Lunar] Noviluna",
