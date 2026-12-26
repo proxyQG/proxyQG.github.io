@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, follow">
+    <meta name="theme-color" content="#d7f70c">
+    <meta name="color-scheme" content="dark">
+
+    <title>Licence Proxy ZZZ — Invitation &amp; Escouade | ProxyQG</title>
+    <meta name="description" content="Ouvre cette invitation pour ajouter ce Proxy à ton carnet d'amis, copier son UID en 1 clic et voir ses builds ZFAE.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ProxyQG — Inter-Nœud ZZZ">
+    <meta property="og:url" content="https://proxyqg.github.io/p/">
+    <meta property="og:title" content="Licence Proxy ZZZ — Carte Joueur &amp; Escouade">
+    <meta property="og:description" content="Ouvre cette invitation pour ajouter ce Proxy à ton carnet d'amis, copier son UID en 1 clic et voir ses builds ZFAE.">
+    <meta property="og:image" content="https://proxyqg.github.io/assets/Icone/banner-profile.webp?v=1">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="fr_FR">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Licence Proxy ZZZ — Carte Joueur &amp; Escouade">
+    <meta name="twitter:description" content="Ouvre cette invitation pour ajouter ce Proxy à ton carnet d'amis, copier son UID en 1 clic et voir ses builds ZFAE.">
+    <meta name="twitter:image" content="https://proxyqg.github.io/assets/Icone/banner-profile.webp?v=1">
+
+    <style>html,body{margin:0;background:#050609;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;height:100%;display:grid;place-items:center}a{color:#d7f70c;font-weight:700}</style>
+    <script>
+    (function () {
+        var raw = window.location.search || '';
+        var params = new URLSearchParams(raw);
+        var code = params.get('p') || params.get('proxy');
+        if (!code && raw.length > 1) {
+            code = raw.slice(1).split('&')[0].replace(/^=/, '');
+        }
+        if (code && /^[A-Za-z0-9_.!~%-]+$/.test(code)) {
+            window.location.replace('/?p=' + code);
+        } else {
+            window.location.replace('/');
+        }
+    })();
+    </script>
+</head>
+<body>
+    <noscript><p>Redirection vers ProxyQG… <a href="/">Ouvrir ProxyQG</a></p></noscript>
+</body>
+</html>
