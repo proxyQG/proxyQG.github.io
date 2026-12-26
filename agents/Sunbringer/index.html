@@ -1463,7 +1463,7 @@
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'codes/codes.js?v=3';
+                    s.src = 'codes/codes.js?v=4';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); codesPromise = null; reject(err); };
                     document.body.appendChild(s);
