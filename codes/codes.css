@@ -783,6 +783,10 @@
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
 }
 
+.zc-vault.is-all-claimed .zc-hdd-housing {
+    background: linear-gradient(140deg, var(--zc-emerald-hi) 0%, var(--zc-lime) 52%, #243832 100%);
+}
+
 .zc-hdd-housing.is-charged {
     animation: zcHousingPulse 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -925,12 +929,14 @@
     flex-direction: column;
     justify-content: center;
     gap: 14px;
+    min-width: 0;
 }
 
 .zc-prog-block {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
 }
 
 .zc-prog-head {
@@ -1146,14 +1152,16 @@
     border-radius: 10px;
     background: rgba(34, 197, 94, 0.1);
     border: 1px solid rgba(52, 211, 153, 0.38);
+    min-width: 0;
 }
 
 .zc-cleared-bar[hidden] { display: none; }
 
 .zc-cleared-left {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 9px;
+    flex: 1;
     min-width: 0;
 }
 
@@ -2111,7 +2119,7 @@
 }
 
 @media (max-width: 900px) {
-    .zc-vault-main { grid-template-columns: 1fr; }
+    .zc-vault-main { grid-template-columns: minmax(0, 1fr); }
     .zc-vault-right {
         padding: 16px 22px 18px;
         border-left: none;
@@ -2119,8 +2127,8 @@
     }
     .zc-queue-preview,
     .zc-vf-sep { display: none; }
-    .zc-grid { grid-template-columns: 1fr; }
-    .zc-guide-box { grid-template-columns: 1fr; }
+    .zc-grid { grid-template-columns: minmax(0, 1fr); }
+    .zc-guide-box { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 767px) {
@@ -2237,6 +2245,14 @@
     .zc-vault-footer { padding: 9px 15px 9px 19px; gap: 8px; }
     .zc-chain-bar { padding: 6px 6px 6px 10px; gap: 8px; }
     .zc-chain-poly { display: none; }
+    .zc-cleared-bar { padding: 8px 10px; gap: 8px; }
+    .zc-cleared-txt {
+        white-space: normal;
+        font-size: 10px;
+        line-height: 1.25;
+        overflow: visible;
+        text-overflow: clip;
+    }
 
     .zc-card { contain-intrinsic-size: auto 162px; }
     .zc-card-head { padding: 9px 12px 9px 15px; }
@@ -2270,6 +2286,8 @@
     .zc-code-cartridge.is-long-code .zc-code-text { font-size: 11.5px; letter-spacing: 0.01em; }
     .zc-mini-action span { display: none; }
     .zc-mini-action { width: 32px; padding: 0; }
+    .zc-mini-action.is-confirm { width: auto; padding: 0 10px; }
+    .zc-mini-action.is-confirm span { display: inline; }
     .zc-chain-code { font-size: 12px; }
     .zc-chain-go-btn { padding: 0 9px; font-size: 9.5px; }
 }
