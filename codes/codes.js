@@ -300,6 +300,12 @@
         syncHeaderBadges();
     }
 
+    function parseExpiryMs(expiresAt) {
+        if (!expiresAt) return NaN;
+        const s = String(expiresAt).trim();
+        return Date.parse(s.includes('T') ? s : `${s}T23:59:59Z`);
+    }
+
     function getActiveCodes() {
         const now = Date.now();
         const seen = new Set();
@@ -313,7 +319,7 @@
             const poly = Number(item.polychromes) || 0;
             if (poly <= 0) continue;
             if (item.expiresAt) {
-                const expMs = Date.parse(item.expiresAt);
+                const expMs = parseExpiryMs(item.expiresAt);
                 if (!Number.isNaN(expMs) && expMs <= now) continue;
             }
             seen.add(code);
@@ -392,7 +398,7 @@
 
     function getExpiryInfo(expiresAt) {
         if (!expiresAt) return null;
-        const diff = Date.parse(expiresAt) - Date.now();
+        const diff = parseExpiryMs(expiresAt) - Date.now();
         if (Number.isNaN(diff) || diff <= 0) return null;
         const isEn = getLang() === 'en';
         const d = Math.floor(diff / 86400000);

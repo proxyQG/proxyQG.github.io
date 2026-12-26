@@ -6829,3 +6829,34 @@
         transition: none !important;
     }
 }
+
+/* Ergonomie mobile & performances GPU (anti-zoom iOS, overscroll, backdrop-filter) */
+.zzz-left-grid-wrap,
+.zzz-center-inspector-wrap,
+.zb-bardic-dialog,
+.zb-bardic-right-col,
+.zb-set-grid-scroll,
+.zzz-rec-body,
+.zzz-rec-eng-left,
+.zzz-rec-eng-right,
+.zzz-mob-slot-grid-wrap,
+.zzz-mob-effect-box,
+.zb-ov-modal-scroll,
+.zb-bn-console-scroll {
+    overscroll-behavior: contain;
+}
+@media (max-width: 767px) {
+    .zb-f-sel,
+    .zb-bn-conv-select,
+    .zb-bn-search-inp {
+        font-size: 16px;
+    }
+    .zzz-inspector-pane,
+    .zzz-portal-backdrop {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .zzz-portal-backdrop {
+        background: rgba(0, 0, 0, 0.84);
+    }
+}

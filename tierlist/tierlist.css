@@ -2487,3 +2487,19 @@
         transition: none !important;
     }
 }
+
+/* Ergonomie mobile & performances GPU (anti-zoom iOS, overscroll, backdrop-filter) */
+.ztl-scroll-area,
+.ztl-dos-body {
+    overscroll-behavior: contain;
+}
+@media (max-width: 767px) {
+    .ztl-search-input {
+        font-size: 16px;
+    }
+    .ztl-dossier-backdrop::before,
+    .ztl-scrolltop-btn {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}

@@ -363,7 +363,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             updateDropdownUI(State.search);
         }
         const fModal = document.getElementById('factionModal');
-        if (fModal && !fModal.classList.contains('hidden')) {
+        if (fModal && !fModal.classList.contains('hidden') && getModalFactionsColumns() !== lastModalFactionsCols) {
             window.renderModalFactions(true);
         }
         const aModal = document.getElementById('agentDetailModal');
@@ -375,17 +375,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // 1. Hydratation du reste de la grille UNIQUEMENT au défilement réel de la grille (jamais au mousemove ou clic)
-    let gridFullyHydrated = false;
-    const hydrateAllRemainingCards = () => {
-        if (!homeGridBuilt || gridFullyHydrated || document.body.classList.contains('modal-open')) return;
-        gridFullyHydrated = true;
-        if (DOM.scrollArea) DOM.scrollArea.removeEventListener('scroll', hydrateAllRemainingCards);
-        DOM.agentCards.forEach(c => hydrateCardImage(c.el));
-    };
-    if (DOM.scrollArea) DOM.scrollArea.addEventListener('scroll', hydrateAllRemainingCards, { passive: true });
-
-    // 2. Préchargement furtif du moteur de guides, voie express 1er tap carte & préchauffage PWA standalone
+    // 1. Préchargement furtif du moteur de guides, voie express 1er tap carte & préchauffage PWA standalone
     const preloadEvents = ['mousemove', 'touchstart', 'pointerdown', 'wheel', 'scroll'];
     const isLocalDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
     const isStandaloneApp = (
@@ -763,7 +753,7 @@ function handleSearch(query) {
     DOM.clearBtns.forEach(btn => { if (btn) btn.classList.toggle('hidden', isHidden); });
     DOM.dropdowns.forEach((drop, idx) => { if (drop) drop.classList.toggle('hidden', idx !== activeDropIdx); });
     updateDropdownUI(query);
-    renderAgents();
+    renderAgents(false, false);
 }
 
 function highlightSearchItem(drop) {
@@ -789,7 +779,7 @@ function clearSearch() {
     DOM.searchInputs.forEach(input => { if (input) input.value = ''; });
     DOM.clearBtns.forEach(btn => { if (btn) btn.classList.add('hidden'); });
     DOM.dropdowns.forEach(drop => { if (drop) drop.classList.add('hidden'); });
-    renderAgents();
+    renderAgents(false, false);
 }
 
 function updateDropdownUI(query) {
@@ -1076,7 +1066,8 @@ const factionTranslations = {
     "Phaéthon": "Phaethon",
     "Atelier Flint": "Flint Workshop",
     "Royaume inconnu": "Unknown Realm",
-    "Roscaelifer": "Roscaelifer"
+    "Roscaelifer": "Roscaelifer",
+    "Ridu Times": "Ridu Times"
 };
 
 window.translateFactionName = function(rawFaction) {
@@ -1088,6 +1079,7 @@ window.translateFactionName = function(rawFaction) {
 };
 
 let modalFactionsRendered = false;
+let lastModalFactionsCols = 0;
 
 function generateFactionCardHTML(faction, isSidebar, index = 0) {
     const imgPath = `assets/Faction/${encodeURIComponent(faction)}.webp`;
@@ -1198,6 +1190,7 @@ window.renderModalFactions = function(force = false) {
     const modalGrid = document.getElementById('modalFactionsGrid');
     if (modalGrid && factionsData.length > 0) {
         const cols = getModalFactionsColumns();
+        lastModalFactionsCols = cols;
         const emptyCount = (cols - (factionsData.length % cols)) % cols;
         const cardsHTML = factionsData.map(f => generateFactionCardHTML(f, false)).join('');
         const emptyHTML = Array.from({ length: emptyCount }, () => generateEmptyFactionCardHTML()).join('');
@@ -1392,14 +1385,14 @@ function initLazyCardsObserver() {
         entries.forEach(entry => {
             if (entry.isIntersecting) hydrateCardImage(entry.target);
         });
-    }, { root: DOM.scrollArea, rootMargin: '300px 0px' });
+    }, { root: DOM.scrollArea, rootMargin: '500px 0px' });
 
     DOM.agentCards.forEach((c, i) => {
         if (i >= INITIAL_EAGER_CARDS) lazyCardObserver.observe(c.el);
     });
 }
 
-function renderAgents(isInitial = false) {
+function renderAgents(isInitial = false, animate = true) {
     if (!homeGridBuilt) {
         State.filteredAgents = [...agentsData];
         if (State.currentAgent) {
@@ -1415,7 +1408,7 @@ function renderAgents(isInitial = false) {
     const isVersionModeAll = State.mode === 'versions' && State.filters.version === 'All';
     const normSearch = normalizeSearchStr(State.search);
 
-    if (!isInitial && DOM.grid) {
+    if (!isInitial && animate && DOM.grid) {
         DOM.grid.classList.remove('grid-filter-anim');
         void DOM.grid.offsetWidth;
         DOM.grid.classList.add('grid-filter-anim');
@@ -1541,7 +1534,7 @@ function createCardHTML(agent, isNew = false, index = 0) {
         ? `src="${imgPath}" loading="eager" fetchpriority="high" decoding="sync"`
         : (index < INITIAL_EAGER_CARDS
             ? `src="${imgPath}" loading="eager" decoding="sync"`
-            : `src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${imgPath}" decoding="sync"`);
+            : `src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="${imgPath}" decoding="async"`);
 
     const gradId = `zzz-new-grad-${index}`;
     const newRibbonHTML = isNew ? `
@@ -1799,9 +1792,12 @@ window.closeModal = function(id, updateUrl = true) {
     // Délègue la fermeture à l'historique natif tant que la modale est encore 100 % opaque
     // (identique au bouton Retour Android : popstate lance ensuite le fondu sans flash GPU)
     if (updateUrl) {
-        const isAgentHistory = id === 'agentDetailModal' && window.history.state?.agentModal === true;
-        const directTeammateDepth = (id === 'agentDetailModal' && !isAgentHistory) ? (window.history.state?.teammateDepth || 0) : 0;
-        const isSubModalHistory = (id === 'factionModal' || id === 'mobileFilterModal') && window.history.state?.modalId === id;
+        const st = window.history.state || {};
+        const hasTooltipState = id === 'agentDetailModal' && Boolean(st.tooltipOpen || st.discTooltipOpen);
+        const isAgentHistory = id === 'agentDetailModal' && (st.agentModal === true || (hasTooltipState && st.prevAgentModal === true));
+        const baseDepth = hasTooltipState ? (st.prevTeammateDepth || 0) : (st.teammateDepth || 0);
+        const directTeammateDepth = (id === 'agentDetailModal' && !isAgentHistory) ? baseDepth : 0;
+        const isSubModalHistory = (id === 'factionModal' || id === 'mobileFilterModal') && st.modalId === id;
 
         if (isAgentHistory || directTeammateDepth > 0 || isSubModalHistory) {
             if (m.dataset.closingViaHistory === '1') return;
@@ -1812,15 +1808,18 @@ window.closeModal = function(id, updateUrl = true) {
             }
             if (isAgentHistory || directTeammateDepth > 0) {
                 openAgentToken++;
-                if (typeof window.hideTooltip === 'function') window.hideTooltip(true);
-                if (typeof window.hideDiscTooltip === 'function') window.hideDiscTooltip(true);
+                if (typeof window.__cancelTooltipHistoryBack === 'function') window.__cancelTooltipHistoryBack();
+                if (typeof window.__cancelDiscHistoryBack === 'function') window.__cancelDiscHistoryBack();
+                if (typeof window.hideTooltip === 'function') window.hideTooltip(true, true);
+                if (typeof window.hideDiscTooltip === 'function') window.hideDiscTooltip(true, true);
             }
             if (directTeammateDepth > 0) {
                 window.__closingDirectAgent = true;
             }
-            const stepsBack = isAgentHistory
-                ? ((window.history.state.teammateDepth || 0) + 1)
-                : (directTeammateDepth > 0 ? directTeammateDepth : 1);
+            const extraStep = hasTooltipState ? 1 : 0;
+            const stepsBack = (isAgentHistory
+                ? (baseDepth + 1)
+                : (directTeammateDepth > 0 ? directTeammateDepth : 1)) + extraStep;
             const safetyTimer = setTimeout(() => {
                 window.__closingDirectAgent = false;
                 delete m.dataset.closingViaHistory;
@@ -1967,16 +1966,24 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     const isScrolledDown = !modalWasHidden && modalScroll && modalScroll.scrollTop > 80;
 
     if (updateUrl) {
-        const hadAgentModal = window.history.state?.agentModal === true;
-        const currentDepth = window.history.state?.teammateDepth || 0;
+        if (typeof window.__cancelTooltipHistoryBack === 'function') window.__cancelTooltipHistoryBack();
+        if (typeof window.__cancelDiscHistoryBack === 'function') window.__cancelDiscHistoryBack();
+        const st = window.history.state || {};
+        const hasTooltipState = Boolean(st.tooltipOpen || st.discTooltipOpen);
+        const hadAgentModal = hasTooltipState ? (st.prevAgentModal === true) : (st.agentModal === true);
+        const currentDepth = hasTooltipState ? (st.prevTeammateDepth || 0) : (st.teammateDepth || 0);
         if (modalWasHidden) {
-            if (hadAgentModal) {
+            if (hadAgentModal || hasTooltipState) {
                 window.history.replaceState({ agentModal: true, teammateDepth: currentDepth }, '', `/agents/${encodeURIComponent(agentName)}/`);
             } else {
                 window.history.pushState({ agentModal: true, teammateDepth: 0 }, '', `/agents/${encodeURIComponent(agentName)}/`);
             }
         } else if (fromTeammate) {
-            window.history.pushState({ agentModal: hadAgentModal, teammateDepth: currentDepth + 1 }, '', `/agents/${encodeURIComponent(agentName)}/`);
+            if (hasTooltipState) {
+                window.history.replaceState({ agentModal: hadAgentModal, teammateDepth: currentDepth + 1 }, '', `/agents/${encodeURIComponent(agentName)}/`);
+            } else {
+                window.history.pushState({ agentModal: hadAgentModal, teammateDepth: currentDepth + 1 }, '', `/agents/${encodeURIComponent(agentName)}/`);
+            }
         } else {
             window.history.replaceState({ agentModal: hadAgentModal, teammateDepth: currentDepth }, '', `/agents/${encodeURIComponent(agentName)}/`);
         }
@@ -2495,7 +2502,7 @@ window.openVideoModal = function(videoId, startTime, event) {
     const bgLoader = document.getElementById('bangbooLoader');
     const bgImg = document.getElementById('bangbooImg');
     if (bgImg && !bgImg.getAttribute('src')) {
-        bgImg.src = 'assets/Icone/loading-bangboo.gif';
+        bgImg.src = 'assets/Icone/loading-bangboo.webp';
     }
     if (bgLoader) bgLoader.style.opacity = '1';
 
@@ -2651,6 +2658,50 @@ function initLanguageSwitcher() {
                 hydrateMindscapesSlot(guideContainer, targetAgent, openAgentToken);
             } else {
                 scrollToTop();
+            }
+        });
+    }
+
+    // Synchro multi-onglets des favoris et de la langue
+    if (!window.__zzzCoreStorageSynced) {
+        window.__zzzCoreStorageSynced = true;
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'zzz_favorites') {
+                try {
+                    const parsed = e.newValue ? JSON.parse(e.newValue) : [];
+                    State.favorites = Array.isArray(parsed) ? parsed : [];
+                } catch (_) {
+                    State.favorites = [];
+                }
+                updateFavBadges();
+                DOM.agentCards.forEach(c => {
+                    const isFav = State.favorites.includes(c.agent.name);
+                    const btn = c.el.querySelector('button.group\\/fav');
+                    const svg = btn && btn.querySelector('svg');
+                    if (btn) {
+                        btn.classList.toggle('border-red-500/60', isFav);
+                        btn.classList.toggle('bg-[#1a080a]/95', isFav);
+                        btn.classList.toggle('opacity-100', isFav);
+                        btn.classList.toggle('border-zinc-700/80', !isFav);
+                        btn.classList.toggle('bg-[#111]/90', !isFav);
+                        btn.classList.toggle('opacity-80', !isFav);
+                        btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+                        btn.setAttribute('aria-label', getCardFavAriaLabel(tAgentName(c.agent.name), isFav));
+                    }
+                    if (svg) {
+                        svg.classList.toggle('text-red-500', isFav);
+                        svg.classList.toggle('fill-red-500', isFav);
+                        svg.classList.toggle('text-zinc-400', !isFav);
+                        svg.classList.toggle('fill-none', !isFav);
+                    }
+                });
+                if (State.currentAgent) updateModalFavoriteButton(State.currentAgent, false);
+                if (State.showFavorites) renderAgents(false, false);
+            } else if (e.key === 'zzz_lang' && (e.newValue === 'fr' || e.newValue === 'en')) {
+                const sw = document.getElementById('langSwitcher');
+                if (sw && sw.getAttribute('data-active') !== e.newValue) {
+                    sw.click();
+                }
             }
         });
     }
@@ -2873,6 +2924,9 @@ async function initPatchCountdown() {
     let lastLabelTxt = '';
     let lastSubTxt = '';
     let lastPopoverSig = '';
+    let lastUrgency = '';
+    let lastUrgentPulse = '';
+    let lastProgWidth = '';
     let hoverCloseTimer = null;
     let desktopPinned = false;
 
@@ -2966,6 +3020,26 @@ async function initPatchCountdown() {
         return `${dayPart}<span class="pt-part"><span class="pt-num">${hh}</span><span class="pt-unit">H</span></span><span class="pt-part"><span class="pt-num">${mm}</span><span class="pt-unit">M</span></span><span class="pt-part pt-sec"><span class="pt-num">${ss}</span><span class="pt-unit">S</span></span>`;
     };
 
+    const patchClockEl = (el, days, hours, mins, secs, dUnit) => {
+        if (!el) return;
+        const hasDays = days > 0;
+        const shape = `${hasDays ? '1' : '0'}:${dUnit}`;
+        const hh = String(hours).padStart(2, '0');
+        const mm = String(mins).padStart(2, '0');
+        const ss = String(secs).padStart(2, '0');
+        const nums = el.dataset.clockShape === shape ? el.querySelectorAll('.pt-num') : null;
+        const expectedLen = hasDays ? 4 : 3;
+        if (nums && nums.length === expectedLen) {
+            const vals = hasDays ? [String(days), hh, mm, ss] : [hh, mm, ss];
+            for (let i = 0; i < expectedLen; i++) {
+                if (nums[i].textContent !== vals[i]) nums[i].textContent = vals[i];
+            }
+        } else {
+            el.innerHTML = formatClockHTML(days, hours, mins, secs, dUnit);
+            el.dataset.clockShape = shape;
+        }
+    };
+
     const buildPopoverHTML = ({ patch, phase, startFormatted, endFormatted, progressInt, isUpcoming, featuredAgents, isEn }) => {
         const pctLabel = isUpcoming
             ? (isEn ? 'Upcoming' : 'À venir')
@@ -3035,21 +3109,29 @@ async function initPatchCountdown() {
         const totalSpan = Math.max(1, endMs - startMs);
         const progressPct = isUpcoming ? 0 : Math.min(100, Math.max(2, ((now - startMs) / totalSpan) * 100));
         const progressInt = Math.round(progressPct);
+        const progWidth = `${progressPct.toFixed(1)}%`;
 
         const urgency = (!isUpcoming && diffSec <= 86400)
             ? 'critical'
             : ((!isUpcoming && diffSec <= 259200) ? 'soon' : 'normal');
         const urgentPulse = (!isUpcoming && diffSec <= 172800) ? '1' : '0';
 
-        if (desktopBox) {
-            desktopBox.setAttribute('data-urgency', urgency);
-            desktopBox.setAttribute('data-urgent-pulse', urgentPulse);
+        if (forceText || urgency !== lastUrgency || urgentPulse !== lastUrgentPulse) {
+            if (desktopBox) {
+                desktopBox.setAttribute('data-urgency', urgency);
+                desktopBox.setAttribute('data-urgent-pulse', urgentPulse);
+            }
+            if (mobileBox) {
+                mobileBox.setAttribute('data-urgency', urgency);
+                mobileBox.setAttribute('data-urgent-pulse', urgentPulse);
+            }
+            lastUrgency = urgency;
+            lastUrgentPulse = urgentPulse;
         }
-        if (mobileBox) {
-            mobileBox.setAttribute('data-urgency', urgency);
-            mobileBox.setAttribute('data-urgent-pulse', urgentPulse);
+        if (forceText || progWidth !== lastProgWidth) {
+            progFills.forEach(el => { el.style.width = progWidth; });
+            lastProgWidth = progWidth;
         }
-        progFills.forEach(el => { el.style.width = `${progressPct.toFixed(1)}%`; });
 
         const dUnit = isEn ? 'D' : 'J';
         const phaseTxt = `PATCH ${patch} • P${phase}`;
@@ -3058,7 +3140,6 @@ async function initPatchCountdown() {
             : (phase === 1
                 ? (isEn ? 'P2 IN' : 'P2 DANS')
                 : (isEn ? 'NEXT PATCH' : 'PATCH SUIV.'));
-        const clockHTML = formatClockHTML(days, hours, mins, secs, dUnit);
 
         if (forceText || phaseTxt !== lastLabelTxt) {
             badges.forEach(el => { el.textContent = `${patch} • P${phase}`; });
@@ -3070,25 +3151,25 @@ async function initPatchCountdown() {
             lastSubTxt = subTxt;
         }
         if (forceText) {
-            clocks.forEach(el => { el.innerHTML = clockHTML; });
+            clocks.forEach(el => patchClockEl(el, days, hours, mins, secs, dUnit));
         } else {
             const visibleClock = (window.innerWidth >= 1360 ? desktopBox : mobileBox)?.querySelector('.patch-timer-clock');
-            if (visibleClock) visibleClock.innerHTML = clockHTML;
+            patchClockEl(visibleClock, days, hours, mins, secs, dUnit);
         }
 
-        const locale = isEn ? 'en-US' : 'fr-FR';
-        const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' };
-        const startFormatted = new Date(startMs).toLocaleDateString(locale, dateOpts);
-        const endFormatted = new Date(endMs).toLocaleDateString(locale, dateOpts);
-
-        const featuredAgents = (!rolledOver && Array.isArray(timerData.featured))
-            ? timerData.featured
-                .map(name => agentsData.find(a => a.name.toLowerCase() === String(name).toLowerCase()))
-                .filter(Boolean)
-            : [];
-
-        const popSig = `${currentLang}|${patch}|${phase}|${progressInt}|${featuredAgents.map(a => a.name).join(',')}`;
+        const popSig = `${currentLang}|${patch}|${phase}|${progressInt}|${isUpcoming ? 1 : 0}|${rolledOver ? 1 : 0}`;
         if (forceText || popSig !== lastPopoverSig) {
+            const locale = isEn ? 'en-US' : 'fr-FR';
+            const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' };
+            const startFormatted = new Date(startMs).toLocaleDateString(locale, dateOpts);
+            const endFormatted = new Date(endMs).toLocaleDateString(locale, dateOpts);
+
+            const featuredAgents = (!rolledOver && Array.isArray(timerData.featured))
+                ? timerData.featured
+                    .map(name => agentsData.find(a => a.name.toLowerCase() === String(name).toLowerCase()))
+                    .filter(Boolean)
+                : [];
+
             const popHTML = buildPopoverHTML({
                 patch, phase, startFormatted, endFormatted,
                 progressInt, isUpcoming, featuredAgents, isEn

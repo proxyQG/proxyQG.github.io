@@ -8,6 +8,14 @@
     let modalEl = null;
     let pendingDiscCardsHTML = '';
     let discOpenToken = 0;
+    let historyBackTimer = null;
+
+    window.__cancelDiscHistoryBack = () => {
+        if (historyBackTimer !== null) {
+            clearTimeout(historyBackTimer);
+            historyBackTimer = null;
+        }
+    };
 
     function getLang() {
         const langSwitcher = document.getElementById('langSwitcher');
@@ -52,8 +60,10 @@
         overlayEl.addEventListener('click', () => hideDiscTooltip());
 
         modalEl.addEventListener('click', (e) => {
+            const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+            if (!targetEl) return;
             // 1. Ouverture / Fermeture du menu déroulant trapézoïdal "Recommandé sur"
-            const recTrigger = e.target.closest('[data-rec-toggle]');
+            const recTrigger = targetEl.closest('[data-rec-toggle]');
             if (recTrigger) {
                 const accordion = modalEl.querySelector('.rec-accordion');
                 if (accordion) {
@@ -73,7 +83,7 @@
             }
 
             // 2. Clic sur un portrait d'agent dans la grille
-            const agentBtn = e.target.closest('[data-disc-agent]');
+            const agentBtn = targetEl.closest('[data-disc-agent]');
             if (agentBtn) {
                 const targetAgent = agentBtn.getAttribute('data-disc-agent');
                 if (!targetAgent) return;
@@ -252,7 +262,7 @@
         const extraCount = matchingAgents.length - previewAgents.length;
 
         const previewHTML = previewAgents.map(item => `
-            <img src="assets/Agents/${item.name}.webp" loading="lazy" decoding="async" alt="${item.name}" class="rec-preview-avatar">
+            <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" loading="lazy" decoding="async" alt="${item.name}" class="rec-preview-avatar">
         `).join('') + (extraCount > 0 ? `<span class="rec-preview-more">+${extraCount}</span>` : '');
 
         pendingDiscCardsHTML = matchingAgents.map(item => {
@@ -265,7 +275,7 @@
             <button type="button" data-disc-agent="${safeAttr}" title="${displayName} (${item.badge})" class="rec-agent-card ${item.isPrimary ? 'is-primary' : ''}">
                 <div class="rec-agent-img-wrap">
                     <span class="rec-agent-badge ${badgeClass}">${item.badge}</span>
-                    <img src="assets/Agents/${item.name}.webp" loading="lazy" decoding="async" alt="${displayName}" class="rec-agent-img">
+                    <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" loading="lazy" decoding="async" alt="${displayName}" class="rec-agent-img">
                 </div>
                 <span class="rec-agent-name">${displayName}</span>
             </button>`;
@@ -301,11 +311,13 @@
     }
 
     async function showDiscTooltip(discKey) {
+        window.__cancelDiscHistoryBack();
+        if (typeof window.__cancelTooltipHistoryBack === 'function') window.__cancelTooltipHistoryBack();
         if (typeof window.hideTooltip === 'function') window.hideTooltip(true);
         createDOM();
         const token = ++discOpenToken;
         const wasVisible = !!(modalEl && modalEl.classList.contains('visible'));
-        const [db, agentsDB] = await Promise.all([loadDatabase(), getAgentsDB()]);
+        const db = await loadDatabase();
         if (token !== discOpenToken || !db || !db[discKey]) return;
 
         const disc = db[discKey];
@@ -317,7 +329,7 @@
                 return `<span style="background:${color}20; color:${color}; border:1px solid ${color}40;" class="text-[10px] font-black px-2 py-0.5 rounded shadow-sm">${r}</span>`;
             }).join('');
 
-        const recommendedHTML = buildRecommendedAccordion(agentsDB, discKey, lang);
+        const recommendedHTML = AGENTS_DB ? buildRecommendedAccordion(AGENTS_DB, discKey, lang) : '';
 
         modalEl.innerHTML = `
             <div class="p-5 sm:p-6 relative">
@@ -384,29 +396,46 @@
                     </p>
                 </div>
 
-                ${recommendedHTML}
+                <div id="disc-recommended-mount">${recommendedHTML}</div>
             </div>
         `;
 
         modalEl.scrollTop = 0;
         if (!wasVisible && !window.history.state?.discTooltipOpen) {
-            window.history.pushState({
+            const st = window.history.state || {};
+            const nextState = {
                 discTooltipOpen: true,
-                prevAgentModal: !!window.history.state?.agentModal,
-                prevTeammateDepth: window.history.state?.teammateDepth || 0
-            }, '', window.location.href);
+                prevAgentModal: st.tooltipOpen ? !!st.prevAgentModal : !!st.agentModal,
+                prevTeammateDepth: st.tooltipOpen ? (st.prevTeammateDepth || 0) : (st.teammateDepth || 0)
+            };
+            if (st.tooltipOpen) {
+                window.history.replaceState(nextState, '', window.location.href);
+            } else {
+                window.history.pushState(nextState, '', window.location.href);
+            }
         }
 
         requestAnimationFrame(() => {
+            if (token !== discOpenToken) return;
             overlayEl.classList.add('visible');
             modalEl.classList.add('visible');
         });
+
+        // Hydratation asynchrone de l'accordéon "Recommandé sur" sans bloquer l'ouverture du disque
+        if (!AGENTS_DB) {
+            getAgentsDB().then(adb => {
+                if (!adb || token !== discOpenToken || !modalEl) return;
+                const mount = modalEl.querySelector('#disc-recommended-mount');
+                if (mount) mount.innerHTML = buildRecommendedAccordion(adb, discKey, getLang());
+            });
+        }
     }
 
     let isClosing = false;
 
     function hideDiscTooltip(fromPopstate = false, instant = false) {
         discOpenToken++;
+        window.__cancelDiscHistoryBack();
         if ((!instant && isClosing) || !modalEl || !modalEl.classList.contains('visible')) return;
         if (!instant) isClosing = true;
 
@@ -435,7 +464,8 @@
 
         if (fromPopstate !== true && window.history.state?.discTooltipOpen) {
             const delay = instant ? 0 : 260;
-            setTimeout(() => {
+            historyBackTimer = setTimeout(() => {
+                historyBackTimer = null;
                 if (modalEl && !modalEl.classList.contains('visible') && window.history.state?.discTooltipOpen) {
                     window.__ignoreNextPopstate = true;
                     window.history.back();
@@ -457,7 +487,9 @@
         }
     });
     document.addEventListener('click', (e) => {
-        const trigger = e.target.closest('[data-disc]');
+        const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+        if (!targetEl) return;
+        const trigger = targetEl.closest('[data-disc]');
         if (trigger) {
             e.preventDefault();
             e.stopPropagation();

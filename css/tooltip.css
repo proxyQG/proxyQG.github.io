@@ -299,6 +299,7 @@
         left: 0;
         width: 100%;
         max-height: 85vh;
+        max-height: 85dvh;
         overflow: hidden;
         border-radius: 24px 24px 0 0;
         border: none;
@@ -306,10 +307,14 @@
         background: #0d0d10;
         box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.9);
         opacity: 1;
-        will-change: transform;
         transform: translate3d(0, 100%, 0);
         transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
                     visibility 0s linear 0.26s;
+    }
+
+    #proxy-tooltip.visible,
+    #proxy-tooltip.is-dragging {
+        will-change: transform;
     }
 
     #proxy-tooltip.visible {
@@ -349,7 +354,7 @@
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
-        transform: translateZ(0);
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     }
 
     /* 5. Coupe l'animation et le filtre alpha à l'ouverture, au scroll ET à la fermeture */

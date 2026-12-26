@@ -9,6 +9,14 @@
     let enginesLoadPromise = null;
     let agentsLoadPromise = null;
     let engineOpenToken = 0;
+    let historyBackTimer = null;
+
+    window.__cancelTooltipHistoryBack = () => {
+        if (historyBackTimer !== null) {
+            clearTimeout(historyBackTimer);
+            historyBackTimer = null;
+        }
+    };
     
     // Dictionnaire local pour traduire Rôle et Attribut
     const ttDict = {
@@ -128,15 +136,18 @@
         const bodyScrollEl = document.getElementById('tt-body-scroll');
 
         tooltipEl.addEventListener('click', e => {
-            if (e.target.classList.contains('tt-oc-btn')) {
-                populateTooltip(currentEngineKey, parseInt(e.target.dataset.tier));
+            const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+            if (!targetEl) return;
+            const ocBtn = targetEl.closest('.tt-oc-btn');
+            if (ocBtn) {
+                populateTooltip(currentEngineKey, parseInt(ocBtn.dataset.tier));
                 return;
             }
-            if (e.target.closest('.tt-close-btn')) {
+            if (targetEl.closest('.tt-close-btn')) {
                 hideTooltip();
                 return;
             }
-            const recTrigger = e.target.closest('[data-rec-toggle]');
+            const recTrigger = targetEl.closest('[data-rec-toggle]');
             if (recTrigger) {
                 const accordion = tooltipEl.querySelector('.rec-accordion');
                 if (accordion) {
@@ -154,7 +165,7 @@
                 }
                 return;
             }
-            const agentBtn = e.target.closest('[data-tt-agent]');
+            const agentBtn = targetEl.closest('[data-tt-agent]');
             if (agentBtn) {
                 const targetAgent = agentBtn.getAttribute('data-tt-agent');
                 if (!targetAgent) return;
@@ -294,6 +305,7 @@
 
     function hideTooltip(fromPopstate = false, instant = false) {
         engineOpenToken++;
+        window.__cancelTooltipHistoryBack();
         if (!tooltipEl || !tooltipEl.classList.contains('visible')) return;
 
         if (instant) {
@@ -319,7 +331,8 @@
 
         if (fromPopstate !== true && window.history.state?.tooltipOpen) {
             const delay = instant ? 0 : 260;
-            setTimeout(() => {
+            historyBackTimer = setTimeout(() => {
+                historyBackTimer = null;
                 if (!tooltipEl.classList.contains('visible') && window.history.state?.tooltipOpen) {
                     window.__ignoreNextPopstate = true;
                     window.history.back();
@@ -357,7 +370,7 @@
         const extraCount = matchingAgents.length - previewAgents.length;
 
         const previewHTML = previewAgents.map(item => `
-            <img src="assets/Agents/${item.name}.webp" loading="lazy" decoding="async" alt="${item.name}" class="rec-preview-avatar">
+            <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" loading="lazy" decoding="async" alt="${item.name}" class="rec-preview-avatar">
         `).join('') + (extraCount > 0 ? `<span class="rec-preview-more">+${extraCount}</span>` : '');
 
         // Stocke le HTML des cartes en mémoire pour ne l'injecter que si l'utilisateur ouvre l'accordéon
@@ -371,7 +384,7 @@
             <button type="button" data-tt-agent="${safeAttr}" title="${displayName} (${item.badge})" class="rec-agent-card ${item.isPrimary ? 'is-primary' : ''}">
                 <div class="rec-agent-img-wrap">
                     <span class="rec-agent-badge ${badgeClass}">${item.badge}</span>
-                    <img src="assets/Agents/${item.name}.webp" loading="lazy" decoding="async" alt="${displayName}" class="rec-agent-img">
+                    <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" loading="lazy" decoding="async" alt="${displayName}" class="rec-agent-img">
                 </div>
                 <span class="rec-agent-name">${displayName}</span>
             </button>`;
@@ -464,26 +477,43 @@
     }
 
     async function showEngineTooltip(engineKey) {
+        window.__cancelTooltipHistoryBack();
+        if (typeof window.__cancelDiscHistoryBack === 'function') window.__cancelDiscHistoryBack();
         if (typeof window.hideDiscTooltip === 'function') window.hideDiscTooltip(true);
         const token = ++engineOpenToken;
-        if (!W_ENGINES_DB || !AGENTS_DB) {
-            await Promise.all([loadEnginesDB(), getAgentsDB()]);
+        if (!W_ENGINES_DB) {
+            await loadEnginesDB();
         }
         if (token !== engineOpenToken) return;
         const wasVisible = !!(tooltipEl && tooltipEl.classList.contains('visible'));
         const isValid = populateTooltip(engineKey, 0);
         if (isValid) {
             if (!wasVisible && !window.history.state?.tooltipOpen) {
-                window.history.pushState({
+                const st = window.history.state || {};
+                const nextState = {
                     tooltipOpen: true,
-                    prevAgentModal: !!window.history.state?.agentModal,
-                    prevTeammateDepth: window.history.state?.teammateDepth || 0
-                }, '', window.location.href);
+                    prevAgentModal: st.discTooltipOpen ? !!st.prevAgentModal : !!st.agentModal,
+                    prevTeammateDepth: st.discTooltipOpen ? (st.prevTeammateDepth || 0) : (st.teammateDepth || 0)
+                };
+                if (st.discTooltipOpen) {
+                    window.history.replaceState(nextState, '', window.location.href);
+                } else {
+                    window.history.pushState(nextState, '', window.location.href);
+                }
             }
             requestAnimationFrame(() => {
+                if (token !== engineOpenToken) return;
                 tooltipEl.classList.add('visible');
                 overlayEl.classList.add('visible');
             });
+            // Hydratation asynchrone de l'accordéon "Recommandé sur" sans bloquer l'ouverture du moteur
+            if (!AGENTS_DB) {
+                getAgentsDB().then(db => {
+                    if (db && token === engineOpenToken && currentEngineKey === engineKey) {
+                        renderRecommendedAgents(engineKey, getSafeLang());
+                    }
+                });
+            }
         }
     }
     window.showEngineTooltip = showEngineTooltip;
@@ -495,7 +525,9 @@
             if (!agentModalEl) agentModalEl = document.getElementById('agentDetailModal');
             if (!agentModalEl || agentModalEl.classList.contains('hidden')) return;
 
-            const card = e.target.closest('[data-engine]'); 
+            const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+            if (!targetEl) return;
+            const card = targetEl.closest('[data-engine]'); 
             if (!card) return;
             if (!W_ENGINES_DB) loadEnginesDB();
 
@@ -509,7 +541,9 @@
         }, { passive: true });
 
         document.addEventListener('click', e => {
-            const trigger = e.target.closest('[data-engine]');
+            const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+            if (!targetEl) return;
+            const trigger = targetEl.closest('[data-engine]');
             if (!trigger) return;
 
             e.preventDefault();

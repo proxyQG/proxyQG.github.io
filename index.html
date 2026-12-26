@@ -129,6 +129,7 @@
     <script type="module" src="js/app.js?v=19"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
+    <link rel="preload" href="assets/Agents/Cecilia.webp" as="image" fetchpriority="high">
         <!-- Polices auto-hébergées (crossorigin obligatoire sur un preload de police, même en same-origin) -->
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -179,7 +180,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=43" rel="stylesheet">
+    <link href="css/styles.css?v=44" rel="stylesheet">
 
     <script>
       (function() {
@@ -493,7 +494,7 @@
             <!-- Barre de Recherche, Gacha & Bouton Menu/Filtres Mobile -->
             <div class="md:hidden w-full mb-2.5 relative z-[100] group flex gap-2">
                 <div class="relative flex-1 flex items-center min-w-0">
-                    <input type="text" id="searchInputMobile" style="padding-top:.75rem;padding-bottom:.75rem" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#151515] border-2 border-zinc-800 rounded-xl py-3.5 pl-3.5 pr-9 text-white text-sm focus:outline-none focus:border-yellow-400 focus:bg-[#1a1a1a] transition-all shadow-inner placeholder-zinc-600">
+                    <input type="search" id="searchInputMobile" enterkeyhint="search" style="padding-top:.75rem;padding-bottom:.75rem" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#151515] border-2 border-zinc-800 rounded-xl py-3.5 pl-3.5 pr-9 text-white text-base focus:outline-none focus:border-yellow-400 focus:bg-[#1a1a1a] transition-all shadow-inner placeholder-zinc-600">
                     <button id="clearSearchBtnMobile" aria-label="Effacer la recherche" class="absolute right-2.5 text-zinc-500 hover:text-[#d7f70c] transition-colors hidden p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
                 </div>
                 <button id="mobileFilterBtn" aria-label="Filtres" title="Filtres" class="relative shrink-0 bg-[#151515] border-2 border-zinc-800 rounded-xl px-3 flex items-center justify-center text-zinc-400 hover:text-[#d7f70c] hover:border-[#d7f70c] transition-colors shadow-inner">
@@ -898,10 +899,10 @@
             if (window.__zzzTooltipsLoaded) return Promise.resolve();
             if (!tooltipsPromise) {
                 tooltipsPromise = Promise.all([
-                    loadCssOnce('zzz-tooltip-css', 'css/tooltip.css?v=4'),
-                    loadCssOnce('zzz-disc-tooltip-css', 'css/disc-tooltip.css?v=4'),
-                    loadJsOnce('zzz-tooltip-js', 'js/tooltip.js?v=4'),
-                    loadJsOnce('zzz-disc-tooltip-js', 'js/disc-tooltip.js?v=4')
+                    loadCssOnce('zzz-tooltip-css', 'css/tooltip.css?v=5'),
+                    loadCssOnce('zzz-disc-tooltip-css', 'css/disc-tooltip.css?v=5'),
+                    loadJsOnce('zzz-tooltip-js', 'js/tooltip.js?v=5'),
+                    loadJsOnce('zzz-disc-tooltip-js', 'js/disc-tooltip.js?v=5')
                 ]).then(() => {
                     window.__zzzTooltipsLoaded = true;
                 }).catch((err) => {
@@ -1130,7 +1131,7 @@
             if (showLoader) setGachaButtonsLoading(true);
 
             if (!loadingPromise) {
-                const VER = { css: 49, js: 61, i18n: 18, buildsCss: 39, buildsJs: 47 };
+                const VER = { css: 50, js: 61, i18n: 18, buildsCss: 40, buildsJs: 47 };
                 window.__gachaVersions = VER;
 
                 // 1. Précharge les 2 modules ES + CSS Builds + JSON manquants en parallèle de gacha.js
@@ -1219,14 +1220,14 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-tierlist-css';
                         l.rel = 'stylesheet';
-                        l.href = 'tierlist/tierlist.css?v=17';
+                        l.href = 'tierlist/tierlist.css?v=18';
                         l.onload = res;
                         l.onerror = res;
                         document.head.appendChild(l);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'tierlist/tierlist.js?v=23';
+                    s.src = 'tierlist/tierlist.js?v=24';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); tlPromise = null; reject(err); };
                     document.body.appendChild(s);
@@ -1252,7 +1253,7 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-academie-css';
                         l.rel = 'stylesheet';
-                        l.href = 'academie/academie.css?v=21';
+                        l.href = 'academie/academie.css?v=22';
                         l.onload = res;
                         l.onerror = res;
                         document.head.appendChild(l);
@@ -1407,12 +1408,13 @@
 
         // Réapplique la synchro juste après updateStaticUI() lors d'un switch FR/EN
         document.addEventListener('click', (e) => {
-            if (e.target.closest('#langSwitcher')) {
+            const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+            if (targetEl && targetEl.closest('#langSwitcher')) {
                 setTimeout(window.__syncProxyProfileUI, 30);
             }
         });
         window.addEventListener('storage', (e) => {
-            if (e.key === KEY) window.__syncProxyProfileUI();
+            if (e.key === KEY || e.key === 'zzz_lang') window.__syncProxyProfileUI();
         });
 
         // Ouverture automatique sur réception d'un lien partagé ?p=... (ou ancien ?proxy=...)
@@ -1454,7 +1456,8 @@
             const unclaimed = data.codes.filter(c => {
                 if (!c || !c.code || !(Number(c.polychromes) > 0)) return false;
                 if (c.expiresAt) {
-                    const exp = Date.parse(c.expiresAt);
+                    const expStr = String(c.expiresAt).trim();
+                    const exp = Date.parse(expStr.includes('T') ? expStr : (expStr + 'T23:59:59Z'));
                     if (!Number.isNaN(exp) && exp <= now) return false;
                 }
                 return !claimed.has(String(c.code).toUpperCase());
@@ -1519,7 +1522,7 @@
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'codes/codes.js?v=4';
+                    s.src = 'codes/codes.js?v=5';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); codesPromise = null; reject(err); };
                     document.body.appendChild(s);
