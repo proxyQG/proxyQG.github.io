@@ -2613,70 +2613,92 @@ function initMobileDrawer() {
 }
 
 // ==========================================
-// 13. SYSTÈME D'INSTALLATION PWA PREMIUM (INCLUANT iOS)
+// 13. SYSTÈME D'INSTALLATION PWA PREMIUM (0 CLS • INCLUANT iOS)
 // ==========================================
 let deferredPrompt;
+const installWrap = document.getElementById('pwa-install-wrap');
 const installBtn = document.getElementById('pwa-install-btn');
+const dismissBtn = document.getElementById('pwa-dismiss-btn');
 
-if (installBtn) {
-    // 1. Détection iOS (incluant les iPads récents sous iPadOS)
+if (installWrap && installBtn) {
+    const DISMISS_KEY = 'zzz_pwa_dismissed_at';
+    const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
     const isIos = () => {
-        const userAgent = window.navigator.userAgent.toLowerCase();
-        return /iphone|ipad|ipod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const ua = window.navigator.userAgent.toLowerCase();
+        return /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     };
-    const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.navigator.standalone);
+    const isInStandaloneMode = () =>
+        (('standalone' in window.navigator) && window.navigator.standalone)
+        || window.matchMedia('(display-mode: standalone)').matches;
 
-    // 2. FORCER l'affichage du bouton sur iOS
+    const isRecentlyDismissed = () => {
+        try {
+            const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+            return ts > 0 && (Date.now() - ts) < DISMISS_TTL_MS;
+        } catch (e) { return false; }
+    };
+
+    const showInstallPill = () => {
+        if (isInStandaloneMode() || isRecentlyDismissed()) return;
+        installWrap.inert = false;
+        installWrap.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => installWrap.classList.add('is-visible'));
+    };
+
+    const hideInstallPill = (remember = false) => {
+        if (document.activeElement && installWrap.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+        installWrap.classList.remove('is-visible');
+        installWrap.inert = true;
+        installWrap.setAttribute('aria-hidden', 'true');
+        if (remember) {
+            try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+        }
+    };
+
+    // 1. Affichage iOS hors mode installé
     if (isIos() && !isInStandaloneMode()) {
-        installBtn.classList.remove('hidden');
-        installBtn.classList.add('flex');
+        showInstallPill();
     }
 
-    // 3. Intercepte l'événement d'installation standard pour PC/Android
+    // 2. Événement standard PC / Android
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        installBtn.classList.remove('hidden');
-        installBtn.classList.add('flex');
+        showInstallPill();
     });
 
-    // 4. Action au clic
+    // 3. Action au clic sur Installer
     installBtn.addEventListener('click', async (e) => {
-        e.preventDefault(); 
+        e.preventDefault();
         const iosModal = document.getElementById('apple-guide-box');
 
         if (isIos()) {
             if (!iosModal) return;
-
-            // SUR IPHONE : Force l'affichage
             iosModal.style.setProperty('display', 'flex', 'important');
-            void iosModal.offsetWidth; 
+            void iosModal.offsetWidth;
             iosModal.style.setProperty('opacity', '1', 'important');
-
         } else if (deferredPrompt) {
-            // SUR ANDROID / PC : Lance l'installation
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                installBtn.style.opacity = '0';
-                setTimeout(() => {
-                    installBtn.classList.add('hidden');
-                    installBtn.classList.remove('flex');
-                }, 300);
-            }
+            if (outcome === 'accepted') hideInstallPill(false);
             deferredPrompt = null;
         }
     });
 
+    // 4. Fermeture manuelle (mémorisée 7 jours)
+    dismissBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideInstallPill(true);
+    });
+
     // 5. Fermeture de la modale iOS
     document.addEventListener('click', (e) => {
-        // LA CORRECTION EST ICI AUSSI : Nouveaux noms !
         const iosModal = document.getElementById('apple-guide-box');
         const closeBtn = document.getElementById('close-guide-box');
-
         if (!iosModal || iosModal.style.display === 'none') return;
-
-        // Clic sur la croix ou dans le vide
         if (e.target === closeBtn || closeBtn?.contains(e.target) || e.target === iosModal) {
             iosModal.style.setProperty('opacity', '0', 'important');
             setTimeout(() => {
@@ -2685,11 +2707,8 @@ if (installBtn) {
         }
     });
 
-    // 6. Sécurité globale
-    window.addEventListener('appinstalled', () => {
-        installBtn.classList.add('hidden');
-        installBtn.classList.remove('flex');
-    });
+    // 6. Sécurité après installation
+    window.addEventListener('appinstalled', () => hideInstallPill(false));
 }
 
 // ==========================================
