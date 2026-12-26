@@ -2839,7 +2839,7 @@
                 },
                 "set1": "Feathered_Fate",
                 "set2": "Freedom_Blues",
-                "set1Name": "4pc Fated Feathers",
+                "set1Name": "4pc Feathered Fate",
                 "set2Name": "+ 2pc Freedom Blues",
                 "note": {
                     "fr": "Temps d'activité moyen (Uptime) : 100%",
@@ -2968,8 +2968,8 @@
             {
                 "name": "TEAM 01",
                 "tag": {
-                    "fr": "Double Anomalie",
-                    "en": "Dual Anomaly"
+                    "fr": "Vortex Feu (Top Méta) 👑",
+                    "en": "Fire Vortex (Top Meta) 👑"
                 },
                 "members": [
                     {
@@ -2978,33 +2978,9 @@
                         "initial": "R"
                     },
                     {
-                        "img": "",
-                        "color": "#52525b",
-                        "role": "Agents<br>Anomalies"
-                    },
-                    {
-                        "img": "",
-                        "color": "#52525b",
-                        "role": "Agents<br>Anomalies"
-                    }
-                ]
-            },
-            {
-                "name": "TEAM 02",
-                "tag": {
-                    "fr": "Flexible",
-                    "en": "Flexible"
-                },
-                "members": [
-                    {
-                        "img": "Remielle.webp",
-                        "color": "#fba2d0",
-                        "initial": "R"
-                    },
-                    {
-                        "img": "Burnice.webp",
+                        "img": "Phoenix.webp",
                         "color": "#f05432",
-                        "initial": "B"
+                        "initial": "P"
                     },
                     {
                         "img": "Velina.webp",
@@ -3014,10 +2990,10 @@
                 ]
             },
             {
-                "name": "TEAM 03",
+                "name": "TEAM 02",
                 "tag": {
-                    "fr": "Alternative",
-                    "en": "Alternative"
+                    "fr": "Anomalie Glace",
+                    "en": "Ice Anomaly"
                 },
                 "members": [
                     {
@@ -3031,9 +3007,33 @@
                         "initial": "P"
                     },
                     {
-                        "img": "Vivian.webp",
-                        "color": "#f23c8a",
+                        "img": "Velina.webp",
+                        "color": "#3bbedb",
                         "initial": "V"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 03",
+                "tag": {
+                    "fr": "Triple Anomalie (Flexible)",
+                    "en": "Triple Anomaly (Flexible)"
+                },
+                "members": [
+                    {
+                        "img": "Remielle.webp",
+                        "color": "#fba2d0",
+                        "initial": "R"
+                    },
+                    {
+                        "img": "",
+                        "color": "#52525b",
+                        "role": "Agents<br>Anomalies"
+                    },
+                    {
+                        "img": "",
+                        "color": "#52525b",
+                        "role": "Agents<br>Anomalies"
                     }
                 ]
             },
