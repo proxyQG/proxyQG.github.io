@@ -7192,8 +7192,32 @@
             {
                 "name": "TEAM 01",
                 "tag": {
-                    "fr": "Plafond Burst 👑",
-                    "en": "Burst Ceiling 👑"
+                    "fr": "Synergie Vent (Rina / Sunna) 👑",
+                    "en": "Wind Synergy (Rina / Sunna) 👑"
+                },
+                "members": [
+                    {
+                        "img": "Sigrid.webp",
+                        "color": "#3bbedb",
+                        "initial": "S"
+                    },
+                    {
+                        "img": "Roxy.webp",
+                        "color": "#3bbedb",
+                        "initial": "R"
+                    },
+                    {
+                        "img": "Rina.webp",
+                        "color": "#3182eb",
+                        "initial": "R"
+                    }
+                ]
+            },
+            {
+                "name": "TEAM 02",
+                "tag": {
+                    "fr": "Burst Norma (Sunna / Rina)",
+                    "en": "Norma Burst (Sunna / Rina)"
                 },
                 "members": [
                     {
@@ -7207,17 +7231,17 @@
                         "initial": "N"
                     },
                     {
-                        "img": "Rina.webp",
-                        "color": "#3182eb",
-                        "initial": "R"
+                        "img": "Sunna.webp",
+                        "color": "#e8a838",
+                        "initial": "S"
                     }
                 ]
             },
             {
-                "name": "TEAM 02",
+                "name": "TEAM 03",
                 "tag": {
-                    "fr": "Double Ultime",
-                    "en": "Dual Ultimate"
+                    "fr": "Double Ultime (Rina / Sunna)",
+                    "en": "Dual Ultimate (Rina / Sunna)"
                 },
                 "members": [
                     {
@@ -7238,34 +7262,10 @@
                 ]
             },
             {
-                "name": "TEAM 03",
-                "tag": {
-                    "fr": "Confort Stun",
-                    "en": "Stun Comfort"
-                },
-                "members": [
-                    {
-                        "img": "Sigrid.webp",
-                        "color": "#3bbedb",
-                        "initial": "S"
-                    },
-                    {
-                        "img": "Nangong Yu.webp",
-                        "color": "#f23c8a",
-                        "initial": "NY"
-                    },
-                    {
-                        "img": "Sunna.webp",
-                        "color": "#e8a838",
-                        "initial": "S"
-                    }
-                ]
-            },
-            {
                 "name": "TEAM 04",
                 "tag": {
-                    "fr": "F2P",
-                    "en": "F2P"
+                    "fr": "F2P (Soukaku / Rina)",
+                    "en": "F2P (Soukaku / Rina)"
                 },
                 "members": [
                     {
