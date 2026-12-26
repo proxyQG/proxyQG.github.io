@@ -1650,19 +1650,6 @@ body.modal-open .hdr-pt-pulse {
     flex-shrink: 0;
 }
 
-.hdr-pwa-btn {
-    height: 34px;
-    padding: 0 11px;
-}
-
-.hdr-pwa-label-full {
-    display: none;
-}
-
-.hdr-pwa-label-short {
-    display: inline;
-}
-
 /* Breakpoints Desktop */
 @media (min-width: 768px) {
     .hdr-bar {
@@ -1700,10 +1687,6 @@ body.modal-open .hdr-pt-pulse {
     }
     .hdr-divider {
         display: block;
-    }
-    .hdr-pwa-btn {
-        height: 40px;
-        padding: 0 12px;
     }
     .lang-switch-wrap {
         height: 40px;
@@ -1785,18 +1768,6 @@ body.modal-open .hdr-pt-pulse {
     }
     .hdr-search-wrap {
         min-width: 112px;
-    }
-}
-
-@media (min-width: 1720px) {
-    .hdr-pwa-label-full {
-        display: inline;
-    }
-    .hdr-pwa-label-short {
-        display: none;
-    }
-    .hdr-pwa-btn {
-        padding: 0 14px;
     }
 }
 
@@ -2445,7 +2416,6 @@ body.modal-open .hdr-pt-pulse {
         height: 30px;
         border-radius: 8px;
     }
-    .hdr-pwa-btn,
     .lang-switch-wrap {
         height: 36px;
     }
@@ -2459,49 +2429,12 @@ body.modal-open .hdr-pt-pulse {
     .hdr-right-zone {
         gap: 6px;
     }
-    .hdr-pwa-btn {
-        padding: 0 9px;
-        gap: 4px;
-    }
     .lang-switch-wrap {
         width: 68px;
         border-radius: 10px;
     }
     .lang-option {
         font-size: 9.5px;
-    }
-
-    /* Réduction du logo uniquement si le bouton PWA "APP" est visible sur petit écran */
-    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-logo {
-        gap: 7px;
-    }
-    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-emblem {
-        width: 34px;
-        height: 34px;
-    }
-    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-emblem-svg {
-        width: 28px;
-        height: 28px;
-    }
-    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-wordmark {
-        font-size: clamp(16px, 4.6vw, 20px);
-        letter-spacing: 0.02em;
-    }
-}
-
-@media (max-width: 390px) {
-    .hdr-bar:has(#pwa-install-btn:not(.hidden)) .hdr-tagline {
-        display: none;
-    }
-}
-
-@media (max-width: 350px) {
-    .hdr-pwa-label-short {
-        display: none;
-    }
-    .hdr-pwa-btn {
-        width: 36px;
-        padding: 0;
     }
 }
 
@@ -2661,6 +2594,111 @@ body.modal-open .hdr-pt-pulse {
 @media (prefers-reduced-motion: reduce) {
     .guide-splash-img {
         transform: none !important;
+        transition: none !important;
+    }
+}
+/* ========================================================
+   PILULE FLOTTANTE INSTALLATION PWA (HORS FLUX • CLS = 0)
+======================================================== */
+.pwa-float-wrap {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 45;
+    display: inline-flex;
+    align-items: stretch;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #141724 0%, #0b0d14 100%);
+    border: 1px solid rgba(215, 247, 12, 0.5);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 0.26s,
+                border-color 0.18s ease;
+}
+
+.pwa-float-wrap.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 0s,
+                border-color 0.18s ease;
+}
+
+body.modal-open .pwa-float-wrap {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.pwa-float-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 13px;
+    background: transparent;
+    border: none;
+    color: #d7f70c;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.pwa-float-close {
+    width: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.02);
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.09);
+    color: #8c90a4;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+@media (hover: hover) {
+    .pwa-float-wrap:hover {
+        border-color: #d7f70c;
+    }
+    .pwa-float-btn:hover {
+        background: rgba(215, 247, 12, 0.12);
+        color: #ffffff;
+    }
+    .pwa-float-close:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+    }
+}
+
+@media (max-width: 767px) {
+    .pwa-float-wrap {
+        right: auto;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        height: 42px;
+        transform: translate3d(-50%, 18px, 0) scale(0.96);
+    }
+    .pwa-float-wrap.is-visible {
+        transform: translate3d(-50%, 0, 0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pwa-float-wrap {
         transition: none !important;
     }
 }
