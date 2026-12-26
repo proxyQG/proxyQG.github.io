@@ -142,6 +142,133 @@
       }
     ]
   },
+  "Sigrid": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • BARRE BLEUE / GRISE (3 NIV.)", "en": "01 • BLUE / GRAY BAR (3 LVLS)" },
+        "title": { "fr": "Alterner charge et attaque maintenue", "en": "Charge, Then Hold Basic" },
+        "desc": {
+          "fr": "Lancer sa 4e attaque normale, son EX, une Parade, un Contre d'esquive, un Enchaînement ou son Ultime passe sa barre sous les PV en bleu (+1 niveau, jusqu'à 3 points). Maintenez alors Attaque normale pour une grosse Attaque renforcée (la barre passe en gris), puis répétez jusqu'au niveau 3 (le plus fort).",
+          "en": "Using her 4th Basic, EX Special, Assist Follow-up, Dodge Counter, Chain, or Ultimate turns the bar below her HP blue (+1 level, up to 3 dots). Hold Basic Attack to unleash an Enhanced Basic (turning the bar gray), then repeat up to Level 3—her hardest-hitting strike."
+        }
+      },
+      {
+        "badge": { "fr": "02 • ENCHAÎNEMENT EN STUN", "en": "02 • STUN CHAIN STATE" },
+        "title": { "fr": "3 Attaques renforcées gratuites", "en": "3 Free Enhanced Basics" },
+        "desc": {
+          "fr": "Une fois par étourdissement, toucher un boss étourdi avec son Enchaînement active son état spécial : maintenez simplement Attaque normale pour enchaîner gratuitement ses 3 Attaques renforcées (niv. 1 → 2 → 3) sans recharger sa barre entre chaque coup, avec +20 % de DGT pendant 50 s.",
+          "en": "Once per stun, hitting a stunned enemy with her Chain Attack unlocks her special state: simply hold Basic Attack to chain all 3 Enhanced Basics (Lv.1 → 2 → 3) back-to-back without refreshing her bar, plus +20% Enhanced Basic DMG for 50s."
+        }
+      },
+      {
+        "badge": { "fr": "03 • 85,4 % TAUX CRIT DE BASE", "en": "03 • 85.4% BUILT-IN CRIT RATE" },
+        "title": { "fr": "Quasi 100 % CRIT & EX en Stun", "en": "Easy CRIT Cap & Save EX" },
+        "desc": {
+          "fr": "En état actif, elle gagne +66 % de Taux CRIT (85,4 % gratuits avec ses passifs), +20 % au multiplicateur de Stun et +840 ATQ avec un Stunner ou Soutien (+50 % DGT avec un Stunner Vent comme Roxy). Son EX en état (50 d'énergie) est très rapide et puissante : gardez son énergie pour le Stun.",
+          "en": "While in state, she gains +66% CRIT Rate (85.4% built-in with passives), +20% Stun DMG multiplier, and +840 combat ATK with a Stun/Support (+50% DMG with a Wind Stunner like Roxy). Her in-state EX (50 Energy) is fast and hits hard—save Energy for stun."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "BURST EN ÉTOURDISSEMENT • ATTAQUES RENFORCÉES", "en": "STUN WINDOW BURST • ENHANCED BASICS" },
+      "title": { "fr": "Boucle de combat et combo de Stun", "en": "Combat Loop & Stun Window Combo" },
+      "steps": [
+        {
+          "phase": { "fr": "PRÉPARATION", "en": "SETUP" },
+          "short": { "fr": "Niv. 3 prêt + Énergie pleine", "en": "Lv.3 Ready + Bank Energy" },
+          "detail": {
+            "fr": "Hors étourdissement, faites ses attaques normales et parades (pour charger ses décibels) jusqu'à avoir le niveau 3 prêt (barre bleue, 3 points). Économisez son énergie et son Ultime pour la fenêtre de Stun.",
+            "en": "Outside of stun, use her Basic Attacks and parries (to build Decibels) until her Level 3 Enhanced Basic is ready (blue bar, 3 dots). Save her Energy and Ultimate for the stun window."
+          }
+        },
+        {
+          "phase": { "fr": "OUVERTURE STUN", "en": "STUN OPENER" },
+          "short": { "fr": "Renforcée niv. 3 → Lancer le Stun", "en": "Lv.3 Enhanced Basic → Trigger Stun" },
+          "detail": {
+            "fr": "Démarrez le Stun en lançant votre Attaque normale renforcée niv. 3 déjà préparée, puis basculez sur votre Stunner (Norma, Dialyn, Roxy ou Lycaon) pour ouvrir la fenêtre d'Enchaînement.",
+            "en": "Open the stun window with your banked Level 3 Enhanced Basic, then swap to your Stunner (Norma, Dialyn, Roxy, or Lycaon) to trigger the Chain Attack prompt."
+          }
+        },
+        {
+          "phase": { "fr": "ENCHAÎNEMENT 1", "en": "CHAIN 1" },
+          "short": { "fr": "Enchaînement → 3× Renforcées", "en": "Chain → 3× Enhanced Basics" },
+          "detail": {
+            "fr": "Prenez Sigrid en Enchaînement (annulez la suite), puis maintenez Attaque normale pour enchaîner d'une traite ses 3 Attaques normales renforcées gratuites (niv. 1, 2 et 3). Changez ensuite d'agent pour relancer l'Enchaînement.",
+            "en": "Select Sigrid for Chain Attack (cancel the next prompt), then hold Basic Attack to unleash all 3 free Enhanced Basics (Lv.1, 2, and 3) in a row. Swap out to re-trigger the Chain prompt."
+          }
+        },
+        {
+          "phase": { "fr": "RELANCE", "en": "RE-TRIGGER" },
+          "short": { "fr": "2e Enchaînement → EX + Renforcées", "en": "2nd Chain → EX + Enhanced Basics" },
+          "detail": {
+            "fr": "Reprenez Sigrid en Enchaînement (ou la conversion d'Ultime avec Dialyn), puis dépensez son énergie en alternant Attaque renforcée → EX → Attaque renforcée. Avec Norma, gardez son 3e Enchaînement juste après le niveau 2 pour enchaîner sur le niveau 3.",
+            "en": "Pick Sigrid for a 2nd Chain (or Dialyn's Ultimate conversion), then spend her Energy alternating Enhanced Basic → EX → Enhanced Basic. With Norma, trigger Norma's extra Chain right after Lv.2 to go straight into Lv.3."
+          }
+        },
+        {
+          "phase": { "fr": "FINISHER", "en": "FINISHER" },
+          "short": { "fr": "Ultime → Dernière Renforcée", "en": "Ultimate → Final Enhanced Basic" },
+          "detail": {
+            "fr": "Terminez le Stun avec son Ultime (attention, son animation est longue : profitez d'un Gel pour gagner du temps, surtout avec Dialyn pour placer 2 Ultimes), suivi d'une dernière Attaque renforcée si le temps le permet.",
+            "en": "Close the stun window with her Ultimate (note its long animation—timing a Freeze helps extend the window, especially with Dialyn for 2 Ultimates), followed by one last Enhanced Basic if time allows."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Jamais d'arme Taux CRIT (6 rolls max)", "en": "No CRIT Rate Weapons (6 Rolls Max)" },
+        "desc": {
+          "fr": "Avec ses 85,4 % de Taux CRIT gratuits en combat, tout moteur Taux CRIT (comme Mille facettes du soleil déchu) gaspille trop de stats. Bloquez à 33,8 % max sur la fiche (6 rolls), mettez DGT CRIT ou ATQ % en Disque 4 et Taux de PÉN obligatoire en Disque 5.",
+          "en": "With 85.4% built-in combat CRIT Rate, any CRIT Rate W-Engine (like Myriad Eclipse) massively overcaps. Stop at 33.8% on the stat screen (6 rolls max), run CRIT DMG or ATK% on Slot 4, and mandatory PEN Ratio on Slot 5."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Changez ses disques selon Dialyn", "en": "Swap Disc Sets Based on Dialyn" },
+        "desc": {
+          "fr": "Avec Dialyn, jouez obligatoirement 4p Électro fugu + 2p Métal polaire pour maximiser ses 2 Ultimes. Sans Dialyn (Norma, Roxy, Lycaon…), prenez 4p Punk hormonal + 2p Électro fugu (plus rentable que 4p Floraison de l'aube, surtout avec Rina).",
+          "en": "With Dialyn, always run 4pc Puffer Electro + 2pc Polar Metal to maximize her double Ultimate. Without Dialyn (Norma, Roxy, Lycaon…), switch to 4pc Hormone Punk + 2pc Puffer Electro (stronger than 4pc Dawn's Bloom, especially with Rina)."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Parades utiles & évitez le blocage", "en": "Parry for Decibels & Avoid Blocking" },
+        "desc": {
+          "fr": "Parer avec Sigrid hors Stun est très rentable pour charger son Ultime à temps (et monte directement son niveau d'état). En revanche, évitez de bloquer les coups pendant ses Attaques renforcées 1 et 2 : cela annule leurs dégâts.",
+          "en": "Parrying on Sigrid out of stun is great for building Decibels so her Ultimate is ready on time (and advances her state level). Avoid blocking hits with her Lv.1–2 Enhanced Basics, as blocking cancels their damage."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Bangbou Glace ou Faction des soutiens", "en": "Ice or Support-Faction Bangboo" },
+      "desc": {
+        "fr": "Un Bangbou Glace aide à déclencher le Gel pendant le Stun (pratique pour caser son Ultime long), sinon choisissez un Bangbou adapté à vos soutiens (Victoria avec Lycaon / Rina).",
+        "en": "An Ice Bangboo helps trigger Freeze during stun (great for fitting in her long Ultimate), otherwise match your support/stunner faction (such as Victoria Housekeeping with Lycaon / Rina)."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (Optionnel)", "en": "Signature (Optional)" },
+        "note": { "fr": "Éloge du cavalier est dispensable : Soufre (surtout R5) fait jeu égal en combat. À prendre avant M1 seulement si tu n'as pas Soufre R5.", "en": "Knight's Extolment is skippable—The Brimstone (especially R5) matches it with fight buffs. Only grab W1 before M1 if you lack R5 Brimstone." },
+        "highlight": false
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Très fort (+21 %)", "en": "Huge Spike (+21%)" },
+        "note": { "fr": "+25 % ATQ en combat et montée de niveaux plus rapide (attention, diminue l'intérêt de Soufre).", "en": "+25% combat ATK and faster Enhanced Basic levels (note: saturates ATK, lowering Brimstone's value)." },
+        "highlight": true
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Meilleur arrêt (+43 %)", "en": "Best Stop (+43% total)" },
+        "note": { "fr": "+18 % de dégâts en plus (encore meilleur avec Rina) et +10 % de décibels pour aligner ses Ultimes avec Norma.", "en": "+18% further DMG gain (even stronger with Rina) plus +10% Decibel gain to line up Ultimates with Norma." },
+        "highlight": true
+      }
+    ]
+  },
   "Kafka": {
     "mechanics": [
       {
