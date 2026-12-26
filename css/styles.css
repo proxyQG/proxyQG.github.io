@@ -2430,27 +2430,6 @@ body.modal-open .hdr-pt-pulse {
     color: var(--prof-accent);
 }
 
-.hdr-prof-dot {
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--prof-accent);
-    border: 1.5px solid #07080c;
-    box-shadow: 0 0 8px var(--prof-accent);
-    opacity: 0;
-    transform: scale(0.5);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    pointer-events: none;
-}
-
-.hdr-profile-btn.is-linked .hdr-prof-dot {
-    opacity: 1;
-    transform: scale(1);
-}
-
 @media (max-width: 767px) {
     .hdr-brand-zone {
         flex-shrink: 1;
