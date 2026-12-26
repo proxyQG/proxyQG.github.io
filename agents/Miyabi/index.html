@@ -10,17 +10,32 @@
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
 
-      function initGTM() {
-        if (window._gtmLoaded) return;
-        window._gtmLoaded = true;
+      var _gtmEvents = ['scroll', 'mousemove', 'touchstart', 'pointerdown', 'click'];
+      function injectGTM() {
+        if (window._gtmInjected) return;
+        window._gtmInjected = true;
         var f = document.getElementsByTagName('script')[0],
             j = document.createElement('script');
         j.async = true;
         j.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57NMW247';
         f.parentNode.insertBefore(j, f);
       }
+      function initGTM(ev) {
+        if (window._gtmLoaded) return;
+        window._gtmLoaded = true;
+        _gtmEvents.forEach(function(e) { window.removeEventListener(e, initGTM); });
+        var el = ev && (ev.target instanceof Element ? ev.target : (ev.target && ev.target.parentElement));
+        var isCardTap = !!(ev && (ev.type === 'touchstart' || ev.type === 'pointerdown' || ev.type === 'click')
+          && el && !el.closest('.agent-fav-btn, [onclick*="toggleFavorite"]')
+          && el.closest('.agent-card-container[data-agent]'));
+        if (isCardTap) {
+          setTimeout(injectGTM, 1500);
+        } else {
+          injectGTM();
+        }
+      }
 
-      ['scroll', 'mousemove', 'touchstart', 'click'].forEach(function(e) {
+      _gtmEvents.forEach(function(e) {
         window.addEventListener(e, initGTM, { once: true, passive: true });
       });
     </script>
@@ -58,7 +73,14 @@
           return r.json();
         }).then(function(data) {
           if (storageKey && data && typeof data === 'object' && Object.keys(data).length > 0) {
-            try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
+            var persist = function() {
+              try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
+            };
+            if (typeof requestIdleCallback === 'function') {
+              requestIdleCallback(persist, { timeout: 2000 });
+            } else {
+              setTimeout(persist, 0);
+            }
           }
           return data;
         }).catch(function(err) {
@@ -103,8 +125,8 @@
         fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=18">
-    <script type="module" src="js/app.js?v=18"></script>
+    <link rel="modulepreload" href="./js/app.js?v=19">
+    <script type="module" src="js/app.js?v=19"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="modulepreload" href="./js/guides/index.js">
@@ -913,14 +935,16 @@
 
         document.addEventListener('click', (e) => {
             if (window.__zzzTooltipsLoaded) return;
-            const eng = e.target.closest('[data-engine]');
+            const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+            if (!targetEl) return;
+            const eng = targetEl.closest('[data-engine]');
             if (eng) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 stubEngine(eng.getAttribute('data-engine'));
                 return;
             }
-            const disc = e.target.closest('[data-disc]');
+            const disc = targetEl.closest('[data-disc]');
             if (disc) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
@@ -1025,16 +1049,18 @@
         // Suivi passif 0 Ko des quêtes pendant la lecture des guides (cartes + flèches < >)
         document.addEventListener('click', (e) => {
             if (window.__zzzGachaLoaded) return;
-            if (e.target.closest('[onclick*="toggleFavorite"]')) return;
+            const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+            if (!targetEl) return;
+            if (targetEl.closest('[onclick*="toggleFavorite"]')) return;
             setupPassiveGuideObserver();
 
-            const ag = e.target.closest('[data-agent], [onclick*="openAgentDetail"], [data-tt-agent], [data-disc-agent]');
+            const ag = targetEl.closest('[data-agent], [onclick*="openAgentDetail"], [data-tt-agent], [data-disc-agent]');
             if (ag) {
                 const rawName = ag.getAttribute('data-agent') || ag.getAttribute('data-tt-agent') || ag.getAttribute('data-disc-agent') || (ag.getAttribute('onclick')?.match(/openAgentDetail\(\s*['"]([^'"]+)['"]/) || [])[1];
                 if (rawName) trackPassiveGuide(rawName);
             }
 
-            if (e.target.closest('#prevAgentBtn, #nextAgentBtn')) {
+            if (targetEl.closest('#prevAgentBtn, #nextAgentBtn')) {
                 setTimeout(() => {
                     if (window.__zzzGachaLoaded) return;
                     const giantTitle = document.getElementById('modalGiantNameText');
@@ -1043,7 +1069,7 @@
                 }, 40);
             }
 
-            const eq = e.target.closest('[data-engine], [data-disc]');
+            const eq = targetEl.closest('[data-engine], [data-disc]');
             if (eq) {
                 const k = eq.getAttribute('data-engine') || eq.getAttribute('data-disc');
                 if (k && k.toLowerCase() !== 'nothing') updateSilentTracker(st => {
@@ -1441,12 +1467,8 @@
             window.__setCodesBadgeCount(unclaimed);
         }
 
-        function checkCodesBadgeOnce() {
-            if (badgeChecked) return;
-            badgeChecked = true;
-            ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(evt => {
-                window.removeEventListener(evt, checkCodesBadgeOnce);
-            });
+        const badgeEvents = ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'];
+        function fetchCodesBadge() {
             fetch('./js/data/codes.json', { cache: 'no-cache' })
                 .then(r => (r.ok ? r.json() : null))
                 .then(data => {
@@ -1458,8 +1480,27 @@
                 .catch(() => {});
         }
 
+        function checkCodesBadgeOnce(ev) {
+            if (badgeChecked) return;
+            badgeChecked = true;
+            badgeEvents.forEach(evt => {
+                window.removeEventListener(evt, checkCodesBadgeOnce);
+            });
+            const el = ev && (ev.target instanceof Element ? ev.target : ev.target?.parentElement);
+            const isCardTap = Boolean(
+                ev && (ev.type === 'touchstart' || ev.type === 'pointerdown')
+                && el && !el.closest('.agent-fav-btn, [onclick*="toggleFavorite"]')
+                && el.closest('.agent-card-container[data-agent]')
+            );
+            if (isCardTap) {
+                setTimeout(fetchCodesBadge, 1500);
+            } else {
+                fetchCodesBadge();
+            }
+        }
+
         // Strictement à la 1re interaction utilisateur (0 requête au démarrage Lighthouse)
-        ['mousemove', 'touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(evt => {
+        badgeEvents.forEach(evt => {
             window.addEventListener(evt, checkCodesBadgeOnce, { once: true, passive: true });
         });
 
