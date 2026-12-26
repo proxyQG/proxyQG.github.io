@@ -156,8 +156,8 @@
         "badge": { "fr": "02 • BARRE VIOLETTE (VOL HORS TERRAIN)", "en": "02 • PURPLE BAR (OFF-FIELD FLIGHT)" },
         "title": { "fr": "Envolez-la et jouez vos alliés", "en": "Send Her Flying Off-Field" },
         "desc": {
-          "fr": "Elle démarre avec sa barre violette pleine (120/120). Maintenez Spéciale puis changez tout de suite d'agent pour la faire voler en arrière-plan : elle pose des marques Lumiflux sur le boss et booste vos Anomalies. Tant qu'elle vole, le jeu vous empêche de revenir sur elle par erreur.",
-          "en": "She starts with a full purple bar (120/120). Hold Special and immediately swap out to send her flying off-field: she applies Lumiflux marks to the boss and buffs your team's Anomalies. While airborne, the game locks you out of swapping to her early so you can't misplay."
+          "fr": "Elle démarre avec sa barre violette pleine (120/120). Maintenez Spéciale puis changez tout de suite d'agent pour la faire voler en arrière-plan : elle pose des marques Lumen sur le boss et booste vos Anomalies. Tant qu'elle vole, le jeu vous empêche de revenir sur elle par erreur.",
+          "en": "She starts with a full purple bar (120/120). Hold Special and immediately swap out to send her flying off-field: she applies Lumen marks to the boss and buffs your team's Anomalies. While airborne, the game locks you out of swapping to her early so you can't misplay."
         }
       },
       {
@@ -256,7 +256,7 @@
       {
         "step": "M2",
         "label": { "fr": "Meilleur arrêt (+53 %)", "en": "Best Stop (+53% total)" },
-        "note": { "fr": "+20 % Réfringence, 15 % DÉF ignorée sur toutes les Anomalies de l'équipe et marques Lumiflux plus rapides.", "en": "+20% Refringe coefficient, 15% DEF ignore on all squad Anomalies, and faster Lumiflux buildup." },
+        "note": { "fr": "+20 % Réfringence, 15 % DÉF ignorée sur toutes les Anomalies de l'équipe et marques Lumen plus rapides.", "en": "+20% Refringe coefficient, 15% DEF ignore on all squad Anomalies, and faster Lumen buildup." },
         "highlight": true
       }
     ]
