@@ -24,6 +24,7 @@ export const iconMap = {
 
 export const filterGroups = {
     'Ice': ['Ice', 'Frost'],
+    'Frost': ['Frost'],
     'Wind': ['Wind'],
     'Ether': ['Ether'], 
     'Lumiflux': ['Lumiflux'],
