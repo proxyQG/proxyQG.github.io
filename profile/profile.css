@@ -6751,6 +6751,8 @@
     .pxp-friend-row,
     .pxp-view-anim,
     .pxp-sub-dialog,
+    .pxp-qlink-dc,
+    .pxp-share-opt,
     .pxp-fae-btn::after {
         animation: none !important;
         transition: none !important;
