@@ -142,6 +142,125 @@
       }
     ]
   },
+  "Remielle": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • TRIPLE ANOMALIE & BUFFS", "en": "01 • TRIPLE ANOMALY & BUFFS" },
+        "title": { "fr": "Jouez-la avec 2 autres Anomalies", "en": "Always Run 3 Anomaly Agents" },
+        "desc": {
+          "fr": "Remielle remplace Yuzuha pour former des équipes Triple Anomalie (libérant Yuzuha pour une 2e équipe). Avec 2 alliés Anomalie, elle offre jusqu'à +1 600 ATQ en combat (à 4 000 ATQ sur sa fiche), +15 % d'accumulation d'Anomalie et un multiplicateur unique (Réfringence) qui booste directement les Anomalies de l'équipe.",
+          "en": "Remielle replaces Yuzuha to enable Triple Anomaly squads (freeing Yuzuha for a 2nd team). With 2 Anomaly teammates, she grants up to +1,600 combat ATK (at 4,000 stat-screen ATK), +15% Anomaly Buildup Rate, and a unique Refringe multiplier that directly amplifies squad Anomalies."
+        }
+      },
+      {
+        "badge": { "fr": "02 • BARRE VIOLETTE (VOL HORS TERRAIN)", "en": "02 • PURPLE BAR (OFF-FIELD FLIGHT)" },
+        "title": { "fr": "Envolez-la et jouez vos alliés", "en": "Send Her Flying Off-Field" },
+        "desc": {
+          "fr": "Elle démarre avec sa barre violette pleine (120/120). Maintenez Spéciale puis changez tout de suite d'agent pour la faire voler en arrière-plan : elle pose des marques Lumiflux sur le boss et booste vos Anomalies. Tant qu'elle vole, le jeu vous empêche de revenir sur elle par erreur.",
+          "en": "She starts with a full purple bar (120/120). Hold Special and immediately swap out to send her flying off-field: she applies Lumiflux marks to the boss and buffs your team's Anomalies. While airborne, the game locks you out of swapping to her early so you can't misplay."
+        }
+      },
+      {
+        "badge": { "fr": "03 • 3 BALLES & EXPLOSIONS LUMINISE", "en": "03 • 3 BULLETS & LUMINIZE BURST" },
+        "title": { "fr": "Revenez à 3 balles pour burst", "en": "Swap In at 3 Bullets to Burst" },
+        "desc": {
+          "fr": "Chaque Anomalie déclenchée par vos alliés sur une marque stocke 1 balle sous les PV de Remielle (max 3). À 3 balles, passez sur elle : son Entrée, son Ultime puis son Attaque normale maintenue déclenchent chacun 3 grosses explosions (Luminise) qui copient la puissance des Anomalies stockées.",
+          "en": "Each teammate Anomaly triggered on a mark stores 1 bullet under Remielle's HP (max 3). At 3 bullets, swap to her: her Entry Skill, Ultimate, and held Basic Attack each unleash 3 massive Luminize bursts that copy the power of the stored Anomalies."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "ULTRA SIMPLE • BOUCLE À 3 BALLES", "en": "ULTRA SIMPLE • 3-BULLET LOOP" },
+      "title": { "fr": "Routine de combat en 4 étapes", "en": "Simple 4-Step Combat Loop" },
+      "steps": [
+        {
+          "phase": { "fr": "OUVERTURE", "en": "OPENER" },
+          "short": { "fr": "EX (optionnel) → Maintenir Spéciale → Changer", "en": "EX (Optional) → Hold Special → Swap" },
+          "detail": {
+            "fr": "En début de combat, faites éventuellement une EX (pose 2 marques en zone), puis maintenez Spéciale jusqu'au flash blanc et changez immédiatement d'agent (n'attendez pas la fin de son animation) pour lancer son mode Vol.",
+            "en": "At combat start, optionally tap EX (applies 2 AoE marks), then hold Special until the screen flashes white and immediately swap out (don't wait for the full animation) to enter her flying state."
+          }
+        },
+        {
+          "phase": { "fr": "ACCUMULATION", "en": "BUILDUP" },
+          "short": { "fr": "Déclenchez 3 Anomalies alliées", "en": "Trigger 3 Teammate Anomalies" },
+          "detail": {
+            "fr": "Jouez simplement vos 2 autres agents Anomalie (ex. Phoenix + Velina, Kafka + Vivian, Promeia + Velina…) pour déclencher 3 Anomalies et remplir les 3 balles sous les PV de Remielle.",
+            "en": "Play your other 2 Anomaly agents (e.g., Phoenix + Velina, Kafka + Vivian, Promeia + Velina…) to trigger 3 Anomalies and fill all 3 bullets under Remielle's HP."
+          }
+        },
+        {
+          "phase": { "fr": "BURST (3 BALLES)", "en": "BURST (3 BULLETS)" },
+          "short": { "fr": "Entrée → Ultime → Maintenir Att. Normale", "en": "Entry → Ultimate → Hold Basic" },
+          "detail": {
+            "fr": "Dès que le portrait de Remielle se débloque (3 balles pleines), passez sur elle : laissez son Entrée se lancer (prolonge le Stun de +3 s sur boss étourdi), faites son Ultime s'il est prêt (idéalement en Stun), puis maintenez Attaque normale pour consommer les balles et recharger sa barre violette à 100 %.",
+            "en": "Once Remielle unlocks (3 bullets full), switch in: let her Entry Skill play (extends stun by +3s on stunned bosses), cast her Ultimate if ready (ideally during stun), then hold Basic Attack to spend the bullets and instantly refill her purple bar to 120."
+          }
+        },
+        {
+          "phase": { "fr": "RELANCE", "en": "RESET LOOP" },
+          "short": { "fr": "Maintenir Spéciale → Repartir", "en": "Hold Special → Swap Back Out" },
+          "detail": {
+            "fr": "Juste après son Attaque normale maintenue, sa barre violette est de nouveau pleine : maintenez Spéciale jusqu'au flash blanc puis repartez sur vos 2 autres agents. Répétez cette boucle tout le combat !",
+            "en": "Right after her held Basic Attack, her purple bar is full again: hold Special until the flash and immediately swap back to your other 2 agents. Repeat this exact loop all fight!"
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Évitez son Enchaînement sans 3 balles", "en": "Avoid Chain Attack Without 3 Bullets" },
+        "desc": {
+          "fr": "Ne la sélectionnez jamais en Enchaînement si ses 3 balles ne sont pas pleines : ça casse son mode Vol. À l'inverse, si ses 3 balles sont prêtes, la choisir en Enchaînement lance directement son Entrée (+3 s de Stun). Attention aussi à ses longues cinématiques (~5 s) qui font tourner les timers de buffs alliés.",
+          "en": "Never pick her for a Chain Attack unless all 3 bullets are full, as it breaks her flying loop. Conversely, when 3 bullets are ready, picking her on a Chain prompt triggers her Entry Skill directly (+3s stun pause). Keep in mind her long cutscenes (~5s) let short ally buffs tick down."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "4 000 ATQ, 400+ Adresse et zéro Maîtrise", "en": "4,000 ATK, 400+ AP & Skip Mastery" },
+        "desc": {
+          "fr": "La Maîtrise d'Anomalie et les DGT élémentaires (Disque 5) ne servent à rien sur elle. Mettez Adresse d'Anomalie en 4 et ATQ % en 5 et 6 (ou triple ATQ % sans arme ATQ %) pour approcher les 4 000 ATQ sur sa fiche, puis empilez l'Adresse d'Anomalie.",
+          "en": "Anomaly Mastery and Elemental DMG% (Slot 5) do nothing for her. Run Anomaly Proficiency on Slot 4 and ATK% on Slots 5 and 6 (or triple ATK% without an ATK% W-Engine) to get near 4,000 stat-screen ATK, then stack as much Anomaly Proficiency as possible."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Le build de ses alliés compte double", "en": "Teammate Builds Matter Twice as Much" },
+        "desc": {
+          "fr": "Comme ses explosions Luminise copient les statistiques de l'Anomalie stockée, soignez bien les disques et moteurs de vos 2 coéquipiers Anomalie. Montez les 4 compétences actives de Remielle (Normale, Assistance, EX, Ultime) et laissez uniquement l'Esquive niveau 1.",
+          "en": "Because her Luminize hits snapshot the stored teammate Anomaly's stats, investing in your other 2 Anomaly carries boosts Remielle's damage too. Level all 4 of her active skills (Basic, Assist, EX, Ult) and leave only Dodge at Lv.1."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Bangbou de vos 2 alliés Anomalie", "en": "Matches Your Other 2 Anomaly Agents" },
+      "desc": {
+        "fr": "Choisissez un Bangbou Anomalie correspondant à l'élément de vos deux coéquipiers (Feu, Vent, Éther, Glace ou Physique) pour déclencher plus vite les 3 Anomalies et remplir ses balles.",
+        "en": "Equip an Anomaly Bangboo matching your teammates' elements (Fire, Wind, Ether, Ice, or Physical) to trigger 3 Anomalies faster and keep her bullets full."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (Priorité n°1)", "en": "Signature (Top Priority)" },
+        "note": { "fr": "Ode des ailes ressuscitées (~+23 % vs Gémeaux éplorés R5) et rend les 4 000 ATQ bien plus faciles. Ne montez pas ses raffinements.", "en": "Ode of Resurrected Wings (~+23% over Weeping Gemini R5) and makes hitting 4,000 ATK much easier. Skip refinements." },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Énorme palier (+24 %)", "en": "Massive Spike (+24%)" },
+        "note": { "fr": "Grosse baisse de RÉS tous attributs sur ses Luminise et +10 % DGT d'Anomalie pour toute l'équipe.", "en": "Big all-attribute RES shred for Luminize plus +10% squad Anomaly DMG." },
+        "highlight": true
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Meilleur arrêt (+53 %)", "en": "Best Stop (+53% total)" },
+        "note": { "fr": "+20 % Réfringence, 15 % DÉF ignorée sur toutes les Anomalies de l'équipe et marques Lumiflux plus rapides.", "en": "+20% Refringe coefficient, 15% DEF ignore on all squad Anomalies, and faster Lumiflux buildup." },
+        "highlight": true
+      }
+    ]
+  },
   "Sigrid": {
     "mechanics": [
       {
