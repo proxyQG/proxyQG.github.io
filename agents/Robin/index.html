@@ -103,8 +103,8 @@
         fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=16">
-    <script type="module" src="js/app.js?v=16"></script>
+    <link rel="modulepreload" href="./js/app.js?v=17">
+    <script type="module" src="js/app.js?v=17"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="modulepreload" href="./js/guides/index.js">
@@ -155,14 +155,13 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#f23c8a">
     <meta name="color-scheme" content="dark">
-    <link rel="icon" href="/assets/Icone/logo.ico?v=2" sizes="any">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ProxyQG">
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=40" rel="stylesheet">
+    <link href="css/styles.css?v=41" rel="stylesheet">
 
     <script>
       (function() {
@@ -324,15 +323,6 @@
                         <span class="hdr-prof-name" id="hdrProfileName">Profil</span>
                         <span class="hdr-prof-sub" id="hdrProfileSub">UID • FAE</span>
                     </span>
-                </button>
-
-                <!-- Bouton PWA -->
-                <button id="pwa-install-btn" class="hidden hdr-pwa-btn group relative overflow-hidden items-center justify-center gap-1.5 rounded-full font-black uppercase tracking-wider bg-[#121216] border border-[#d7f70c]/45 text-[#d7f70c] transition-all duration-300 hover:border-[#d7f70c] hover:bg-[#d7f70c]/10 hover:shadow-[0_0_18px_rgba(215,247,12,0.3)] active:scale-95 cursor-pointer shrink-0 z-50">
-                    <svg class="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    <span data-i18n="installApp" class="hdr-pwa-label-full relative z-10 text-[10.5px] whitespace-nowrap">INSTALLER L'APP</span>
-                    <span class="hdr-pwa-label-short relative z-10 text-[10px] whitespace-nowrap pt-[1px]">APP</span>
                 </button>
 
                 <!-- Sélecteur Langue -->
@@ -808,6 +798,21 @@
                 <div id="youtubeContainer" class="absolute inset-0 z-10 w-full h-full bg-transparent"></div>
             </div>
         </div>
+    </div>
+
+    <!-- Pilule flottante d'installation PWA (hors flux, CLS = 0) -->
+    <div id="pwa-install-wrap" class="pwa-float-wrap" aria-hidden="true" inert>
+        <button type="button" id="pwa-install-btn" class="pwa-float-btn">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span data-i18n="installApp">INSTALLER L'APP</span>
+        </button>
+        <button type="button" id="pwa-dismiss-btn" class="pwa-float-close" aria-label="Fermer">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
 
     <!-- Modale d'aide PWA pour iOS -->
