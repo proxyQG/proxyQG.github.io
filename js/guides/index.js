@@ -17,11 +17,12 @@ function fetchSingleAgentData(agentName) {
     if (singleAgentCache.has(key)) return Promise.resolve(singleAgentCache.get(key));
     if (singleAgentInFlight.has(key)) return singleAgentInFlight.get(key);
 
-    const p = fetch(`./agents/${encodeURIComponent(agentName)}/data.json`)
+    const p = fetch(`./agents/${encodeURIComponent(agentName)}/data.json`, { priority: 'high' })
         .then(r => (r.ok ? r.json() : null))
         .then(payload => {
             if (payload && payload.name) {
                 singleAgentCache.set(key, payload);
+                singleAgentCache.set(String(payload.name).toLowerCase(), payload);
                 return payload;
             }
             return null;
@@ -57,7 +58,11 @@ function fetchDbShared(url, storageKey) {
         return r.json();
     }).then(data => {
         if (storageKey && data && typeof data === 'object' && Object.keys(data).length > 0) {
-            try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
+            const persist = () => {
+                try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
+            };
+            if (typeof requestIdleCallback === 'function') requestIdleCallback(persist, { timeout: 2000 });
+            else setTimeout(persist, 0);
         }
         return data;
     });
@@ -112,7 +117,7 @@ export async function getGuideHTML(agentName, agentMeta = null) {
         cachedDatabase = readSessionJSON('zzz_agent_db');
     }
 
-    // Voie rapide accès direct (/agents/Nom/) : 1 micro-JSON (~6 Ko) au lieu de 711 Ko
+    // Voie rapide accès direct (/agents/Nom/) : 1 micro-JSON (~6 Ko) au lieu de 516 Ko
     if (!cachedDatabase && window.__initialSingleAgent) {
         const pendingSingle = window.__initialSingleAgent;
         window.__initialSingleAgent = null;
@@ -124,18 +129,45 @@ export async function getGuideHTML(agentName, agentMeta = null) {
         } catch (e) {}
     }
 
+    // Voie express 1er tap carte : adopte la promesse déjà lancée dès touchstart/pointerdown sans doublon
+    if (!cachedDatabase && window.__pendingCardAgent) {
+        const pendingCard = window.__pendingCardAgent;
+        window.__pendingCardAgent = null;
+        const pendingKey = String(pendingCard.name || '').toLowerCase();
+        if (pendingKey && pendingCard.promise && !singleAgentCache.has(pendingKey) && !singleAgentInFlight.has(pendingKey)) {
+            const tracked = Promise.resolve(pendingCard.promise)
+                .then(payload => {
+                    if (payload && payload.name) {
+                        singleAgentCache.set(pendingKey, payload);
+                        singleAgentCache.set(String(payload.name).toLowerCase(), payload);
+                        return payload;
+                    }
+                    return null;
+                })
+                .catch(() => null)
+                .finally(() => { singleAgentInFlight.delete(pendingKey); });
+            singleAgentInFlight.set(pendingKey, tracked);
+        }
+    }
+
     const key = String(agentName).toLowerCase();
     let single = !cachedDatabase ? singleAgentCache.get(key) : null;
 
-    // 1er clic depuis l'accueil (hors localhost) : charge le micro-JSON (~5 Ko) sans attendre les 711 Ko de agent_database.json
+    // 1er clic depuis l'accueil (hors localhost) : charge uniquement le micro-JSON (~5 Ko)
+    // sans lancer agent_database.json (516 Ko) en concurrence, sauf s'il est déjà en cours de téléchargement
     if (!cachedDatabase && !single && !isLocalDevHost()) {
-        const dbPromise = ensureAgentDatabase().catch(() => null);
-        const fastResult = await Promise.race([
-            fetchSingleAgentData(agentName).then(payload => (payload ? { type: 'single', payload } : null)),
-            dbPromise.then(db => (db ? { type: 'db', db } : null))
-        ]);
-        if (fastResult && fastResult.type === 'single') {
-            single = fastResult.payload;
+        const dbAlreadyInFlight = Boolean(window.__zzzDbPromises && window.__zzzDbPromises.zzz_agent_db);
+        if (dbAlreadyInFlight) {
+            const dbPromise = ensureAgentDatabase().catch(() => null);
+            const fastResult = await Promise.race([
+                fetchSingleAgentData(agentName).then(payload => (payload ? { type: 'single', payload } : null)),
+                dbPromise.then(db => (db ? { type: 'db', db } : null))
+            ]);
+            if (fastResult && fastResult.type === 'single') {
+                single = fastResult.payload;
+            }
+        } else {
+            single = await fetchSingleAgentData(agentName);
         }
     }
 
