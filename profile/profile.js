@@ -1040,8 +1040,9 @@
         const t = T();
         const srv = detectServer(entry.uid);
         const url = buildShareUrl(entry);
+        const safePseudo = String(entry.pseudo || '').replace(/([\\*_`~|])/g, '\\$1');
         const head = [
-            `**${entry.pseudo}**`,
+            `**${safePseudo}**`,
             srv ? `\`${srv.code}\`` : '',
             `UID \`${formatUid(entry.uid)}\``,
             entry.circleId ? `${t.circlePrefix} \`#${entry.circleId}\`` : ''
@@ -3357,8 +3358,8 @@
                             <span class="is-link">${escapeHTML(t.shareDiscordFaeLbl)}</span>
                         </div>
                         <div class="pxp-dc-embed">
-                            <span class="pxp-dc-embed-site">ProxyQG — Inter-Nœud ZZZ</span>
-                            <span class="pxp-dc-embed-title">Licence Proxy ZZZ — Carte Joueur &amp; Escouade</span>
+                            <span class="pxp-dc-embed-site">${getLang() === 'en' ? 'ProxyQG — Inter-Knot ZZZ' : 'ProxyQG — Inter-Nœud ZZZ'}</span>
+                            <span class="pxp-dc-embed-title">${getLang() === 'en' ? 'ZZZ Proxy License — Player Card &amp; Squad' : 'Licence Proxy ZZZ — Carte Joueur &amp; Escouade'}</span>
                             <span class="pxp-dc-embed-desc">${escapeHTML(t.inviteNewMsg)}</span>
                         </div>
                     </div>
