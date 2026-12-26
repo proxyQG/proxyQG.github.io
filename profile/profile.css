@@ -6514,6 +6514,222 @@
     }
 }
 
+/* ==========================================================================
+   V13 — PARTAGE PROFIL (BARRE RAPIDE DISCORD + HUB DE PARTAGE)
+========================================================================== */
+.pxp-qlink-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 7px;
+}
+
+.pxp-qlink-bar .pxp-qlink-pill {
+    flex: 1;
+    min-width: 0;
+}
+
+.pxp-qlink-dc {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(88, 101, 242, 0.24) 0%, rgba(88, 101, 242, 0.12) 100%);
+    border: 1px solid rgba(129, 140, 248, 0.48);
+    color: #e0e7ff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.pxp-qlink-dc:active {
+    transform: scale(0.96);
+}
+
+@media (hover: hover) {
+    .pxp-qlink-dc:hover {
+        background: rgba(88, 101, 242, 0.36);
+        border-color: #a5b4fc;
+        color: #ffffff;
+    }
+}
+
+.pxp-share-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pxp-share-prev-lbl {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8c90a5;
+}
+
+.pxp-dc-msg {
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: #14161f;
+    border: 1px solid #26293d;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: #e4e4e7;
+}
+
+.pxp-dc-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pxp-dc-line code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #0a0b10;
+    border: 1px solid #272b40;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #f4f4f5;
+}
+
+.pxp-dc-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11.5px;
+    color: #71717a;
+}
+
+.pxp-dc-links .is-link {
+    color: #60a5fa;
+    font-weight: 600;
+}
+
+.pxp-dc-embed {
+    margin-top: 4px;
+    padding: 9px 11px;
+    border-radius: 6px;
+    background: #0b0c12;
+    border-left: 3.5px solid #d7f70c;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.pxp-dc-embed-site {
+    font-size: 10px;
+    color: #9ca3af;
+}
+
+.pxp-dc-embed-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #60a5fa;
+}
+
+.pxp-dc-embed-desc {
+    font-size: 11px;
+    color: #a1a1aa;
+    line-height: 1.4;
+}
+
+.pxp-share-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pxp-share-opt {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #151825 0%, #0f111a 100%);
+    border: 1px solid #282c42;
+    color: #f4f4f5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.pxp-share-opt:active {
+    transform: scale(0.985);
+}
+
+.pxp-share-opt.is-primary {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--pxp-accent) 18%, #151825) 0%, #10121c 100%);
+    border-color: color-mix(in srgb, var(--pxp-accent) 60%, #282c42);
+}
+
+.pxp-sh-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #0a0c13;
+    border: 1px solid #272b40;
+    color: var(--pxp-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pxp-sh-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pxp-sh-copy strong {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.pxp-sh-copy small {
+    font-size: 11px;
+    color: #9ca3af;
+    line-height: 1.3;
+}
+
+@media (hover: hover) {
+    .pxp-share-opt:hover {
+        border-color: var(--pxp-accent);
+        background: #181c2c;
+    }
+}
+
+#pxp-exp-share.is-hidden {
+    display: none !important;
+}
+
+@media (max-width: 479px) {
+    .pxp-qlink-dc {
+        padding: 0 10px;
+        gap: 5px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     #zzz-proxy-profile-modal,
     .pxp-live-dot,

@@ -264,7 +264,23 @@
             backupCopied: 'Code de transfert copié !',
             backupImported: 'Sauvegarde importée avec succès !',
             backupError: 'Code ou fichier de sauvegarde invalide',
-            delConfirm: 'Suppr. ?'
+            delConfirm: 'Suppr. ?',
+            shareModalTitle: 'Partager cette licence',
+            sharePreviewLbl: 'Aperçu du message Discord',
+            shareDiscordBtn: 'Copier pour Discord',
+            shareDiscordSub: 'Texte propre avec lien cliquable (masque le code brut)',
+            shareLinkBtn: 'Lien direct',
+            shareLinkSub: 'URL courte /p/ avec bannière Licence Proxy',
+            sharePngBtn: 'Carte Collector PNG',
+            sharePngSub: 'Image HD 1280px avec escouade Top 6',
+            shareNativeBtn: 'Partager via…',
+            shareNativeSub: 'Menu de partage natif (Discord, WhatsApp, SMS…)',
+            shareDiscordCopied: 'Message Discord copié ! Colle-le dans un salon',
+            shareDiscordLinkLbl: 'Ouvrir la Licence ProxyQG',
+            shareDiscordFaeLbl: 'Builds ZFAE',
+            quickDiscordCopy: 'Discord',
+            quickLinkOnly: 'Lien',
+            exportShareImg: 'Partager'
         },
         en: {
             back: 'Back to HQ',
@@ -425,7 +441,23 @@
             backupCopied: 'Transfer code copied!',
             backupImported: 'Backup imported successfully!',
             backupError: 'Invalid backup code or file',
-            delConfirm: 'Delete?'
+            delConfirm: 'Delete?',
+            shareModalTitle: 'Share this license',
+            sharePreviewLbl: 'Discord message preview',
+            shareDiscordBtn: 'Copy for Discord',
+            shareDiscordSub: 'Clean Markdown link (hides raw encoded URL)',
+            shareLinkBtn: 'Direct link',
+            shareLinkSub: 'Short /p/ URL with Proxy License embed banner',
+            sharePngBtn: 'Collector PNG Card',
+            sharePngSub: '1280px HD card with Top 6 squad',
+            shareNativeBtn: 'Share via…',
+            shareNativeSub: 'System share sheet (Discord, WhatsApp, SMS…)',
+            shareDiscordCopied: 'Discord invite copied! Ready to paste',
+            shareDiscordLinkLbl: 'Open ProxyQG License',
+            shareDiscordFaeLbl: 'ZFAE Builds',
+            quickDiscordCopy: 'Discord',
+            quickLinkOnly: 'Link',
+            exportShareImg: 'Share'
         }
     };
 
@@ -918,7 +950,7 @@
         try {
             let clean = String(str || '').trim();
             if (!clean) return null;
-            const m = clean.match(/[?&](?:p|proxy)=([^&#\s]+)/);
+            const m = clean.match(/(?:[?&](?:p|proxy)=|\/p\/\?(?:(?:p|proxy)=)?)([^&#\s]+)/i);
             if (m && m[1]) clean = m[1].replace(/[.,;>\x29\x5d"']+$/, '');
             if (clean.includes('%')) {
                 try { clean = decodeURIComponent(clean); } catch (_) {}
@@ -1001,7 +1033,21 @@
         else if (isCustomHexAccent(entry.accent)) parts.push('c' + entry.accent.slice(1).toLowerCase());
         if (entry.circleId) parts.push('g' + entry.circleId);
         if (entry.tag) parts.push('t' + packText(entry.tag));
-        return `${window.location.origin}/?p=${parts.join('.')}`;
+        return `${window.location.origin}/p/?${parts.join('.')}`;
+    }
+
+    function buildDiscordMessage(entry) {
+        const t = T();
+        const srv = detectServer(entry.uid);
+        const url = buildShareUrl(entry);
+        const head = [
+            `**${entry.pseudo}**`,
+            srv ? `\`${srv.code}\`` : '',
+            `UID \`${formatUid(entry.uid)}\``,
+            entry.circleId ? `${t.circlePrefix} \`#${entry.circleId}\`` : ''
+        ].filter(Boolean).join(' • ');
+        const links = `[${t.shareDiscordLinkLbl}](${url}) • [${t.shareDiscordFaeLbl}](<${zfaeUrl(entry.uid)}>)`;
+        return `${head}\n${links}`;
     }
 
     function parseSharedFriendCode(raw) {
@@ -1649,16 +1695,22 @@
         <div class="pxp-dock-head">
             <span class="pxp-qlink-lbl"><i></i>${escapeHTML(t.quickLinkLbl)}</span>
         </div>
-        <button type="button" class="pxp-qlink-pill" data-pxp-copy-quicklink="${escapeHTML(fullUrl)}" title="${escapeHTML(t.shareProfile)}">
-            <span class="pxp-qlink-body">
-                ${ICONS.link}
-                <span class="pxp-qlink-url">${escapeHTML(displayUrl)}</span>
-            </span>
-            <span class="pxp-qlink-copy">
-                <i aria-hidden="true">${ICONS.copy}</i>
-                <span>${escapeHTML(t.quickLinkCopy)}</span>
-            </span>
-        </button>`;
+        <div class="pxp-qlink-bar">
+            <button type="button" class="pxp-qlink-pill" data-pxp-copy-quicklink="${escapeHTML(fullUrl)}" title="${escapeHTML(t.shareLinkBtn)}">
+                <span class="pxp-qlink-body">
+                    ${ICONS.link}
+                    <span class="pxp-qlink-url">${escapeHTML(displayUrl)}</span>
+                </span>
+                <span class="pxp-qlink-copy">
+                    <i aria-hidden="true">${ICONS.copy}</i>
+                    <span>${escapeHTML(t.quickLinkOnly)}</span>
+                </span>
+            </button>
+            <button type="button" class="pxp-qlink-dc" data-pxp-copy-quickdiscord title="${escapeHTML(t.shareDiscordBtn)}">
+                ${ICONS.share}
+                <span>${escapeHTML(t.quickDiscordCopy)}</span>
+            </button>
+        </div>`;
     }
 
     function renderHeroBannerHTML(entry, animateIn = false) {
@@ -3274,6 +3326,106 @@
         });
     }
 
+    // 5bis. Hub de Partage (Message Discord propre, Lien /p/, Carte PNG & Partage natif)
+    function openShareModal(entry) {
+        const t = T();
+        const url = buildShareUrl(entry);
+        const discordMsg = buildDiscordMessage(entry);
+        const srv = detectServer(entry.uid);
+        const accent = resolveAccentColor(entry);
+        const canNativeShare = typeof navigator.share === 'function';
+
+        openSubModal('share', `
+            <div class="pxp-sub-head">
+                <h3 class="pxp-sub-title">${escapeHTML(t.shareModalTitle)}</h3>
+                <button type="button" class="pxp-sub-close" data-pxp-close-sub aria-label="Close">${ICONS.close}</button>
+            </div>
+            <div class="pxp-sub-body custom-scrollbar">
+                <div class="pxp-share-preview" style="--sp-accent:${accent};">
+                    <span class="pxp-share-prev-lbl">${escapeHTML(t.sharePreviewLbl)}</span>
+                    <div class="pxp-dc-msg">
+                        <div class="pxp-dc-line">
+                            <strong>${escapeHTML(entry.pseudo)}</strong>
+                            ${srv ? `<code>${escapeHTML(srv.code)}</code>` : ''}
+                            <span>UID</span>
+                            <code>${escapeHTML(formatUid(entry.uid))}</code>
+                            ${entry.circleId ? `<code>#${escapeHTML(entry.circleId)}</code>` : ''}
+                        </div>
+                        <div class="pxp-dc-links">
+                            <span class="is-link">${escapeHTML(t.shareDiscordLinkLbl)}</span>
+                            <span>•</span>
+                            <span class="is-link">${escapeHTML(t.shareDiscordFaeLbl)}</span>
+                        </div>
+                        <div class="pxp-dc-embed">
+                            <span class="pxp-dc-embed-site">ProxyQG — Inter-Nœud ZZZ</span>
+                            <span class="pxp-dc-embed-title">Licence Proxy ZZZ — Carte Joueur &amp; Escouade</span>
+                            <span class="pxp-dc-embed-desc">${escapeHTML(t.inviteNewMsg)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pxp-share-grid">
+                    <button type="button" class="pxp-share-opt is-primary" id="pxp-sh-discord">
+                        <span class="pxp-sh-ico">${ICONS.share}</span>
+                        <span class="pxp-sh-copy">
+                            <strong>${escapeHTML(t.shareDiscordBtn)}</strong>
+                            <small>${escapeHTML(t.shareDiscordSub)}</small>
+                        </span>
+                        ${ICONS.copy}
+                    </button>
+                    <button type="button" class="pxp-share-opt" id="pxp-sh-link">
+                        <span class="pxp-sh-ico">${ICONS.link}</span>
+                        <span class="pxp-sh-copy">
+                            <strong>${escapeHTML(t.shareLinkBtn)}</strong>
+                            <small>${escapeHTML(t.shareLinkSub)}</small>
+                        </span>
+                        ${ICONS.copy}
+                    </button>
+                    <button type="button" class="pxp-share-opt" id="pxp-sh-png">
+                        <span class="pxp-sh-ico">${ICONS.image}</span>
+                        <span class="pxp-sh-copy">
+                            <strong>${escapeHTML(t.sharePngBtn)}</strong>
+                            <small>${escapeHTML(t.sharePngSub)}</small>
+                        </span>
+                        ${ICONS.chevRight}
+                    </button>
+                    ${canNativeShare ? `
+                    <button type="button" class="pxp-share-opt" id="pxp-sh-native">
+                        <span class="pxp-sh-ico">${ICONS.ext}</span>
+                        <span class="pxp-sh-copy">
+                            <strong>${escapeHTML(t.shareNativeBtn)}</strong>
+                            <small>${escapeHTML(t.shareNativeSub)}</small>
+                        </span>
+                        ${ICONS.chevRight}
+                    </button>` : ''}
+                </div>
+            </div>
+        `, false);
+
+        document.getElementById('pxp-sh-discord')?.addEventListener('click', () => {
+            copyText(discordMsg, () => {
+                showToast(t.shareDiscordCopied);
+                closeSubModal();
+            });
+        });
+        document.getElementById('pxp-sh-link')?.addEventListener('click', () => {
+            copyText(url, () => {
+                showToast(t.shareCopiedToast);
+                closeSubModal();
+            });
+        });
+        document.getElementById('pxp-sh-png')?.addEventListener('click', () => {
+            openExportCardModal(entry);
+        });
+        document.getElementById('pxp-sh-native')?.addEventListener('click', () => {
+            navigator.share({
+                title: `${entry.pseudo} — ProxyQG ZZZ`,
+                text: `${entry.pseudo}${srv ? ' (' + srv.code + ')' : ''} • UID ${formatUid(entry.uid)}`,
+                url
+            }).catch(() => {});
+        });
+    }
+
     // 6. Modale Export Carte Collector HD en PNG (module lazy profile-export.js)
     async function openExportCardModal(entry) {
         const t = T();
@@ -3295,6 +3447,7 @@
             <div class="pxp-sub-foot" style="flex-wrap:wrap;">
                 <button type="button" class="pxp-btn-primary" id="pxp-exp-copy" style="flex:1;" disabled>${ICONS.copy}<span>${escapeHTML(t.exportCopyImg)}</span></button>
                 <button type="button" class="pxp-btn-secondary" id="pxp-exp-dl" style="flex:1;" disabled>${ICONS.download}<span>${escapeHTML(t.exportDownload)}</span></button>
+                <button type="button" class="pxp-btn-secondary is-hidden" id="pxp-exp-share" style="flex:1;" disabled>${ICONS.share}<span>${escapeHTML(t.exportShareImg)}</span></button>
             </div>
         `, true);
 
@@ -3386,6 +3539,22 @@
                     a.download = `ProxyQG_License_${safeName}.png`;
                     a.click();
                 });
+            }
+            const shareImgBtn = document.getElementById('pxp-exp-share');
+            if (shareImgBtn && typeof navigator.share === 'function' && typeof File === 'function') {
+                const safeName = (entry.pseudo || 'Proxy').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 20) || 'Proxy';
+                const pngFile = new File([blob], `ProxyQG_License_${safeName}.png`, { type: 'image/png' });
+                if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [pngFile] })) {
+                    shareImgBtn.classList.remove('is-hidden');
+                    shareImgBtn.disabled = false;
+                    shareImgBtn.addEventListener('click', () => {
+                        navigator.share({
+                            title: `${entry.pseudo} — ProxyQG`,
+                            text: buildDiscordMessage(entry),
+                            files: [pngFile]
+                        }).catch(() => {});
+                    });
+                }
             }
         } catch (err) {
             if (openSubType !== 'export') return;
@@ -3545,9 +3714,18 @@
                         setTimeout(() => {
                             qLinkBtn.classList.remove('is-copied');
                             if (ico && ico.isConnected) ico.innerHTML = ICONS.copy;
-                            if (lbl && lbl.isConnected) lbl.textContent = t.quickLinkCopy;
+                            if (lbl && lbl.isConnected) lbl.textContent = t.quickLinkOnly;
                         }, 1400);
                     });
+                }
+                return;
+            }
+
+            // Copier le message Discord formaté depuis la barre inférieure de la Vitrine
+            if (e.target.closest('[data-pxp-copy-quickdiscord]')) {
+                const src = sanitizeProfileEntry(Store.me, false);
+                if (src.pseudo && isValidUid(src.uid)) {
+                    copyText(buildDiscordMessage(src), () => showToast(t.shareDiscordCopied));
                 }
                 return;
             }
@@ -3618,7 +3796,7 @@
                     syncProfileSaveBtn();
                     modalEl.querySelector('[data-pxp-reset-me]')?.classList.remove('is-hidden');
                 }
-                copyText(buildShareUrl(src), () => showToast(t.shareCopiedToast));
+                openShareModal(src);
                 return;
             }
 
@@ -3966,7 +4144,7 @@
             const shareFriendBtn = e.target.closest('[data-pxp-share-friend]');
             if (shareFriendBtn) {
                 const f = Store.friends.find(x => x.id === shareFriendBtn.getAttribute('data-pxp-share-friend'));
-                if (f) copyText(buildShareUrl(f), () => showToast(t.shareCopiedToast));
+                if (f) openShareModal(f);
                 return;
             }
             const editFriendBtn = e.target.closest('[data-pxp-edit-friend]');
