@@ -103,8 +103,8 @@
         fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=17">
-    <script type="module" src="js/app.js?v=17"></script>
+    <link rel="modulepreload" href="./js/app.js?v=18">
+    <script type="module" src="js/app.js?v=18"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="modulepreload" href="./js/guides/index.js">
@@ -161,7 +161,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=41" rel="stylesheet">
+    <link href="css/styles.css?v=42" rel="stylesheet">
 
     <script>
       (function() {
@@ -675,6 +675,13 @@
             <img src="assets/Icone/LogoZfae.webp" alt="" width="32" height="30" loading="lazy" class="zfae-cta-logo">
         </span>
     </a>
+
+    <button type="button" id="pwa-drawer-btn" data-pwa-trigger onclick="window.closeModal('mobileFilterModal')" class="hidden pwa-drawer-btn">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span data-i18n="installApp">INSTALLER L'APP</span>
+    </button>
             </div>
         </div>
     </div>
@@ -802,17 +809,27 @@
 
     <!-- Pilule flottante d'installation PWA (hors flux, CLS = 0) -->
     <div id="pwa-install-wrap" class="pwa-float-wrap" aria-hidden="true" inert>
-        <button type="button" id="pwa-install-btn" class="pwa-float-btn">
-            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span data-i18n="installApp">INSTALLER L'APP</span>
-        </button>
-        <button type="button" id="pwa-dismiss-btn" class="pwa-float-close" aria-label="Fermer">
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
-                <path d="M18 6L6 18M6 6l12 12"/>
-            </svg>
-        </button>
+        <div class="pwa-state-main">
+            <button type="button" id="pwa-install-btn" data-pwa-trigger class="pwa-float-btn">
+                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span data-i18n="installApp">INSTALLER L'APP</span>
+            </button>
+            <button type="button" id="pwa-dismiss-btn" class="pwa-float-close" aria-label="Fermer">
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="pwa-state-confirm">
+            <button type="button" id="pwa-never-btn" class="pwa-never-btn">Ne plus demander</button>
+            <button type="button" id="pwa-undo-btn" class="pwa-float-close" aria-label="Réafficher" title="Réafficher">
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+                </svg>
+            </button>
+        </div>
     </div>
 
     <!-- Modale d'aide PWA pour iOS -->
