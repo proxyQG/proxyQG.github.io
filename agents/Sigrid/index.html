@@ -161,7 +161,7 @@
 
    <!-- 5. Feuilles de style externes -->
     <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=42" rel="stylesheet">
+    <link href="css/styles.css?v=43" rel="stylesheet">
 
     <script>
       (function() {
@@ -303,7 +303,7 @@
                                 <span class="hdr-pt-pulse" aria-hidden="true"></span>
                                 <span class="patch-timer-sub hdr-pt-sub">P2 DANS</span>
                             </span>
-                            <span class="patch-timer-clock hdr-pt-clock">--J --H --M --S</span>
+                            <span class="patch-timer-clock hdr-pt-clock"><span class="pt-part"><span class="pt-num">--</span><span class="pt-unit">J</span></span><span class="pt-part"><span class="pt-num">--</span><span class="pt-unit">H</span></span><span class="pt-part"><span class="pt-num">--</span><span class="pt-unit">M</span></span><span class="pt-part pt-sec"><span class="pt-num">--</span><span class="pt-unit">S</span></span></span>
                         </span>
                         <span class="hdr-pt-progress" aria-hidden="true">
                             <span class="patch-timer-progress-fill hdr-pt-progress-fill"></span>
@@ -1380,11 +1380,7 @@
             }).catch(() => { profPromise = null; });
         };
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', window.__syncProxyProfileUI, { once: true });
-        } else {
-            window.__syncProxyProfileUI();
-        }
+        window.__syncProxyProfileUI();
 
         // Réapplique la synchro juste après updateStaticUI() lors d'un switch FR/EN
         document.addEventListener('click', (e) => {
