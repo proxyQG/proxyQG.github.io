@@ -2696,7 +2696,74 @@ body.modal-open .pwa-float-wrap {
         transform: translate3d(-50%, 0, 0) scale(1);
     }
 }
+.pwa-state-main,
+.pwa-state-confirm {
+    display: inline-flex;
+    align-items: stretch;
+    height: 100%;
+}
 
+.pwa-state-confirm {
+    display: none;
+}
+
+.pwa-float-wrap.is-dismissed {
+    border-color: #34394d;
+}
+
+.pwa-float-wrap.is-dismissed .pwa-state-main {
+    display: none;
+}
+
+.pwa-float-wrap.is-dismissed .pwa-state-confirm {
+    display: inline-flex;
+}
+
+.pwa-never-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 13px;
+    background: transparent;
+    border: none;
+    color: #d4d4d8;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+@media (hover: hover) {
+    .pwa-never-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: #ffffff;
+    }
+}
+
+.pwa-drawer-btn {
+    width: 100%;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 0.75rem;
+    background: #12141e;
+    border: 1px solid rgba(215, 247, 12, 0.45);
+    color: #d7f70c;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.pwa-drawer-btn:active {
+    transform: scale(0.975);
+}
 @media (prefers-reduced-motion: reduce) {
     .pwa-float-wrap {
         transition: none !important;
