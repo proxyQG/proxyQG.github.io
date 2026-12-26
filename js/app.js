@@ -248,8 +248,22 @@ function renderLoadErrorState() {
     requestAnimationFrame(() => DOM.empty.classList.add('opacity-100'));
 }
 
+let guideEnginePromise = null;
+function loadGuideEngine() {
+    if (!guideEnginePromise) {
+        // Charge les 3 modules du moteur en 1 seul aller-retour parallèle (au lieu d'une cascade)
+        import('./guides/template.js').catch(() => {});
+        import('./guides/generic.js').catch(() => {});
+        guideEnginePromise = import('./guides/index.js').catch((err) => {
+            guideEnginePromise = null;
+            throw err;
+        });
+    }
+    return guideEnginePromise;
+}
+
 const directGuideModulePromise = window.__isDirectAgent
-    ? import('./guides/index.js').catch(() => null)
+    ? loadGuideEngine().catch(() => null)
     : null;
 
 function clearDirectHydrating() {
@@ -371,45 +385,116 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     if (DOM.scrollArea) DOM.scrollArea.addEventListener('scroll', hydrateAllRemainingCards, { passive: true });
 
-    // 2. Préchargement furtif du moteur de guides, des JSON et des 5 icônes de skills universelles dès le 1er contact
-    let guidesPreloaded = false;
-    const preloadGuides = (e) => {
-        if (guidesPreloaded) return;
-        guidesPreloaded = true;
+    // 2. Préchargement furtif du moteur de guides, voie express 1er tap carte & préchauffage PWA standalone
+    const preloadEvents = ['mousemove', 'touchstart', 'pointerdown', 'wheel', 'scroll'];
+    const isLocalDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
+    const isStandaloneApp = (
+        (('standalone' in window.navigator) && window.navigator.standalone)
+        || window.matchMedia('(display-mode: standalone)').matches
+        || new URLSearchParams(window.location.search).get('source') === 'pwa'
+    );
 
-        ['mousemove', 'touchstart', 'pointerdown', 'wheel', 'scroll'].forEach(evt => {
+    let guidesPreloaded = false;
+    let secondaryLoaded = false;
+
+    const disarmPreloadListeners = () => {
+        preloadEvents.forEach(evt => {
             window.removeEventListener(evt, preloadGuides);
         });
+    };
 
-        const load = () => {
-            if (window.__ensureTooltips) window.__ensureTooltips().catch(() => {});
-            import('./guides/index.js')
-                .then(m => m.preloadGuideDatabases && m.preloadGuideDatabases())
-                .catch(() => {});
-            ['Attaque_basic', 'Ex', 'Ultime', 'Assist', 'Esquive'].forEach(s => {
-                const url = `assets/Skills/${s}.webp`;
-                if (!guideAssetCache.has(url)) {
-                    const img = new Image();
-                    img.decoding = 'async';
-                    img.src = url;
-                    const decoded = img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-                    guideAssetCache.set(url, { img, decoded });
-                }
-            });
-        };
+    const preloadSkillIcons = () => {
+        ['Attaque_basic', 'Ex', 'Ultime', 'Assist', 'Esquive'].forEach(s => {
+            const url = `assets/Skills/${s}.webp`;
+            if (!guideAssetCache.has(url)) {
+                const img = new Image();
+                img.decoding = 'async';
+                img.src = url;
+                const decoded = img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+                guideAssetCache.set(url, { img, decoded });
+            }
+        });
+    };
 
-        if (e && (e.type === 'touchstart' || e.type === 'pointerdown')) {
-            load();
-        } else if ('requestIdleCallback' in window) {
-            requestIdleCallback(load);
-        } else {
-            setTimeout(load, 100);
+    const loadSecondary = () => {
+        if (secondaryLoaded) return;
+        secondaryLoaded = true;
+        guidesPreloaded = true;
+        disarmPreloadListeners();
+        if (window.__ensureTooltips) window.__ensureTooltips().catch(() => {});
+        loadGuideEngine()
+            .then(m => m.preloadGuideDatabases && m.preloadGuideDatabases())
+            .catch(() => {});
+        preloadSkillIcons();
+    };
+
+    const getTappedCardAgent = (e) => {
+        if (!e || (e.type !== 'touchstart' && e.type !== 'pointerdown')) return null;
+        if (e.type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return null;
+        const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+        if (!el || el.closest('.agent-fav-btn, [onclick*="toggleFavorite"]')) return null;
+        const card = el.closest('.agent-card-container[data-agent]');
+        return card ? card.getAttribute('data-agent') : null;
+    };
+
+    const hasCachedAgentDbInSession = () => {
+        if (window.__zzzDbPromises && window.__zzzDbPromises.zzz_agent_db) return true;
+        try {
+            const raw = sessionStorage.getItem('zzz_agent_db');
+            return Boolean(raw && raw.length > 2);
+        } catch (e) {
+            return false;
         }
     };
 
-    ['mousemove', 'touchstart', 'pointerdown', 'wheel', 'scroll'].forEach(evt => {
+    const preloadGuides = (e) => {
+        if (guidesPreloaded) return;
+        guidesPreloaded = true;
+        disarmPreloadListeners();
+
+        const tappedAgent = getTappedCardAgent(e);
+        if (tappedAgent) {
+            // Voie express 1er tap carte : 100 % de la bande passante pour les 3 modules JS + micro-JSON (~5 Ko)
+            loadGuideEngine().catch(() => {});
+            if (!isLocalDev && !hasCachedAgentDbInSession()) {
+                const agentPromise = fetch(`./agents/${encodeURIComponent(tappedAgent)}/data.json`, { priority: 'high' })
+                    .then(r => (r.ok ? r.json() : null))
+                    .catch(() => null);
+                window.__pendingCardAgent = { name: tappedAgent, promise: agentPromise };
+            }
+            // Si le toucher sur une carte était finalement un scroll, précharge la base complète ensuite
+            setTimeout(() => {
+                if (!secondaryLoaded && !document.body.classList.contains('modal-open')) {
+                    loadSecondary();
+                }
+            }, 700);
+            return;
+        }
+
+        if (e && (e.type === 'touchstart' || e.type === 'pointerdown')) {
+            loadSecondary();
+        } else if ('requestIdleCallback' in window) {
+            requestIdleCallback(loadSecondary);
+        } else {
+            setTimeout(loadSecondary, 100);
+        }
+    };
+
+    preloadEvents.forEach(evt => {
         window.addEventListener(evt, preloadGuides, { passive: true });
     });
+
+    // En PWA installée (jamais auditée par Lighthouse), préchauffage automatique en 2 temps (80 ms / 800 ms)
+    if (isStandaloneApp && !hasValidDirectAgent) {
+        setTimeout(() => {
+            loadGuideEngine().catch(() => {});
+        }, 80);
+        setTimeout(() => {
+            if (!guidesPreloaded && !secondaryLoaded && !document.body.classList.contains('modal-open')) {
+                loadSecondary();
+            }
+        }, 800);
+    }
 });
 
 // ==========================================
@@ -1565,7 +1650,7 @@ window.preloadSplash = function(agentName, isPriority = false, includeGuideAsset
     if (!isPriority && includeGuideAssets) {
         loaded.then(() => {
             if (window.__ensureTooltips) window.__ensureTooltips();
-            return import('./guides/index.js').then(({ getGuideHTML }) => {
+            return loadGuideEngine().then(({ getGuideHTML }) => {
                 const meta = agentsData.find(a => a.name === agentName);
                 if (meta) return getGuideHTML(agentName, meta);
             });
@@ -1928,6 +2013,8 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
         guideContainer.style.opacity = '0';
     }
 
+    const isDesktop = window.innerWidth >= 768;
+
     // 1. Ouvre la modale uniquement si elle était fermée (instantané sur accès direct pour le LCP/Speed Index)
     if (modalWasHidden) {
         if (isDirectInitialLoad) {
@@ -1938,7 +2025,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
             window.openModal('agentDetailModal');
         }
     }
-    if (splashImg && !shouldAnimateFadeOut && !isDirectInitialLoad) {
+    if (isDesktop && splashImg && !shouldAnimateFadeOut && !isDirectInitialLoad) {
         void splashImg.offsetWidth; // Valide l'opacité 0 une fois la modale visible
     }
 
@@ -1948,7 +2035,6 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     }
 
     // 2bis. Charge le splash UNIQUEMENT sur PC (>= 768px), zéro téléchargement sur mobile
-    const isDesktop = window.innerWidth >= 768;
     if (isDesktop && splashImg) {
         if (isDirectSplashPreset) {
             delete splashImg.dataset.imgFallback;
@@ -1963,7 +2049,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
         }
     }
 
-    // 3. Charge et injecte le guide (affichage instantané sur accès direct, fondu groupé en navigation interne)
+    // 3. Charge et injecte le guide (affichage instantané sur mobile & accès direct, fondu groupé sur PC)
     if (guideContainer) {
         if (!isDirectInitialLoad) {
             guideContainer.style.transition = 'none';
@@ -1971,12 +2057,12 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
         }
         try {
             const guideMod = (isDirectInitialLoad && directGuideModulePromise ? await directGuideModulePromise : null)
-                || await import('./guides/index.js');
+                || await loadGuideEngine();
             const { getGuideHTML } = guideMod;
             const agentMeta = agentsData.find(a => a.name === agentName);
             const guideHTML = await getGuideHTML(agentName, agentMeta);
             if (token !== openAgentToken) return; // un autre agent a été demandé entre-temps
-            if (!isDirectInitialLoad) {
+            if (!isDirectInitialLoad && isDesktop) {
                 await Promise.race([preloadGuideAssetsFromHTML(guideHTML), wait(180)]);
                 if (token !== openAgentToken) return;
             }
@@ -1994,7 +2080,12 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
             bindTeammateHoverPreload();
             hydrateMindscapesSlot(guideContainer, agentName, token);
             if (!isDirectInitialLoad) {
-                prefetchTooltipDatabases();
+                if (!tooltipDbsPrefetched && !tooltipPrefetchTimer) {
+                    tooltipPrefetchTimer = setTimeout(() => {
+                        tooltipPrefetchTimer = null;
+                        prefetchTooltipDatabases();
+                    }, 400);
+                }
             } else if (!tooltipDbsPrefetched && !tooltipPrefetchArmed) {
                 tooltipPrefetchArmed = true;
                 const triggerOnFirstContact = () => {
@@ -2018,6 +2109,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
 
 let tooltipDbsPrefetched = false;
 let tooltipPrefetchArmed = false;
+let tooltipPrefetchTimer = null;
 function prefetchTooltipDatabases() {
     if (window.__ensureTooltips) window.__ensureTooltips().catch(() => {});
     if (tooltipDbsPrefetched || typeof window.__zzzDbFetch !== 'function') return;
@@ -2033,7 +2125,7 @@ function hydrateMindscapesSlot(guideContainer, agentName, token) {
     const gpSlot = guideContainer.querySelector('#guide-gameplay-slot');
     if (!msSlot && !gpSlot) return;
 
-    import('./guides/index.js').then(({ getMindscapesHTML, getGameplayHTML }) => {
+    loadGuideEngine().then(({ getMindscapesHTML, getGameplayHTML }) => {
         if (gpSlot) {
             const gpColor = gpSlot.getAttribute('data-color') || '#d7f70c';
             getGameplayHTML(agentName, gpColor).then((gpHTML) => {
@@ -2546,7 +2638,7 @@ function initLanguageSwitcher() {
                 const savedGuideScroll = guideContainer ? guideContainer.scrollTop : 0;
                 const savedModalScroll = modalScroll ? modalScroll.scrollTop : 0;
 
-                const { getGuideHTML } = await import('./guides/index.js');
+                const { getGuideHTML } = await loadGuideEngine();
                 const agentMeta = agentsData.find(a => a.name === targetAgent);
                 const guideHTML = await getGuideHTML(targetAgent, agentMeta);
                 if (langToken !== openAgentToken || State.currentAgent !== targetAgent || agentModal.classList.contains('hidden')) return;
