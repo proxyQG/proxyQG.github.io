@@ -2617,12 +2617,15 @@ function initMobileDrawer() {
 // ==========================================
 let deferredPrompt;
 const installWrap = document.getElementById('pwa-install-wrap');
-const installBtn = document.getElementById('pwa-install-btn');
 const dismissBtn = document.getElementById('pwa-dismiss-btn');
+const neverBtn = document.getElementById('pwa-never-btn');
+const undoBtn = document.getElementById('pwa-undo-btn');
+const drawerPwaBtn = document.getElementById('pwa-drawer-btn');
 
-if (installWrap && installBtn) {
-    const DISMISS_KEY = 'zzz_pwa_dismissed_at';
-    const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+if (installWrap) {
+    const SESSION_KEY = 'zzz_pwa_dismissed_session';
+    const NEVER_KEY = 'zzz_pwa_never';
+    let autoHideTimer = null;
 
     const isIos = () => {
         const ua = window.navigator.userAgent.toLowerCase();
@@ -2632,31 +2635,58 @@ if (installWrap && installBtn) {
         (('standalone' in window.navigator) && window.navigator.standalone)
         || window.matchMedia('(display-mode: standalone)').matches;
 
-    const isRecentlyDismissed = () => {
+    const isMuted = () => {
         try {
-            const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
-            return ts > 0 && (Date.now() - ts) < DISMISS_TTL_MS;
+            return localStorage.getItem(NEVER_KEY) === '1' || sessionStorage.getItem(SESSION_KEY) === '1';
         } catch (e) { return false; }
     };
 
+    const showDrawerBackup = (visible) => {
+        if (!drawerPwaBtn) return;
+        drawerPwaBtn.classList.toggle('hidden', !visible);
+        drawerPwaBtn.classList.toggle('flex', visible);
+    };
+
     const showInstallPill = () => {
-        if (isInStandaloneMode() || isRecentlyDismissed()) return;
+        if (isInStandaloneMode()) return;
+        // Le bouton dans le tiroir mobile reste toujours disponible tant que l'app n'est pas installée
+        showDrawerBackup(true);
+        if (isMuted()) return;
+        clearTimeout(autoHideTimer);
+        installWrap.classList.remove('is-dismissed');
         installWrap.inert = false;
         installWrap.setAttribute('aria-hidden', 'false');
         requestAnimationFrame(() => installWrap.classList.add('is-visible'));
     };
 
-    const hideInstallPill = (remember = false) => {
+    const hideInstallPill = (clearBackup = false) => {
+        clearTimeout(autoHideTimer);
         if (document.activeElement && installWrap.contains(document.activeElement)) {
             document.activeElement.blur();
         }
-        installWrap.classList.remove('is-visible');
+        installWrap.classList.remove('is-visible', 'is-dismissed');
         installWrap.inert = true;
         installWrap.setAttribute('aria-hidden', 'true');
-        if (remember) {
-            try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+        if (clearBackup) showDrawerBackup(false);
+    };
+
+    const triggerInstall = async (e) => {
+        if (e) e.preventDefault();
+        const iosModal = document.getElementById('apple-guide-box');
+
+        if (isIos()) {
+            if (!iosModal) return;
+            iosModal.style.setProperty('display', 'flex', 'important');
+            void iosModal.offsetWidth;
+            iosModal.style.setProperty('opacity', '1', 'important');
+        } else if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') hideInstallPill(true);
+            deferredPrompt = null;
         }
     };
+    window.triggerPwaInstall = triggerInstall;
 
     // 1. Affichage iOS hors mode installé
     if (isIos() && !isInStandaloneMode()) {
@@ -2670,31 +2700,39 @@ if (installWrap && installBtn) {
         showInstallPill();
     });
 
-    // 3. Action au clic sur Installer
-    installBtn.addEventListener('click', async (e) => {
-        e.preventDefault();
-        const iosModal = document.getElementById('apple-guide-box');
-
-        if (isIos()) {
-            if (!iosModal) return;
-            iosModal.style.setProperty('display', 'flex', 'important');
-            void iosModal.offsetWidth;
-            iosModal.style.setProperty('opacity', '1', 'important');
-        } else if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') hideInstallPill(false);
-            deferredPrompt = null;
-        }
+    // 3. Tous les boutons d'installation (pilule flottante + tiroir mobile)
+    document.querySelectorAll('[data-pwa-trigger]').forEach(btn => {
+        btn.addEventListener('click', triggerInstall);
     });
 
-    // 4. Fermeture manuelle (mémorisée 7 jours)
+    // 4. Croix : masque pour la session + propose "Ne plus demander" pendant 4,5 s
     dismissBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
-        hideInstallPill(true);
+        try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_) {}
+        if (neverBtn) {
+            neverBtn.textContent = currentLang === 'en' ? "Don't ask again" : 'Ne plus demander';
+        }
+        installWrap.classList.add('is-dismissed');
+        clearTimeout(autoHideTimer);
+        autoHideTimer = setTimeout(() => hideInstallPill(false), 4500);
     });
 
-    // 5. Fermeture de la modale iOS
+    // 5. Ne plus demander (définitif sur cet appareil)
+    neverBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        try { localStorage.setItem(NEVER_KEY, '1'); } catch (_) {}
+        hideInstallPill(false);
+    });
+
+    // 6. Annuler le clic sur la croix
+    undoBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearTimeout(autoHideTimer);
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+        installWrap.classList.remove('is-dismissed');
+    });
+
+    // 7. Fermeture de la modale iOS
     document.addEventListener('click', (e) => {
         const iosModal = document.getElementById('apple-guide-box');
         const closeBtn = document.getElementById('close-guide-box');
@@ -2707,8 +2745,8 @@ if (installWrap && installBtn) {
         }
     });
 
-    // 6. Sécurité après installation
-    window.addEventListener('appinstalled', () => hideInstallPill(false));
+    // 8. Sécurité après installation
+    window.addEventListener('appinstalled', () => hideInstallPill(true));
 }
 
 // ==========================================
