@@ -302,6 +302,7 @@
 .rec-preview-avatar {
     width: 22px;
     height: 22px;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     object-fit: cover;
     object-position: top;
@@ -411,6 +412,7 @@
 .rec-agent-img {
     width: 100%;
     height: 100%;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
     object-position: top center;
     transition: transform 0.25s ease;

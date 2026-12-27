@@ -169,9 +169,11 @@ main {
     border-color: rgba(215, 247, 12, 0.6);
 }
 .sb-fac-ico img {
-    width: 100%;
-    height: 100%;
+    width: 24px;
+    height: 24px;
+    aspect-ratio: 1 / 1;
     object-fit: contain;
+    flex-shrink: 0;
 }
 .sb-fac-name {
     font-size: 10px;
@@ -1647,6 +1649,7 @@ body.modal-open .hdr-pt-pulse {
 .pt-pop-agent img {
     width: 30px;
     height: 30px;
+    aspect-ratio: 1 / 1;
     border-radius: 8px;
     object-fit: cover;
     object-position: top;
@@ -1999,6 +2002,7 @@ body.modal-open .hdr-pt-pulse {
 .elem-tile img {
     width: 19px;
     height: 19px;
+    aspect-ratio: 1 / 1;
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -2054,7 +2058,7 @@ body.modal-open .hdr-pt-pulse {
     font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 0.13em;
-    color: #71717a;
+    color: #a1a1aa;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -2065,7 +2069,7 @@ body.modal-open .hdr-pt-pulse {
     width: 3px;
     height: 9px;
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.24);
     transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -2075,7 +2079,7 @@ body.modal-open .hdr-pt-pulse {
 }
 
 .sb-sec-lbl.has-act {
-    color: #d4d4d8;
+    color: #f4f4f5;
 }
 
 .sb-sec-clr {
@@ -2128,6 +2132,7 @@ body.modal-open .hdr-pt-pulse {
 .sb-role-tile img {
     width: 17px;
     height: 17px;
+    aspect-ratio: 1 / 1;
     object-fit: contain;
     opacity: 0.9;
     flex-shrink: 0;
@@ -2171,13 +2176,13 @@ body.modal-open .hdr-pt-pulse {
 .sb-ver-card .v-sub {
     font-size: 9px;
     font-weight: 700;
-    color: #71717a;
+    color: #94949f;
     letter-spacing: 0.02em;
     line-height: 1.1;
 }
 
 .sb-ver-card:hover:not(.active) .v-sub {
-    color: #a1a1aa;
+    color: #d4d4d8;
 }
 
 .sb-ver-card.active .v-main {
@@ -2458,11 +2463,21 @@ body.modal-open .hdr-pt-pulse {
 .zfae-cta-logo {
     width: 32px;
     height: 30px;
+    aspect-ratio: 32 / 30;
     object-fit: contain;
     flex-shrink: 0;
     opacity: 0.92;
     mix-blend-mode: screen;
     transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, filter 0.25s ease;
+}
+
+/* Garantie anti-warning Chrome DevTools sur toutes les images loading="lazy" carrées */
+#groupRolesMobile .role-icon,
+#modalFactionsGrid .fm-card-icon img,
+#searchDropdown img,
+#searchDropdownMobile img,
+#agentGuideContainer img[loading="lazy"] {
+    aspect-ratio: 1 / 1;
 }
 
 .zfae-cta-btn:focus-visible .zfae-cta-logo {
