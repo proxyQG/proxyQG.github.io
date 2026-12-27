@@ -125,8 +125,8 @@
         fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=19">
-    <script type="module" src="js/app.js?v=19"></script>
+    <link rel="modulepreload" href="./js/app.js?v=20">
+    <script type="module" src="js/app.js?v=20"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="preload" href="assets/Agents/Cecilia.webp" as="image" fetchpriority="high">
@@ -178,9 +178,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ProxyQG">
 
-   <!-- 5. Feuilles de style externes -->
-    <link href="css/tailwind.css?v=2" rel="stylesheet">
-    <link href="css/styles.css?v=45" rel="stylesheet">
+   <!-- 5. Feuilles de style externes (avec auto-retry discret en cas de micro-coupure réseau/VPN) -->
+    <link href="css/tailwind.css?v=2" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
+    <link href="css/styles.css?v=46" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
 
     <script>
       (function() {
@@ -355,18 +355,10 @@
 
     <div class="flex flex-1 overflow-hidden relative">
         <!-- SIDEBAR BUREAU -->
-        <aside class="md:w-[340px] bg-[#09090b] border-r border-zinc-800/90 flex flex-col shrink-0 z-40 relative hidden md:flex">
-            <div class="p-4 pb-3 flex flex-col shrink-0 z-10 bg-[#09090b] border-b border-zinc-800/80 shadow-[0_10px_25px_rgba(0,0,0,0.6)] relative">
-                <!-- Sélecteur d'onglets -->
-                <div id="mainTabContainer" class="tab-container mb-3" data-active="elements">
-                    <div class="tab-slider"></div>
-                    <button id="tabElements" class="tab-pill active"><span data-i18n="elements">Éléments</span><span class="tab-dot hidden" data-dot="element"></span></button>
-                    <button id="tabRoles" class="tab-pill"><span data-i18n="roles">Rôles</span><span class="tab-dot hidden" data-dot="role"></span></button>
-                    <button id="tabVersions" class="tab-pill"><span data-i18n="versions">Versions</span><span class="tab-dot hidden" data-dot="version"></span></button>
-                </div>
-
+        <aside id="desktopSidebar" class="md:w-[340px] bg-[#09090b] border-r border-zinc-800/90 flex flex-col shrink-0 z-40 relative hidden md:flex">
+            <div id="sidebarFiltersTop" class="sb-filters-top px-4 pt-3 pb-2.5 flex flex-col shrink-0 z-10 bg-[#09090b] border-b border-zinc-800/80 shadow-[0_8px_22px_rgba(0,0,0,0.55)] relative">
                 <!-- Barre de statut en direct (Compteur + Reset) -->
-                <div class="flex items-center justify-between px-1 mb-2.5 h-5">
+                <div class="flex items-center justify-between px-0.5 mb-2 h-5">
                     <div class="flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#d7f70c] shadow-[0_0_8px_#d7f70c]"></span>
                         <span class="text-[10px] font-black uppercase tracking-widest text-zinc-400"><span class="active-agent-count text-white">67</span> <span data-i18n="agentsFound">Agents</span></span>
@@ -377,52 +369,71 @@
                     </button>
                 </div>
 
-                <!-- Grilles de filtres -->
-                <div class="mb-3">
-                    <div id="groupElements">
-                        <div class="elem-grid">
-                            <button data-filter="All" class="filter-btn filter-elem-btn active elem-span-all elem-tile-all" data-i18n="all">Tous</button>
-                            <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/physique.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Physical">Physique</span></button>
-                            <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/feu.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Fire">Feu</span></button>
-                            <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Ice">Glace</span></button>
-                            <button data-filter="Electric" style="--btn-color: #3182eb;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/electrique.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Electric">Électrique</span></button>
-                            <button data-filter="Ether" style="--btn-color: #f23c8a;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Ether.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Ether">Éther</span></button>
-                            <button data-filter="Wind" style="--btn-color: #4da2f8;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Vent.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Wind">Vent</span></button>
-                            <div class="elem-sep" aria-hidden="true"></div>
-                            <button data-filter="Frost" style="--btn-color: #6d67f8;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Frost.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Frost">Givre</span></button>
-                            <button data-filter="Lumiflux" style="--btn-color: #fba2d0;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Lumiflux.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Lumiflux">Lumen</span></button>
-                            <button data-filter="Auric Ink" style="--btn-color: #c88e34;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Auric_Ink.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Auric Ink">Sépia</span></button>
-                            <button data-filter="Honed Edge" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-tile elem-span-spec"><img src="assets/Icone/Honed_Edge.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Honed Edge">Lame affûtée</span></button>
-                            <button data-filter="Genesis Flare" style="--btn-color: #38bdf8;" class="filter-btn filter-elem-btn elem-tile elem-span-spec"><img src="assets/Icone/Genesis_Flare.webp" alt="" loading="lazy" width="20" height="20"><span class="dyn-term" data-term="Genesis Flare">Flambeau de la genèse</span></button>
-                        </div>
+                <!-- Grilles de filtres Tout-en-un PC (P5) -->
+                <div id="groupElements" class="sb-sec-block">
+                    <div class="elem-grid">
+                        <button data-filter="All" class="filter-btn filter-elem-btn active elem-span-all elem-tile-all" data-i18n="all">Tous</button>
+                        <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/physique.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Physical">Physique</span></button>
+                        <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/feu.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Fire">Feu</span></button>
+                        <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Ice">Glace</span></button>
+                        <button data-filter="Electric" style="--btn-color: #3182eb;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/electrique.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Electric">Électrique</span></button>
+                        <button data-filter="Ether" style="--btn-color: #f23c8a;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Ether.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Ether">Éther</span></button>
+                        <button data-filter="Wind" style="--btn-color: #4da2f8;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Vent.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Wind">Vent</span></button>
+                        <div class="elem-sep" aria-hidden="true"></div>
+                        <button data-filter="Frost" style="--btn-color: #6d67f8;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Frost.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Frost">Givre</span></button>
+                        <button data-filter="Lumiflux" style="--btn-color: #fba2d0;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Lumiflux.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Lumiflux">Lumen</span></button>
+                        <button data-filter="Auric Ink" style="--btn-color: #c88e34;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Auric_Ink.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Auric Ink">Sépia</span></button>
+                        <button data-filter="Honed Edge" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-tile elem-span-spec"><img src="assets/Icone/Honed_Edge.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Honed Edge">Lame affûtée</span></button>
+                        <button data-filter="Genesis Flare" style="--btn-color: #38bdf8;" class="filter-btn filter-elem-btn elem-tile elem-span-spec"><img src="assets/Icone/Genesis_Flare.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Genesis Flare">Flambeau de la genèse</span></button>
                     </div>
+                </div>
 
-                    <div id="groupRoles" class="hidden">
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button data-role="All" class="filter-btn filter-role-btn active col-span-3 px-3 py-1.5 rounded-xl text-xs font-bold" data-i18n="all">Tous</button>
-                            <button data-role="Attack" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Attack.webp" alt="" loading="lazy" width="16" height="16" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Attack">Attaque</span></button>
-                            <button data-role="Stun" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Stun.webp" alt="" loading="lazy" width="16" height="16" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Stun">Stun</span></button>
-                            <button data-role="Anomaly" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Anomaly.webp" alt="" loading="lazy" width="16" height="16" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Anomaly">Anomalie</span></button>
-                            <button data-role="Support" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Support.webp" alt="" loading="lazy" width="16" height="16" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Support">Soutien</span></button>
-                            <button data-role="Defense" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Defense.webp" alt="" loading="lazy" width="16" height="16" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Defense">Défense</span></button>
-                            <button data-role="Armorer" class="filter-btn filter-role-btn px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Armorer.webp" alt="" loading="lazy" width="16" height="16" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Armorer">Forge</span></button>
-                            <button data-role="Rupture" class="filter-btn filter-role-btn col-span-3 px-2 py-2 rounded-xl text-xs font-bold gap-1.5"><img src="assets/Rôles/Rupture.webp" alt="" loading="lazy" width="16" height="16" class="w-4 h-4 object-contain role-icon shrink-0"><span class="dyn-term" data-term="Rupture">Rupture</span></button>
-                        </div>
+                <div id="groupRoles" class="sb-sec-block">
+                    <div class="sb-sec-head">
+                        <span class="sb-sec-lbl" data-sec-lbl="role" data-i18n="roles">Rôles</span>
+                        <button type="button" data-role="All" data-sec-clr="role" class="filter-role-btn sb-sec-clr hidden" data-i18n="all">Tous</button>
                     </div>
-
-                    <div id="groupVersions" class="hidden">
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button data-version="All" class="filter-btn filter-version-btn active col-span-3 px-2 py-2 rounded-xl text-xs font-black tracking-widest uppercase" data-i18n="allVersions">Toutes les versions</button>
-                            <button data-version="V1" class="filter-btn filter-version-btn px-2 py-2.5 rounded-xl text-xs font-bold">V1.0 - V1.7</button>
-                            <button data-version="V2" class="filter-btn filter-version-btn px-2 py-2.5 rounded-xl text-xs font-bold">V2.0 - V2.8</button>
-                            <button data-version="V3" class="filter-btn filter-version-btn px-2 py-2.5 rounded-xl text-xs font-bold">V3.0 - V3.X</button>
+                    <div class="sb-roles-wrap">
+                        <div class="sb-roles-r1">
+                            <button data-role="Attack" class="filter-btn filter-role-btn sb-role-tile"><img src="assets/Rôles/Attack.webp" alt="" loading="lazy" width="17" height="17" class="role-icon"><span class="dyn-term" data-term="Attack">Attaque</span></button>
+                            <button data-role="Stun" class="filter-btn filter-role-btn sb-role-tile"><img src="assets/Rôles/Stun.webp" alt="" loading="lazy" width="17" height="17" class="role-icon"><span class="dyn-term" data-term="Stun">Stun</span></button>
+                            <button data-role="Anomaly" class="filter-btn filter-role-btn sb-role-tile"><img src="assets/Rôles/Anomaly.webp" alt="" loading="lazy" width="17" height="17" class="role-icon"><span class="dyn-term" data-term="Anomaly">Anomalie</span></button>
+                            <button data-role="Support" class="filter-btn filter-role-btn sb-role-tile"><img src="assets/Rôles/Support.webp" alt="" loading="lazy" width="17" height="17" class="role-icon"><span class="dyn-term" data-term="Support">Soutien</span></button>
+                        </div>
+                        <div class="sb-roles-r2">
+                            <button data-role="Defense" class="filter-btn filter-role-btn sb-role-tile"><img src="assets/Rôles/Defense.webp" alt="" loading="lazy" width="17" height="17" class="role-icon"><span class="dyn-term" data-term="Defense">Défense</span></button>
+                            <button data-role="Armorer" class="filter-btn filter-role-btn sb-role-tile"><img src="assets/Rôles/Armorer.webp" alt="" loading="lazy" width="17" height="17" class="role-icon"><span class="dyn-term" data-term="Armorer">Forge</span></button>
+                            <button data-role="Rupture" class="filter-btn filter-role-btn sb-role-tile"><img src="assets/Rôles/Rupture.webp" alt="" loading="lazy" width="17" height="17" class="role-icon"><span class="dyn-term" data-term="Rupture">Rupture</span></button>
                         </div>
                     </div>
                 </div>
 
+                <div id="groupVersions" class="sb-sec-block">
+                    <div class="sb-sec-head">
+                        <span class="sb-sec-lbl" data-sec-lbl="version" data-i18n="versions">Versions</span>
+                        <button type="button" data-version="All" data-sec-clr="version" class="filter-version-btn sb-sec-clr hidden" data-i18n="allFem">Toutes</button>
+                    </div>
+                    <div class="sb-ver-grid">
+                        <button data-version="V1" class="filter-btn filter-version-btn sb-ver-card"><span class="v-main">V1</span><span class="v-sub">1.0 - 1.7</span></button>
+                        <button data-version="V2" class="filter-btn filter-version-btn sb-ver-card"><span class="v-main">V2</span><span class="v-sub">2.0 - 2.8</span></button>
+                        <button data-version="V3" class="filter-btn filter-version-btn sb-ver-card"><span class="v-main">V3</span><span class="v-sub">3.0 - 3.X</span></button>
+                    </div>
+                </div>
+
+                <div id="groupRank" class="sb-sec-block">
+                    <div class="sb-sec-head">
+                        <span class="sb-sec-lbl" data-sec-lbl="rank" data-i18n="rank">Rang</span>
+                        <button type="button" data-rank="All" data-sec-clr="rank" class="filter-rank-btn sb-sec-clr hidden" data-i18n="all">Tous</button>
+                    </div>
+                    <div class="sb-rank-grid">
+                        <button data-rank="S" class="filter-btn filter-rank-btn sb-rank-btn is-s"><span class="sb-rank-glyph is-s" aria-hidden="true"></span><span class="sb-rank-lbl" data-i18n="rankS">Rang S</span></button>
+                        <button data-rank="A" class="filter-btn filter-rank-btn sb-rank-btn is-a"><span class="sb-rank-glyph is-a" aria-hidden="true"></span><span class="sb-rank-lbl" data-i18n="rankA">Rang A</span></button>
+                    </div>
+                </div>
+
                 <!-- Bouton Favoris & Faction Active -->
-                <div class="flex flex-col gap-2">
-                    <button class="favorite-filter-btn w-full py-2.5 px-4 rounded-xl bg-[#111] border border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all cursor-pointer group">
+                <div class="flex flex-col gap-1.5">
+                    <button class="favorite-filter-btn w-full py-2 px-3.5 rounded-xl bg-[#111] border border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white font-display font-black uppercase text-[11px] tracking-wider flex items-center justify-between transition-all cursor-pointer group">
                         <span class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-zinc-500 group-hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             <span data-i18n="favorites">Mes Favoris</span>
@@ -430,9 +441,9 @@
                         <span class="fav-count-badge bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md text-[10px] font-black">0</span>
                     </button>
 
-                    <div class="active-faction-tag hidden items-center justify-between bg-yellow-400/10 border-2 border-yellow-400/50 px-3.5 py-2 rounded-xl backdrop-blur-md transition-all duration-300">
+                    <div class="active-faction-tag hidden items-center justify-between bg-yellow-400/10 border-2 border-yellow-400/50 px-3 py-1.5 rounded-xl backdrop-blur-md transition-all duration-300">
                         <div class="flex flex-col min-w-0 pr-2">
-                            <span class="text-[9px] text-yellow-400 font-black uppercase tracking-widest" data-i18n="activeFaction">Faction active</span>
+                            <span class="text-[8.5px] text-yellow-400 font-black uppercase tracking-widest" data-i18n="activeFaction">Faction active</span>
                             <span class="active-faction-name text-xs font-bold text-white truncate"></span>
                         </div>
                         <button aria-label="Retirer le filtre de faction" class="clear-faction-btn text-zinc-300 hover:text-black bg-zinc-800 hover:bg-yellow-400 rounded-full p-1.5 transition-all transform hover:scale-110 hover:rotate-90 shadow-lg ml-2 shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
@@ -440,13 +451,14 @@
                 </div>
             </div>
 
-            <!-- Défilement Factions -->
-            <div class="flex-1 overflow-hidden relative marquee-mask px-4 z-0 hidden md:block" id="sidebarMarqueeWrapper" aria-hidden="true">
+            <!-- Défilement Factions Hybride (molette active au survol + auto-masqué sur laptop compact) -->
+            <div class="flex-1 overflow-hidden relative marquee-mask px-4 z-0 hidden md:block" id="sidebarMarqueeWrapper">
+                <span class="marquee-wheel-hint" aria-hidden="true">↕ <span data-i18n="wheelScrollHint">Molette active</span></span>
                 <div class="marquee-track-vertical" id="sidebarFactionsList"></div>
             </div>
 
             <!-- Boutons Bas de Sidebar (Toutes les factions + ZFAE) -->
-            <div class="p-4 bg-[#09090b] shrink-0 md:border-t border-zinc-800/80 relative z-10 md:shadow-[0_-15px_30px_rgba(0,0,0,0.8)]">
+            <div id="sidebarBottom" class="p-3.5 bg-[#09090b] shrink-0 md:border-t border-zinc-800/80 relative z-10 md:shadow-[0_-15px_30px_rgba(0,0,0,0.8)]">
                 <button onclick="window.openModal('factionModal')" class="w-full bg-[#d7f70c] hover:bg-[#c4e30b] text-black font-black uppercase text-xs tracking-wider py-3.5 rounded-xl shadow-[0_0_20px_rgba(215,247,12,0.2)] transition-all duration-300 hover:shadow-[0_0_35px_rgba(215,247,12,0.5)] hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2.5 group overflow-hidden relative cursor-pointer">
                     <span aria-hidden="true" class="absolute inset-0 bg-white/20 transform -skew-x-12 -translate-x-full group-hover:animate-[shimmer_1s_forwards]"></span>
                     <svg class="w-4 h-4 transition-transform group-hover:rotate-90 duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
@@ -657,6 +669,12 @@
                         <button data-version="V2" class="filter-btn filter-version-btn px-2 py-2 rounded-xl text-xs font-bold">V2.0 - V2.8</button>
                         <button data-version="V3" class="filter-btn filter-version-btn col-span-2 px-2 py-2 rounded-xl text-xs font-bold">V3.0 - V3.X</button>
                     </div>
+                </div>
+
+                <!-- Filtre Rang S / A Mobile -->
+                <div class="mob-rank-row">
+                    <button data-rank="S" class="filter-btn filter-rank-btn sb-rank-btn is-s"><span class="sb-rank-glyph is-s" aria-hidden="true"></span><span class="sb-rank-lbl" data-i18n="rankS">Rang S</span></button>
+                    <button data-rank="A" class="filter-btn filter-rank-btn sb-rank-btn is-a"><span class="sb-rank-glyph is-a" aria-hidden="true"></span><span class="sb-rank-lbl" data-i18n="rankA">Rang A</span></button>
                 </div>
             </div>
 
