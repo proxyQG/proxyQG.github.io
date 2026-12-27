@@ -43,7 +43,7 @@ function buildTeamMember(m, i, currentAgentName) {
             return `
             <div class="flex-1 flex flex-col items-center gap-2 cursor-default select-none min-w-0">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="border-color: ${memberColor};">
-                    <img src="${imgSrc}" alt="..." loading="lazy" decoding="async" class="w-full h-full object-cover object-center">
+                    <img src="${imgSrc}" alt="..." width="80" height="80" loading="lazy" decoding="async" class="w-full h-full object-cover object-center">
                 </div>
                 <span class="block w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-500 text-center">...</span>
             </div>`;
@@ -59,7 +59,7 @@ function buildTeamMember(m, i, currentAgentName) {
             return `
             <div class="flex-1 flex flex-col items-center gap-2 cursor-default min-w-0">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="border-color: ${memberColor}; box-shadow: 0 0 18px ${memberColor}55;">
-                    <img src="${imgSrc}" alt="${escapedName}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
+                    <img src="${imgSrc}" alt="${escapedName}" width="80" height="80" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
                 </div>
                 <span title="${escapedName}" class="block w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-white truncate text-center">${escapedName}</span>
             </div>`;
@@ -69,7 +69,7 @@ function buildTeamMember(m, i, currentAgentName) {
         return `
         <a href="/agents/${encodedAgent}/" data-agent="${escapeHTML(agentName)}" class="flex-1 flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform duration-300 group/fac min-w-0" onclick="window.handleAgentLinkClick(event, '${jsSafeName}', true)" title="${guideHint}">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative hover:shadow-lg transition-shadow duration-300 shrink-0" style="border-color: ${memberColor}; box-shadow: 0 0 12px ${memberColor}28;">
-                <img src="${imgSrc}" alt="${escapedName}" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
+                <img src="${imgSrc}" alt="${escapedName}" width="80" height="80" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
             </div>
             <span title="${escapedName}" class="flex items-center justify-center gap-0.5 w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-300 group-hover/fac:text-[#d7f70c] transition-colors">
                 <span class="truncate">${escapedName}</span>
@@ -670,7 +670,7 @@ function buildEngines(data, c, txt) {
             ${watermarkHTML}
             ${isPlaceholder ? '' : '<div class="sheen"></div>'}
             <div class="relative z-10 rounded-xl border overflow-hidden shrink-0 p-1 flex items-center justify-center" style="${iconBoxStyle}">
-                <img src="${imgSrc}" alt="${escapeHTML(displayName)}" loading="lazy" decoding="async" class="w-full h-full object-contain">
+                <img src="${imgSrc}" alt="${escapeHTML(displayName)}" width="56" height="56" loading="lazy" decoding="async" class="w-full h-full object-contain">
             </div>
             <div class="relative z-10 flex flex-col justify-center flex-1 min-w-0 pr-8">
                 <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
