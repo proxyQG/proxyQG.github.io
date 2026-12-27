@@ -262,7 +262,7 @@
         const extraCount = matchingAgents.length - previewAgents.length;
 
         const previewHTML = previewAgents.map(item => `
-            <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" loading="lazy" decoding="async" alt="${item.name}" class="rec-preview-avatar">
+            <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" width="22" height="22" loading="lazy" decoding="async" alt="${item.name}" class="rec-preview-avatar">
         `).join('') + (extraCount > 0 ? `<span class="rec-preview-more">+${extraCount}</span>` : '');
 
         pendingDiscCardsHTML = matchingAgents.map(item => {
@@ -275,7 +275,7 @@
             <button type="button" data-disc-agent="${safeAttr}" title="${displayName} (${item.badge})" class="rec-agent-card ${item.isPrimary ? 'is-primary' : ''}">
                 <div class="rec-agent-img-wrap">
                     <span class="rec-agent-badge ${badgeClass}">${item.badge}</span>
-                    <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" loading="lazy" decoding="async" alt="${displayName}" class="rec-agent-img">
+                    <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" width="96" height="96" loading="lazy" decoding="async" alt="${displayName}" class="rec-agent-img">
                 </div>
                 <span class="rec-agent-name">${displayName}</span>
             </button>`;

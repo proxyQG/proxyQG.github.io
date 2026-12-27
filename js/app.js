@@ -1117,7 +1117,7 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
         <div class="hidden md:block">
             <button type="button" data-faction-card="${safeAttr}" class="faction-box sb-fac-card cursor-pointer group${isActive ? ' active' : ''}" onclick="window.setFactionFilter('${safeJs}')">
                 <span class="sb-fac-ico">
-                    <img src="${imgPath}" width="26" height="26" loading="lazy" decoding="async" alt="${safeAttr}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c">
+                    <img src="${imgPath}" width="24" height="24" loading="lazy" decoding="async" alt="${safeAttr}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c">
                 </span>
                 <span class="flex flex-col justify-center min-w-0 flex-1">
                     <span class="sb-fac-name">${displayName}</span>
@@ -1702,7 +1702,7 @@ function createCardHTML(agent, isNew = false, index = 0) {
                 <div class="agent-shape-inner">
                     ${newRibbonHTML}
                     <div class="agent-role-badge" title="${roleLabel}">
-                        <img src="assets/Rôles/${agent.role}.webp" alt="${roleLabel}" loading="eager" decoding="sync" class="w-4 h-4 sm:w-[17px] sm:h-[17px] object-contain opacity-95 group-hover:opacity-100">
+                        <img src="assets/Rôles/${agent.role}.webp" alt="${roleLabel}" width="17" height="17" loading="eager" decoding="sync" class="w-4 h-4 sm:w-[17px] sm:h-[17px] object-contain opacity-95 group-hover:opacity-100">
                     </div>
                     <img ${imgAttributes} alt="${displayName}" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="${cleanHex}" class="agent-image">
                     <div class="agent-portrait-fade" aria-hidden="true"></div>
