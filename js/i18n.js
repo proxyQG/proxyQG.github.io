@@ -33,7 +33,12 @@ export const ui = {
         zfaeTitle: "Voir mes builds",
         zfaeSub: "UID en jeu • FAE",
         academie: "Académie",
-        profile: "Profil"
+        profile: "Profil",
+        rank: "Rang",
+        rankS: "Rang S",
+        rankA: "Rang A",
+        allFem: "Toutes",
+        wheelScrollHint: "Molette active"
     },
     en: {
         searchPlaceholder: "Agent, disc, W-Engine...",
@@ -68,7 +73,12 @@ export const ui = {
         zfaeTitle: "View my builds",
         zfaeSub: "In-game UID • FAE",
         academie: "Academy",
-        profile: "Profile"
+        profile: "Profile",
+        rank: "Rank",
+        rankS: "S-Rank",
+        rankA: "A-Rank",
+        allFem: "All",
+        wheelScrollHint: "Wheel scroll"
     }
 };
 

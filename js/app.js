@@ -137,7 +137,7 @@ try {
 
 const State = {
     mode: 'elements',
-    filters: { element: 'All', role: 'All', version: 'All' },
+    filters: { element: 'All', role: 'All', version: 'All', rank: 'All' },
     search: '',
     faction: null,
     showFavorites: false,
@@ -157,11 +157,11 @@ const DOM = {
     scrollArea: document.querySelector('main'),
     ascensionModule: document.getElementById('ascensionModule'),
     
-    tabContainers: [document.getElementById('mainTabContainer'), document.getElementById('mobileTabContainer')],
+    tabContainers: [document.getElementById('mobileTabContainer')],
     groups: {
-        elements: [document.getElementById('groupElements'), document.getElementById('groupElementsMobile')],
-        roles: [document.getElementById('groupRoles'), document.getElementById('groupRolesMobile')],
-        versions: [document.getElementById('groupVersions'), document.getElementById('groupVersionsMobile')]
+        elements: [document.getElementById('groupElementsMobile')],
+        roles: [document.getElementById('groupRolesMobile')],
+        versions: [document.getElementById('groupVersionsMobile')]
     },
 
     searchInputs: [document.getElementById('searchInput'), document.getElementById('searchInputMobile')],
@@ -318,6 +318,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initFilters('.filter-elem-btn', 'element');
     initFilters('.filter-role-btn', 'role');
     initFilters('.filter-version-btn', 'version');
+    initFilters('.filter-rank-btn', 'rank');
     initSearch();
     initFavorites();
     initLanguageSwitcher();
@@ -344,7 +345,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (document.fonts) {
         document.fonts.ready.then(() => {
-            if (homeGridBuilt) updateAllSliders(State.mode);
+            if (homeGridBuilt) {
+                updateAllSliders(State.mode);
+                syncHybridMarqueeLayout();
+            }
         });
     }
     window.addEventListener('resize', () => {
@@ -353,6 +357,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (window.innerWidth >= 768) {
                 const sidebarList = document.getElementById('sidebarFactionsList');
                 if (sidebarList && sidebarList.children.length === 0) renderFactions();
+                else syncHybridMarqueeLayout();
+            } else {
+                stopHybridMarquee();
             }
         }
         const activeIdx = window.innerWidth >= 768 ? 0 : 1;
@@ -548,7 +555,7 @@ function initFilters(selector, filterType) {
 
 window.resetAllFilters = function() {
     clearTimeout(searchTimeout);
-    State.filters = { element: 'All', role: 'All', version: 'All' };
+    State.filters = { element: 'All', role: 'All', version: 'All', rank: 'All' };
     State.search = '';
     State.faction = null;
     State.showFavorites = false;
@@ -556,6 +563,7 @@ window.resetAllFilters = function() {
     document.querySelectorAll('.filter-elem-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-filter') === 'All'));
     document.querySelectorAll('.filter-role-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-role') === 'All'));
     document.querySelectorAll('.filter-version-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-version') === 'All'));
+    document.querySelectorAll('.filter-rank-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-rank') === 'All'));
 
     const shortcutHint = document.getElementById('searchShortcutHint');
     if (shortcutHint) shortcutHint.classList.remove('hidden');
@@ -572,6 +580,8 @@ window.resetAllFilters = function() {
         if (svg) svg.classList.remove('text-red-500');
     });
 
+    syncSidebarFactionActiveState();
+    syncHybridMarqueeLayout();
     renderAgents();
     scrollToTop();
 };
@@ -1099,20 +1109,22 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
     }
 
     if (isSidebar) {
-        const loadingAttr = 'loading="eager" fetchpriority="low" decoding="async"';
+        const isActive = State.faction === faction;
+        const safeAttr = faction.replace(/"/g, '&quot;');
+        const safeJs = faction.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
         return `
-        <div class="mb-2.5 px-0.5 hidden md:block">
-            <div class="faction-box rounded-2xl p-2.5 flex items-center gap-3.5 cursor-pointer w-full group bg-gradient-to-r from-[#131316] to-[#0c0c0e] border border-zinc-800/90 hover:border-[#d7f70c]/70 hover:bg-[#18181c] transition-all duration-200 shadow-md" onclick="window.setFactionFilter('${faction.replace(/'/g, "\\'")}')">
-                <div class="w-12 h-12 bg-black rounded-xl overflow-hidden flex items-center justify-center p-1.5 border border-zinc-800 group-hover:border-[#d7f70c]/40 transition-colors shrink-0 relative">
-                    <img src="${imgPath}" ${loadingAttr} alt="${faction}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300">
-                </div>
-                <div class="flex flex-col justify-center min-w-0 flex-1">
-                    <span class="text-[11px] font-black text-zinc-300 group-hover:text-white transition-colors uppercase leading-snug line-clamp-2">${displayName}</span>
-                    ${subName ? `<span class="block text-[8px] text-zinc-400 mt-0.5 tracking-wider uppercase truncate">${subName}</span>` : ''}
-                </div>
-                <svg class="w-4 h-4 text-zinc-600 group-hover:text-[#d7f70c] group-hover:translate-x-0.5 transition-all shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
-            </div>
+        <div class="hidden md:block">
+            <button type="button" data-faction-card="${safeAttr}" class="faction-box sb-fac-card cursor-pointer group${isActive ? ' active' : ''}" onclick="window.setFactionFilter('${safeJs}')">
+                <span class="sb-fac-ico">
+                    <img src="${imgPath}" width="26" height="26" loading="lazy" decoding="async" alt="${safeAttr}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c">
+                </span>
+                <span class="flex flex-col justify-center min-w-0 flex-1">
+                    <span class="sb-fac-name">${displayName}</span>
+                    ${subName ? `<span class="sb-fac-sub">${subName}</span>` : ''}
+                </span>
+                <span class="sb-fac-chv" aria-hidden="true">${isActive ? '✓' : '›'}</span>
+            </button>
         </div>`;
     } else {
         const agentCount = agentsData.filter(a => a.faction === faction).length;
@@ -1135,28 +1147,128 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
     }
 }
 
+// Contrôleur du Marquee Hybride (défilement doux + molette au survol + masquage auto laptop)
+const HybridMarquee = {
+    rafId: null,
+    offset: 0,
+    hover: false,
+    lastTs: 0,
+    bound: false
+};
+
+function stopHybridMarquee() {
+    if (HybridMarquee.rafId) {
+        cancelAnimationFrame(HybridMarquee.rafId);
+        HybridMarquee.rafId = null;
+    }
+}
+
+function applyHybridMarqueeTransform() {
+    const track = document.getElementById('sidebarFactionsList');
+    if (!track) return;
+    const half = track.scrollHeight / 2;
+    if (half <= 0) return;
+    HybridMarquee.offset = ((HybridMarquee.offset % half) + half) % half;
+    track.style.transform = `translate3d(0, ${-HybridMarquee.offset}px, 0)`;
+}
+
+function bindHybridMarqueeEvents() {
+    if (HybridMarquee.bound) return;
+    const wrap = document.getElementById('sidebarMarqueeWrapper');
+    if (!wrap) return;
+    HybridMarquee.bound = true;
+
+    wrap.addEventListener('mouseenter', () => { HybridMarquee.hover = true; });
+    wrap.addEventListener('mouseleave', () => {
+        HybridMarquee.hover = false;
+        HybridMarquee.lastTs = performance.now();
+    });
+    wrap.addEventListener('wheel', (e) => {
+        if (wrap.classList.contains('sidebar-marquee-hidden')) return;
+        e.preventDefault();
+        HybridMarquee.offset += e.deltaY * 0.6;
+        applyHybridMarqueeTransform();
+    }, { passive: false });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) HybridMarquee.lastTs = performance.now();
+    });
+}
+
+function startHybridMarqueeLoop() {
+    stopHybridMarquee();
+    const wrap = document.getElementById('sidebarMarqueeWrapper');
+    const track = document.getElementById('sidebarFactionsList');
+    if (!wrap || !track || wrap.classList.contains('sidebar-marquee-hidden') || window.innerWidth < 768) return;
+
+    bindHybridMarqueeEvents();
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    HybridMarquee.lastTs = performance.now();
+
+    const tick = (now) => {
+        const dt = Math.min(50, Math.max(0, now - HybridMarquee.lastTs));
+        HybridMarquee.lastTs = now;
+        const paused = HybridMarquee.hover || reducedMotion || document.hidden || document.body.classList.contains('modal-open');
+        if (!paused) {
+            HybridMarquee.offset += (dt / 1000) * 24;
+            applyHybridMarqueeTransform();
+        }
+        HybridMarquee.rafId = requestAnimationFrame(tick);
+    };
+    HybridMarquee.rafId = requestAnimationFrame(tick);
+}
+
+function syncHybridMarqueeLayout() {
+    const wrap = document.getElementById('sidebarMarqueeWrapper');
+    const aside = document.getElementById('desktopSidebar');
+    const topEl = document.getElementById('sidebarFiltersTop');
+    const botEl = document.getElementById('sidebarBottom');
+    if (!wrap || !aside || !topEl || !botEl) return;
+
+    if (window.innerWidth < 768) {
+        stopHybridMarquee();
+        return;
+    }
+
+    const availH = aside.clientHeight - topEl.offsetHeight - botEl.offsetHeight;
+    if (availH < 92) {
+        wrap.classList.add('sidebar-marquee-hidden');
+        stopHybridMarquee();
+    } else {
+        wrap.classList.remove('sidebar-marquee-hidden');
+        const list = document.getElementById('sidebarFactionsList');
+        if (list && list.children.length > 0 && !HybridMarquee.rafId) {
+            applyHybridMarqueeTransform();
+            startHybridMarqueeLoop();
+        }
+    }
+}
+
+function syncSidebarFactionActiveState() {
+    const list = document.getElementById('sidebarFactionsList');
+    if (!list) return;
+    list.querySelectorAll('[data-faction-card]').forEach(btn => {
+        const isActive = Boolean(State.faction && btn.getAttribute('data-faction-card') === State.faction);
+        btn.classList.toggle('active', isActive);
+        const chv = btn.querySelector('.sb-fac-chv');
+        if (chv) chv.textContent = isActive ? '✓' : '›';
+    });
+}
+
 function renderFactions() {
     if (window.innerWidth >= 768) {
         const sidebarList = document.getElementById('sidebarFactionsList');
         if (sidebarList && factionsData.length > 0) {
-            // 1. Retire la classe d'animation
-            sidebarList.classList.remove('marquee-track-vertical');
-
-            // 2. Injecte le HTML
+            stopHybridMarquee();
             const sidebarHTML = factionsData.map((f, idx) => generateFactionCardHTML(f, true, idx)).join('');
             sidebarList.innerHTML = sidebarHTML + sidebarHTML;
-
-            // 3. Réapplique la classe d'animation une fois toutes les images décodées
-            // - jeton : ignore une ancienne promesse si renderFactions() a été rappelée entre-temps (changement de langue)
-            // - timeout : le carrousel démarre quoi qu'il arrive après 3 s, même si une image traîne
-            const renderId = (renderFactions._id = (renderFactions._id || 0) + 1);
-            const startMarquee = () => {
-                if (renderId !== renderFactions._id) return;
-                sidebarList.classList.add('marquee-track-vertical');
-            };
-            const imgs = Array.from(sidebarList.querySelectorAll('img'));
-            const decoded = Promise.all(imgs.map(img => (img.decode ? img.decode() : Promise.resolve()).catch(() => {})));
-            Promise.race([decoded, new Promise(resolve => setTimeout(resolve, 3000))]).then(startMarquee);
+            requestAnimationFrame(() => {
+                syncHybridMarqueeLayout();
+                if (!document.getElementById('sidebarMarqueeWrapper')?.classList.contains('sidebar-marquee-hidden')) {
+                    applyHybridMarqueeTransform();
+                    startHybridMarqueeLoop();
+                }
+            });
         }
     }
     if (modalFactionsRendered) {
@@ -1203,15 +1315,17 @@ window.setFactionFilter = function(faction, fromModal = false, isLangSwitch = fa
     if (!isLangSwitch && State.faction === faction) {
         State.faction = null;
         document.querySelectorAll('.active-faction-tag').forEach(t => { t.classList.add('hidden'); t.classList.remove('flex'); });
+        syncSidebarFactionActiveState();
+        syncHybridMarqueeLayout();
         if (fromModal) window.closeModal('factionModal');
         renderAgents();
         scrollToTop();
         return;
     }
-    if (!isLangSwitch) State.faction = faction; 
+    if (!isLangSwitch) State.faction = faction;
     const tags = document.querySelectorAll('.active-faction-tag');
     const nameLabels = document.querySelectorAll('.active-faction-name');
-    
+
     const isEn = currentLang === 'en';
     let labelText = faction;
     if (isEn && factionTranslations[faction]) {
@@ -1223,6 +1337,8 @@ window.setFactionFilter = function(faction, fromModal = false, isLangSwitch = fa
 
     nameLabels.forEach(nl => nl.textContent = labelText);
     tags.forEach(t => { t.classList.remove('hidden'); t.classList.add('flex'); });
+    syncSidebarFactionActiveState();
+    syncHybridMarqueeLayout();
 
     if (fromModal) window.closeModal('factionModal');
     if (!isLangSwitch) { renderAgents(); scrollToTop(); }
@@ -1232,6 +1348,8 @@ document.querySelectorAll('.clear-faction-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
         e.stopPropagation(); State.faction = null;
         document.querySelectorAll('.active-faction-tag').forEach(t => { t.classList.add('hidden'); t.classList.remove('flex'); });
+        syncSidebarFactionActiveState();
+        syncHybridMarqueeLayout();
         renderAgents(); scrollToTop();
     });
 });
@@ -1255,9 +1373,14 @@ window.removeSingleFilter = function(type) {
     } else if (type === 'version') {
         State.filters.version = 'All';
         document.querySelectorAll('.filter-version-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-version') === 'All'));
+    } else if (type === 'rank') {
+        State.filters.rank = 'All';
+        document.querySelectorAll('.filter-rank-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-rank') === 'All'));
     } else if (type === 'faction') {
         State.faction = null;
         document.querySelectorAll('.active-faction-tag').forEach(t => { t.classList.add('hidden'); t.classList.remove('flex'); });
+        syncSidebarFactionActiveState();
+        syncHybridMarqueeLayout();
     } else if (type === 'favorites') {
         State.showFavorites = false;
         document.querySelectorAll('.favorite-filter-btn').forEach(b => {
@@ -1305,6 +1428,12 @@ function updateActiveFiltersBar(hasAnyActiveFilter) {
     }
     if (State.filters.version !== 'All') {
         chips.push(makeChip(versionLabels[State.filters.version] || State.filters.version, 'version', '#d7f70c'));
+    }
+    if (State.filters.rank !== 'All') {
+        const isS = State.filters.rank === 'S';
+        const rankColor = isS ? '#facc15' : '#c084fc';
+        const rankLabel = currentLang === 'en' ? (isS ? 'S-Rank' : 'A-Rank') : (isS ? 'Rang S' : 'Rang A');
+        chips.push(makeChip(rankLabel, 'rank', rankColor, `<span class="sb-rank-glyph is-${isS ? 's' : 'a'} is-chip" aria-hidden="true"></span>`));
     }
     if (State.faction) {
         let fName = (currentLang === 'en' && factionTranslations[State.faction]) ? factionTranslations[State.faction] : State.faction;
@@ -1414,7 +1543,7 @@ function renderAgents(isInitial = false, animate = true) {
         DOM.grid.classList.add('grid-filter-anim');
     }
 
-    // 1. Filtrer en temps réel en combinant Élément + Rôle + Version (Zéro Reflow)
+    // 1. Filtrer en temps réel en combinant Élément + Rôle + Version + Rang (Zéro Reflow)
     DOM.agentCards.forEach((card) => {
         const agent = card.agent;
         const matchSearch = !normSearch
@@ -1425,10 +1554,11 @@ function renderAgents(isInitial = false, animate = true) {
         const matchElem = State.filters.element === 'All' || filterGroups[State.filters.element]?.includes(agent.element);
         const matchRole = State.filters.role === 'All' || agent.role === State.filters.role;
         const matchVersion = State.filters.version === 'All' || agent.version === State.filters.version;
+        const matchRank = State.filters.rank === 'All' || agent.rank === State.filters.rank;
         const matchFaction = !State.faction || agent.faction === State.faction; 
         const matchFav = !State.showFavorites || State.favorites.includes(agent.name);
         
-        if (matchSearch && matchElem && matchRole && matchVersion && matchFaction && matchFav) {
+        if (matchSearch && matchElem && matchRole && matchVersion && matchRank && matchFaction && matchFav) {
             State.filteredAgents.push(agent);
             versionCounts[card.version] = (versionCounts[card.version] || 0) + 1;
             
@@ -1440,7 +1570,7 @@ function renderAgents(isInitial = false, animate = true) {
         }
     });
 
-    // 1bis. Met à jour le compteur d'agents, les pastilles d'onglets et la barre de filtres actifs
+    // 1bis. Met à jour le compteur d'agents, les pastilles d'onglets, les en-têtes P5 et la barre de filtres actifs
     document.querySelectorAll('.active-agent-count').forEach(el => {
         el.textContent = State.filteredAgents.length === agentsData.length 
             ? `${agentsData.length}` 
@@ -1450,14 +1580,20 @@ function renderAgents(isInitial = false, animate = true) {
     document.querySelectorAll('[data-dot="role"]').forEach(d => d.classList.toggle('hidden', State.filters.role === 'All'));
     document.querySelectorAll('[data-dot="version"]').forEach(d => d.classList.toggle('hidden', State.filters.version === 'All'));
 
-    const hasAnyActiveFilter = State.filters.element !== 'All' || State.filters.role !== 'All' || State.filters.version !== 'All' || State.search.length > 0 || State.faction !== null || State.showFavorites;
+    ['role', 'version', 'rank'].forEach(k => {
+        const isAct = State.filters[k] !== 'All';
+        document.querySelectorAll(`[data-sec-lbl="${k}"]`).forEach(el => el.classList.toggle('has-act', isAct));
+        document.querySelectorAll(`[data-sec-clr="${k}"]`).forEach(el => el.classList.toggle('hidden', !isAct));
+    });
+
+    const hasAnyActiveFilter = State.filters.element !== 'All' || State.filters.role !== 'All' || State.filters.version !== 'All' || State.filters.rank !== 'All' || State.search.length > 0 || State.faction !== null || State.showFavorites;
     document.querySelectorAll('.reset-filters-btn').forEach(btn => {
         btn.classList.toggle('hidden', !hasAnyActiveFilter);
         btn.classList.toggle('inline-flex', hasAnyActiveFilter);
     });
     updateActiveFiltersBar(hasAnyActiveFilter);
 
-    const hasDrawerFilter = State.filters.element !== 'All' || State.filters.role !== 'All' || State.filters.version !== 'All' || State.faction !== null || State.showFavorites;
+    const hasDrawerFilter = State.filters.element !== 'All' || State.filters.role !== 'All' || State.filters.version !== 'All' || State.filters.rank !== 'All' || State.faction !== null || State.showFavorites;
     if (DOM.mobileFilterBtn) {
         DOM.mobileFilterBtn.classList.toggle('border-[#d7f70c]', hasDrawerFilter);
         DOM.mobileFilterBtn.classList.toggle('bg-[#d7f70c]/10', hasDrawerFilter);
