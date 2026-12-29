@@ -1628,7 +1628,7 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-discs-css';
                         l.rel = 'stylesheet';
-                        l.href = 'discs/disc-analyzer.css?v=3';
+                        l.href = 'discs/disc-analyzer.css?v=4';
                         if ('fetchPriority' in l) l.fetchPriority = 'high';
                         l.onload = res;
                         l.onerror = res;
@@ -1636,7 +1636,7 @@
                     });
                 const jsReady = new Promise(function (resolve, reject) {
                     const s = document.createElement('script');
-                    s.src = 'discs/disc-analyzer.js?v=3';
+                    s.src = 'discs/disc-analyzer.js?v=4';
                     if ('fetchPriority' in s) s.fetchPriority = 'high';
                     s.onload = resolve;
                     s.onerror = function (err) { s.remove(); discPromise = null; reject(err); };
