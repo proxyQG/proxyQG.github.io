@@ -1115,16 +1115,16 @@ function generateFactionCardHTML(faction, isSidebar, index = 0) {
 
         return `
         <div class="hidden md:block">
-            <button type="button" data-faction-card="${safeAttr}" class="faction-box sb-fac-card cursor-pointer group${isActive ? ' active' : ''}" onclick="window.setFactionFilter('${safeJs}')">
+            <div data-faction-card="${safeAttr}" class="faction-box sb-fac-card cursor-pointer group${isActive ? ' active' : ''}" onclick="window.setFactionFilter('${safeJs}')">
                 <span class="sb-fac-ico">
-                    <img src="${imgPath}" width="24" height="24" loading="lazy" decoding="async" alt="${safeAttr}" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c">
+                    <img src="${imgPath}" width="24" height="24" loading="lazy" decoding="async" alt="" data-fallback-letter="${fbCode}" data-fallback-color="d7f70c">
                 </span>
                 <span class="flex flex-col justify-center min-w-0 flex-1">
                     <span class="sb-fac-name">${displayName}</span>
                     ${subName ? `<span class="sb-fac-sub">${subName}</span>` : ''}
                 </span>
                 <span class="sb-fac-chv" aria-hidden="true">${isActive ? '✓' : '›'}</span>
-            </button>
+            </div>
         </div>`;
     } else {
         const agentCount = agentsData.filter(a => a.faction === faction).length;
