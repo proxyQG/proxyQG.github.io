@@ -807,37 +807,37 @@
                 {
                     "slot": "5",
                     "label": {
-                        "fr": "Taux de PÉN / ATQ % / DGT Physique %",
-                        "en": "PEN Ratio / ATK % / Physical DMG %"
+                        "fr": "ATQ % / DGT Physique % / Taux de PÉN",
+                        "en": "ATK % / Physical DMG % / PEN Ratio"
                     }
                 },
                 {
                     "slot": "4",
                     "label": {
-                        "fr": "DGT CRIT",
-                        "en": "CRIT DMG"
+                        "fr": "ATQ % / DGT CRIT",
+                        "en": "ATK % / CRIT DMG"
                     }
                 }
             ],
             "sub": [
                 {
                     "label": {
-                        "fr": "Taux CRIT",
-                        "en": "CRIT Rate"
+                        "fr": "Taux CRIT (max 50,6 % fiche)",
+                        "en": "CRIT Rate (max 50.6% stat screen)"
                     },
                     "highlight": true
                 },
                 {
                     "label": {
-                        "fr": "DGT CRIT",
-                        "en": "CRIT DMG"
+                        "fr": "DGT CRIT = ATQ %",
+                        "en": "CRIT DMG = ATK %"
                     },
-                    "highlight": false
+                    "highlight": true
                 },
                 {
                     "label": {
-                        "fr": "ATQ %",
-                        "en": "ATK %"
+                        "fr": "PÉN Flat = ATQ Flat",
+                        "en": "Flat PEN = Flat ATK"
                     },
                     "highlight": false
                 }
@@ -845,34 +845,60 @@
         },
         "engines": [
             {
-                "tag": "Meilleur Moteur",
+                "tag": {
+                    "fr": "Signature (100 %) 👑",
+                    "en": "Signature (100%) 👑"
+                },
                 "name": "Cloudcleave Radiance",
                 "img": "W-Engine_Cloudcleave_Radiance.webp"
             },
             {
-                "tag": "Alternative 5★",
+                "tag": {
+                    "fr": "Alternative 5★ (R1 : 84,9 % / R5 : 98,0 %)",
+                    "en": "5★ Alt (R1: 84.9% / R5: 98.0%)"
+                },
                 "name": "The Brimstone",
                 "img": "W-Engine_The_Brimstone.webp"
             },
             {
-                "tag": "Alternative 5★",
+                "tag": {
+                    "fr": "Alternative 5★ (R1 : 81,1 % / R5 : 84,8 %)",
+                    "en": "5★ Alt (R1: 81.1% / R5: 84.8%)"
+                },
                 "name": "Steel Cushion",
                 "img": "W-Engine_Steel_Cushion.webp"
             },
             {
-                "tag": "Alternative F2P",
+                "tag": {
+                    "fr": "Meilleur F2P A R5 (75,8 %)",
+                    "en": "Best F2P A-Rank R5 (75.8%)"
+                },
+                "name": "Starlight Engine",
+                "img": "Starlight_Engine.webp"
+            },
+            {
+                "tag": {
+                    "fr": "Alternative A R5 (73,3 %)",
+                    "en": "A-Rank Alt R5 (73.3%)"
+                },
                 "name": "Gilded Blossom",
                 "img": "Gilded_Blossom.webp"
             },
             {
-                "tag": "Alternative A",
-                "name": "Marcato Desire",
-                "img": "Marcato_Desire.webp"
-            },
-            {
-                "tag": "Alternative A",
+                "tag": {
+                    "fr": "Alternative A R5 (72,2 %)",
+                    "en": "A-Rank Alt R5 (72.2%)"
+                },
                 "name": "Street Superstar",
                 "img": "W-Engine_Street_Superstar.webp"
+            },
+            {
+                "tag": {
+                    "fr": "Alternative A R5 (70,4 %)",
+                    "en": "A-Rank Alt R5 (70.4%)"
+                },
+                "name": "Marcato Desire",
+                "img": "Marcato_Desire.webp"
             }
         ],
         "teams": [
