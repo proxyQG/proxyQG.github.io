@@ -420,6 +420,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const loadSecondary = () => {
         if (secondaryLoaded) return;
+        if (window.__zzzDiscOpening || document.body.classList.contains('disc-modal-open')) {
+            window.addEventListener('zzz:modal-closed', () => {
+                if (!secondaryLoaded) loadSecondary();
+            }, { once: true });
+            return;
+        }
         secondaryLoaded = true;
         guidesPreloaded = true;
         disarmPreloadListeners();
@@ -449,6 +455,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     };
 
+    const isPriorityModalTap = (e) => {
+        if (!e || (e.type !== 'touchstart' && e.type !== 'pointerdown')) return false;
+        if (e.type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return false;
+        const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+        return Boolean(el && el.closest('[onclick*="openDiscAnalyzerModal"], [onclick*="openGachaModal"], [onclick*="openCodesModal"]'));
+    };
+
     const preloadGuides = (e) => {
         if (guidesPreloaded) return;
         guidesPreloaded = true;
@@ -470,6 +483,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                     loadSecondary();
                 }
             }, 700);
+            return;
+        }
+
+        // Voie express 1er tap module (DISQUES / GACHA / CODES) : ne pas saturer la bande passante 4G
+        if (isPriorityModalTap(e)) {
+            const resumeWhenFree = () => {
+                if (secondaryLoaded) return;
+                if (!document.body.classList.contains('modal-open') && !document.body.classList.contains('disc-modal-open')) {
+                    loadSecondary();
+                }
+            };
+            window.addEventListener('zzz:modal-closed', resumeWhenFree, { once: true });
+            setTimeout(resumeWhenFree, 2200);
             return;
         }
 
