@@ -142,6 +142,133 @@
       }
     ]
   },
+  "Ye Shunguang": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • FORME ÉVEILLÉE (16 S)", "en": "01 • ENLIGHTENED STATE (16S)" },
+        "title": { "fr": "Tapez comme en Stun à tout moment", "en": "Stun-Level Damage Anytime" },
+        "desc": {
+          "fr": "Hors forme, elle fait très peu de dégâts : tout son gameplay vise à activer sa forme éveillée (Lame affûtée, 16 s). Dedans, son Voile d'éther applique le multiplicateur d'étourdissement même hors Stun (jusqu'à 210 %), elle détruit très vite les boucliers de miasme (+50 %) et reste quasi invincible pendant ses combos.",
+          "en": "Out of state, she deals minimal damage—her entire game plan revolves around staying in Enlightened Mind (Honed Edge, 16s). Inside it, her Ether Veil applies the enemy's Stun DMG multiplier even out of stun (up to 210%), shreds Miasma shields (+50%), and keeps her nearly invincible."
+        }
+      },
+      {
+        "badge": { "fr": "02 • 6 CUMULS & VOILE D'ÉTHER", "en": "02 • 6 STACKS & ETHER VEIL" },
+        "title": { "fr": "Chargez 6 points pour transformer", "en": "Build 6 Stacks to Transform" },
+        "desc": {
+          "fr": "Ses 6 cumuls sous les PV se chargent via ses attaques normales, son EX (+1) et surtout dès qu'un allié (Sunna, Zhao…) active un Voile d'éther (+3 cumuls gratuits avec un allié Soutien ou Défense, surplus gardé jusqu'à 3). À 6 cumuls, passez sur elle (Entrée auto) ou maintenez Attaque normale — sinon lancez son Ultime (6 cumuls instantanés).",
+          "en": "Her 6 Sword Force stacks below her HP charge via Basics, EX (+1), and especially whenever an ally (Sunna, Zhao…) activates Ether Veil (+3 free stacks with a Support or Defense ally; up to 3 excess saved). At 6 stacks, switch in (auto Entry) or hold Basic—or cast her Ultimate for an instant 6 stacks."
+        }
+      },
+      {
+        "badge": { "fr": "03 • AIR / SOL & FINISHER", "en": "03 • AIR / GROUND & FINISHER" },
+        "title": { "fr": "Alternez airs, sol puis Finisher", "en": "Swap Air & Ground Into Finisher" },
+        "desc": {
+          "fr": "En forme éveillée, elle démarre dans les airs : ses attaques la font descendre au sol et chargent une EX gratuite (maintien court) pour remonter aussitôt dans les airs. Une fois ses 6 cumuls dépensés, maintenez EX (ou appuyez sur Ultime) pour déclencher son énorme Finisher et quitter la forme.",
+          "en": "In state, she starts airborne: her attacks drop her to the ground and grant a free EX (short hold) to leap back into the air. Once all 6 stacks are spent, hold EX (or press Ultimate) to unleash her massive Finisher and exit the state."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "ULTRA SIMPLE • FORME ÉVEILLÉE", "en": "ULTRA SIMPLE • ENLIGHTENED STATE" },
+      "title": { "fr": "Combo en forme éveillée (5 étapes)", "en": "Enlightened State Combo (5 Steps)" },
+      "steps": [
+        {
+          "phase": { "fr": "TRANSFORMATION", "en": "TRANSFORM" },
+          "short": { "fr": "Entrée (6 cumuls) ou Ultime", "en": "Entry (6 Stacks) or Ultimate" },
+          "detail": {
+            "fr": "Activez les Voiles d'éther de vos soutiens (Sunna / Zhao) pour atteindre 6 cumuls, puis passez sur Ye Shunguang (ou maintenez Attaque normale / lancez son Ultime à 3 000 décibels). Elle entre directement en forme éveillée dans les airs.",
+            "en": "Trigger your supports' Ether Veils (Sunna / Zhao) to hit 6 stacks, then switch into Ye Shunguang (or hold Basic / cast her 3,000 Decibel Ultimate). She immediately enters Enlightened Mind airborne."
+          }
+        },
+        {
+          "phase": { "fr": "SÉQUENCE 1", "en": "SEQUENCE 1" },
+          "short": { "fr": "Signature : EX → Normale | Soufre : 4× Normale", "en": "Signature: EX → Basic | Brimstone: 4× Basic" },
+          "detail": {
+            "fr": "Avec sa signature (combo court pour enchaîner plus de formes), appuyez sur EX puis 1× Attaque normale. Avec Soufre (pour charger son bonus d'ATQ), cliquez simplement 4× sur Attaque normale.",
+            "en": "With her signature (faster combo to fit more states), tap EX once then 1× Basic Attack. With The Brimstone (to stack its ATK buff), simply press Basic Attack 4 times."
+          }
+        },
+        {
+          "phase": { "fr": "RETOUR EN L'AIR", "en": "GO AIRBORNE" },
+          "short": { "fr": "Maintenir brièvement EX", "en": "Briefly Hold EX" },
+          "detail": {
+            "fr": "Pendant son grand coup au sol, maintenez brièvement la touche EX : elle utilise son bonus gratuit (sans consommer de Force d'épée) et remonte tout de suite dans les airs.",
+            "en": "During her grounded slash, briefly hold EX Special: she spends her free proc (no Sword Force cost) and immediately launches back into the air."
+          }
+        },
+        {
+          "phase": { "fr": "SÉQUENCE 2", "en": "SEQUENCE 2" },
+          "short": { "fr": "Signature : EX → Normale | Soufre : 3× Normale", "en": "Signature: EX → Basic | Brimstone: 3× Basic" },
+          "detail": {
+            "fr": "Répétez la séquence en l'air : appuyez sur EX puis 1× Attaque normale (avec sa signature), ou cliquez 3× sur Attaque normale (avec Soufre) pour vider vos derniers cumuls.",
+            "en": "Repeat from the air: tap EX once then 1× Basic Attack (with her signature), or press Basic Attack 3 times (with The Brimstone) to spend your remaining stacks."
+          }
+        },
+        {
+          "phase": { "fr": "FINISHER", "en": "FINISHER" },
+          "short": { "fr": "Maintenir EX → Changer d'agent", "en": "Hold EX → Swap Cancel" },
+          "detail": {
+            "fr": "Maintenez la touche EX pour lancer son gros Finisher EX (ou son 2e Ultime si vous êtes entré avec ses 3 000 décibels). Changez aussitôt d'agent au départ du Finisher EX pour couper sa longue animation.",
+            "en": "Hold EX Special to unleash her massive EX Finisher (or her 2nd Ultimate if you entered via 3,000 Decibels). Swap-cancel her EX Finisher as soon as it starts to skip its long animation."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Bloquez à 50 % Taux CRIT (fiche)", "en": "Cap at 50% Stat-Screen CRIT" },
+        "desc": {
+          "fr": "Avec son kit (+30 %) et 4p Mélopée des eaux blanches (+20 % sous Voile d'éther), dépasser 50,6 % sur la fiche est du gaspillage. Évitez absolument les moteurs Taux CRIT comme Cordis germina, et ne maintenez jamais son EX en continu en M0 (mauvais dégâts).",
+          "en": "Between her kit (+30%) and 4pc White Water Ballad (+20% under Ether Veil), anything over 50.6% on the stat screen is wasted. Never equip CRIT Rate W-Engines like Cordis Germina, and never hold EX continuously at M0 (poor damage)."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Disque 4 : ATQ % ou DGT CRIT ?", "en": "Slot 4: ATK% or CRIT DMG?" },
+        "desc": {
+          "fr": "Avec Dialyn + Sunna ou Zhao, le triple ATQ % (Disques 4, 5 et 6) passe légèrement devant DGT CRIT en 4. Avec deux buffers d'ATQ (ex. Sunna + Zhao / Astra), privilégiez DGT CRIT en 4 et DGT Physiques % (ou Taux de PÉN) en 5 selon vos meilleures sous-stats.",
+          "en": "With Dialyn + Sunna or Zhao, triple ATK% (Slots 4, 5, and 6) edges out CRIT DMG on Slot 4. With two ATK buffers (e.g. Sunna + Zhao / Astra), run CRIT DMG on Slot 4 and Physical DMG% (or PEN Ratio) on Slot 5—pick your best substats."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Montez son Assistance & libérez Dialyn", "en": "Level Assist & Free Up Dialyn" },
+        "desc": {
+          "fr": "Son Entrée auto à 6 cumuls compte comme une Assistance : montez-la niveau 11 (laissez Esquive niv. 1). Dialyn + Sunna est son équipe la plus forte, mais comme Ye Shunguang n'a pas besoin de Stun, Sunna + Zhao suffit amplement et libère Dialyn ailleurs.",
+          "en": "Her 6-stack auto Entry counts as an Assist skill—level it to 11 (leave Dodge at Lv.1). Dialyn + Sunna is her peak team, but since she doesn't rely on stun windows, Sunna + Zhao clears easily while freeing Dialyn for another squad."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Bangbou Cimes de Yunkui ou Physique", "en": "Yunkui Summit or Physical Bangboo" },
+      "desc": {
+        "fr": "Aucun Bangbou n'est obligatoire : prenez un Bangbou Physique ou celui qui correspond à la faction de vos soutiens (Cimes de Yunkui, Krampus avec Dialyn / Zhao).",
+        "en": "No specific Bangboo is required—equip a Physical Bangboo or match your supports' faction (Yunkui Summit, or Krampus with Dialyn / Zhao)."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (+15 % vs Soufre R1)", "en": "Signature (+15% vs R1 Brimstone)" },
+        "note": { "fr": "Éclat fend-nuages (20 % RÉS Physique ignorée, +25 % DGT & DGT CRIT). Très bonne, mais Soufre R5 (98 %) la talonne de près.", "en": "Cloudcleave Radiance (20% Physical RES ignore, +25% DMG & CRIT DMG). Great, though R5 The Brimstone (98%) comes very close." },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Confort d'entrée (+8 à +19 %)", "en": "Opening Comfort (+8–19%)" },
+        "note": { "fr": "Démarre à 6 cumuls (forme éveillée immédiate), +10 % DGT et 20 % DÉF ignorée.", "en": "Starts combat with 6 stacks (instant Enlightened state), +10% DMG, and 20% DEF shred." },
+        "highlight": false
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Meilleur arrêt (+39 % total)", "en": "Best Stop Point (+39% total)" },
+        "note": { "fr": "40 % DÉF ignorée sur ses EX éveillées, rotation plus souple et Finisher EX boosté. Évitez M4 (très peu rentable).", "en": "40% DEF shred on Enlightened EX skills, smoother stacking, and empowered EX finisher. Skip M4 (poor value)." },
+        "highlight": true
+      }
+    ]
+  },
   "Remielle": {
     "mechanics": [
       {
