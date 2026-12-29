@@ -125,8 +125,8 @@
         fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=22">
-    <script type="module" src="js/app.js?v=22"></script>
+    <link rel="modulepreload" href="./js/app.js?v=23">
+    <script type="module" src="js/app.js?v=23"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="preload" href="assets/Agents/Cecilia.webp" as="image" fetchpriority="high">
@@ -180,7 +180,7 @@
 
    <!-- 5. Feuilles de style externes (avec auto-retry discret en cas de micro-coupure réseau/VPN) -->
     <link href="css/tailwind.css?v=2" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
-    <link href="css/styles.css?v=48" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
+    <link href="css/styles.css?v=49" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
 
     <script>
       (function() {
@@ -288,6 +288,16 @@
                             <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
                         </svg>
                         <span class="hdr-dock-label">Tier List</span>
+                    </button>
+                    <span class="hdr-dock-sep" aria-hidden="true"></span>
+                    <button type="button" onclick="window.openDiscAnalyzerModal()" aria-label="Disk Scanner — Analyseur de disques" title="Disk Scanner — Analyseur de disques" class="hdr-dock-btn is-discs">
+                        <svg class="w-4 h-4 shrink-0" style="color: #34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9.2"/>
+                            <path d="M7.8 9.2A5.5 5.5 0 0 1 14.6 7.2" stroke-width="1.7"/>
+                            <path d="M16.2 14.8A5.5 5.5 0 0 1 9.4 16.8" stroke-width="1.7"/>
+                            <circle cx="12" cy="12" r="2.6"/>
+                        </svg>
+                        <span data-i18n="discs" class="hdr-dock-label">Disques</span>
                     </button>
                     <span class="hdr-dock-sep" aria-hidden="true"></span>
                     <button type="button" onclick="window.openAcademieModal()" aria-label="Académie — Guides débutants avec Hiiuk" title="Académie × Hiiuk" class="hdr-dock-btn is-academie">
@@ -521,9 +531,13 @@
                 <div id="searchDropdownMobile" class="absolute left-0 right-0 top-full mt-2 bg-black/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.9)] max-h-72 overflow-y-auto flex flex-col hidden divide-y divide-zinc-800 transform origin-top transition-all duration-300 z-[150]"></div>
             </div>
 
-            <!-- Mini-dock mobile -->
+            <!-- Mini-dock mobile (Option A : 2 larges + 3 équilibrés) -->
 <nav class="mob-nav-dock md:hidden" aria-label="Outils ProxyQG">
-    <button type="button" onclick="window.openTierListModal()" class="mob-dock-btn is-tierlist">
+    <button type="button" onclick="window.openDiscAnalyzerModal()" class="mob-dock-btn is-discs is-wide" aria-label="Disk Scanner — Analyseur de disques">
+        <svg class="w-4 h-4 shrink-0" style="color:#34d399" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M7.8 9.2A5.5 5.5 0 0 1 14.6 7.2" stroke-width="1.7"/><path d="M16.2 14.8A5.5 5.5 0 0 1 9.4 16.8" stroke-width="1.7"/><circle cx="12" cy="12" r="2.6"/></svg>
+        <span data-i18n="discs">Disques</span>
+    </button>
+    <button type="button" onclick="window.openTierListModal()" class="mob-dock-btn is-tierlist is-wide">
         <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
         <span>Tier List</span>
     </button>
@@ -1558,6 +1572,48 @@
 
         if (new URLSearchParams(window.location.search).has('codes')) {
             const launch = () => window.openCodesModal(true);
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', launch, { once: true });
+            } else {
+                launch();
+            }
+        }
+    })();
+    </script>
+    <script>
+    (function () {
+        let discPromise = null;
+        window.openDiscAnalyzerModal = function (isAutoOpen) {
+            if (!discPromise) {
+                const cssReady = document.getElementById('zzz-discs-css')
+                    ? Promise.resolve()
+                    : new Promise((res) => {
+                        const l = document.createElement('link');
+                        l.id = 'zzz-discs-css';
+                        l.rel = 'stylesheet';
+                        l.href = 'discs/disc-analyzer.css?v=1';
+                        l.onload = res;
+                        l.onerror = res;
+                        document.head.appendChild(l);
+                    });
+                const jsReady = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'discs/disc-analyzer.js?v=1';
+                    s.onload = resolve;
+                    s.onerror = (err) => { s.remove(); discPromise = null; reject(err); };
+                    document.body.appendChild(s);
+                });
+                discPromise = Promise.all([cssReady, jsReady]);
+            }
+            return discPromise.then(() => {
+                if (typeof window.__realOpenDiscAnalyzerModal === 'function') {
+                    return window.__realOpenDiscAnalyzerModal(Boolean(isAutoOpen));
+                }
+            }).catch(() => { discPromise = null; });
+        };
+
+        if (new URLSearchParams(window.location.search).has('discs')) {
+            const launch = () => window.openDiscAnalyzerModal(true);
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', launch, { once: true });
             } else {
