@@ -796,19 +796,133 @@ if (typeof window !== 'undefined') {
     };
 }
 
+// --- HELPERS VISUELS DE LA CONSOLE TACTIQUE (GAMEPLAY) ---
+function gpContrastInk(hex) {
+    const m = String(hex || '').trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
+    if (!m) return '#050507';
+    let h = m[1];
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const r = parseInt(h.slice(0, 2), 16) / 255;
+    const g = parseInt(h.slice(2, 4), 16) / 255;
+    const b = parseInt(h.slice(4, 6), 16) / 255;
+    const lin = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    return lum > 0.32 ? '#050507' : '#ffffff';
+}
+
+function gpNbsp(raw) {
+    return escapeHTML(String(raw || ''))
+        .replace(/ ([;:?!%])/g, '\u00A0$1')
+        .replace(/(\d) ([sS]\b)/g, '$1\u00A0$2');
+}
+
+const GP_KEY_NUM_RE = /(\b\d+\s\d{3}\s?(?:décibels?|Decibels?|ATQ|ATK|PV|HP)|[+-]?\d+(?:[.,]\d+)?\u00A0?%|\b\d+(?:[.,]\d+)?\s?(?:s\b|cumuls?\b|stacks?\b|balles?\b)|(?:niv\.|niveau|Lv\.)\s*\d+)/g;
+
+function formatGameplayDesc(raw, maxBold = 3) {
+    const escaped = gpNbsp(raw);
+    let count = 0;
+    const seen = new Set();
+    return escaped.replace(GP_KEY_NUM_RE, (match) => {
+        const norm = match.toLowerCase().replace(/\s+/g, ' ');
+        if (count >= maxBold || seen.has(norm)) return match;
+        seen.add(norm);
+        count++;
+        return `<strong class="gp-num">${match}</strong>`;
+    });
+}
+
+function shortenChipText(raw) {
+    return String(raw || '')
+        .replace(/\s*\([^)]*\)/g, '')
+        .replace(/\b(?:brièvement|briefly)\s+/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+}
+
+function buildComboVariants(combo) {
+    if (Array.isArray(combo.variants) && combo.variants.length > 0) {
+        return combo.variants.map((v) => ({
+            label: tData(v.label) || '',
+            steps: (v.steps || []).map((st) => ({
+                phase: tData(st.phase),
+                short: tData(st.short),
+                detail: tData(st.detail)
+            }))
+        }));
+    }
+
+    const steps = combo.steps || [];
+    let detectedLabels = null;
+    for (const st of steps) {
+        const s = String(tData(st.short) || '');
+        if (!s.includes('|')) continue;
+        const parts = s.split('|').map((p) => p.trim()).filter(Boolean);
+        if (parts.length < 2) continue;
+        const parsed = parts.map((p) => p.match(/^([^:|]{2,24}?)\s*:\s*(.+)$/));
+        if (parsed.every(Boolean)) {
+            detectedLabels = parsed.map((m) => m[1].trim());
+            break;
+        }
+    }
+
+    if (!detectedLabels) {
+        return [{
+            label: '',
+            steps: steps.map((st) => ({
+                phase: tData(st.phase),
+                short: tData(st.short),
+                detail: tData(st.detail)
+            }))
+        }];
+    }
+
+    const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return detectedLabels.map((lbl, vi) => ({
+        label: lbl,
+        steps: steps.map((st) => {
+            const rawShort = String(tData(st.short) || '');
+            const rawDetail = String(tData(st.detail) || '');
+            let shortOut = rawShort;
+            let detailOut = rawDetail;
+
+            if (rawShort.includes('|')) {
+                const parts = rawShort.split('|').map((p) => p.trim());
+                if (parts[vi]) {
+                    const m = parts[vi].match(/^[^:|]{2,24}?\s*:\s*(.+)$/);
+                    shortOut = m ? m[1].trim() : parts[vi];
+                }
+                if (detectedLabels.length === 2) {
+                    const splitRe = new RegExp(`\\.\\s+(?=(?:Avec|With)\\s+(?:The\\s+)?${escRe(detectedLabels[1])}\\b)`, 'i');
+                    const splitParts = rawDetail.split(splitRe);
+                    if (splitParts.length === 2) {
+                        detailOut = vi === 0 ? `${splitParts[0].trim()}.` : splitParts[1].trim();
+                    }
+                }
+            }
+
+            return {
+                phase: tData(st.phase),
+                short: shortOut,
+                detail: detailOut
+            };
+        })
+    }));
+}
+
 // --- GESTIONNAIRES D'INTERACTION DE LA CONSOLE TACTIQUE (GAMEPLAY) ---
 if (typeof window !== 'undefined') {
     window.setGameplayTab = function(idx) {
         const root = document.getElementById('guide-sec-gameplay');
         if (!root) return;
 
+        const ink = root.getAttribute('data-gp-ink') || '#050507';
         const track = root.querySelector('.gp-tab-track');
         if (track) track.style.setProperty('--gp-idx', String(idx));
 
         root.querySelectorAll('.gp-tab-btn').forEach((btn, i) => {
             const active = i === idx;
             btn.setAttribute('aria-selected', active ? 'true' : 'false');
-            btn.style.color = active ? '#000000' : '#a1a1aa';
+            btn.style.color = active ? ink : '#a1a1aa';
         });
 
         root.querySelectorAll('.gp-panel').forEach((panel, i) => {
@@ -816,54 +930,51 @@ if (typeof window !== 'undefined') {
         });
     };
 
-    window.setGameplayStep = function(idx, color) {
+    window.setGameplayVariant = function(vIdx) {
         const root = document.getElementById('guide-sec-gameplay');
         if (!root) return;
 
-        const btns = root.querySelectorAll('.gp-step-btn');
-        const details = root.querySelectorAll('.gp-step-detail');
-        if (!btns.length) return;
-
-        const safeIdx = Math.max(0, Math.min(idx, btns.length - 1));
-        root.setAttribute('data-gp-step', String(safeIdx));
-
-        btns.forEach((btn, i) => {
-            const active = i === safeIdx;
+        root.querySelectorAll('.gp-var-btn').forEach((btn, i) => {
+            const active = i === vIdx;
             btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            btn.style.background = active ? `linear-gradient(90deg, ${color}24 0%, #131624 100%)` : '#11131d';
-            btn.style.borderColor = active ? color : '#232535';
-            btn.style.color = active ? '#ffffff' : '#a1a1aa';
-            btn.style.boxShadow = active ? `0 0 14px ${color}2a` : 'none';
-            const numBadge = btn.querySelector('.gp-step-num');
-            if (numBadge) {
-                numBadge.style.backgroundColor = active ? color : '#1c1f2e';
-                numBadge.style.color = active ? '#050507' : '#a1a1aa';
-            }
+            btn.classList.toggle('is-active', active);
         });
 
-        details.forEach((el, i) => {
-            el.classList.toggle('hidden', i !== safeIdx);
+        root.querySelectorAll('.gp-variant-panel').forEach((panel, i) => {
+            panel.classList.toggle('hidden', i !== vIdx);
         });
+    };
 
-        const counter = root.querySelector('.gp-step-counter');
-        if (counter) {
-            counter.textContent = `${String(safeIdx + 1).padStart(2, '0')} / ${String(btns.length).padStart(2, '0')}`;
-        }
+    window.setGameplayStep = function(idx, el) {
+        const panel = el && el.closest ? el.closest('.gp-variant-panel') : document.querySelector('#guide-sec-gameplay .gp-variant-panel:not(.hidden)');
+        if (!panel) return;
+        const chips = panel.querySelectorAll('.gp-chip');
+        const items = panel.querySelectorAll('.gp-step-item');
+        if (!items.length) return;
 
-        const progressBar = root.querySelector('.gp-progress-bar');
-        if (progressBar) {
-            progressBar.style.transform = `scaleX(${(safeIdx + 1) / btns.length})`;
+        const wasFocused = items[idx] && items[idx].classList.contains('is-focus');
+        chips.forEach((ch, i) => {
+            const active = !wasFocused && i === idx;
+            ch.classList.toggle('is-focus', active);
+            ch.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        items.forEach((item, i) => {
+            const active = !wasFocused && i === idx;
+            item.classList.toggle('is-focus', active);
+        });
+        if (!wasFocused && items[idx]) {
+            items[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     };
 
-    window.stepGameplayCombo = function(delta, color) {
-        const root = document.getElementById('guide-sec-gameplay');
-        if (!root) return;
-        const total = root.querySelectorAll('.gp-step-btn').length;
-        if (!total) return;
-        const current = parseInt(root.getAttribute('data-gp-step') || '0', 10) || 0;
-        const next = (current + delta + total) % total;
-        window.setGameplayStep(next, color);
+    window.stepGameplayCombo = function(delta) {
+        const panel = document.querySelector('#guide-sec-gameplay .gp-variant-panel:not(.hidden)');
+        if (!panel) return;
+        const items = Array.from(panel.querySelectorAll('.gp-step-item'));
+        if (!items.length) return;
+        const cur = items.findIndex((it) => it.classList.contains('is-focus'));
+        const next = cur < 0 ? 0 : (cur + delta + items.length) % items.length;
+        window.setGameplayStep(next, items[next]);
     };
 }
 
@@ -872,14 +983,21 @@ export function buildGameplay(gameplay, c) {
 
     const { secTag, subTag } = getGuideHeadingTags();
     const isEn = currentLang === 'en';
-    const sectionTitle = isEn ? 'How to Play' : 'Comment Jouer';
-    const tabLabels = isEn
-        ? ['Overview', 'Stun Combo', '<span class="sm:hidden">Tips</span><span class="hidden sm:inline">Tips &amp; Pulls</span>']
-        : ["L'Essentiel", 'Combo Stun', '<span class="sm:hidden">Astuces</span><span class="hidden sm:inline">Astuces &amp; Pulls</span>'];
+    const ink = gpContrastInk(c);
+    const combo = gameplay.combo || {};
+    const comboTitleRaw = String(tData(combo.title) || (isEn ? 'Combat Combo' : 'Enchaînement'));
+    const comboTagRaw = String(tData(combo.tag) || '');
+    const isStunCombo = /étourdissement|stun/i.test(`${comboTitleRaw} ${comboTagRaw}`);
 
-    // --- ONGLET 1 : L'ESSENTIEL (3 ÉTAPES HUD) ---
+    const sectionTitle = isEn ? 'How to Play' : 'Comment Jouer';
+    const comboTabLabel = isStunCombo ? (isEn ? 'Stun Combo' : 'Combo Stun') : 'Combo';
+    const tabLabels = isEn
+        ? ['Overview', comboTabLabel, '<span class="sm:hidden">Tips</span><span class="hidden sm:inline">Tips &amp; Pulls</span>']
+        : ["L'Essentiel", comboTabLabel, '<span class="sm:hidden">Astuces</span><span class="hidden sm:inline">Astuces &amp; Tirages</span>'];
+
+    // --- ONGLET 1 : L'ESSENTIEL (3 CARTES COMPACTES HUD + FILIGRANES V1) ---
     const summaryHTML = gameplay.roleSummary
-        ? `<p class="text-zinc-300 text-xs sm:text-sm leading-relaxed mb-4 border-l-2 pl-3" style="border-color: ${c};">${escapeHTML(tData(gameplay.roleSummary)).replace(/ %/g, '&nbsp;%')}</p>`
+        ? `<p class="gp-summary">${formatGameplayDesc(tData(gameplay.roleSummary), 2)}</p>`
         : '';
 
     const mechanicsHTML = (gameplay.mechanics || []).map((mech, idx) => {
@@ -889,134 +1007,142 @@ export function buildGameplay(gameplay, c) {
         const stepPhase = badgeMatch ? badgeMatch[2].trim() : rawBadge;
 
         return `
-        <div class="relative overflow-hidden border rounded-xl p-4 flex flex-col gap-2 shadow-inner" style="background: linear-gradient(125deg, ${c}12 0%, #10131e 48%, #0b0c12 100%); border-color: #232535;">
-            <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; background-color: ${c}; box-shadow: 0 0 10px ${c}75;"></div>
-            <div class="absolute pointer-events-none select-none font-display font-black italic leading-none" style="right: 10px; top: 6px; font-size: 46px; color: rgba(255, 255, 255, 0.032); letter-spacing: -0.04em;">${escapeHTML(stepNum)}</div>
-            <div class="relative z-10 flex items-center gap-2 flex-wrap">
-                <span class="rounded-md font-display font-black italic flex items-center justify-center shrink-0 leading-none" style="width: 24px; height: 22px; font-size: 10.5px; padding-right: 1px; background-color: ${c}; color: #050507; box-shadow: 0 0 10px ${c}40;">${escapeHTML(stepNum)}</span>
-                ${stepPhase ? `<span class="text-[9.5px] font-mono font-black uppercase tracking-widest leading-none" style="color: ${c};">${escapeHTML(stepPhase)}</span>` : ''}
+        <article class="gp-mech-card">
+            <span class="gp-wm-num" aria-hidden="true">${escapeHTML(stepNum)}</span>
+            <div class="gp-mech-head">
+                <span class="gp-step-pill">${escapeHTML(stepNum)}</span>
+                ${stepPhase ? `<span class="gp-mech-phase">${gpNbsp(stepPhase)}</span>` : ''}
             </div>
-            <${subTag} class="relative z-10 text-white font-display font-black uppercase text-xs sm:text-sm tracking-wide leading-snug">${escapeHTML(tData(mech.title))}</${subTag}>
-            <p class="relative z-10 text-zinc-400 text-xs leading-relaxed">${escapeHTML(tData(mech.desc)).replace(/ %/g, '&nbsp;%')}</p>
+            <${subTag} class="gp-card-title">${gpNbsp(tData(mech.title))}</${subTag}>
+            <p class="gp-card-desc">${formatGameplayDesc(tData(mech.desc), 3)}</p>
+        </article>`;
+    }).join('');
+
+    // --- ONGLET 2 : COMBO (PUCES RÉSUMÉ 1 LIGNE + LISTE VERTICALE COMPACTE + VARIANTES MOTEUR) ---
+    const variants = buildComboVariants(combo);
+    const hasVariants = variants.length > 1;
+    const isManualTag = /manuel|manual/i.test(comboTagRaw);
+
+    const variantSwitcherHTML = hasVariants ? `
+        <div class="gp-var-switch" role="group" aria-label="${isEn ? 'W-Engine variant' : 'Variante moteur'}">
+            ${variants.map((v, vi) => `
+                <button type="button"
+                    onclick="window.setGameplayVariant(${vi})"
+                    aria-pressed="${vi === 0 ? 'true' : 'false'}"
+                    class="gp-var-btn${vi === 0 ? ' is-active' : ''}">
+                    ${escapeHTML(v.label || `Option ${vi + 1}`)}
+                </button>
+            `).join('')}
+        </div>` : '';
+
+    const comboPanelsHTML = variants.map((v, vi) => {
+        const chipsHTML = v.steps.map((st, idx) => {
+            const num = String(idx + 1).padStart(2, '0');
+            const chipTxt = shortenChipText(st.short) || st.phase;
+            return `
+            <button type="button"
+                onclick="window.setGameplayStep(${idx}, this)"
+                aria-pressed="false"
+                class="gp-chip">
+                <span class="gp-chip-num">${num}</span>
+                <span class="gp-chip-lbl">${gpNbsp(chipTxt)}</span>
+            </button>`;
+        }).join('');
+
+        const stepsHTML = v.steps.map((st, idx) => {
+            const num = String(idx + 1).padStart(2, '0');
+            return `
+            <li class="gp-step-item">
+                <div class="gp-step-head">
+                    <span class="gp-step-num">${num}</span>
+                    ${st.phase ? `<span class="gp-step-phase">${gpNbsp(st.phase)}</span>` : ''}
+                    <span class="gp-step-title">${gpNbsp(st.short)}</span>
+                </div>
+                ${st.detail ? `<p class="gp-step-desc">${formatGameplayDesc(st.detail, 3)}</p>` : ''}
+            </li>`;
+        }).join('');
+
+        return `
+        <div class="gp-variant-panel${vi === 0 ? '' : ' hidden'}" data-gp-variant-panel="${vi}">
+            <div class="gp-chips-row">${chipsHTML}</div>
+            <ol class="gp-step-list">${stepsHTML}</ol>
         </div>`;
     }).join('');
 
-    // --- ONGLET 2 : COMBO STUN INTERACTIF ---
-    const combo = gameplay.combo || {};
-    const steps = combo.steps || [];
-    const totalStepsStr = String(steps.length).padStart(2, '0');
-    const initialScale = steps.length > 0 ? (1 / steps.length).toFixed(4) : '1';
-
-    const stepChipsHTML = steps.map((st, idx) => {
-        const isFirst = idx === 0;
-        const num = String(idx + 1).padStart(2, '0');
-        return `
-        <button type="button"
-            onclick="window.setGameplayStep(${idx}, '${c}')"
-            aria-pressed="${isFirst ? 'true' : 'false'}"
-            class="gp-step-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-            style="background: ${isFirst ? `linear-gradient(90deg, ${c}24 0%, #131624 100%)` : '#11131d'}; border-color: ${isFirst ? c : '#232535'}; color: ${isFirst ? '#ffffff' : '#a1a1aa'}; box-shadow: ${isFirst ? `0 0 14px ${c}2a` : 'none'};">
-            <span class="gp-step-num px-1.5 py-0.5 rounded font-display font-black italic leading-none" style="font-size: 9.5px; background-color: ${isFirst ? c : '#1c1f2e'}; color: ${isFirst ? '#050507' : '#a1a1aa'};">${num}</span>
-            <span class="truncate max-w-[145px] sm:max-w-none">${escapeHTML(tData(st.short))}</span>
-        </button>`;
-    }).join('');
-
-    const stepDetailsHTML = steps.map((st, idx) => {
-        const isFirst = idx === 0;
-        const num = String(idx + 1).padStart(2, '0');
-        return `
-        <div class="gp-step-detail ${isFirst ? '' : 'hidden'} relative">
-            <div class="absolute pointer-events-none select-none font-display font-black italic leading-none hidden sm:block" style="right: 4px; top: 50%; transform: translateY(-50%); font-size: 54px; color: rgba(255, 255, 255, 0.032); letter-spacing: -0.04em;">${num}</div>
-            <div class="relative z-10 flex items-center gap-2 mb-2 flex-wrap pr-12">
-                <span class="rounded-md font-display font-black italic leading-none px-1.5 py-1" style="font-size: 10px; background-color: ${c}; color: #050507; box-shadow: 0 0 10px ${c}40;">${num}</span>
-                <span class="px-2 py-0.5 rounded text-[9px] font-mono font-black uppercase tracking-widest border" style="color: ${c}; background-color: ${c}18; border-color: ${c}45;">${escapeHTML(tData(st.phase))}</span>
-                <span class="text-white font-display font-black uppercase text-xs sm:text-sm tracking-wide">${escapeHTML(tData(st.short))}</span>
-            </div>
-            <p class="relative z-10 text-zinc-300 text-xs sm:text-sm leading-relaxed sm:pr-16">${escapeHTML(tData(st.detail)).replace(/ %/g, '&nbsp;%')}</p>
-        </div>`;
-    }).join('');
-
-    // --- ONGLET 3 : ASTUCES, BANGBOU & INVESTISSEMENT ---
+    // --- ONGLET 3 : ASTUCES, PRIORITÉ DES TIRAGES & BANGBOU CONSEILLÉ ---
     const tipStyles = {
-        warn: { label: isEn ? 'AVOID' : 'À ÉVITER', accent: '#f59e0b', bg: 'rgba(245,158,11,0.14)', border: 'rgba(245,158,11,0.45)', text: '#fbbf24' },
-        do:   { label: isEn ? 'KEY'   : 'ESSENTIEL', accent: '#22c55e', bg: 'rgba(34,197,94,0.14)',  border: 'rgba(34,197,94,0.45)',  text: '#4ade80' },
-        tip:  { label: isEn ? 'TIP'   : 'ASTUCE',   accent: c,         bg: `${c}18`,                border: `${c}48`,               text: c }
+        warn: { label: isEn ? 'WARNING' : 'ATTENTION', cls: 'is-warn' },
+        do:   { label: isEn ? 'KEY'     : 'ESSENTIEL', cls: 'is-do' },
+        tip:  { label: isEn ? 'TIP'     : 'ASTUCE',    cls: 'is-tip' }
     };
 
     const tipsList = gameplay.tips || [];
-    const tipsColsClass = tipsList.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2';
+    const tipsColsClass = tipsList.length === 3 ? 'gp-tips-3' : 'gp-tips-2';
     const tipsHTML = tipsList.map((tip) => {
         const st = tipStyles[tip.type] || tipStyles.tip;
         return `
-        <div class="relative overflow-hidden border rounded-xl p-4 flex flex-col gap-2 shadow-inner" style="background: linear-gradient(125deg, ${st.accent}12 0%, #10131e 48%, #0b0c12 100%); border-color: #232535;">
-            <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; background-color: ${st.accent}; box-shadow: 0 0 8px ${st.accent}70;"></div>
-            <div class="relative z-10 flex items-center gap-2 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black uppercase tracking-wider border leading-none shrink-0" style="background-color: ${st.bg}; border-color: ${st.border}; color: ${st.text};">${st.label}</span>
-                <span class="text-white font-display font-black uppercase text-xs tracking-wide leading-snug">${escapeHTML(tData(tip.title))}</span>
+        <article class="gp-tip-card ${st.cls}">
+            <div class="gp-tip-head">
+                <span class="gp-tip-badge">${st.label}</span>
+                <${subTag} class="gp-card-title">${gpNbsp(tData(tip.title))}</${subTag}>
             </div>
-            <p class="relative z-10 text-zinc-400 text-[11px] sm:text-xs leading-relaxed">${escapeHTML(tData(tip.desc)).replace(/ %/g, '&nbsp;%')}</p>
-        </div>`;
+            <p class="gp-card-desc">${formatGameplayDesc(tData(tip.desc), 3)}</p>
+        </article>`;
     }).join('');
 
-    const bangbooHTML = gameplay.bangboo ? `
-        <div class="relative overflow-hidden border rounded-xl p-4 flex flex-col justify-between gap-2.5 shadow-inner" style="background: linear-gradient(120deg, ${c}10 0%, #0d0f18 55%, #090a0f 100%); border-color: #232535;">
-            <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; background-color: ${c}; box-shadow: 0 0 8px ${c}70;"></div>
-            <div class="relative z-10 flex items-center gap-2 border-b pb-2.5" style="border-color: #1d2030;">
-                <span class="rounded-full shrink-0" style="width: 6px; height: 6px; background-color: ${c}; box-shadow: 0 0 8px ${c};"></span>
-                <span class="font-display font-black text-[10px] uppercase tracking-widest text-zinc-400 leading-none">${isEn ? 'BiS Bangboo' : 'Bangbou BiS'}</span>
-            </div>
-            <div class="relative z-10 flex flex-col gap-1 my-auto">
-                <span class="font-display font-black text-xs sm:text-sm uppercase tracking-wide" style="color: ${c};">${escapeHTML(tData(gameplay.bangboo.name))}</span>
-                <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed">${escapeHTML(tData(gameplay.bangboo.desc)).replace(/ %/g, '&nbsp;%')}</p>
-            </div>
-        </div>` : '';
-
+    const recLabel = isEn ? 'Recommended' : 'Recommandé';
     const investSteps = (gameplay.investment || []).map((inv, idx, arr) => {
         const arrow = idx < arr.length - 1
-            ? `<svg class="w-3.5 h-3.5 text-zinc-600 shrink-0" style="align-self: center;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>`
+            ? `<span class="gp-inv-arrow" aria-hidden="true"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg></span>`
             : '';
-        const invStyle = inv.highlight
-            ? `background: linear-gradient(135deg, ${c}16 0%, #10131e 65%); border-color: ${c}55;`
-            : 'background-color: #10121b; border-color: #232535;';
-        const stepBadgeStyle = inv.highlight
-            ? `background-color: ${c}; color: #050507; box-shadow: 0 0 8px ${c}45;`
-            : 'background-color: #1c1f2e; border: 1px solid #2a2e42; color: #e4e4e7;';
         return `
-        <div class="flex-1 min-w-[96px] border rounded-lg p-2.5 flex flex-col justify-center gap-1" style="${invStyle}">
-            <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded font-display font-black italic leading-none shrink-0" style="font-size: 9.5px; ${stepBadgeStyle}">${escapeHTML(inv.step)}</span>
-                <span class="text-[10px] font-display font-black text-white uppercase truncate">${escapeHTML(tData(inv.label))}</span>
+        <div class="gp-inv-card${inv.highlight ? ' is-rec' : ''}">
+            <div class="gp-inv-top">
+                <span class="gp-inv-step">${escapeHTML(inv.step)}</span>
+                ${inv.highlight ? `<span class="gp-inv-rec">★ ${recLabel}</span>` : ''}
             </div>
-            <span class="text-[10px] text-zinc-400 leading-snug">${escapeHTML(tData(inv.note)).replace(/ %/g, '&nbsp;%')}</span>
+            <div class="gp-inv-label">${gpNbsp(tData(inv.label))}</div>
+            <p class="gp-inv-note">${formatGameplayDesc(tData(inv.note), 2)}</p>
         </div>${arrow}`;
     }).join('');
 
     const investHTML = investSteps ? `
-        <div class="border rounded-xl p-4 flex flex-col justify-between gap-2.5 shadow-inner" style="background-color: #090a0f; border-color: #232535;">
-            <div class="flex items-center gap-2 border-b pb-2.5" style="border-color: #1d2030;">
-                <span class="rounded-full shrink-0" style="width: 6px; height: 6px; background-color: ${c}; box-shadow: 0 0 8px ${c};"></span>
-                <span class="font-display font-black text-[10px] uppercase tracking-widest text-zinc-400 leading-none">${isEn ? 'Pull Priority' : 'Priorité des tirages'}</span>
+        <div class="gp-invest-box">
+            <div class="gp-subcard-head">
+                <span class="gp-dot" aria-hidden="true"></span>
+                <span class="gp-subcard-kicker">${isEn ? 'Pull Priority' : 'Priorité des tirages'}</span>
             </div>
-            <div class="flex gap-2 flex-wrap sm:flex-nowrap flex-1" style="align-items: stretch;">${investSteps}</div>
+            <div class="gp-invest-row">${investSteps}</div>
+        </div>` : '';
+
+    const bangbooHTML = gameplay.bangboo ? `
+        <div class="gp-bangboo-bar">
+            <div class="gp-bangboo-kicker">
+                <span class="gp-dot" aria-hidden="true"></span>
+                <span>${isEn ? 'Recommended Bangboo' : 'Bangbou conseillé'}</span>
+            </div>
+            <div class="gp-bangboo-content">
+                <span class="gp-bangboo-name">${gpNbsp(tData(gameplay.bangboo.name))}</span>
+                <p class="gp-bangboo-desc">${formatGameplayDesc(tData(gameplay.bangboo.desc), 2)}</p>
+            </div>
         </div>` : '';
 
     return `
-    <div id="guide-sec-gameplay" data-gp-step="0" style="scroll-margin-top: 96px; --gp-accent: ${c}; border-color: #232535;" class="mt-14 border-t pt-10">
+    <div id="guide-sec-gameplay" data-gp-ink="${ink}" style="scroll-margin-top: 96px; --gp-accent: ${c}; --gp-ink: ${ink}; border-color: #232535;" class="mt-14 border-t pt-10">
         <${secTag} class="text-white font-display font-black text-2xl uppercase border-l-4 pl-4 leading-none tracking-wide mb-6" style="border-color: ${c};">${sectionTitle}</${secTag}>
 
-        <div class="border rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden" style="background: linear-gradient(135deg, #0d0f17 0%, #090a0f 100%); border-color: #232535;">
-            <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-15" style="background-color: ${c};"></div>
-            <div class="absolute right-4 bottom-0 text-[72px] sm:text-[105px] font-display font-black text-white/[0.025] italic select-none pointer-events-none leading-none">H.D.D.</div>
+        <div class="gp-shell">
+            <div class="gp-ambient-glow" aria-hidden="true"></div>
 
             <!-- Sélecteur 3 onglets GPU -->
-            <div class="gp-tab-track mb-5 relative z-10" role="tablist" style="--gp-idx: 0;">
+            <div class="gp-tab-track relative z-10" role="tablist" style="--gp-idx: 0;">
                 <div class="gp-tab-indicator"></div>
                 ${tabLabels.map((lbl, i) => `
                     <button type="button" role="tab"
                         aria-selected="${i === 0 ? 'true' : 'false'}"
                         onclick="window.setGameplayTab(${i})"
-                        class="gp-tab-btn py-2 sm:py-2.5 px-1.5 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider text-center cursor-pointer select-none truncate focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-                        style="border-radius: 10px; color: ${i === 0 ? '#050507' : '#a1a1aa'};">
+                        class="gp-tab-btn"
+                        style="color: ${i === 0 ? ink : '#a1a1aa'};">
                         ${lbl}
                     </button>
                 `).join('')}
@@ -1025,54 +1151,33 @@ export function buildGameplay(gameplay, c) {
             <!-- PANNEAU 1 : L'ESSENTIEL -->
             <div class="gp-panel relative z-10">
                 ${summaryHTML}
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="gp-mech-grid">
                     ${mechanicsHTML}
                 </div>
             </div>
 
-            <!-- PANNEAU 2 : COMBO STUN INTERACTIF -->
+            <!-- PANNEAU 2 : COMBO -->
             <div class="gp-panel hidden relative z-10">
-                <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="rounded-full shrink-0" style="width: 7px; height: 7px; background-color: ${c}; box-shadow: 0 0 8px ${c};"></span>
-                        <span class="text-white font-display font-black uppercase text-xs sm:text-sm tracking-wide">${escapeHTML(tData(combo.title))}</span>
-                        ${combo.tag ? `<span class="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-300">${escapeHTML(tData(combo.tag))}</span>` : ''}
+                <div class="gp-combo-head">
+                    <div class="gp-combo-title-wrap">
+                        <span class="gp-combo-heading">
+                            <span class="gp-dot" aria-hidden="true"></span>
+                            <span class="gp-combo-title">${gpNbsp(comboTitleRaw)}</span>
+                        </span>
+                        ${comboTagRaw ? `<span class="gp-combo-tag${isManualTag ? ' is-warn' : ''}">${gpNbsp(comboTagRaw)}</span>` : ''}
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="gp-step-counter text-[10px] font-mono font-bold text-zinc-400 mr-1">01 / ${totalStepsStr}</span>
-                        <button type="button" onclick="window.stepGameplayCombo(-1, '${c}')" aria-label="${isEn ? 'Previous step' : 'Étape précédente'}" class="w-7 h-7 rounded-lg hover:bg-zinc-800 border text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60" style="background-color: #131520; border-color: #26293b;">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <button type="button" onclick="window.stepGameplayCombo(1, '${c}')" aria-label="${isEn ? 'Next step' : 'Étape suivante'}" class="w-7 h-7 rounded-lg hover:bg-zinc-800 border text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60" style="background-color: #131520; border-color: #26293b;">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                        </button>
-                    </div>
+                    ${variantSwitcherHTML}
                 </div>
-
-                <!-- Séquence d'étapes -->
-                <div class="flex flex-wrap items-center gap-2 mb-4">
-                    ${stepChipsHTML}
-                </div>
-
-                <!-- Lecteur HUD d'étape avec barre de progression GPU -->
-                <div class="border rounded-xl relative overflow-hidden shadow-inner" style="background: linear-gradient(90deg, ${c}12 0%, #0c0e16 42%, #090a0f 100%); border-color: ${c}40;">
-                    <div class="absolute pointer-events-none" style="top: 0; bottom: 0; left: 0; width: 3px; background-color: ${c}; box-shadow: 0 0 10px ${c}80;"></div>
-                    <div class="h-0.5 w-full" style="background-color: #1c1f2e;">
-                        <div class="gp-progress-bar h-full w-full" style="background-color: ${c}; transform: scaleX(${initialScale});"></div>
-                    </div>
-                    <div class="p-4 min-h-[112px] sm:min-h-[86px] flex flex-col justify-center">
-                        ${stepDetailsHTML}
-                    </div>
-                </div>
+                ${comboPanelsHTML}
             </div>
 
             <!-- PANNEAU 3 : ASTUCES & TIRAGES -->
             <div class="gp-panel hidden relative z-10">
-                <div class="flex flex-col gap-3.5">
-                    <div class="grid grid-cols-1 ${tipsColsClass} gap-3">
+                <div class="gp-tips-wrap">
+                    <div class="gp-tips-grid ${tipsColsClass}">
                         ${tipsHTML}
                     </div>
-                    ${(bangbooHTML || investHTML) ? `<div class="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-3">${bangbooHTML}${investHTML}</div>` : ''}
+                    ${(investHTML || bangbooHTML) ? `<div class="gp-bottom-grid">${investHTML}${bangbooHTML}</div>` : ''}
                 </div>
             </div>
         </div>
