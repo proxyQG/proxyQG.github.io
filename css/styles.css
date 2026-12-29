@@ -3314,7 +3314,6 @@ button.is-disc-loading svg {
     animation: zzzDiscBtnSpin 0.85s linear infinite;
 }
 body.disc-modal-open main.main-grid-area,
-body.disc-modal-open > div > aside,
-body.disc-modal-open header.hdr-bar {
+body.disc-modal-open > div > aside {
     content-visibility: hidden;
 }
