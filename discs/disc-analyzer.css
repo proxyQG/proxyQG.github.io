@@ -4526,7 +4526,73 @@
 }
 
 /* ==========================================================================
-   8. RESPONSIVE TABLETTE & MOBILE
+   8. PERF V14 — ISOLATION RENDU, JAUGE 1 NŒUD, SKELETON & MODES PC
+   ========================================================================== */
+#zzz-disc-modal { contain: layout style paint; }
+.zd-hero-num { font-variant-numeric: tabular-nums; }
+.zd-row-item { content-visibility: auto; contain-intrinsic-size: auto 66px; }
+.zd-row-item.is-open { content-visibility: visible; }
+#zdMenuList { contain: layout style; }
+
+.zd-top-seg {
+    font-size: 12px;
+    height: 36px;
+    padding: 0 16px;
+}
+
+.zd-gauge-bar {
+    display: inline-block;
+    position: relative;
+    width: 88px;
+    height: 7px;
+    flex-shrink: 0;
+    transform: skewX(-14deg);
+    background: repeating-linear-gradient(90deg, #1c2133 0 8.5px, transparent 8.5px 11.3px);
+    border-radius: 2px;
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+.zd-gauge-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: var(--zd-fill, 0%);
+    background: repeating-linear-gradient(90deg, var(--zd-gbar, #d7f70c) 0 8.5px, transparent 8.5px 11.3px);
+}
+
+.zd-gauge-bar.is-splus  { --zd-gbar: #d7f70c; }
+.zd-gauge-bar.is-s      { --zd-gbar: #34d399; }
+.zd-gauge-bar.is-sminus { --zd-gbar: #facc15; }
+.zd-gauge-bar.is-a      { --zd-gbar: #38bdf8; }
+.zd-gauge-bar.is-b      { --zd-gbar: #ffae1a; }
+.zd-gauge-bar.is-c      { --zd-gbar: #71717a; }
+
+@keyframes zdSkelPulse {
+    0%, 100% { opacity: 0.42; }
+    50%      { opacity: 0.82; }
+}
+
+.zd-skel-wrap { display: flex; flex-direction: column; gap: 12px; }
+
+.zd-skel-hero {
+    height: 232px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #101420 0%, #161c2d 50%, #101420 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    animation: zdSkelPulse 1.1s ease-in-out infinite;
+}
+
+.zd-skel-row {
+    height: 64px;
+    border-radius: 12px;
+    background: #0e121d;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    animation: zdSkelPulse 1.1s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   9. RESPONSIVE TABLETTE & MOBILE
    ========================================================================== */
 
 @media (max-width: 1279px) {
@@ -4655,8 +4721,8 @@
         flex-shrink: 0;
     }
     .zd-mob-mode-bar {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: flex;
+        align-items: stretch;
         gap: 4px;
         padding: 4px;
         border-radius: 12px;
@@ -4666,17 +4732,20 @@
         order: -2;
     }
     .zd-mob-mode-btn {
-        height: 36px;
-        padding: 0 6px;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        height: 40px;
+        padding: 0 10px;
         border-radius: 8px;
         border: 1px solid transparent;
         background: transparent;
         color: var(--zd-muted);
         font-family: 'Montserrat', sans-serif;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 900;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.02em;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -4686,8 +4755,8 @@
         transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
     .zd-mob-mode-btn svg {
-        width: 12px;
-        height: 12px;
+        width: 14px;
+        height: 14px;
         opacity: 0.7;
         flex-shrink: 0;
     }
@@ -4908,62 +4977,108 @@
         gap: 6px;
     }
     .zd-role-trigger {
-        flex: 1;
+        flex: 1.15 1 0;
         min-width: 0;
         height: 40px;
         justify-content: space-between;
-        padding: 0 10px;
+        padding: 0 9px;
+        gap: 5px;
+        overflow: hidden;
     }
-    .zd-rank-s-btn { height: 40px; padding: 0 10px 0 8px; }
-    .zd-fav-btn { width: 40px; height: 40px; }
+    .zd-role-trigger > #zdRoleIco {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    .zd-role-trigger > #zdRoleLbl {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+    }
+    .zd-role-trigger .zd-csel-chev { flex-shrink: 0; }
+    .zd-rank-s-btn { height: 40px; padding: 0 10px 0 8px; flex-shrink: 0; }
+    .zd-fav-btn { width: 40px; height: 40px; flex-shrink: 0; }
     .zd-agent-search {
-        flex: 1.1;
+        flex: 1 1 0;
         width: auto;
         min-width: 0;
         height: 40px;
-        padding: 0 10px;
+        padding: 0 9px;
+        gap: 6px;
     }
-    .zd-agent-search input { font-size: 14px; }
+    .zd-agent-search input { font-size: 13.5px; }
     .zd-row-btn {
-        padding: 10px 10px;
-        gap: 9px;
+        padding: 11px 12px;
+        gap: 10px;
         min-width: 0;
     }
-    .zd-row-rank { min-width: 22px; font-size: 11px; }
+    .zd-row-rank {
+        min-width: 22px;
+        font-size: 11.5px;
+        text-align: center;
+    }
     .zd-row-ava {
-        width: 40px;
-        height: 40px;
-        border-radius: 9px;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
     }
     .zd-row-id {
-        gap: 3px;
+        gap: 5px;
         min-width: 0;
         overflow: hidden;
     }
-    .zd-row-name { font-size: 13px; }
-    .zd-row-meta { font-size: 10px; gap: 5px; }
-    .zd-gauge.is-row { display: none; }
+    .zd-row-name-line { gap: 0; }
+    .zd-row-name {
+        font-size: 13.5px;
+        line-height: 1.15;
+        letter-spacing: 0.015em;
+    }
+    /* Mobile : l'élément et le rang S/A sont déjà sur l'avatar — masqués dans la liste */
+    .zd-row-name-line .zd-ag-rank-glyph { display: none; }
+    .zd-row-meta {
+        font-size: 11px;
+        line-height: 1.2;
+        gap: 5px;
+        color: #9aa3b8;
+    }
+    .zd-row-meta img:not(.zd-role-ico) { display: none; }
+    .zd-row-meta .zd-role-ico {
+        width: 14px;
+        height: 14px;
+        opacity: 0.9;
+    }
+    .zd-gauge.is-row,
+    .zd-gauge-bar.is-row { display: none; }
     .zd-row-right {
         flex-direction: column;
         align-items: flex-end;
         justify-content: center;
-        gap: 3px;
+        gap: 5px;
         margin-left: auto;
+        flex-shrink: 0;
     }
     .zd-row-score { order: 1; gap: 0; }
     .zd-row-pct {
         min-width: 0;
-        font-size: 14.5px;
+        font-size: 16px;
         line-height: 1;
+        letter-spacing: -0.02em;
     }
     .zd-row-tags { order: 2; gap: 4px; }
     .zd-row-tags .zd-skew-tag:nth-child(2) { display: none; }
     .zd-row-tags .zd-skew-tag {
-        height: 18px;
-        padding: 0 6px;
-        font-size: 8.5px;
+        height: 19px;
+        padding: 0 7px;
+        font-size: 9px;
     }
-    .zd-row-chev { margin-left: 2px; }
+    .zd-row-chev {
+        margin-left: 0;
+        width: 15px;
+        height: 15px;
+        opacity: 0.72;
+    }
     .zd-row-drawer { padding: 6px 11px 14px 11px; gap: 10px; }
     .zd-row-drawer-summary {
         flex-direction: column;
@@ -5118,13 +5233,76 @@
         padding: 0;
         gap: 0;
     }
-    .zd-mob-mode-btn { font-size: 9.2px; gap: 4px; }
+}
+
+@media (max-width: 410px) {
+    .zd-mob-mode-bar { gap: 3px; }
+    .zd-mob-mode-btn {
+        font-size: 11px;
+        padding: 0 6px;
+        gap: 4px;
+        letter-spacing: 0.015em;
+    }
+    .zd-mob-mode-btn svg { width: 13px; height: 13px; }
+}
+
+@media (max-width: 375px) {
+    .zd-hero-actions .zd-hero-btn {
+        font-size: 10px;
+        padding: 0 8px;
+        gap: 5px;
+        white-space: nowrap;
+    }
+    .zd-filter-right { gap: 5px; }
+    .zd-role-trigger {
+        flex: 1.28 1 0;
+        height: 38px;
+        padding: 0 7px;
+        gap: 4px;
+        font-size: 10.5px;
+    }
+    .zd-rank-s-btn,
+    .zd-fav-btn {
+        width: 36px;
+        height: 38px;
+    }
+    .zd-agent-search {
+        flex: 0.92 1 0;
+        height: 38px;
+        padding: 0 7px;
+        gap: 4px;
+    }
+    .zd-agent-search input { font-size: 12.5px; }
+    .zd-row-btn { padding: 10px 9px; gap: 8px; }
+    .zd-row-rank { min-width: 19px; font-size: 11px; }
+    .zd-row-ava { width: 40px; height: 40px; border-radius: 9px; }
+    .zd-row-name { font-size: 13px; }
+    .zd-row-meta { font-size: 10.5px; }
+    .zd-row-pct { font-size: 15px; }
 }
 
 @media (max-width: 360px) {
     .zd-brand-title { font-size: 11px; }
     .zd-hero-name { font-size: 1.18rem; }
     .zd-hero-num { font-size: 2rem; }
+    .zd-mob-mode-bar { padding: 3px; }
+    .zd-mob-mode-btn {
+        font-size: 10.5px;
+        padding: 0 4px;
+        gap: 3.5px;
+        letter-spacing: 0.01em;
+    }
+    .zd-mob-mode-btn svg { width: 12px; height: 12px; }
+}
+
+@media (max-width: 335px) {
+    .zd-mob-mode-btn {
+        font-size: 9.5px;
+        padding: 0 3px;
+        gap: 3px;
+        letter-spacing: 0;
+    }
+    .zd-mob-mode-btn svg { width: 11px; height: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5137,99 +5315,3 @@
     }
 }
 
-/* ==========================================================================
-   9. PERF V14 — ISOLATION RENDU, JAUGE 1 NŒUD & SKELETON
-   ========================================================================== */
-#zzz-disc-modal { contain: layout style paint; }
-.zd-hero-num { font-variant-numeric: tabular-nums; }
-.zd-row-item { content-visibility: auto; contain-intrinsic-size: auto 66px; }
-.zd-row-item.is-open { content-visibility: visible; }
-#zdMenuList { contain: layout style; }
-
-.zd-gauge-bar {
-    display: inline-block;
-    position: relative;
-    width: 88px;
-    height: 7px;
-    flex-shrink: 0;
-    transform: skewX(-14deg);
-    background: repeating-linear-gradient(90deg, #1c2133 0 8.5px, transparent 8.5px 11.3px);
-    border-radius: 2px;
-    overflow: hidden;
-    vertical-align: middle;
-}
-
-.zd-gauge-bar::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: var(--zd-fill, 0%);
-    background: repeating-linear-gradient(90deg, var(--zd-gbar, #d7f70c) 0 8.5px, transparent 8.5px 11.3px);
-}
-
-.zd-gauge-bar.is-splus  { --zd-gbar: #d7f70c; }
-.zd-gauge-bar.is-s      { --zd-gbar: #34d399; }
-.zd-gauge-bar.is-sminus { --zd-gbar: #facc15; }
-.zd-gauge-bar.is-a      { --zd-gbar: #38bdf8; }
-.zd-gauge-bar.is-b      { --zd-gbar: #ffae1a; }
-.zd-gauge-bar.is-c      { --zd-gbar: #71717a; }
-
-@keyframes zdSkelPulse {
-    0%, 100% { opacity: 0.42; }
-    50%      { opacity: 0.82; }
-}
-
-.zd-skel-wrap { display: flex; flex-direction: column; gap: 12px; }
-
-.zd-skel-hero {
-    height: 232px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #101420 0%, #161c2d 50%, #101420 100%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    animation: zdSkelPulse 1.1s ease-in-out infinite;
-}
-
-.zd-skel-row {
-    height: 64px;
-    border-radius: 12px;
-    background: #0e121d;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    animation: zdSkelPulse 1.1s ease-in-out infinite;
-}
-
-/* ==========================================================================
-   10. V14.1 — TEXTES AGRANDIS : RECOMMANDÉ / CE SET / SANS LE SET (PC & MOBILE)
-   ========================================================================== */
-.zd-top-seg {
-    font-size: 12px;
-    height: 36px;
-    padding: 0 16px;
-}
-
-@media (max-width: 1023px) {
-    .zd-mob-mode-btn {
-        font-size: 12px;
-        height: 40px;
-        padding: 0 8px;
-        gap: 6px;
-    }
-    .zd-mob-mode-btn svg { width: 14px; height: 14px; }
-}
-
-@media (max-width: 420px) {
-    .zd-mob-mode-btn {
-        font-size: 11px;
-        padding: 0 5px;
-        gap: 4px;
-        letter-spacing: 0.02em;
-    }
-}
-
-@media (max-width: 360px) {
-    .zd-mob-mode-btn {
-        font-size: 10.5px;
-        padding: 0 3px;
-        gap: 3px;
-        letter-spacing: 0.01em;
-    }
-}
