@@ -3296,4 +3296,25 @@ body.modal-open .pwa-float-wrap {
     .pwa-float-wrap {
         transition: none !important;
     }
+    .is-disc-loading svg {
+        animation: none !important;
+    }
+}
+
+/* Disk Scanner : retour visuel instantané au clic (<16ms) + isolation peinture arrière-plan */
+@keyframes zzzDiscBtnSpin {
+    to { transform: rotate(360deg); }
+}
+button.is-disc-loading {
+    border-color: rgba(215, 247, 12, 0.75) !important;
+    box-shadow: 0 0 0 2px rgba(215, 247, 12, 0.22), inset 0 0 12px rgba(215, 247, 12, 0.12) !important;
+    pointer-events: none;
+}
+button.is-disc-loading svg {
+    animation: zzzDiscBtnSpin 0.85s linear infinite;
+}
+body.disc-modal-open main.main-grid-area,
+body.disc-modal-open > div > aside,
+body.disc-modal-open header.hdr-bar {
+    content-visibility: hidden;
 }
