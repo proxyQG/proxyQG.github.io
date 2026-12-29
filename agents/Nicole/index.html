@@ -25,11 +25,11 @@
         window._gtmLoaded = true;
         _gtmEvents.forEach(function(e) { window.removeEventListener(e, initGTM); });
         var el = ev && (ev.target instanceof Element ? ev.target : (ev.target && ev.target.parentElement));
-        var isCardTap = !!(ev && (ev.type === 'touchstart' || ev.type === 'pointerdown' || ev.type === 'click')
+        var isPriorityTap = !!(ev && (ev.type === 'touchstart' || ev.type === 'pointerdown' || ev.type === 'click')
           && el && !el.closest('.agent-fav-btn, [onclick*="toggleFavorite"]')
-          && el.closest('.agent-card-container[data-agent]'));
-        if (isCardTap) {
-          setTimeout(injectGTM, 1500);
+          && el.closest('.agent-card-container[data-agent], [onclick*="openDiscAnalyzerModal"], [onclick*="openGachaModal"], [onclick*="openCodesModal"]'));
+        if (isPriorityTap) {
+          setTimeout(injectGTM, 2000);
         } else {
           injectGTM();
         }
@@ -125,8 +125,8 @@
         fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=23">
-    <script type="module" src="js/app.js?v=23"></script>
+    <link rel="modulepreload" href="./js/app.js?v=24">
+    <script type="module" src="js/app.js?v=24"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="modulepreload" href="./js/guides/index.js">
@@ -183,7 +183,7 @@
 
    <!-- 5. Feuilles de style externes (avec auto-retry discret en cas de micro-coupure réseau/VPN) -->
     <link href="css/tailwind.css?v=2" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
-    <link href="css/styles.css?v=49" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
+    <link href="css/styles.css?v=50" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
 
     <script>
       (function() {
@@ -1523,13 +1523,13 @@
                 window.removeEventListener(evt, checkCodesBadgeOnce);
             });
             const el = ev && (ev.target instanceof Element ? ev.target : ev.target?.parentElement);
-            const isCardTap = Boolean(
+            const isPriorityTap = Boolean(
                 ev && (ev.type === 'touchstart' || ev.type === 'pointerdown')
                 && el && !el.closest('.agent-fav-btn, [onclick*="toggleFavorite"]')
-                && el.closest('.agent-card-container[data-agent]')
+                && el.closest('.agent-card-container[data-agent], [onclick*="openDiscAnalyzerModal"], [onclick*="openGachaModal"]')
             );
-            if (isCardTap) {
-                setTimeout(fetchCodesBadge, 1500);
+            if (isPriorityTap) {
+                setTimeout(fetchCodesBadge, 2000);
             } else {
                 fetchCodesBadge();
             }
@@ -1587,33 +1587,73 @@
     <script>
     (function () {
         let discPromise = null;
+        function setDiscBtnsLoading(on) {
+            document.querySelectorAll('button[onclick*="openDiscAnalyzerModal"]').forEach(function (b) {
+                b.classList.toggle('is-disc-loading', on);
+                if (on) b.setAttribute('aria-busy', 'true');
+                else b.removeAttribute('aria-busy');
+            });
+        }
+        function hasWarmDiscSession() {
+            try {
+                const a = sessionStorage.getItem('zzz_agent_db');
+                const d = sessionStorage.getItem('zzz_discs_db');
+                return Boolean(a && a.length > 2 && d && d.length > 2);
+            } catch (e) {
+                return false;
+            }
+        }
         window.openDiscAnalyzerModal = function (isAutoOpen) {
+            window.__zzzDiscOpening = true;
             if (!discPromise) {
+                setDiscBtnsLoading(true);
+                // Préconnexion CDN OCR déclenchée uniquement au clic (0 requête avant clic)
+                if (!document.getElementById('zzz-ocr-preconnect')) {
+                    const pc = document.createElement('link');
+                    pc.id = 'zzz-ocr-preconnect';
+                    pc.rel = 'preconnect';
+                    pc.href = 'https://cdn.jsdelivr.net';
+                    pc.crossOrigin = 'anonymous';
+                    document.head.appendChild(pc);
+                }
+                // Fetch parallèle du JSON allégé (~7,5 Ko gz) dès t=0 ms au clic (si cache session vide)
+                if (!window.__zzzDiscDataPromise && !hasWarmDiscSession()) {
+                    window.__zzzDiscDataPromise = fetch('./discs/disc-data.json?v=1', { priority: 'high' })
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .catch(function () { return null; });
+                }
                 const cssReady = document.getElementById('zzz-discs-css')
                     ? Promise.resolve()
-                    : new Promise((res) => {
+                    : new Promise(function (res) {
                         const l = document.createElement('link');
                         l.id = 'zzz-discs-css';
                         l.rel = 'stylesheet';
-                        l.href = 'discs/disc-analyzer.css?v=1';
+                        l.href = 'discs/disc-analyzer.css?v=2';
+                        if ('fetchPriority' in l) l.fetchPriority = 'high';
                         l.onload = res;
                         l.onerror = res;
                         document.head.appendChild(l);
                     });
-                const jsReady = new Promise((resolve, reject) => {
+                const jsReady = new Promise(function (resolve, reject) {
                     const s = document.createElement('script');
-                    s.src = 'discs/disc-analyzer.js?v=1';
+                    s.src = 'discs/disc-analyzer.js?v=2';
+                    if ('fetchPriority' in s) s.fetchPriority = 'high';
                     s.onload = resolve;
-                    s.onerror = (err) => { s.remove(); discPromise = null; reject(err); };
+                    s.onerror = function (err) { s.remove(); discPromise = null; reject(err); };
                     document.body.appendChild(s);
                 });
                 discPromise = Promise.all([cssReady, jsReady]);
             }
-            return discPromise.then(() => {
+            return discPromise.then(function () {
+                setDiscBtnsLoading(false);
                 if (typeof window.__realOpenDiscAnalyzerModal === 'function') {
                     return window.__realOpenDiscAnalyzerModal(Boolean(isAutoOpen));
                 }
-            }).catch(() => { discPromise = null; });
+            }).catch(function () {
+                setDiscBtnsLoading(false);
+                window.__zzzDiscOpening = false;
+                discPromise = null;
+            });
         };
 
         if (new URLSearchParams(window.location.search).has('discs')) {
