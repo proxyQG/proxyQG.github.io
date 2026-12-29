@@ -42,6 +42,7 @@
     transform: translate3d(0, 10px, 0) scale(0.992);
     transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.24s;
     overflow: hidden;
+    overflow: clip;
     overscroll-behavior: contain;
     isolation: isolate;
 }
@@ -1408,6 +1409,8 @@
     background: transparent;
     opacity: 0;
     pointer-events: none;
+    touch-action: none;
+    overscroll-behavior: contain;
     transition: opacity 0.18s ease;
 }
 
@@ -3824,6 +3827,7 @@
 .zd-menu-header, .zd-menu-search-wrap { flex-shrink: 0; }
 
 .zd-menu-list {
+    position: relative;
     gap: 3px;
     display: flex;
     flex-direction: column;
@@ -5099,7 +5103,8 @@
     .zd-brand-badge { display: none; }
     .zd-brand-title { font-size: 13px; letter-spacing: 0.03em; }
     .zd-menu-backdrop { background: rgba(3, 4, 8, 0.74); }
-    .zd-menu-portal {
+    .zd-menu-portal,
+    .zd-menu-portal.is-flip-up {
         top: auto !important;
         left: 0 !important;
         right: 0 !important;
@@ -5112,12 +5117,13 @@
         border-bottom: none;
         border-top: 1.5px solid rgba(215, 247, 12, 0.45);
         padding-bottom: env(safe-area-inset-bottom, 0px);
-        transform: translate3d(0, 100%, 0) !important;
+        overscroll-behavior: contain;
+        transform: translate3d(0, 100%, 0);
         transform-origin: bottom center;
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, visibility 0s linear 0.28s;
     }
     .zd-menu-portal.is-open {
-        transform: translate3d(0, 0, 0) !important;
+        transform: translate3d(0, 0, 0);
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, visibility 0s linear 0s;
     }
     .zd-menu-handle {
@@ -5127,13 +5133,15 @@
         border-radius: 99px;
         background: rgba(255, 255, 255, 0.22);
         margin: 9px auto 2px;
+        touch-action: none;
     }
-    .zd-menu-header { display: flex; padding: 12px 16px 10px; }
+    .zd-menu-header { display: flex; padding: 12px 16px 10px; touch-action: none; }
     .zd-menu-header .zd-drawer-close { display: inline-flex; }
     .zd-menu-title { font-size: 12px; color: #ffffff; }
     .zd-menu-search { font-size: 16px; }
     .zd-menu-list {
         max-height: 58vh;
+        max-height: 58dvh;
         padding: 8px 10px 14px;
         gap: 4px;
     }

@@ -2112,8 +2112,28 @@
         });
         modalEl.querySelectorAll('.zd-zzz-pill.is-menu-open').forEach((el) => el.classList.remove('is-menu-open'));
 
-        if (restoreFocus && prevTrigger && prevTrigger.isConnected) {
+        if (restoreFocus && !isMobileSheetViewport() && prevTrigger && prevTrigger.isConnected) {
             prevTrigger.focus({ preventScroll: true });
+        }
+    }
+
+    function scrollMenuOptionIntoView(listEl, optEl, center) {
+        if (!listEl || !optEl) return;
+        const viewH = listEl.clientHeight;
+        if (viewH <= 0) return;
+        const itemTop = optEl.offsetTop;
+        const itemH = optEl.offsetHeight;
+        if (center) {
+            listEl.scrollTop = Math.max(0, Math.round(itemTop - (viewH - itemH) / 2));
+            return;
+        }
+        const itemBottom = itemTop + itemH;
+        const viewTop = listEl.scrollTop;
+        const viewBottom = viewTop + viewH;
+        if (itemTop < viewTop) {
+            listEl.scrollTop = Math.max(0, itemTop - 8);
+        } else if (itemBottom > viewBottom) {
+            listEl.scrollTop = itemBottom - viewH + 8;
         }
     }
 
@@ -2239,6 +2259,7 @@
                 `;
             }).join('');
             listEl.innerHTML = html;
+            listEl.scrollTop = 0;
             if (hasIO) {
                 if (menuSetImgObs) menuSetImgObs.disconnect();
                 menuSetImgObs = new IntersectionObserver((obsEntries, obs) => {
@@ -2252,7 +2273,12 @@
                 }, { root: listEl, rootMargin: '80px 0px' });
                 listEl.querySelectorAll('img[data-src]').forEach((im) => menuSetImgObs.observe(im));
             }
-            if (menuState.search) filterSetMenuOptionsInPlace(menuState.search);
+            if (menuState.search) {
+                filterSetMenuOptionsInPlace(menuState.search);
+            } else {
+                const activeSet = listEl.querySelector('.zd-menu-opt.is-selected');
+                if (activeSet) requestAnimationFrame(() => scrollMenuOptionIntoView(listEl, activeSet, true));
+            }
             return;
         } else if (menuState.type === 'main') {
             const legal = SLOT_MAIN_STATS[state.disc.slot] || ['atk_pct'];
@@ -2308,10 +2334,11 @@
         }
 
         listEl.innerHTML = html;
+        listEl.scrollTop = 0;
         menuState.kbdIdx = -1;
         const activeItem = listEl.querySelector('.zd-menu-opt.is-selected');
         if (activeItem) {
-            requestAnimationFrame(() => activeItem.scrollIntoView({ block: 'nearest' }));
+            requestAnimationFrame(() => scrollMenuOptionIntoView(listEl, activeItem, true));
         }
     }
 
@@ -2630,19 +2657,21 @@
 
         const menuPortal = modalEl.querySelector('#zdMenuPortal');
         const menuListEl = modalEl.querySelector('#zdMenuList');
-        let sheetStartY = 0, sheetDy = 0, sheetDragging = false;
+        let sheetStartX = 0, sheetStartY = 0, sheetDy = 0, sheetDragging = false;
         menuPortal.addEventListener('touchstart', (e) => {
             if (!isMobileSheetViewport() || !menuState.open || e.touches.length !== 1) return;
             const onHeader = Boolean(e.target.closest('.zd-menu-handle, .zd-menu-header'));
             if (!onHeader && menuListEl && menuListEl.scrollTop > 2) return;
+            sheetStartX = e.touches[0].clientX;
             sheetStartY = e.touches[0].clientY;
             sheetDy = 0;
             sheetDragging = true;
         }, { passive: true });
         menuPortal.addEventListener('touchmove', (e) => {
             if (!sheetDragging || !e.touches.length) return;
+            const dx = Math.abs(e.touches[0].clientX - sheetStartX);
             const dy = e.touches[0].clientY - sheetStartY;
-            if (dy > 8) {
+            if (dy > 10 && dy > dx * 1.35) {
                 sheetDy = dy;
                 menuPortal.style.transition = 'none';
                 menuPortal.style.transform = `translate3d(0, ${Math.min(260, dy)}px, 0)`;
@@ -4145,14 +4174,14 @@
                 closeMenuPortal(true);
                 return;
             }
-            const opts = Array.from(modalEl.querySelectorAll('#zdMenuList .zd-menu-opt:not(:disabled)'));
+            const opts = Array.from(modalEl.querySelectorAll('#zdMenuList .zd-menu-opt:not(:disabled):not([hidden])'));
             if (opts.length > 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
                 e.preventDefault();
                 menuState.kbdIdx = e.key === 'ArrowDown'
                     ? (menuState.kbdIdx + 1) % opts.length
                     : (menuState.kbdIdx <= 0 ? opts.length - 1 : menuState.kbdIdx - 1);
                 opts.forEach((el, i) => el.classList.toggle('is-kbd', i === menuState.kbdIdx));
-                opts[menuState.kbdIdx].scrollIntoView({ block: 'nearest' });
+                scrollMenuOptionIntoView(modalEl.querySelector('#zdMenuList'), opts[menuState.kbdIdx], false);
                 return;
             }
             if (e.key === 'Enter' && menuState.kbdIdx >= 0 && opts[menuState.kbdIdx]) {
