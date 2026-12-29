@@ -217,6 +217,11 @@ function updateExtraUI() {
         btn.setAttribute('aria-label', signalLabel);
         if (btn.hasAttribute('title')) btn.setAttribute('title', signalLabel);
     });
+    const discsLabel = isEn ? 'Disk Scanner — Drive Disc Analyzer' : 'Disk Scanner — Analyseur de disques';
+    document.querySelectorAll('button[onclick*="openDiscAnalyzerModal"]').forEach(btn => {
+        btn.setAttribute('aria-label', discsLabel);
+        if (btn.hasAttribute('title')) btn.setAttribute('title', discsLabel);
+    });
 }
 
 // ==========================================
@@ -2386,6 +2391,7 @@ function initKeyboardNavigation() {
             // Empêche la navigation au clavier si la vidéo, le Gacha ou un champ texte est actif
             if (modalVideo && !modalVideo.classList.contains('hidden')) return;
             if (document.getElementById('zzz-gacha-modal')?.classList.contains('visible')) return;
+            if (document.getElementById('zzz-disc-modal')?.classList.contains('visible')) return;
             const tag = document.activeElement?.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -2734,6 +2740,7 @@ function initLanguageSwitcher() {
                 return;
             }
             if (typeof window.refreshPatchTimerLang === 'function') window.refreshPatchTimerLang();
+            if (typeof window.syncDiscAnalyzerLang === 'function') window.syncDiscAnalyzerLang();
             DOM.agentCards.forEach(c => {
                 const displayName = tAgentName(c.agent.name);
                 const nameSpan = c.el.querySelector('.agent-nameplate span');
