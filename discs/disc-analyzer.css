@@ -2341,8 +2341,13 @@
 }
 
 @media (hover: hover) {
-    .zd-hero-btn:hover { border-color: var(--zd-lime); color: #ffffff; background: #1c2135; }
-    .zd-hero-btn.is-primary:hover { filter: brightness(1.08); color: #05060a; }
+    .zd-hero-btn:not(.is-primary):hover { border-color: var(--zd-lime); color: #ffffff; background: #1c2135; }
+    .zd-hero-btn.is-primary:hover {
+        background: linear-gradient(135deg, #eeff5c 0%, #dffb26 100%);
+        border-color: #eeff5c;
+        color: #05060a;
+        box-shadow: 0 6px 20px rgba(215, 247, 12, 0.38);
+    }
 }
 
 .zd-chev { display: inline-flex; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
