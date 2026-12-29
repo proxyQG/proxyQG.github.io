@@ -1991,6 +1991,7 @@ emptyEl.hidden = true;
 function renderMenuPortalOptions() {
 const listEl = modalEl.querySelector('#zdMenuList');
 if (!listEl) return;
+const lang = getLang();
 let html = '';
 if (menuState.type === 'set') {
 const entries = getSortedSetEntries();
