@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
     window.addEventListener('resize', () => {
-        if (homeGridBuilt) {
+        if (homeGridBuilt && !document.body.classList.contains('disc-modal-open')) {
             updateAllSliders(State.mode);
             if (window.innerWidth >= 768) {
                 const sidebarList = document.getElementById('sidebarFactionsList');
@@ -385,6 +385,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                 loadSplashIntoModal(State.currentAgent, openAgentToken, false, false);
             }
         }
+    });
+    window.addEventListener('zzz:modal-closed', () => {
+        if (!homeGridBuilt) return;
+        requestAnimationFrame(() => {
+            if (document.body.classList.contains('disc-modal-open')) return;
+            updateAllSliders(State.mode);
+            if (window.innerWidth >= 768) {
+                const sidebarList = document.getElementById('sidebarFactionsList');
+                if (sidebarList && sidebarList.children.length === 0) renderFactions();
+                else syncHybridMarqueeLayout();
+            } else {
+                stopHybridMarquee();
+            }
+        });
     });
 
     // 1. Préchargement furtif du moteur de guides, voie express 1er tap carte & préchauffage PWA standalone
@@ -1195,6 +1209,7 @@ function stopHybridMarquee() {
 }
 
 function applyHybridMarqueeTransform() {
+    if (document.body.classList.contains('disc-modal-open')) return;
     const track = document.getElementById('sidebarFactionsList');
     if (!track) return;
     const half = track.scrollHeight / 2;
@@ -1250,6 +1265,10 @@ function startHybridMarqueeLoop() {
 }
 
 function syncHybridMarqueeLayout() {
+    if (document.body.classList.contains('disc-modal-open')) {
+        stopHybridMarquee();
+        return;
+    }
     const wrap = document.getElementById('sidebarMarqueeWrapper');
     const aside = document.getElementById('desktopSidebar');
     const topEl = document.getElementById('sidebarFiltersTop');
