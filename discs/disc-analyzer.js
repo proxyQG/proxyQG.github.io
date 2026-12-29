@@ -17,17 +17,17 @@
     // 1. RÉFÉRENTIEL MATHÉMATIQUE OFFICIEL ZZZ (DISQUES RANG S • NIV. 15)
     // ======================================================================
     const STATS = {
-        hp_flat:      { id: 'hp_flat',      fr: 'PV',                     en: 'HP',                  shortFr: 'PV',          shortEn: 'HP',        isPct: false, subStep: 112,  mainVal15: 2200, color: '#4ade80' },
+        hp_flat:      { id: 'hp_flat',      fr: 'PV',                     en: 'HP',                  shortFr: 'PV',          shortEn: 'HP',        isPct: false, subStep: 112,  mainVal15: 2200, color: '#86efac' },
         atk_flat:     { id: 'atk_flat',     fr: 'ATQ',                    en: 'ATK',                 shortFr: 'ATQ',         shortEn: 'ATK',       isPct: false, subStep: 19,   mainVal15: 316,  color: '#fb923c' },
         def_flat:     { id: 'def_flat',     fr: 'DÉF',                    en: 'DEF',                 shortFr: 'DÉF',         shortEn: 'DEF',       isPct: false, subStep: 15,   mainVal15: 184,  color: '#94a3b8' },
         hp_pct:       { id: 'hp_pct',       fr: 'PV %',                   en: 'HP %',                shortFr: 'PV %',        shortEn: 'HP %',      isPct: true,  subStep: 3,    mainVal15: 30,   color: '#22c55e' },
         atk_pct:      { id: 'atk_pct',      fr: 'ATQ %',                  en: 'ATK %',               shortFr: 'ATQ %',       shortEn: 'ATK %',     isPct: true,  subStep: 3,    mainVal15: 30,   color: '#f97316' },
         def_pct:      { id: 'def_pct',      fr: 'DÉF %',                  en: 'DEF %',               shortFr: 'DÉF %',       shortEn: 'DEF %',     isPct: true,  subStep: 4.8,  mainVal15: 48,   color: '#64748b' },
         cr:           { id: 'cr',           fr: 'Taux CRIT',              en: 'CRIT Rate',           shortFr: 'Taux CRIT',   shortEn: 'CRIT %',    isPct: true,  subStep: 2.4,  mainVal15: 24,   color: '#facc15' },
-        cd:           { id: 'cd',           fr: 'DGT CRIT',               en: 'CRIT DMG',            shortFr: 'DGT CRIT',    shortEn: 'CRIT DMG',  isPct: true,  subStep: 4.8,  mainVal15: 48,   color: '#f59e0b' },
+        cd:           { id: 'cd',           fr: 'DGT CRIT',               en: 'CRIT DMG',            shortFr: 'DGT CRIT',    shortEn: 'CRIT DMG',  isPct: true,  subStep: 4.8,  mainVal15: 48,   color: '#fde047' },
         ap:           { id: 'ap',           fr: "Adresse d'anomalie",     en: 'Anomaly Proficiency', shortFr: 'Anom. AP',    shortEn: 'AP',        isPct: false, subStep: 9,    mainVal15: 92,   color: '#ec4899' },
-        pen:          { id: 'pen',          fr: 'PÉN',                    en: 'PEN',                 shortFr: 'PÉN',         shortEn: 'PEN',       isPct: false, subStep: 9,    mainVal15: 0,    color: '#38bdf8' },
-        pen_ratio:    { id: 'pen_ratio',    fr: 'Taux de PÉN',            en: 'PEN Ratio',           shortFr: 'Taux PÉN',    shortEn: 'PEN %',     isPct: true,  subStep: 0,    mainVal15: 24,   color: '#38bdf8' },
+        pen:          { id: 'pen',          fr: 'PÉN',                    en: 'PEN',                 shortFr: 'PÉN',         shortEn: 'PEN',       isPct: false, subStep: 9,    mainVal15: 0,    color: '#a78bfa' },
+        pen_ratio:    { id: 'pen_ratio',    fr: 'Taux de PÉN',            en: 'PEN Ratio',           shortFr: 'Taux PÉN',    shortEn: 'PEN %',     isPct: true,  subStep: 0,    mainVal15: 24,   color: '#a78bfa' },
         impact:       { id: 'impact',       fr: 'Impact',                 en: 'Impact',              shortFr: 'Impact',      shortEn: 'Impact',    isPct: true,  subStep: 0,    mainVal15: 18,   color: '#eab308' },
         er:           { id: 'er',           fr: "Récupération d'énergie", en: 'Energy Regen',        shortFr: 'Réc. Énerg.', shortEn: 'ER',        isPct: true,  subStep: 0,    mainVal15: 60,   color: '#2dd4bf' },
         am:           { id: 'am',           fr: "Maîtrise d'anomalie",    en: 'Anomaly Mastery',     shortFr: 'Maîtr. Anom.',shortEn: 'AM',        isPct: true,  subStep: 0,    mainVal15: 30,   color: '#f472b6' },
@@ -112,8 +112,8 @@
 
 
     const SLOT_HINTS = {
-        fr: { 1: 'PV', 2: 'ATQ', 3: 'DÉF', 4: 'VAR', 5: 'VAR', 6: 'VAR' },
-        en: { 1: 'HP', 2: 'ATK', 3: 'DEF', 4: 'VAR', 5: 'VAR', 6: 'VAR' }
+        fr: { 1: 'PV', 2: 'ATQ', 3: 'DÉF', 4: 'Libre', 5: 'Libre', 6: 'Libre' },
+        en: { 1: 'HP', 2: 'ATK', 3: 'DEF', 4: 'Any',   5: 'Any',   6: 'Any' }
     };
 
     const I18N = {
@@ -179,7 +179,7 @@
             favOnly: 'Favoris uniquement',
             rankSOnlyLbl: 'Rang S',
             rankSOnlyTip: 'Exclure les agents Rang A (Rang S uniquement)',
-            searchAgentPh: 'Rechercher...',
+            searchAgentPh: 'Agent...',
             heroEyebrow: 'Agent recommandé',
             tiedCount: '+{n} ex æquo',
             compatUnit: 'Compatibilité',
@@ -215,10 +215,10 @@
             badgeOffSet: 'Hors set',
             badgeBis4Tip: 'Meilleur ensemble 4-pièces pour cet agent',
             badgeBis2Tip: 'Meilleur ensemble 2-pièces pour cet agent',
-            mainBis: 'Main idéale',
-            mainAlt: 'Main alt',
-            mainOk: 'Main OK',
-            mainBad: 'Main inadaptée',
+            mainBis: 'Stat idéale',
+            mainAlt: 'Stat alt',
+            mainOk: 'Stat OK',
+            mainBad: 'Stat inadaptée',
             rollsShort: '{u}/{t} rolls utiles',
             rollsUnit: 'rolls utiles',
             openGuide: 'Ouvrir le guide',
@@ -229,9 +229,9 @@
             recSubs: 'Priorité substats',
             slotCurrent: 'Ton slot',
             mainFootFixed: 'Slot {s} · Stat principale toujours fixe',
-            mainFootBis: 'Slot {s} ({m}) · Main stat idéale',
-            mainFootAlt: 'Slot {s} ({m}) · Main stat viable',
-            mainFootBad: 'Slot {s} ({m}) · Main stat inadaptée',
+            mainFootBis: 'Slot {s} ({m}) · Stat principale idéale',
+            mainFootAlt: 'Slot {s} ({m}) · Stat principale viable',
+            mainFootBad: 'Slot {s} ({m}) · Stat principale inadaptée',
             subFootMatch: '{g} / {t} substats de ton disque utiles',
             setFootMatch1: 'Ton set est utilisé sur 1 build ({pc})',
             setFootMatchN: 'Ton set est utilisé sur {n} builds ({pc})',
@@ -241,7 +241,7 @@
             chkMain: 'Main',
             chkSubs: '{g}/{t} subs',
             yourDiscMatch: 'Ton set',
-            mobSeeResults: 'Agents ({n})',
+            mobSeeResults: 'Résultats',
             helpTitle1: 'Scanner en 1 clic',
             helpLine1: 'Clique sur « Importer une capture d’écran » ou fais simplement Ctrl+V après une capture (Win+Maj+S ou plein écran 16:9).',
             helpTitle2: 'Saisie manuelle',
@@ -316,7 +316,7 @@
             favOnly: 'Favorites only',
             rankSOnlyLbl: 'S-Rank',
             rankSOnlyTip: 'Exclude A-Rank agents (S-Rank only)',
-            searchAgentPh: 'Search an agent...',
+            searchAgentPh: 'Agent...',
             heroEyebrow: 'Top recommended',
             tiedCount: '+{n} tied',
             compatUnit: 'Compatibility',
@@ -378,7 +378,7 @@
             chkMain: 'Main',
             chkSubs: '{g}/{t} subs',
             yourDiscMatch: 'Your set',
-            mobSeeResults: 'Agents ({n})',
+            mobSeeResults: 'Results',
             helpTitle1: '1-Click Scan',
             helpLine1: 'Click "Import a screenshot" or press Ctrl+V anywhere here after taking a screenshot (full 16:9 or cropped).',
             helpTitle2: 'Manual Entry',
@@ -510,6 +510,7 @@
         const lang = getLang();
         if (name === 'Jane') return 'Jane Doe';
         if (name === 'Sunbringer' && lang !== 'en') return "Dame de l'Aurore";
+        if (name === 'Orphie and Magus' && lang !== 'en') return 'Orphie et Magus';
         return name;
     }
 
@@ -833,8 +834,7 @@
             const tier = info ? info.tier : 'dead';
             weightedEffort += effort * w;
             if (w >= 0.85) { usefulRolls += rolls; topRolls += rolls; }
-            else if (w >= 0.55) { usefulRolls += rolls * 0.8; }
-            else if (w >= 0.20) { usefulRolls += rolls * 0.25; }
+            else if (w >= 0.55) { usefulRolls += rolls; }
             if (s.stat === 'cr') hasCR = true;
             if (s.stat === 'cd') hasCD = true;
             return {
@@ -2100,7 +2100,7 @@
         const portal = modalEl.querySelector('#zdMenuPortal');
         const backdrop = modalEl.querySelector('#zdMenuBackdrop');
         if (portal) {
-            portal.classList.remove('is-open', 'is-flip-up');
+            portal.classList.remove('is-open', 'is-flip-up', 'has-scroll-top', 'has-scroll-bot');
             portal.setAttribute('aria-hidden', 'true');
             portal.style.maxHeight = '';
         }
@@ -2117,17 +2117,37 @@
         }
     }
 
+    function syncMenuScrollHints(listEl) {
+        if (!listEl) return;
+        const portal = listEl.closest('#zdMenuPortal');
+        if (!portal) return;
+        const hasTop = listEl.scrollTop > 4;
+        const hasBot = (listEl.scrollHeight - listEl.clientHeight - listEl.scrollTop) > 4;
+        portal.classList.toggle('has-scroll-top', hasTop);
+        portal.classList.toggle('has-scroll-bot', hasBot);
+    }
+
     function scrollMenuOptionIntoView(listEl, optEl, center) {
-        if (!listEl || !optEl) return;
+        if (!listEl) return;
         const viewH = listEl.clientHeight;
         if (viewH <= 0) return;
-        const itemTop = optEl.offsetTop;
-        const itemH = optEl.offsetHeight;
-        if (center) {
-            listEl.scrollTop = Math.max(0, Math.round(itemTop - (viewH - itemH) / 2));
+        if (!optEl || listEl.scrollHeight <= viewH + 2) {
+            listEl.scrollTop = 0;
+            syncMenuScrollHints(listEl);
             return;
         }
+        const itemTop = optEl.offsetTop;
+        const itemH = optEl.offsetHeight;
         const itemBottom = itemTop + itemH;
+        if (center) {
+            if (itemBottom <= viewH - 6) {
+                listEl.scrollTop = 0;
+            } else {
+                listEl.scrollTop = Math.max(0, Math.round(itemTop - (viewH - itemH) / 2));
+            }
+            syncMenuScrollHints(listEl);
+            return;
+        }
         const viewTop = listEl.scrollTop;
         const viewBottom = viewTop + viewH;
         if (itemTop < viewTop) {
@@ -2135,6 +2155,7 @@
         } else if (itemBottom > viewBottom) {
             listEl.scrollTop = itemBottom - viewH + 8;
         }
+        syncMenuScrollHints(listEl);
     }
 
     function positionMenuPortal(triggerEl, minW) {
@@ -2275,9 +2296,10 @@
             }
             if (menuState.search) {
                 filterSetMenuOptionsInPlace(menuState.search);
+                requestAnimationFrame(() => syncMenuScrollHints(listEl));
             } else {
                 const activeSet = listEl.querySelector('.zd-menu-opt.is-selected');
-                if (activeSet) requestAnimationFrame(() => scrollMenuOptionIntoView(listEl, activeSet, true));
+                requestAnimationFrame(() => scrollMenuOptionIntoView(listEl, activeSet, true));
             }
             return;
         } else if (menuState.type === 'main') {
@@ -2337,9 +2359,7 @@
         listEl.scrollTop = 0;
         menuState.kbdIdx = -1;
         const activeItem = listEl.querySelector('.zd-menu-opt.is-selected');
-        if (activeItem) {
-            requestAnimationFrame(() => scrollMenuOptionIntoView(listEl, activeItem, true));
-        }
+        requestAnimationFrame(() => scrollMenuOptionIntoView(listEl, activeItem, true));
     }
 
     function openMenuPortal(type, triggerEl, opts) {
@@ -2657,6 +2677,9 @@
 
         const menuPortal = modalEl.querySelector('#zdMenuPortal');
         const menuListEl = modalEl.querySelector('#zdMenuList');
+        if (menuListEl) {
+            menuListEl.addEventListener('scroll', () => syncMenuScrollHints(menuListEl), { passive: true });
+        }
         let sheetStartX = 0, sheetStartY = 0, sheetDy = 0, sheetDragging = false;
         menuPortal.addEventListener('touchstart', (e) => {
             if (!isMobileSheetViewport() || !menuState.open || e.touches.length !== 1) return;
@@ -3413,29 +3436,10 @@
             sentence = T('adviceTrash', { name: disp });
         }
 
-        let checksHTML = '';
-        if (!compact) {
-            const setOk = top.setDirect;
-            const setFlex = !setOk && top.setKind === 'flex2';
-            const setCls = setOk ? 'is-ok' : (setFlex ? 'is-mid' : 'is-off');
-            const setIco = setOk ? '✓' : (setFlex ? '·' : '×');
-            const mainCls = top.mainCompatible ? 'is-ok' : 'is-bad';
-            const mainIco = top.mainCompatible ? '✓' : '×';
-            const subCls = goodCount >= 3 ? 'is-ok' : (goodCount >= 2 ? 'is-mid' : 'is-off');
-            checksHTML = `
-                <div class="zd-advice-checks" aria-hidden="true">
-                    <span class="zd-achk ${setCls}"><i>${setIco}</i>${escapeHTML(T('chkSet'))}</span>
-                    <span class="zd-achk ${mainCls}"><i>${mainIco}</i>${escapeHTML(T('chkMain'))}</span>
-                    <span class="zd-achk ${subCls}">${escapeHTML(T('chkSubs', { g: goodCount, t: totCount }))}</span>
-                </div>
-            `;
-        }
-
         return `
             <div class="zd-hero-advice ${gm.actCls}${compact ? ' is-compact' : ''}">
                 <span class="zd-advice-pill ${gm.actCls}">${escapeHTML(gm.act)}</span>
                 <p>${sentence}</p>
-                ${checksHTML}
             </div>
         `;
     }
@@ -3575,7 +3579,6 @@
                     <div class="zd-hud-set-head">
                         <span class="zd-hud-set-rank">${bi === 0 ? SVG.crown : '#' + (bi + 1)}</span>
                         <span class="zd-hud-set-tag">${escapeHTML(tagTxt)}</span>
-                        ${(m1 || m2) ? `<span class="zd-match-pill">✓ ${escapeHTML(T('yourDiscMatch'))}</span>` : ''}
                     </div>
                     <div class="zd-hud-set-pair">
                         <div class="zd-set-card-chip is-4p${m1 ? ' is-match' : ''}">
@@ -3634,34 +3637,40 @@
             else { mainFootCls = 'is-bad'; mainFootIco = '×'; mainFootTxt = T('mainFootBad', { s: state.disc.slot, m: mLbl }); }
         }
 
-        // Carte 3 : Priorité substats (numérotation cohérente 1..N + étoile ★ sur priorités + jauge de correspondance en bas)
+        // Carte 3 : Priorité substats (somme réelle des rolls, distinction utile ✓ vs bonus ·, seuil unifié >= 0.55)
         const cleanSubs = (p.subRaw || [])
             .map((s) => {
                 const rawLbl = typeof s.label === 'object' ? (s.label[lang] || s.label.fr || '') : (s.label || '');
                 const lbl = localizeBuildLabel(rawLbl, lang);
-                const toks = extractStatTokensFromSegment(rawLbl, false).map((t) => (t === 'pen_ratio' ? 'pen' : t));
+                const toks = Array.from(new Set(extractStatTokensFromSegment(rawLbl, false).map((t) => (t === 'pen_ratio' ? 'pen' : t))));
                 const matchedSubs = toks.filter((id) => userSubMap.has(id));
-                let bestRoll = -1;
+                let sumRolls = 0;
+                let maxMatchedW = 0;
                 matchedSubs.forEach((id) => {
-                    const r = userSubMap.get(id) || 0;
-                    if (r > bestRoll) bestRoll = r;
+                    sumRolls += (userSubMap.get(id) || 0);
+                    const pw = (p.subs[id] && p.subs[id].weight) || 0;
+                    if (pw > maxMatchedW) maxMatchedW = pw;
                 });
+                const isUsefulHit = matchedSubs.length > 0 && maxMatchedW >= 0.55;
+                const isBonusHit = matchedSubs.length > 0 && !isUsefulHit;
                 return {
                     highlight: Boolean(s.highlight),
                     lbl,
-                    matched: matchedSubs.length > 0,
-                    bestRoll
+                    isUsefulHit,
+                    isBonusHit,
+                    sumRolls
                 };
             })
             .filter((s) => s.lbl);
 
         const subsTiersHTML = cleanSubs.map((s, si) => {
             const tierCls = s.highlight ? ' is-hi' : (si === 1 ? ' is-mid' : '');
-            const matchBadge = s.matched
-                ? `<span class="zd-sub-tier-hit">✓${s.bestRoll > 0 ? ` +${s.bestRoll}` : ''}</span>`
-                : '';
+            const hitCls = s.isUsefulHit ? ' is-hit' : (s.isBonusHit ? ' is-bonus-hit' : '');
+            const matchBadge = s.isUsefulHit
+                ? `<span class="zd-sub-tier-hit">✓${s.sumRolls > 0 ? ` +${s.sumRolls}` : ''}</span>`
+                : (s.isBonusHit ? `<span class="zd-sub-tier-hit is-bonus">·${s.sumRolls > 0 ? ` +${s.sumRolls}` : ''}</span>` : '');
             return `
-                <div class="zd-sub-tier${tierCls}${s.matched ? ' is-hit' : ''}">
+                <div class="zd-sub-tier${tierCls}${hitCls}">
                     <span class="zd-sub-tier-num">${si + 1}</span>
                     <span class="zd-sub-tier-lbl">${s.highlight ? '<i class="zd-tier-star" aria-hidden="true">★</i>' : ''}${escapeHTML(s.lbl)}</span>
                     ${matchBadge}
@@ -3670,7 +3679,7 @@
         }).join('');
 
         const totalDiscSubs = Math.max(1, (state.disc.subs || []).length);
-        const usefulDiscSubs = (state.disc.subs || []).filter((s) => s && s.stat && p.subs[s.stat] && p.subs[s.stat].weight >= 0.4).length;
+        const usefulDiscSubs = (state.disc.subs || []).filter((s) => s && s.stat && p.subs[s.stat] && p.subs[s.stat].weight >= 0.55).length;
         const subRatioPct = Math.round((usefulDiscSubs / totalDiscSubs) * 100);
         const subFootCls = usefulDiscSubs >= 3 ? 'is-ok' : (usefulDiscSubs >= 2 ? 'is-alt' : 'is-fix');
 
@@ -3759,7 +3768,6 @@
             <div class="zd-sub-tray is-row-tray">
                 <div class="zd-sub-tray-head">
                     <span class="zd-sub-tray-lbl">${escapeHTML(T('subTrayTitleRow', { name: disp }))}</span>
-                    ${buildSubLegendHTML()}
                 </div>
                 <div class="zd-sub-tray-chips">${buildSubChipsHTML(match.subBreakdown)}</div>
             </div>
