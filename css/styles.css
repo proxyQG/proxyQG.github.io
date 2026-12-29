@@ -128,7 +128,8 @@ main {
     will-change: transform;
 }
 .faction-box.sb-fac-card {
-    margin-bottom: 6px;
+    margin-bottom: 8px;
+    min-height: 48px;
     border-radius: 12px;
     padding: 7px 10px;
     display: flex;
@@ -139,6 +140,9 @@ main {
     background: linear-gradient(90deg, #131317, #0d0d10);
     border: 1px solid rgba(39, 39, 42, 0.9);
     transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+#sidebarBottom > button {
+    min-height: 48px;
 }
 @media (hover: hover) {
     .faction-box.sb-fac-card:hover:not(.active) {
