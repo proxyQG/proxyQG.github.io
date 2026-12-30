@@ -13842,29 +13842,43 @@
         "discs": [
             {
                 "tag": {
-                    "fr": "Stun Optimal 👑",
-                    "en": "Best Stun 👑"
+                    "fr": "Attaque / Rupture 👑",
+                    "en": "Attack / Rupture 👑"
                 },
                 "set1": "King_of_the_Summit",
                 "set2": "Swing_Jazz",
                 "set1Name": "4pc King of the Summit",
-                "set2Name": "+ 2pc Swing Jazz",
+                "set2Name": "+ 2pc Swing Jazz / Woodpecker Electro",
                 "note": {
-                    "fr": "Son set naturel. Elle maintient facilement le buff d'équipe grâce au faible coût de son EX Spécial.",
-                    "en": "Her natural choice. She maintains the team buff easily owing to her low cost EX Special."
+                    "fr": "Son meilleur set en équipe Attaque ou Rupture : elle maintient facilement les +30 % DGT CRIT d'équipe. Utilisez 2p Électro pivert si vous avez besoin d'aide pour atteindre 100 % de Taux CRIT (surtout sans signature), puis passez sur 2p Jazz swing ou Berceuse au clair de lune.",
+                    "en": "Her best set in Attack or Rupture teams, effortlessly maintaining the +30% squad CRIT DMG buff. Use 2pc Woodpecker Electro if you need help reaching 100% CRIT Rate (especially without her signature), then swap to 2pc Swing Jazz or Moonlight Lullaby."
                 }
             },
             {
                 "tag": {
-                    "fr": "Équipe Forge",
-                    "en": "Armorer Team"
+                    "fr": "Équipe Forge (Claret)",
+                    "en": "Armorer Team (Claret)"
+                },
+                "set1": "Astral_Voice",
+                "set2": "Woodpecker_Electro",
+                "set1Name": "4pc Astral Voice",
+                "set2Name": "+ 2pc Woodpecker Electro / Swing Jazz",
+                "note": {
+                    "fr": "Meilleur choix avec Claret (les DGT CRIT de Reine des cimes ne profitant pas aux agents Forge) : son Attaque normale maintenue déclenche facilement les Aides rapides pour cumuler le bonus de DGT.",
+                    "en": "Best choice alongside Claret (since King of the Summit's CRIT DMG does not scale Armorer crits): Norma's held Basic Attack easily triggers Quick Assists to stack the DMG buff."
+                }
+            },
+            {
+                "tag": {
+                    "fr": "Équipe Forge (Dame de l'Aurore)",
+                    "en": "Armorer Team (Sunbringer)"
                 },
                 "set1": "Crimson_Wing_Nocturne",
                 "set2": "Woodpecker_Electro",
                 "set1Name": "4pc Crimson Wing Nocturne",
-                "set2Name": "+ 2pc Woodpecker Electro",
+                "set2Name": "+ 2pc Woodpecker Electro / Swing Jazz",
                 "note": {
-                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore (Sunbringer) : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
+                    "fr": "Meilleur choix aux côtés de Dame de l'Aurore : offre +8 % de DGT acérés (bonus rare très fort en équipe Forge) et +5 % de Stupeur pendant 25 s dès 50 % de Taux CRIT.",
                     "en": "Best choice alongside Sunbringer: provides a rare +8% Sharp DMG squad buff and +5% Daze for 25s as long as Norma has at least 50% CRIT Rate."
                 }
             }
@@ -13953,24 +13967,36 @@
         },
         "engines": [
             {
-                "tag": "Signature (100 %)",
+                "tag": {
+                    "fr": "Signature (100 % • Priorité) 👑",
+                    "en": "Signature (100% • Top Pick) 👑"
+                },
                 "name": "Chief Sidekick",
                 "img": "W-Engine_Chief_Sidekick.webp"
             },
             {
-                "tag": "Alternative S (96.16%) R1",
+                "tag": {
+                    "fr": "Alternative S R1 (84,6 % DGT • 96,3 % Stupeur)",
+                    "en": "S-Rank Alt R1 (84.6% DMG • 96.3% Daze)"
+                },
                 "name": "Hellfire Gears",
                 "img": "W-Engine_Hellfire_Gears.webp"
             },
             {
-                "tag": "F2P A (92.64%) R5",
-                "name": "Steam Oven",
-                "img": "W-Engine_Steam_Oven.webp"
-            },
-            {
-                "tag": "Option Lighter S",
+                "tag": {
+                    "fr": "Alternative S R1 (84,7 % DGT • Top Feu / Glace)",
+                    "en": "S-Rank Alt R1 (84.7% DMG • Top Fire / Ice)"
+                },
                 "name": "Blazing Laurel",
                 "img": "W-Engine_Blazing_Laurel.webp"
+            },
+            {
+                "tag": {
+                    "fr": "Meilleur F2P A R5 (84,8 % DGT • 92,6 % Stupeur)",
+                    "en": "Best F2P A-Rank R5 (84.8% DMG • 92.6% Daze)"
+                },
+                "name": "Steam Oven",
+                "img": "W-Engine_Steam_Oven.webp"
             }
         ],
         "teams": [
