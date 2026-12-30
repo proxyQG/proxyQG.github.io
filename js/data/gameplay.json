@@ -142,6 +142,125 @@
       }
     ]
   },
+  "Norma": {
+    "mechanics": [
+      {
+        "badge": { "fr": "01 • EX MAINTENUE & TOURELLES", "en": "01 • HOLD EX & TURRETS" },
+        "title": { "fr": "Posez ses 2 tourelles hors terrain", "en": "Summon Her 2 Off-Field Turrets" },
+        "desc": {
+          "fr": "Avec au moins 40 d'énergie, appuyez ou maintenez son EX (jusqu'à 80 d'énergie) pour invoquer 2 tourelles (32 à 64 s) qui tirent toutes les 3 s : elles font la majorité de ses dégâts et de sa Stupeur, et s'accélèrent dès qu'un boss est étourdi.",
+          "en": "With at least 40 Energy, tap or hold her EX Special (up to 80 Energy) to summon 2 turrets (32–64s) that fire every 3s: they deal most of her damage and Daze, and fire even faster once a boss is stunned."
+        }
+      },
+      {
+        "badge": { "fr": "02 • JAUGE ORANGE (80 %) & CHAPEAU", "en": "02 • ORANGE BAR (80%) & TOP HAT" },
+        "title": { "fr": "Offrez un Enchaînement gratuit", "en": "Grant a Free Chain Attack" },
+        "desc": {
+          "fr": "Hors terrain, son petit chapeau charge sa barre sous les PV (démarre à 60 %, monte seule, sur EX et +30 % sur Ultime). Maintenir Attaque normale renvoie une Aide rapide au personnage précédent — et dès que la jauge atteint 80 % (brille en orange), cela lui offre directement un Enchaînement gratuit !",
+          "en": "While off-field, her top hat fills the bar below her HP (starts at 60%, charges passively, via EX, and +30% on Ultimate). Holding Basic Attack triggers a Quick Assist to the previous ally—and once the bar hits 80% (glows orange), it triggers a free Chain Attack for them instead!"
+        }
+      },
+      {
+        "badge": { "fr": "03 • BUFFS & 100 % TAUX CRIT", "en": "03 • BUFFS & 100% CRIT RATE" },
+        "title": { "fr": "Énormes bonus & parades économiques", "en": "Huge Buffs & Cheap Parries" },
+        "desc": {
+          "fr": "Avec un allié Attaque, Rupture ou de sa faction, elle offre +30 % au multiplicateur de Stun, +2 s de durée de Stun, +20 % DGT d'équipe et +870 ATQ pour elle. Son Taux CRIT sur la fiche (cap à 100 %) augmente ses DGT CRIT et la Stupeur de ses tourelles, EX et Ultime.",
+          "en": "With an Attack, Rupture, or same-faction ally, she grants +30% Stun DMG multiplier, +2s stun duration, +20% squad DMG, and +870 self ATK. Her stat-screen CRIT Rate (caps at 100%) directly scales her CRIT DMG and the Daze of her turrets, EX, and Ultimate."
+        }
+      }
+    ],
+    "combo": {
+      "tag": { "fr": "TRÈS SIMPLE • TOURELLES & ENCHAÎNEMENT BONUS", "en": "VERY EASY • TURRETS & FREE CHAIN" },
+      "title": { "fr": "Routine de combat en 4 étapes", "en": "Simple 4-Step Combat Loop" },
+      "steps": [
+        {
+          "phase": { "fr": "OUVERTURE", "en": "OPENER" },
+          "short": { "fr": "EX maintenue → Tourelles", "en": "Hold EX → Deploy Turrets" },
+          "detail": {
+            "fr": "Dès que vous avez 40 à 80 d'énergie, maintenez son Attaque spéciale EX pour poser ses 2 tourelles et charger sa jauge sous les PV, puis repartez aussitôt sur votre DPS.",
+            "en": "As soon as you have 40–80 Energy, hold her EX Special to deploy both turrets and build her resource bar, then immediately swap back to your DPS."
+          }
+        },
+        {
+          "phase": { "fr": "HORS STUN", "en": "OUT OF STUN" },
+          "short": { "fr": "Parades, EX & Ultime", "en": "Parries, EX & Ultimate" },
+          "detail": {
+            "fr": "Ne tapez pas avec ses attaques normales. Passez sur Norma uniquement pour parer (coût réduit en points d'assistance, grosse Stupeur), recharger ses tourelles à l'EX et lancer son Ultime hors Stun (+30 % de jauge instantanée).",
+            "en": "Skip her Basic Attacks. Bring Norma in mainly to parry (reduced Assist Point cost, strong Daze), refresh her turrets with EX, and cast her Ultimate outside of stun (+30% instant bar)."
+          }
+        },
+        {
+          "phase": { "fr": "ÉTOURDISSEMENT", "en": "STUN WINDOW" },
+          "short": { "fr": "Jauge orange → Maintenir Att. Normale", "en": "Orange Bar → Hold Basic Attack" },
+          "detail": {
+            "fr": "Pendant le Stun, dès que sa jauge brille en orange (80 %+), passez sur Norma et maintenez Attaque normale pour offrir un Enchaînement gratuit à votre DPS et booster la cadence de ses tourelles.",
+            "en": "During stun, once her bar glows orange (80%+), swap to Norma and hold Basic Attack to grant your DPS an extra free Chain Attack and overclock her turrets."
+          }
+        },
+        {
+          "phase": { "fr": "ASTRO-RELANCE", "en": "UTILITY" },
+          "short": { "fr": "Spéciale courte ou Aide rapide", "en": "Tap Special or Quick Assist" },
+          "detail": {
+            "fr": "Pour rouvrir rapidement une fenêtre d'Enchaînement pendant le Stun, sa Spéciale simple (sans énergie) est très rapide. En équipe Forge (avec 4p Voix astrale), maintenez Attaque normale hors Stun (< 80 %) pour maintenir les cumuls d'Aide rapide.",
+            "en": "To quickly re-trigger a Chain prompt in stun, tap her regular Special (fast animation). In Armorer teams running 4pc Astral Voice, hold Basic out of stun (< 80% bar) to keep Quick Assist stacks up."
+          }
+        }
+      ]
+    },
+    "tips": [
+      {
+        "type": "warn",
+        "title": { "fr": "Placez bien votre DPS juste avant elle", "en": "Place Your DPS Right Before Her" },
+        "desc": {
+          "fr": "Son Attaque normale maintenue (Aide rapide et Enchaînement gratuit) appelle toujours le personnage précédent dans l'escouade : mettez votre DPS en 1re position et Norma en 2e. Laissez ses Attaques normales et son Esquive niveau 1.",
+          "en": "Her held Basic Attack (Quick Assist and free Chain) always switches to the previous squad member—place your DPS in slot 1 and Norma in slot 2. Leave Basic Attack and Dodge at Lv.1."
+        }
+      },
+      {
+        "type": "do",
+        "title": { "fr": "Visez 100 % Taux CRIT sur la fiche", "en": "Aim for 100% Stat-Screen CRIT Rate" },
+        "desc": {
+          "fr": "Son passif scale jusqu'à 100 % de Taux CRIT affiché (Disque 4 Taux CRIT obligatoire). Sans son moteur signature, mettez 2p Électro pivert pour approcher les 100 % facilement ; passez en 2p Jazz swing ou Berceuse au clair de lune une fois ce cap atteint.",
+          "en": "Her passive scales all the way to 100% stat-screen CRIT Rate (mandatory CRIT Rate Slot 4). Without her signature, run 2pc Woodpecker Electro to reach 100% easily, then swap to 2pc Swing Jazz or Moonlight Lullaby once capped."
+        }
+      },
+      {
+        "type": "tip",
+        "title": { "fr": "Disque 6 & set 4 pièces selon l'équipe", "en": "Slot 6 & 4pc Set by Team" },
+        "desc": {
+          "fr": "L'Impact % en Disque 6 est le choix le plus régulier et simple (Réc. d'énergie passe devant uniquement si vous gardez le même nombre de Stuns). Gardez 4p Reine des cimes en équipe Attaque / Rupture, et passez en 4p Voix astrale ou 4p Nocturne des ailes écarlates en équipe Forge.",
+          "en": "Slot 6 Impact% is the easiest, most consistent pick (Energy Regen only edges ahead if you get the same number of stuns). Run 4pc King of the Summit in Attack / Rupture teams, and switch to 4pc Astral Voice or 4pc Crimson Wing Nocturne in Armorer teams."
+        }
+      }
+    ],
+    "bangboo": {
+      "name": { "fr": "Selon votre DPS (ou Bangbou Feu)", "en": "Matches Your DPS (or Fire Bangboo)" },
+      "desc": {
+        "fr": "Norma s'intègre dans presque toutes les équipes Attaque, Rupture ou Forge : équipez simplement le meilleur Bangbou de votre DPS principal.",
+        "en": "Norma fits almost any Attack, Rupture, or Armorer squad—simply equip whichever Bangboo best matches your main carry."
+      }
+    },
+    "investment": [
+      {
+        "step": "W1",
+        "label": { "fr": "Signature (Priorité n°1)", "en": "Signature (Top Priority)" },
+        "note": { "fr": "Bras droit en chef (~+15 % DGT d'équipe vs alternatives & +24 % Taux CRIT). À prendre avant ses Mindscapes (sauf Engrenage infernal R5 + gros rolls CRIT).", "en": "Chief Sidekick (~+15% team DMG over alternatives & +24% CRIT Rate). Top priority over Mindscapes (unless you have R5 Hellfire Gears and huge CRIT substats)." },
+        "highlight": true
+      },
+      {
+        "step": "M1",
+        "label": { "fr": "Réduction RÉS (+15,5 %)", "en": "RES Shred (+15.5%)" },
+        "note": { "fr": "-15 % RÉS tous attributs pour toute l'équipe et +10 % de Stupeur.", "en": "-15% all-attribute RES shred for the squad and +10% Daze." },
+        "highlight": false
+      },
+      {
+        "step": "M2",
+        "label": { "fr": "Meilleur arrêt (+29,5 %)", "en": "Best Stop (+29.5% total)" },
+        "note": { "fr": "+30 % multiplicateur de Stun et plus d'énergie (plus d'EX et d'Enchaînements gratuits). Arrêtez-vous ici.", "en": "+30% Stun DMG multiplier and extra Energy (more EX casts and free Chains). Best stopping point." },
+        "highlight": true
+      }
+    ]
+  },
   "Ye Shunguang": {
     "mechanics": [
       {
