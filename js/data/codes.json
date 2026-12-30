@@ -1,10 +1,17 @@
 {
-  "updatedAt": "2026-12-28T06:12:31Z",
+  "updatedAt": "2026-12-30T12:48:00Z",
   "sources": [
     "zenlesscodes.com",
     "hoyo-codes.seria.moe"
   ],
   "codes": [
+    {
+      "code": "WITHCECILIA",
+      "polychromes": 300,
+      "type": "livestream",
+      "addedAt": "2026-12-30",
+      "expiresAt": "2027-01-01T15:59:00Z"
+    },
     {
       "code": "RETURN2ZZZ",
       "polychromes": 60,
