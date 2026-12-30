@@ -3307,6 +3307,137 @@
       }
     ]
   },
+    "Seadream Pearl": {
+    "name": {
+      "fr": "Perle des songes engloutis",
+      "en": "Seadream Pearl"
+    },
+    "rank": "S",
+    "specialty": "Support",
+    "element": "Wind",
+    "img": "W-Engine_Seadream_Pearl.webp",
+    "stats": {
+      "base": "48 - 713",
+      "advancedLabel": {
+        "fr": "Taux CRIT",
+        "en": "CRIT Rate"
+      },
+      "advanced": "9.6% - 24%"
+    },
+    "passiveName": {
+      "fr": "Lueur onirique",
+      "en": "Dreamlit Glow"
+    },
+    "overclocks": [
+      {
+        "fr": "Le {Taux d'accumulation d'Anomalie de Vent} de l'équipementier augmente de [20 %] et sa {Réc. d'énergie} augmente de [0,5]/s. Lorsque l'équipementier inflige des {DGT de Vent} avec une {Attaque spéciale EX}, il gagne 1 cumul : chaque cumul augmente les DGT infligés par tous les membres de l'escouade de [12,5 %] pendant 40s (cumulable jusqu'à 2 fois). Les déclenchements répétés réinitialisent la durée. À 2 cumuls, les {DGT CRIT} de tous les membres de l'escouade augmentent de [30 %]. Une seule instance de cet effet peut exister dans la même escouade.",
+        "en": "The equipper's {Wind Anomaly Buildup Rate} is increased by [20%] and {Energy Regen} is increased by [0.5]/s. When the equipper deals {Wind DMG} with an {EX Special Attack}, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by [12.5%] for 40s, stacking up to 2 times. Repeated triggers refresh the duration. With 2 stacks, all squad members' {CRIT DMG} is increased by [30%]. Only one instance of this effect can exist in the same squad."
+      },
+      {
+        "fr": "Le {Taux d'accumulation d'Anomalie de Vent} de l'équipementier augmente de [23 %] et sa {Réc. d'énergie} augmente de [0,575]/s. Lorsque l'équipementier inflige des {DGT de Vent} avec une {Attaque spéciale EX}, il gagne 1 cumul : chaque cumul augmente les DGT infligés par tous les membres de l'escouade de [14,375 %] pendant 40s (cumulable jusqu'à 2 fois). Les déclenchements répétés réinitialisent la durée. À 2 cumuls, les {DGT CRIT} de tous les membres de l'escouade augmentent de [34,5 %]. Une seule instance de cet effet peut exister dans la même escouade.",
+        "en": "The equipper's {Wind Anomaly Buildup Rate} is increased by [23%] and {Energy Regen} is increased by [0.575]/s. When the equipper deals {Wind DMG} with an {EX Special Attack}, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by [14.375%] for 40s, stacking up to 2 times. Repeated triggers refresh the duration. With 2 stacks, all squad members' {CRIT DMG} is increased by [34.5%]. Only one instance of this effect can exist in the same squad."
+      },
+      {
+        "fr": "Le {Taux d'accumulation d'Anomalie de Vent} de l'équipementier augmente de [26 %] et sa {Réc. d'énergie} augmente de [0,65]/s. Lorsque l'équipementier inflige des {DGT de Vent} avec une {Attaque spéciale EX}, il gagne 1 cumul : chaque cumul augmente les DGT infligés par tous les membres de l'escouade de [16,25 %] pendant 40s (cumulable jusqu'à 2 fois). Les déclenchements répétés réinitialisent la durée. À 2 cumuls, les {DGT CRIT} de tous les membres de l'escouade augmentent de [39 %]. Une seule instance de cet effet peut exister dans la même escouade.",
+        "en": "The equipper's {Wind Anomaly Buildup Rate} is increased by [26%] and {Energy Regen} is increased by [0.65]/s. When the equipper deals {Wind DMG} with an {EX Special Attack}, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by [16.25%] for 40s, stacking up to 2 times. Repeated triggers refresh the duration. With 2 stacks, all squad members' {CRIT DMG} is increased by [39%]. Only one instance of this effect can exist in the same squad."
+      },
+      {
+        "fr": "Le {Taux d'accumulation d'Anomalie de Vent} de l'équipementier augmente de [29 %] et sa {Réc. d'énergie} augmente de [0,725]/s. Lorsque l'équipementier inflige des {DGT de Vent} avec une {Attaque spéciale EX}, il gagne 1 cumul : chaque cumul augmente les DGT infligés par tous les membres de l'escouade de [18,125 %] pendant 40s (cumulable jusqu'à 2 fois). Les déclenchements répétés réinitialisent la durée. À 2 cumuls, les {DGT CRIT} de tous les membres de l'escouade augmentent de [43,5 %]. Une seule instance de cet effet peut exister dans la même escouade.",
+        "en": "The equipper's {Wind Anomaly Buildup Rate} is increased by [29%] and {Energy Regen} is increased by [0.725]/s. When the equipper deals {Wind DMG} with an {EX Special Attack}, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by [18.125%] for 40s, stacking up to 2 times. Repeated triggers refresh the duration. With 2 stacks, all squad members' {CRIT DMG} is increased by [43.5%]. Only one instance of this effect can exist in the same squad."
+      },
+      {
+        "fr": "Le {Taux d'accumulation d'Anomalie de Vent} de l'équipementier augmente de [32 %] et sa {Réc. d'énergie} augmente de [0,8]/s. Lorsque l'équipementier inflige des {DGT de Vent} avec une {Attaque spéciale EX}, il gagne 1 cumul : chaque cumul augmente les DGT infligés par tous les membres de l'escouade de [20 %] pendant 40s (cumulable jusqu'à 2 fois). Les déclenchements répétés réinitialisent la durée. À 2 cumuls, les {DGT CRIT} de tous les membres de l'escouade augmentent de [48 %]. Une seule instance de cet effet peut exister dans la même escouade.",
+        "en": "The equipper's {Wind Anomaly Buildup Rate} is increased by [32%] and {Energy Regen} is increased by [0.8]/s. When the equipper deals {Wind DMG} with an {EX Special Attack}, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by [20%] for 40s, stacking up to 2 times. Repeated triggers refresh the duration. With 2 stacks, all squad members' {CRIT DMG} is increased by [48%]. Only one instance of this effect can exist in the same squad."
+      }
+    ]
+  },
+  "Featherveil Bite": {
+    "name": {
+      "fr": "Morsure de la plume sournoise",
+      "en": "Featherveil Bite"
+    },
+    "rank": "S",
+    "specialty": "Rupture",
+    "element": "Ice",
+    "img": "W-Engine_Featherveil_Bite.webp",
+    "stats": {
+      "base": "48 - 713",
+      "advancedLabel": {
+        "fr": "PV %",
+        "en": "HP %"
+      },
+      "advanced": "12% - 30%"
+    },
+    "passiveName": {
+      "fr": "???",
+      "en": "???"
+    },
+    "overclocks": [
+      {
+        "fr": "Augmente les {DGT CRIT} de l'équipementier de [40 %]. Lorsque l'équipementier utilise une {Attaque spéciale EX}, ses {DGT de Glace bruts} augmentent de [8 %] pendant 15s (cumulable jusqu'à 3 fois). Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's {CRIT DMG} by [40%]. When using an {EX Special Attack}, the equipper's {Ice Sheer DMG} increases by [8%] for 15s, stacking up to 3 times. Repeated triggers reset the duration."
+      },
+      {
+        "fr": "Augmente les {DGT CRIT} de l'équipementier de [46 %]. Lorsque l'équipementier utilise une {Attaque spéciale EX}, ses {DGT de Glace bruts} augmentent de [9,2 %] pendant 15s (cumulable jusqu'à 3 fois). Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's {CRIT DMG} by [46%]. When using an {EX Special Attack}, the equipper's {Ice Sheer DMG} increases by [9.2%] for 15s, stacking up to 3 times. Repeated triggers reset the duration."
+      },
+      {
+        "fr": "Augmente les {DGT CRIT} de l'équipementier de [52 %]. Lorsque l'équipementier utilise une {Attaque spéciale EX}, ses {DGT de Glace bruts} augmentent de [10,4 %] pendant 15s (cumulable jusqu'à 3 fois). Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's {CRIT DMG} by [52%]. When using an {EX Special Attack}, the equipper's {Ice Sheer DMG} increases by [10.4%] for 15s, stacking up to 3 times. Repeated triggers reset the duration."
+      },
+      {
+        "fr": "Augmente les {DGT CRIT} de l'équipementier de [58 %]. Lorsque l'équipementier utilise une {Attaque spéciale EX}, ses {DGT de Glace bruts} augmentent de [11,6 %] pendant 15s (cumulable jusqu'à 3 fois). Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's {CRIT DMG} by [58%]. When using an {EX Special Attack}, the equipper's {Ice Sheer DMG} increases by [11.6%] for 15s, stacking up to 3 times. Repeated triggers reset the duration."
+      },
+      {
+        "fr": "Augmente les {DGT CRIT} de l'équipementier de [64 %]. Lorsque l'équipementier utilise une {Attaque spéciale EX}, ses {DGT de Glace bruts} augmentent de [12,8 %] pendant 15s (cumulable jusqu'à 3 fois). Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's {CRIT DMG} by [64%]. When using an {EX Special Attack}, the equipper's {Ice Sheer DMG} increases by [12.8%] for 15s, stacking up to 3 times. Repeated triggers reset the duration."
+      }
+    ]
+  },
+  "Perfect Audience": {
+    "name": {
+      "fr": "Public en folie",
+      "en": "Perfect Audience"
+    },
+    "rank": "A",
+    "specialty": "Support",
+    "img": "W-Engine_Perfect_Audience.webp",
+    "stats": {
+      "base": "40 - 594",
+      "advancedLabel": {
+        "fr": "Taux CRIT",
+        "en": "CRIT Rate"
+      },
+      "advanced": "7.2% - 18%"
+    },
+    "passiveName": {
+      "fr": "Rubans et liesse",
+      "en": "Ribbons & Revelry"
+    },
+    "overclocks": [
+      {
+        "fr": "Augmente les DGT de l'équipementier de [18 %]. Lors de l'utilisation d'une {Attaque spéciale EX}, l'ATQ de tous les membres de l'escouade augmente de [5 %] pendant 25s. Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's DMG by [18%]. When using an {EX Special Attack}, the ATK of all squad members increases by [5%] for 25s. Repeated triggers reset the duration."
+      },
+      {
+        "fr": "Augmente les DGT de l'équipementier de [20,7 %]. Lors de l'utilisation d'une {Attaque spéciale EX}, l'ATQ de tous les membres de l'escouade augmente de [5,75 %] pendant 25s. Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's DMG by [20.7%]. When using an {EX Special Attack}, the ATK of all squad members increases by [5.75%] for 25s. Repeated triggers reset the duration."
+      },
+      {
+        "fr": "Augmente les DGT de l'équipementier de [23,4 %]. Lors de l'utilisation d'une {Attaque spéciale EX}, l'ATQ de tous les membres de l'escouade augmente de [6,5 %] pendant 25s. Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's DMG by [23.4%]. When using an {EX Special Attack}, the ATK of all squad members increases by [6.5%] for 25s. Repeated triggers reset the duration."
+      },
+      {
+        "fr": "Augmente les DGT de l'équipementier de [26,1 %]. Lors de l'utilisation d'une {Attaque spéciale EX}, l'ATQ de tous les membres de l'escouade augmente de [7,25 %] pendant 25s. Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's DMG by [26.1%]. When using an {EX Special Attack}, the ATK of all squad members increases by [7.25%] for 25s. Repeated triggers reset the duration."
+      },
+      {
+        "fr": "Augmente les DGT de l'équipementier de [28,8 %]. Lors de l'utilisation d'une {Attaque spéciale EX}, l'ATQ de tous les membres de l'escouade augmente de [8 %] pendant 25s. Les déclenchements répétés réinitialisent la durée.",
+        "en": "Increases the equipper's DMG by [28.8%]. When using an {EX Special Attack}, the ATK of all squad members increases by [8%] for 25s. Repeated triggers reset the duration."
+      }
+    ]
+  },
   "The Simmering Pot": {
     "name": {
       "fr": "Marmite mijotante",
