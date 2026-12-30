@@ -179,6 +179,9 @@ const enginesEnOverrides = {
 
 // Dictionnaire officiel des Moteurs (EN -> FR HoYoWiki officiel)
 export const enginesDict = {
+    "Seadream Pearl": "Perle des songes engloutis",
+    "Featherveil Bite": "Morsure de la plume sournoise",
+    "Perfect Audience": "Public en folie",
     "Dragonfire Mirage": "Mirage draconique",
     "Elegy of the Molted Spider": "Requiem Araneae",
     "Starlit Chroma": "Stellaria iridescente",
