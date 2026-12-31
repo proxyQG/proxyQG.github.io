@@ -4013,11 +4013,19 @@ body.disc-modal-open > div > aside {
 ======================================================== */
 
 /* 1. Teams : alignement strict des avatars + noms longs sans troncature (ex: Dame de l'Aurore) */
+.guide-team-ava-img {
+    width: 60px;
+    height: 60px;
+}
 .guide-team-sep {
     width: clamp(14px, 2.2vw, 30px);
     margin-top: 23px;
 }
 @media (min-width: 640px) {
+    .guide-team-ava-img {
+        width: 76px;
+        height: 76px;
+    }
     .guide-team-sep {
         margin-top: 31px;
     }
