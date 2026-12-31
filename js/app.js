@@ -344,6 +344,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             await Promise.race([Promise.all(decodes), new Promise(r => setTimeout(r, 60))]);
         }
         ensureHomeInitialized();
+        window.__preloadedImgs = null;
         clearDirectHydrating();
         document.documentElement.classList.remove('direct-agent-load');
     }
@@ -356,36 +357,45 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
     }
+    let lastResizeWidth = window.innerWidth;
+    let resizeRaf = 0;
     window.addEventListener('resize', () => {
-        if (homeGridBuilt && !document.body.classList.contains('disc-modal-open')) {
-            updateAllSliders(State.mode);
-            if (window.innerWidth >= 768) {
-                const sidebarList = document.getElementById('sidebarFactionsList');
-                if (sidebarList && sidebarList.children.length === 0) renderFactions();
-                else syncHybridMarqueeLayout();
-            } else {
-                stopHybridMarquee();
+        const curWidth = window.innerWidth;
+        if (curWidth === lastResizeWidth) return;
+        lastResizeWidth = curWidth;
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+            resizeRaf = 0;
+            if (homeGridBuilt && !document.body.classList.contains('disc-modal-open')) {
+                updateAllSliders(State.mode);
+                if (window.innerWidth >= 768) {
+                    const sidebarList = document.getElementById('sidebarFactionsList');
+                    if (sidebarList && sidebarList.children.length === 0) renderFactions();
+                    else syncHybridMarqueeLayout();
+                } else {
+                    stopHybridMarquee();
+                }
             }
-        }
-        const activeIdx = window.innerWidth >= 768 ? 0 : 1;
-        const inactiveDrop = DOM.dropdowns[1 - activeIdx];
-        if (inactiveDrop && !inactiveDrop.classList.contains('hidden')) {
-            inactiveDrop.classList.add('hidden');
-            if (DOM.dropdowns[activeIdx]) DOM.dropdowns[activeIdx].classList.remove('hidden');
-            updateDropdownUI(State.search);
-        }
-        const fModal = document.getElementById('factionModal');
-        if (fModal && !fModal.classList.contains('hidden') && getModalFactionsColumns() !== lastModalFactionsCols) {
-            window.renderModalFactions(true);
-        }
-        const aModal = document.getElementById('agentDetailModal');
-        if (window.innerWidth >= 768 && State.currentAgent && aModal && !aModal.classList.contains('hidden')) {
-            const splashImg = document.getElementById('agentSplashImage');
-            if (splashImg && splashImg.dataset.loadedAgent !== State.currentAgent) {
-                loadSplashIntoModal(State.currentAgent, openAgentToken, false, false);
+            const activeIdx = window.innerWidth >= 768 ? 0 : 1;
+            const inactiveDrop = DOM.dropdowns[1 - activeIdx];
+            if (inactiveDrop && !inactiveDrop.classList.contains('hidden')) {
+                inactiveDrop.classList.add('hidden');
+                if (DOM.dropdowns[activeIdx]) DOM.dropdowns[activeIdx].classList.remove('hidden');
+                updateDropdownUI(State.search);
             }
-        }
-    });
+            const fModal = document.getElementById('factionModal');
+            if (fModal && !fModal.classList.contains('hidden') && getModalFactionsColumns() !== lastModalFactionsCols) {
+                window.renderModalFactions(true);
+            }
+            const aModal = document.getElementById('agentDetailModal');
+            if (window.innerWidth >= 768 && State.currentAgent && aModal && !aModal.classList.contains('hidden')) {
+                const splashImg = document.getElementById('agentSplashImage');
+                if (splashImg && splashImg.dataset.loadedAgent !== State.currentAgent) {
+                    loadSplashIntoModal(State.currentAgent, openAgentToken, false, false);
+                }
+            }
+        });
+    }, { passive: true });
     window.addEventListener('zzz:modal-closed', () => {
         if (!homeGridBuilt) return;
         requestAnimationFrame(() => {
