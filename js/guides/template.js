@@ -55,13 +55,15 @@ function buildTeamMember(m, i, currentAgentName) {
         const isCurrentAgent = agentName === currentAgentName;
         const guideHint = currentLang === 'en' ? `View ${escapedName}'s guide` : `Voir le guide de ${escapedName}`;
 
+        const isLongName = displayName.length >= 10 || (displayName.includes(' ') && displayName.length >= 9);
+
         if (isCurrentAgent) {
             return `
             <div class="flex-1 flex flex-col items-center gap-2 cursor-default min-w-0">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative shrink-0" style="border-color: ${memberColor}; box-shadow: 0 0 18px ${memberColor}55;">
                     <img src="${imgSrc}" alt="${escapedName}" width="80" height="80" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
                 </div>
-                <span title="${escapedName}" class="block w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-white truncate text-center">${escapedName}</span>
+                <span title="${escapedName}" class="guide-team-name${isLongName ? ' is-long' : ''} block w-full font-display font-black uppercase text-white text-center">${escapedName}</span>
             </div>`;
         }
 
@@ -71,9 +73,8 @@ function buildTeamMember(m, i, currentAgentName) {
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 bg-black overflow-hidden relative hover:shadow-lg transition-shadow duration-300 shrink-0" style="border-color: ${memberColor}; box-shadow: 0 0 12px ${memberColor}28;">
                 <img src="${imgSrc}" alt="${escapedName}" width="80" height="80" loading="lazy" decoding="async" class="w-full h-full object-cover object-top">
             </div>
-            <span title="${escapedName}" class="flex items-center justify-center gap-0.5 w-full text-[10px] sm:text-[11px] font-display font-black uppercase tracking-wider text-zinc-300 group-hover/fac:text-[#d7f70c] transition-colors">
-                <span class="truncate">${escapedName}</span>
-                <svg class="w-3 h-3 shrink-0 text-zinc-500 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+            <span title="${escapedName}" class="guide-team-name${isLongName ? ' is-long' : ''} w-full font-display font-black uppercase text-zinc-300 group-hover/fac:text-[#d7f70c] transition-colors text-center">
+                <span>${escapedName}</span><svg class="guide-team-chev w-3 h-3 shrink-0 text-zinc-500 group-hover/fac:text-[#d7f70c] group-hover/fac:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
             </span>
         </a>`;
     }
@@ -715,7 +716,7 @@ function buildTeams(agentName, data, c, txt) {
         const membersHTML = membersList.map((m, i) => {
             const memberCard = buildTeamMember(m, i, agentName);
             const separator = (i < membersList.length - 1)
-                ? `<div class="flex items-center shrink-0 select-none" style="width: clamp(22px, 4vw, 44px); transform: translateY(-12px);">
+                ? `<div class="guide-team-sep flex items-center shrink-0 select-none">
                        <div class="flex-1" style="height: 1px; background: linear-gradient(90deg, transparent, #2d3146);"></div>
                        <span class="flex items-center justify-center rounded-full font-mono font-black shrink-0" style="width: 18px; height: 18px; font-size: 11px; line-height: 1; background-color: #131520; border: 1px solid #2a2e42; color: #71717a;">+</span>
                        <div class="flex-1" style="height: 1px; background: linear-gradient(90deg, #2d3146, transparent);"></div>
@@ -741,7 +742,7 @@ function buildTeams(agentName, data, c, txt) {
                 </div>
             </div>
 
-            <div class="flex items-center justify-between gap-1 sm:gap-2 relative z-10">
+            <div class="flex items-start justify-between gap-1 sm:gap-1.5 relative z-10">
                 ${membersHTML}
             </div>
         </div>`;
@@ -762,33 +763,27 @@ if (typeof window !== 'undefined') {
         const modal = document.getElementById('agentDetailModal');
         if (!modal) return;
 
+        const track = modal.querySelector('.ms-tab-track');
+        if (track) {
+            track.style.setProperty('--ms-idx', String(idx));
+            if (color) track.style.setProperty('--ms-accent', color);
+        }
+
         const tabs = modal.querySelectorAll('.ms-tab-btn');
         const panels = modal.querySelectorAll('.ms-panel-card');
 
         tabs.forEach((tab, i) => {
             const isActive = (i === idx);
             tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-            if (isActive) {
-                tab.style.backgroundColor = color;
-                tab.style.color = '#050507';
-                tab.style.borderColor = color;
-                tab.style.boxShadow = `0 0 18px ${color}60`;
-                tab.classList.add('scale-[1.02]', 'z-10');
-            } else {
-                tab.style.backgroundColor = '#11131d';
-                tab.style.color = '#71717a';
-                tab.style.borderColor = '#232535';
-                tab.style.boxShadow = 'none';
-                tab.classList.remove('scale-[1.02]', 'z-10');
-            }
+            tab.classList.toggle('is-active', isActive);
         });
 
         panels.forEach((panel, i) => {
             if (i === idx) {
                 panel.classList.remove('hidden');
                 panel.style.animation = 'none';
-                void panel.offsetWidth; // Force le recalcul pour rejouer l'animation
-                panel.style.animation = 'msSlideFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                void panel.offsetWidth;
+                panel.style.animation = 'msSlideFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards';
             } else {
                 panel.classList.add('hidden');
             }
@@ -1190,23 +1185,18 @@ export function buildMindscapes(mindscapes, c) {
     const { secTag, subTag } = getGuideHeadingTags();
     const isEn = currentLang === 'en';
     const statusText = isEn ? 'RESONANCE ACTIVE' : 'RÉSONANCE ACTIVE';
+    const msInk = gpContrastInk(c);
 
-    // 1. Boutons Sélecteurs (M1, M2, M4, M6)
+    // 1. Sélecteurs GPU (M1, M2, M4, M6) avec curseur glissant
     const tabsHTML = mindscapes.map((ms, index) => {
         const isFirst = index === 0;
-        const initialBg = isFirst ? c : '#11131d';
-        const initialColor = isFirst ? '#050507' : '#71717a';
-        const initialBorder = isFirst ? c : '#232535';
-        const initialShadow = isFirst ? `box-shadow: 0 0 18px ${c}60;` : '';
-        const initialScale = isFirst ? 'scale-[1.02] z-10' : '';
         const rankLabel = escapeHTML(ms.rank || `M${index + 1}`);
 
         return `
         <button type="button"
             onclick="window.setMindscape(${index}, '${c}')"
             aria-pressed="${isFirst ? 'true' : 'false'}"
-            class="ms-tab-btn py-2.5 sm:py-3 rounded-xl border font-black text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 select-none cursor-pointer flex items-center justify-center hover:text-white hover:border-zinc-500 ${initialScale}"
-            style="background-color: ${initialBg}; color: ${initialColor}; border-color: ${initialBorder}; ${initialShadow}">
+            class="ms-tab-btn${isFirst ? ' is-active' : ''}">
             ${rankLabel}
         </button>`;
     }).join('');
@@ -1250,8 +1240,9 @@ export function buildMindscapes(mindscapes, c) {
                 MINDSCAPES
             </div>
 
-            <!-- Grille des 4 sélecteurs -->
-            <div class="grid grid-cols-4 gap-2 sm:gap-3 mb-5 relative z-10 w-full">
+            <!-- Rail GPU à curseur glissant -->
+            <div class="ms-tab-track mb-5 relative z-10 w-full" style="--ms-accent: ${c}; --ms-ink: ${msInk}; --ms-idx: 0; --ms-count: ${mindscapes.length};">
+                <span class="ms-tab-indicator" aria-hidden="true"></span>
                 ${tabsHTML}
             </div>
 
