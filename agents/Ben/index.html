@@ -125,8 +125,8 @@
         fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=26">
-    <script type="module" src="js/app.js?v=26"></script>
+    <link rel="modulepreload" href="./js/app.js?v=27">
+    <script type="module" src="js/app.js?v=27"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="modulepreload" href="./js/guides/index.js">
@@ -183,7 +183,7 @@
 
    <!-- 5. Feuilles de style externes (avec auto-retry discret en cas de micro-coupure réseau/VPN) -->
     <link href="css/tailwind.css?v=2" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
-    <link href="css/styles.css?v=51" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
+    <link href="css/styles.css?v=52" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
 
     <script>
       (function() {
@@ -937,10 +937,10 @@
             if (window.__zzzTooltipsLoaded) return Promise.resolve();
             if (!tooltipsPromise) {
                 tooltipsPromise = Promise.all([
-                    loadCssOnce('zzz-tooltip-css', 'css/tooltip.css?v=5'),
-                    loadCssOnce('zzz-disc-tooltip-css', 'css/disc-tooltip.css?v=6'),
-                    loadJsOnce('zzz-tooltip-js', 'js/tooltip.js?v=6'),
-                    loadJsOnce('zzz-disc-tooltip-js', 'js/disc-tooltip.js?v=6')
+                    loadCssOnce('zzz-tooltip-css', 'css/tooltip.css?v=6'),
+                    loadCssOnce('zzz-disc-tooltip-css', 'css/disc-tooltip.css?v=7'),
+                    loadJsOnce('zzz-tooltip-js', 'js/tooltip.js?v=7'),
+                    loadJsOnce('zzz-disc-tooltip-js', 'js/disc-tooltip.js?v=7')
                 ]).then(() => {
                     window.__zzzTooltipsLoaded = true;
                 }).catch((err) => {
@@ -1421,14 +1421,14 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-profile-css';
                         l.rel = 'stylesheet';
-                        l.href = 'profile/profile.css?v=24';
+                        l.href = 'profile/profile.css?v=25';
                         l.onload = res;
                         l.onerror = res;
                         document.head.appendChild(l);
                     });
                 const jsReady = new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'profile/profile.js?v=25';
+                    s.src = 'profile/profile.js?v=26';
                     s.onload = resolve;
                     s.onerror = (err) => { s.remove(); profPromise = null; reject(err); };
                     document.body.appendChild(s);
@@ -1628,7 +1628,7 @@
                         const l = document.createElement('link');
                         l.id = 'zzz-discs-css';
                         l.rel = 'stylesheet';
-                        l.href = 'discs/disc-analyzer.css?v=6';
+                        l.href = 'discs/disc-analyzer.css?v=7';
                         if ('fetchPriority' in l) l.fetchPriority = 'high';
                         l.onload = res;
                         l.onerror = res;
@@ -1636,7 +1636,7 @@
                     });
                 const jsReady = new Promise(function (resolve, reject) {
                     const s = document.createElement('script');
-                    s.src = 'discs/disc-analyzer.js?v=6';
+                    s.src = 'discs/disc-analyzer.js?v=7';
                     if ('fetchPriority' in s) s.fetchPriority = 'high';
                     s.onload = resolve;
                     s.onerror = function (err) { s.remove(); discPromise = null; reject(err); };
