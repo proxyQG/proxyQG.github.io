@@ -1486,8 +1486,10 @@
                     ${favList.map((ag, idx) => {
                         const col = getAgentColor(ag);
                         const disp = displayAgentName(ag);
+                        const canOpen = !interactiveAvatar;
+                        const tipTxt = canOpen ? `${disp} — ${isEn ? 'Open guide' : 'Ouvrir le guide'}` : disp;
                         return `
-                        <div class="pxp-fav-portrait" style="--el-col:${col};--p-idx:${idx};" title="${escapeHTML(disp)}">
+                        <div class="pxp-fav-portrait${canOpen ? ' is-clickable' : ''}"${canOpen ? ` data-pxp-open-agent="${escapeHTML(ag)}" role="button" tabindex="0"` : ''} style="--el-col:${col};--p-idx:${idx};" title="${escapeHTML(tipTxt)}">
                             <div class="pxp-fav-portrait-frame">
                                 <img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(disp)}" width="64" height="64" decoding="async">
                                 <span class="pxp-fav-portrait-bar" aria-hidden="true"></span>
@@ -1628,9 +1630,10 @@
                         ? `<img src="${roleIco}" alt="" width="14" height="14" class="pxp-role-ico" decoding="async">`
                         : (elemIco ? `<img src="${elemIco}" alt="" width="14" height="14" class="pxp-elem-ico" decoding="async">` : `<i aria-hidden="true"></i>`);
                     const isSrc = swapSrc === i;
+                    const guideTip = getLang() === 'en' ? `${disp} — Open guide` : `${disp} — Ouvrir le guide`;
 
                     cardsHTML += `
-                    <div class="pxp-squad-card is-filled${isSrc ? ' is-swap-src' : ''}" draggable="true" data-pxp-drag-mode="vitrine" data-pxp-drag-idx="${i}" style="--el-col:${col};--p-idx:${i};">
+                    <div class="pxp-squad-card is-filled${isSrc ? ' is-swap-src' : ''}" draggable="true" data-pxp-drag-mode="vitrine" data-pxp-drag-idx="${i}"${!isReordering ? ` data-pxp-open-agent="${escapeHTML(ag)}" role="button" tabindex="0" title="${escapeHTML(guideTip)}"` : ''} style="--el-col:${col};--p-idx:${i};">
                         ${isReordering ? `<button type="button" class="pxp-squad-swap-hit" data-pxp-vitrine-swap="${i}" aria-label="${escapeHTML(disp)}" aria-pressed="${isSrc ? 'true' : 'false'}"></button>` : ''}
                         <div class="pxp-squad-media">
                             <span class="pxp-squad-grip" aria-hidden="true">${ICONS.grip}</span>
@@ -2454,8 +2457,8 @@
                     <div class="pxp-fr-favs" aria-label="${escapeHTML(t.favAgentsShowcase)}">
                         ${favs.map(ag => {
                             const col = getAgentColor(ag);
-                            const tip = buildFriendAgentTitle(ag);
-                            return `<div class="pxp-fr-fav-item" style="--el-col:${col};" title="${escapeHTML(tip)}"><img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(displayAgentName(ag))}" width="30" height="30" decoding="async"><span class="pxp-fc-fav-bar" aria-hidden="true"></span></div>`;
+                            const tip = `${buildFriendAgentTitle(ag)} — ${isEn ? 'Open guide' : 'Ouvrir le guide'}`;
+                            return `<div class="pxp-fr-fav-item" data-pxp-open-agent="${escapeHTML(ag)}" role="button" tabindex="0" style="--el-col:${col};" title="${escapeHTML(tip)}"><img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(displayAgentName(ag))}" width="30" height="30" decoding="async"><span class="pxp-fc-fav-bar" aria-hidden="true"></span></div>`;
                         }).join('')}
                     </div>` : '';
 
@@ -2521,8 +2524,8 @@
                 <div class="pxp-fc-favs" aria-label="${escapeHTML(t.favAgentsShowcase)}">
                     ${favs.map(ag => {
                         const col = getAgentColor(ag);
-                        const tip = buildFriendAgentTitle(ag);
-                        return `<div class="pxp-fc-fav-item" style="--el-col:${col};" title="${escapeHTML(tip)}"><img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(displayAgentName(ag))}" width="48" height="48" decoding="async"><span class="pxp-fc-fav-bar" aria-hidden="true"></span></div>`;
+                        const tip = `${buildFriendAgentTitle(ag)} — ${isEn ? 'Open guide' : 'Ouvrir le guide'}`;
+                        return `<div class="pxp-fc-fav-item" data-pxp-open-agent="${escapeHTML(ag)}" role="button" tabindex="0" style="--el-col:${col};" title="${escapeHTML(tip)}"><img src="assets/Agents/${encodeURIComponent(ag)}.webp" alt="${escapeHTML(displayAgentName(ag))}" width="48" height="48" decoding="async"><span class="pxp-fc-fav-bar" aria-hidden="true"></span></div>`;
                     }).join('')}
                 </div>` : '';
 
@@ -4173,6 +4176,26 @@
                 syncTopbarLabels();
                 renderFriendsTab();
                 showToast(t.friendDeleted);
+                return;
+            }
+
+            const openAgEl = e.target.closest('[data-pxp-open-agent]');
+            if (openAgEl && Date.now() - lastDragEndAt > 260) {
+                if (openAgEl.classList.contains('pxp-squad-card') && swapState.vitrine !== null) return;
+                const agName = openAgEl.getAttribute('data-pxp-open-agent');
+                if (agName) openProfileAgentGuide(agName);
+            }
+        });
+
+        modalEl.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const openAgEl = e.target.closest('[data-pxp-open-agent]');
+            if (!openAgEl) return;
+            if (openAgEl.classList.contains('pxp-squad-card') && swapState.vitrine !== null) return;
+            const agName = openAgEl.getAttribute('data-pxp-open-agent');
+            if (agName) {
+                e.preventDefault();
+                openProfileAgentGuide(agName);
             }
         });
 
@@ -4226,6 +4249,7 @@
         });
 
         // Glisser-déposer PC pour réordonner les 6 agents préférés (Vitrine, Édition & Ami)
+        let lastDragEndAt = 0;
         const dragSel = '[data-pxp-drag-idx].is-filled';
         modalEl.addEventListener('dragstart', (e) => {
             const slot = e.target.closest(dragSel);
@@ -4266,6 +4290,7 @@
             const toIdx = parseInt(slot.getAttribute('data-pxp-drag-idx'), 10);
             const { mode, fromIdx } = dragState;
             dragState = null;
+            lastDragEndAt = Date.now();
             if (fromIdx === toIdx) return;
             const list = mode === 'vitrine'
                 ? Store.me?.favAgents
@@ -4291,6 +4316,7 @@
 
         modalEl.addEventListener('dragend', () => {
             dragState = null;
+            lastDragEndAt = Date.now();
             modalEl.querySelectorAll('.is-dragging, .is-drag-over').forEach(el => {
                 el.classList.remove('is-dragging', 'is-drag-over');
             });
@@ -4448,6 +4474,15 @@
                 window.history.back();
             } catch (e) {}
         }
+    }
+
+    function openProfileAgentGuide(agentName) {
+        if (!agentName || typeof window.openAgentDetail !== 'function') return;
+        if (window.history.state?.proxyProfileOpen) {
+            try { window.history.replaceState({}, '', window.location.pathname || '/'); } catch (e) {}
+        }
+        closeProfileModal(true);
+        setTimeout(() => window.openAgentDetail(agentName), 50);
     }
 
     window.__realOpenProfileModal = openProfileModal;

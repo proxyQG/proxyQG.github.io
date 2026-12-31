@@ -6730,6 +6730,51 @@
     }
 }
 
+/* Agents favoris cliquables -> ouverture directe du guide */
+.pxp-squad-card.is-filled[data-pxp-open-agent],
+.pxp-fav-portrait[data-pxp-open-agent],
+.pxp-fc-fav-item[data-pxp-open-agent],
+.pxp-fr-fav-item[data-pxp-open-agent] {
+    cursor: pointer;
+}
+
+.pxp-squad-card.is-filled[data-pxp-open-agent]:focus-visible,
+.pxp-fav-portrait[data-pxp-open-agent]:focus-visible,
+.pxp-fc-fav-item[data-pxp-open-agent]:focus-visible,
+.pxp-fr-fav-item[data-pxp-open-agent]:focus-visible {
+    outline: 2px solid var(--el-col, #d7f70c);
+    outline-offset: 2px;
+}
+
+.pxp-fav-portrait[data-pxp-open-agent] .pxp-fav-portrait-frame,
+.pxp-fc-fav-item[data-pxp-open-agent],
+.pxp-fr-fav-item[data-pxp-open-agent] {
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pxp-fav-portrait[data-pxp-open-agent] .pxp-fav-portrait-frame img,
+.pxp-fc-fav-item[data-pxp-open-agent] img,
+.pxp-fr-fav-item[data-pxp-open-agent] img {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .pxp-fav-portrait[data-pxp-open-agent]:hover .pxp-fav-portrait-frame,
+    .pxp-fc-fav-item[data-pxp-open-agent]:hover,
+    .pxp-fr-fav-item[data-pxp-open-agent]:hover {
+        border-color: var(--el-col, #d7f70c);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--el-col, #d7f70c) 45%, transparent);
+    }
+    .pxp-fav-portrait[data-pxp-open-agent]:hover .pxp-fav-portrait-name {
+        color: #ffffff;
+    }
+    .pxp-fav-portrait[data-pxp-open-agent]:hover .pxp-fav-portrait-frame img,
+    .pxp-fc-fav-item[data-pxp-open-agent]:hover img,
+    .pxp-fr-fav-item[data-pxp-open-agent]:hover img {
+        transform: scale(1.07);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     #zzz-proxy-profile-modal,
     .pxp-live-dot,
@@ -6747,6 +6792,9 @@
     .pxp-license-wm,
     .pxp-license-scan,
     .pxp-fav-portrait,
+    .pxp-fav-portrait-frame img,
+    .pxp-fc-fav-item img,
+    .pxp-fr-fav-item img,
     .pxp-friend-card,
     .pxp-friend-row,
     .pxp-view-anim,
