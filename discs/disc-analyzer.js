@@ -2848,6 +2848,16 @@
         });
 
         const handleResultClick = (e) => {
+            const discChip = e.target.closest('.zd-set-card-chip[data-disc]');
+            if (discChip) {
+                e.preventDefault();
+                e.stopPropagation();
+                const discKey = discChip.getAttribute('data-disc');
+                if (discKey && typeof window.showDiscTooltip === 'function') {
+                    window.showDiscTooltip(discKey);
+                }
+                return;
+            }
             const switchStatsBtn = e.target.closest('[data-switch-stats-only]');
             if (switchStatsBtn) {
                 setMatchMode('stats');
@@ -3124,9 +3134,8 @@
         const targetSrc = `assets/Disque/${imgFile}`;
         if (vinylImg.getAttribute('src') !== targetSrc) {
             vinylImg.src = targetSrc;
-            const wrap = modalEl.querySelector('#zdVinylWrap');
-            if (wrap && typeof wrap.animate === 'function') {
-                wrap.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+            if (typeof vinylImg.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                vinylImg.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
             }
         }
         modalEl.querySelector('#zdVinylSlotBadge').innerHTML = `<span>${d.slot}</span>`;
@@ -3574,6 +3583,11 @@
                 if (m1) matchedPcTypes.add('4P');
                 if (m2) matchedPcTypes.add('2P');
             }
+            const has1 = Boolean(b.set1 && state.discsData && state.discsData[b.set1]);
+            const has2 = Boolean(b.set2 && state.discsData && state.discsData[b.set2]);
+            const nm1 = discName(b.set1);
+            const nm2 = discName(b.set2);
+            const openTipLbl = lang === 'en' ? 'View set bonuses' : 'Voir les bonus du set';
             return `
                 <div class="zd-hud-set-row${bi === 0 ? ' is-bis' : ''}${m1 || m2 ? ' has-match' : ''}">
                     <div class="zd-hud-set-head">
@@ -3581,18 +3595,18 @@
                         <span class="zd-hud-set-tag">${escapeHTML(tagTxt)}</span>
                     </div>
                     <div class="zd-hud-set-pair">
-                        <div class="zd-set-card-chip is-4p${m1 ? ' is-match' : ''}">
+                        <${has1 ? 'button type="button"' : 'div'} class="zd-set-card-chip is-4p${m1 ? ' is-match' : ''}${has1 ? ' is-clickable' : ''}"${has1 ? ` data-disc="${escapeHTML(b.set1)}" title="${escapeHTML(nm1)} — ${openTipLbl}" aria-label="${escapeHTML(nm1)} — ${openTipLbl}"` : ''}>
                             <img src="${discImgPath(b.set1)}" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display='none'">
                             <span class="zd-set-pc">4P</span>
-                            <span class="zd-set-nm">${escapeHTML(discName(b.set1))}</span>
-                            ${m1 ? '<i class="zd-set-hit-chk" aria-hidden="true">✓</i>' : ''}
-                        </div>
-                        <div class="zd-set-card-chip is-2p${m2 ? ' is-match' : ''}">
+                            <span class="zd-set-nm">${escapeHTML(nm1)}</span>
+                            ${m1 ? '<i class="zd-set-hit-chk" aria-hidden="true">✓</i>' : (has1 ? '<span class="zd-set-info-ico" aria-hidden="true">›</span>' : '')}
+                        </${has1 ? 'button' : 'div'}>
+                        <${has2 ? 'button type="button"' : 'div'} class="zd-set-card-chip is-2p${m2 ? ' is-match' : ''}${has2 ? ' is-clickable' : ''}"${has2 ? ` data-disc="${escapeHTML(b.set2)}" title="${escapeHTML(nm2)} — ${openTipLbl}" aria-label="${escapeHTML(nm2)} — ${openTipLbl}"` : ''}>
                             <img src="${discImgPath(b.set2)}" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display='none'">
                             <span class="zd-set-pc">2P</span>
-                            <span class="zd-set-nm">${escapeHTML(discName(b.set2))}</span>
-                            ${m2 ? '<i class="zd-set-hit-chk" aria-hidden="true">✓</i>' : ''}
-                        </div>
+                            <span class="zd-set-nm">${escapeHTML(nm2)}</span>
+                            ${m2 ? '<i class="zd-set-hit-chk" aria-hidden="true">✓</i>' : (has2 ? '<span class="zd-set-info-ico" aria-hidden="true">›</span>' : '')}
+                        </${has2 ? 'button' : 'div'}>
                     </div>
                 </div>
             `;

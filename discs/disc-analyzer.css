@@ -1099,7 +1099,6 @@
     border-radius: 50%;
     border: 1px dashed rgba(255, 255, 255, 0.16);
     pointer-events: none;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .zd-vinyl-img {
@@ -1110,19 +1109,6 @@
     aspect-ratio: 1 / 1;
     object-fit: contain;
     border-radius: 50%;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) {
-    .zd-vinyl-deck:hover .zd-vinyl-img { transform: rotate(28deg) scale(1.04); }
-    .zd-vinyl-deck:hover .zd-vinyl-ring { transform: rotate(-35deg); }
-}
-
-.zd-vinyl-deck.is-spin .zd-vinyl-img { animation: zdVinylSpin 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
-
-@keyframes zdVinylSpin {
-    from { transform: rotate(-95deg) scale(0.86); opacity: 0.45; }
-    to   { transform: rotate(0deg) scale(1); opacity: 1; }
 }
 
 .zd-vinyl-slot-badge span { display: block; }
@@ -3025,12 +3011,54 @@
     display: flex;
     align-items: center;
     gap: 7px;
+    width: 100%;
     padding: 5px 8px;
     border-radius: 8px;
     background: #101423;
     border: 1px solid #242b42;
     min-width: 0;
-    transition: border-color 0.15s ease;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.zd-set-card-chip.is-clickable {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.zd-set-card-chip.is-clickable:focus-visible {
+    outline: 2px solid var(--zd-lime);
+    outline-offset: 2px;
+}
+
+.zd-set-card-chip.is-clickable:active {
+    background: #171d32;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .zd-set-card-chip.is-clickable:hover {
+        border-color: rgba(215, 247, 12, 0.55);
+        background: #161c30;
+    }
+    .zd-set-card-chip.is-clickable.is-2p:hover {
+        border-color: rgba(56, 189, 248, 0.55);
+    }
+    .zd-set-card-chip.is-clickable:hover .zd-set-info-ico {
+        color: #ffffff;
+        transform: translateX(2px);
+    }
+}
+
+.zd-set-info-ico {
+    flex-shrink: 0;
+    font-size: 13px;
+    line-height: 1;
+    font-weight: 800;
+    color: #64748b;
+    transition: color 0.16s ease, transform 0.16s ease;
 }
 
 .zd-set-card-chip img {
