@@ -256,7 +256,14 @@
 .tt-desc-box { padding: 12px; font-size: 0.8rem; line-height: 1.5; color: #cbd3e1; }
 .tt-desc-title { font-weight: 900; color: #fff; margin-bottom: 6px; font-size: 0.85rem; }
 .tt-desc-box strong { color: #fff; font-weight: 700; }
-.tt-hl { color: #d7f70c; font-weight: 900; }
+.tt-hl { color: #d7f70c; font-weight: 900; display: inline; }
+.tt-desc-box.is-tier-flash .tt-hl {
+    animation: ttValFlash 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes ttValFlash {
+    0%   { color: #ffffff; text-shadow: 0 0 12px rgba(215, 247, 12, 0.95); }
+    100% { color: #d7f70c; text-shadow: none; }
+}
 
 #tt-recommended-mount .rec-accordion {
     margin-top: 14px;

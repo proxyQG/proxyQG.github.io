@@ -4007,3 +4007,269 @@ body.disc-modal-open main.main-grid-area,
 body.disc-modal-open > div > aside {
     content-visibility: hidden;
 }
+
+/* ========================================================
+   POLISH PACK — TEAMS, MINDSCAPES GPU, PROGRESS, NAV PILLS, SEARCH HL
+======================================================== */
+
+/* 1. Teams : alignement strict des avatars + noms longs sans troncature (ex: Dame de l'Aurore) */
+.guide-team-sep {
+    width: clamp(14px, 2.2vw, 30px);
+    margin-top: 23px;
+}
+@media (min-width: 640px) {
+    .guide-team-sep {
+        margin-top: 31px;
+    }
+}
+.guide-team-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+    line-height: 1.25;
+    letter-spacing: 0.05em;
+}
+@media (min-width: 640px) {
+    .guide-team-name {
+        font-size: 11px;
+    }
+}
+.guide-team-name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.guide-team-name.is-long {
+    display: block;
+    font-size: 9.5px;
+    line-height: 1.2;
+    letter-spacing: 0.015em;
+    white-space: normal;
+    text-wrap: balance;
+}
+@media (min-width: 640px) {
+    .guide-team-name.is-long {
+        font-size: 10.5px;
+    }
+}
+.guide-team-name.is-long > span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+}
+.guide-team-name.is-long .guide-team-chev {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-left: 1px;
+}
+
+/* 2. Mindscapes : rail GPU a curseur glissant (120 FPS translate3d, aligne sur Gameplay) */
+.ms-tab-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--ms-count, 4), minmax(0, 1fr));
+    padding: 4px;
+    background-color: #08090e;
+    border: 1px solid #232638;
+    border-radius: 14px;
+    isolation: isolate;
+}
+.ms-tab-indicator {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / var(--ms-count, 4));
+    border-radius: 10px;
+    background-color: var(--ms-accent, #d7f70c);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--ms-accent, #d7f70c) 40%, transparent);
+    transform: translate3d(calc(var(--ms-idx, 0) * 100%), 0, 0);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    pointer-events: none;
+    z-index: 0;
+}
+.ms-tab-btn {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 6px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #9ca3af;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    user-select: none;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.22s ease;
+}
+@media (min-width: 640px) {
+    .ms-tab-btn {
+        padding: 11px 10px;
+        font-size: 14px;
+    }
+}
+@media (hover: hover) and (pointer: fine) {
+    .ms-tab-btn:not(.is-active):hover {
+        color: #ffffff;
+    }
+}
+.ms-tab-btn.is-active {
+    color: var(--ms-ink, #050507);
+}
+.ms-tab-btn:focus-visible {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+/* 3. Barre de progression de lecture GPU (2px) en haut de la fiche agent */
+.guide-read-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 180;
+    pointer-events: none;
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    will-change: transform, opacity;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--guide-prog-c, #d7f70c) 55%, #ffffff) 0%, var(--guide-prog-c, #d7f70c) 100%);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--guide-prog-c, #d7f70c) 65%, transparent);
+    transition: opacity 0.22s ease;
+}
+.guide-read-progress.is-active {
+    opacity: 1;
+}
+
+/* 4. Pilules d'apercu au survol sur #prevAgentBtn et #nextAgentBtn (PC uniquement) */
+#prevAgentBtn.has-nav-pill,
+#nextAgentBtn.has-nav-pill {
+    width: auto;
+    min-width: 48px;
+    height: 48px;
+    padding: 0;
+    overflow: hidden;
+    gap: 0;
+    border-radius: 9999px;
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+}
+.nav-pill-arrow {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.nav-pill-preview {
+    display: inline-flex;
+    align-items: center;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.nav-pill-preview-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.nav-pill-prev .nav-pill-preview-inner {
+    padding-right: 14px;
+}
+.nav-pill-next .nav-pill-preview-inner {
+    padding-left: 14px;
+}
+.nav-pill-ava {
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #10121b;
+    border: 1.5px solid var(--nav-el-c, #d7f70c);
+}
+.nav-pill-ava img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+}
+.nav-pill-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.1;
+    min-width: 0;
+}
+.nav-pill-meta.is-right {
+    align-items: flex-end;
+}
+.nav-pill-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--nav-el-c, #d7f70c);
+    text-transform: uppercase;
+}
+.nav-pill-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    text-transform: uppercase;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@media (hover: hover) and (pointer: fine) {
+    #prevAgentBtn.has-nav-pill:hover,
+    #nextAgentBtn.has-nav-pill:hover {
+        --tw-scale-x: 1;
+        --tw-scale-y: 1;
+        background-color: rgba(11, 13, 21, 0.96);
+        border-color: var(--nav-el-c, #d7f70c);
+        color: var(--nav-el-c, #d7f70c);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 24px color-mix(in srgb, var(--nav-el-c, #d7f70c) 32%, transparent);
+    }
+    #prevAgentBtn.has-nav-pill:hover .nav-pill-preview,
+    #nextAgentBtn.has-nav-pill:hover .nav-pill-preview {
+        max-width: 220px;
+        opacity: 1;
+    }
+}
+
+/* 5. Surlignage <mark> des correspondances dans la recherche globale */
+.search-hl {
+    background: rgba(215, 247, 12, 0.22);
+    color: #f4ff81;
+    border-radius: 3px;
+    padding: 0 2px;
+    font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ms-tab-indicator,
+    .guide-read-progress,
+    #prevAgentBtn.has-nav-pill,
+    #nextAgentBtn.has-nav-pill,
+    .nav-pill-preview {
+        transition: none !important;
+    }
+}
+

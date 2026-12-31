@@ -351,12 +351,14 @@
     transform: rotate(180deg);
 }
 
-/* Panneau accordéon fluide (0fr -> 1fr) */
+/* Panneau accordéon fluide (0fr -> 1fr + glissement interne GPU) */
 .rec-panel {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
-    transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, margin-top 0.25s ease;
+    transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.28s ease,
+                margin-top 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     margin-top: 0;
 }
 
@@ -368,6 +370,7 @@
 
 .rec-panel-inner {
     overflow: hidden;
+    min-height: 0;
 }
 
 /* Grille homogène de 4 colonnes */
@@ -376,6 +379,12 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     padding: 2px;
+    transform: translate3d(0, -6px, 0);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rec-accordion.open .rec-grid {
+    transform: translate3d(0, 0, 0);
 }
 
 .rec-agent-card {
@@ -387,18 +396,18 @@
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
     outline: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .rec-agent-card.is-primary {
-    border-color: rgba(215, 247, 12, 0.28);
+    border-color: rgba(215, 247, 12, 0.32);
 }
 
-.rec-agent-card:hover {
-    transform: translateY(-2px);
-    border-color: #d7f70c;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.8), 0 0 12px rgba(215, 247, 12, 0.22);
+.rec-agent-card.is-bis {
+    border-color: rgba(250, 204, 21, 0.5);
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.12);
 }
 
 .rec-agent-img-wrap {
@@ -415,11 +424,7 @@
     aspect-ratio: 1 / 1;
     object-fit: cover;
     object-position: top center;
-    transition: transform 0.25s ease;
-}
-
-.rec-agent-card:hover .rec-agent-img {
-    transform: scale(1.08);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rec-agent-badge {
@@ -427,12 +432,27 @@
     top: 4px;
     right: 4px;
     z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     font-size: 8px;
     font-weight: 900;
     letter-spacing: 0.04em;
-    padding: 1px 4px;
+    padding: 2px 4px;
     border-radius: 4px;
-    line-height: 1.2;
+    line-height: 1.1;
+}
+
+.rec-badge-crown {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+}
+
+.rec-badge-bis {
+    background: linear-gradient(135deg, #fde047 0%, #d7f70c 100%);
+    color: #050507;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.78), 0 0 8px rgba(250, 204, 21, 0.4);
 }
 
 .rec-badge-primary {
@@ -462,12 +482,23 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: color 0.2s ease, background-color 0.2s ease;
+    transition: color 0.16s ease, background-color 0.16s ease;
 }
 
-.rec-agent-card:hover .rec-agent-name {
-    color: #000000;
-    background: #d7f70c;
+@media (hover: hover) and (pointer: fine) {
+    .rec-agent-card:hover {
+        border-color: #d7f70c;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.78), 0 0 12px rgba(215, 247, 12, 0.22);
+    }
+
+    .rec-agent-card:hover .rec-agent-img {
+        transform: scale(1.06);
+    }
+
+    .rec-agent-card:hover .rec-agent-name {
+        color: #000000;
+        background: #d7f70c;
+    }
 }
 
 /* --- BOUTON FERMER FLOTTANT (STICKY AU SCROLL, HAUTEUR NULLE EN FLUX) --- */
