@@ -947,7 +947,7 @@ function updateDropdownUI(query) {
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchSelect('${agent.name.replace(/'/g, "\\'")}')">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${encodeURIComponent(agent.name)}.webp" width="40" height="40" loading="lazy" decoding="async" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="ffffff" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${encodeURIComponent(agent.name)}.webp" width="38" height="38" style="width:38px;height:38px" loading="lazy" decoding="async" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="ffffff" class="object-cover object-top group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0"><span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${highlightedName}</span><div class="flex items-center gap-1.5 mt-0.5"><img src="assets/Icone/${iconFile}" width="14" height="14" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain opacity-80"><span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest">${tTerm(agent.element)}</span></div></div>
                 </div>
                 <svg class="w-4 h-4 text-zinc-600 group-hover:text-[#d7f70c] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
@@ -965,7 +965,7 @@ function updateDropdownUI(query) {
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchItemSelect('disc', '${jsSafeKey}')">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-full bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Disque/${disc.img}" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="w-10 h-10 rounded-full bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Disque/${disc.img}" width="38" height="38" style="width:38px;height:38px" loading="lazy" decoding="async" class="object-cover group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0">
                         <span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${highlightedDisc}</span>
                         <span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest mt-0.5">${isEn ? 'Drive Disc Set' : 'Set de disques'}</span>
@@ -987,7 +987,7 @@ function updateDropdownUI(query) {
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchItemSelect('engine', '${jsSafeKey}')">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors p-0.5"><img src="assets/W-Engine/${eng.img}" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"></div>
+                    <div class="w-10 h-10 rounded-lg bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors p-0.5"><img src="assets/W-Engine/${eng.img}" width="34" height="34" style="width:34px;height:34px" loading="lazy" decoding="async" class="object-contain group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0">
                         <span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${highlightedEng}</span>
                         <div class="flex items-center gap-1.5 mt-0.5">
