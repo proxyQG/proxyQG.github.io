@@ -4,6 +4,8 @@
     let overlayEl = null;
     let agentModalEl = null;
     let currentEngineKey = null;
+    let currentTier = 0;
+    const REC_CROWN_SVG = '<svg class="rec-badge-crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2L1.5 6.5l5.5 4L12 4l5 6.5 5.5-4L21 16H3z"/></svg>';
     let W_ENGINES_DB = null;
     let AGENTS_DB = null;
     let enginesLoadPromise = null;
@@ -140,7 +142,10 @@
             if (!targetEl) return;
             const ocBtn = targetEl.closest('.tt-oc-btn');
             if (ocBtn) {
-                populateTooltip(currentEngineKey, parseInt(ocBtn.dataset.tier));
+                const nextTier = parseInt(ocBtn.dataset.tier, 10);
+                if (!Number.isNaN(nextTier)) {
+                    populateTooltip(currentEngineKey, nextTier, nextTier !== currentTier);
+                }
                 return;
             }
             if (targetEl.closest('.tt-close-btn')) {
@@ -151,16 +156,27 @@
             if (recTrigger) {
                 const accordion = tooltipEl.querySelector('.rec-accordion');
                 if (accordion) {
-                    const gridEl = accordion.querySelector('.rec-grid');
-                    if (gridEl && !gridEl.hasChildNodes() && pendingCardsHTML) {
-                        gridEl.innerHTML = pendingCardsHTML;
-                    }
-                    const isOpen = accordion.classList.toggle('open');
-                    recTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                    if (isOpen) {
-                        setTimeout(() => {
-                            accordion.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        }, 180);
+                    const willOpen = !accordion.classList.contains('open');
+                    if (willOpen) {
+                        const gridEl = accordion.querySelector('.rec-grid');
+                        if (gridEl && !gridEl.hasChildNodes() && pendingCardsHTML) {
+                            gridEl.innerHTML = pendingCardsHTML;
+                            void accordion.offsetHeight;
+                        }
+                        requestAnimationFrame(() => {
+                            accordion.classList.add('open');
+                            recTrigger.setAttribute('aria-expanded', 'true');
+                            if (bodyScrollEl) {
+                                setTimeout(() => {
+                                    if (!accordion.classList.contains('open')) return;
+                                    const targetTop = Math.max(0, accordion.offsetTop - 12);
+                                    bodyScrollEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+                                }, 140);
+                            }
+                        });
+                    } else {
+                        accordion.classList.remove('open');
+                        recTrigger.setAttribute('aria-expanded', 'false');
                     }
                 }
                 return;
@@ -379,11 +395,14 @@
                 ? 'Jane Doe'
                 : (item.name === 'Sunbringer' && lang !== 'en' ? "Dame de l'Aurore" : item.name);
             const safeAttr = item.name.replace(/"/g, '&quot;');
-            const badgeClass = item.isPrimary ? 'rec-badge-primary' : 'rec-badge-secondary';
+            const badgeClass = item.isPrimary ? 'rec-badge-bis' : 'rec-badge-secondary';
+            const cardCls = item.isPrimary ? 'is-primary is-bis' : '';
+            const badgeContent = item.isPrimary ? `${REC_CROWN_SVG}<span>${item.badge}</span>` : item.badge;
+            const titleSuffix = item.isPrimary ? 'BiS #1' : item.badge;
             return `
-            <button type="button" data-tt-agent="${safeAttr}" title="${displayName} (${item.badge})" class="rec-agent-card ${item.isPrimary ? 'is-primary' : ''}">
+            <button type="button" data-tt-agent="${safeAttr}" title="${displayName} (${titleSuffix})" class="rec-agent-card ${cardCls}">
                 <div class="rec-agent-img-wrap">
-                    <span class="rec-agent-badge ${badgeClass}">${item.badge}</span>
+                    <span class="rec-agent-badge ${badgeClass}">${badgeContent}</span>
                     <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" width="96" height="96" loading="lazy" decoding="async" alt="${displayName}" class="rec-agent-img">
                 </div>
                 <span class="rec-agent-name">${displayName}</span>
@@ -419,7 +438,7 @@
         </div>`;
     }
 
-    function populateTooltip(engineKey, tier = 0) {
+    function populateTooltip(engineKey, tier = 0, animateChange = false) {
         if (!W_ENGINES_DB) return false;
         const data = W_ENGINES_DB[engineKey];
         if (!data) return false; 
@@ -463,18 +482,43 @@
             renderRecommendedAgents(engineKey, lang);
         }
 
+        const maxTier = Math.max(0, (data.overclocks?.length || 1) - 1);
+        const safeTier = Math.max(0, Math.min(tier, maxTier));
+        currentTier = safeTier;
+
         let passiveRaw = "";
-        if (data.overclocks && data.overclocks[tier]) {
-            passiveRaw = data.overclocks[tier][lang] || data.overclocks[tier].en || "";
+        if (data.overclocks && data.overclocks[safeTier]) {
+            passiveRaw = data.overclocks[safeTier][lang] || data.overclocks[safeTier].en || "";
         }
-        document.getElementById('tt-passive-text').innerHTML = parseText(passiveRaw);
+        const passiveEl = document.getElementById('tt-passive-text');
+        passiveEl.innerHTML = parseText(passiveRaw);
+
+        if (animateChange) {
+            const descBox = passiveEl.closest('.tt-desc-box');
+            if (descBox) {
+                descBox.classList.remove('is-tier-flash');
+                void descBox.offsetWidth;
+                descBox.classList.add('is-tier-flash');
+            }
+        }
 
         tooltipEl.querySelectorAll('.tt-oc-btn').forEach(btn => {
-            btn.classList.toggle('active', parseInt(btn.dataset.tier) === tier);
+            btn.classList.toggle('active', parseInt(btn.dataset.tier, 10) === safeTier);
         });
         
         return true; 
     }
+
+    function stepEngineTooltipTier(delta) {
+        if (!tooltipEl || !tooltipEl.classList.contains('visible') || !currentEngineKey || !W_ENGINES_DB) return false;
+        const data = W_ENGINES_DB[currentEngineKey];
+        const total = data?.overclocks?.length || 0;
+        if (total < 2) return false;
+        const nextTier = (currentTier + delta + total) % total;
+        populateTooltip(currentEngineKey, nextTier, nextTier !== currentTier);
+        return true;
+    }
+    window.stepEngineTooltipTier = stepEngineTooltipTier;
 
     async function showEngineTooltip(engineKey) {
         window.__cancelTooltipHistoryBack();
@@ -486,7 +530,7 @@
         }
         if (token !== engineOpenToken) return;
         const wasVisible = !!(tooltipEl && tooltipEl.classList.contains('visible'));
-        const isValid = populateTooltip(engineKey, 0);
+        const isValid = populateTooltip(engineKey, 0, false);
         if (isValid) {
             if (!wasVisible && !window.history.state?.tooltipOpen) {
                 const st = window.history.state || {};
@@ -554,11 +598,20 @@
         });
 
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && tooltipEl && tooltipEl.classList.contains('visible')) {
+            if (!tooltipEl || !tooltipEl.classList.contains('visible')) return;
+            if (e.key === 'Escape') {
                 hideTooltip();
                 e.stopImmediatePropagation();
+                return;
             }
-        });
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                const tag = document.activeElement?.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                stepEngineTooltipTier(e.key === 'ArrowRight' ? 1 : -1);
+            }
+        }, true);
 
         }
 

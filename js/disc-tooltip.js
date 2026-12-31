@@ -62,21 +62,30 @@
         modalEl.addEventListener('click', (e) => {
             const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
             if (!targetEl) return;
-            // 1. Ouverture / Fermeture du menu déroulant trapézoïdal "Recommandé sur"
+            // 1. Ouverture / Fermeture fluide du menu déroulant trapézoïdal "Recommandé sur"
             const recTrigger = targetEl.closest('[data-rec-toggle]');
             if (recTrigger) {
                 const accordion = modalEl.querySelector('.rec-accordion');
                 if (accordion) {
-                    const gridEl = accordion.querySelector('.rec-grid');
-                    if (gridEl && !gridEl.hasChildNodes() && pendingDiscCardsHTML) {
-                        gridEl.innerHTML = pendingDiscCardsHTML;
-                    }
-                    const isOpen = accordion.classList.toggle('open');
-                    recTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                    if (isOpen) {
-                        setTimeout(() => {
-                            accordion.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        }, 180);
+                    const willOpen = !accordion.classList.contains('open');
+                    if (willOpen) {
+                        const gridEl = accordion.querySelector('.rec-grid');
+                        if (gridEl && !gridEl.hasChildNodes() && pendingDiscCardsHTML) {
+                            gridEl.innerHTML = pendingDiscCardsHTML;
+                            void accordion.offsetHeight;
+                        }
+                        requestAnimationFrame(() => {
+                            accordion.classList.add('open');
+                            recTrigger.setAttribute('aria-expanded', 'true');
+                            setTimeout(() => {
+                                if (!accordion.classList.contains('open')) return;
+                                const targetTop = Math.max(0, accordion.offsetTop - 16);
+                                modalEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+                            }, 140);
+                        });
+                    } else {
+                        accordion.classList.remove('open');
+                        recTrigger.setAttribute('aria-expanded', 'false');
                     }
                 }
                 return;
@@ -96,6 +105,25 @@
                     } else if (typeof window.closeGachaModal === 'function' && typeof window.openAgentDetail === 'function') {
                         window.closeGachaModal();
                         window.openAgentDetail(targetAgent);
+                    }
+                    return;
+                }
+
+                const discAnalyzerModal = document.getElementById('zzz-disc-modal');
+                if (discAnalyzerModal && discAnalyzerModal.classList.contains('visible')) {
+                    const hadHistory = !!window.history.state?.discTooltipOpen;
+                    hideDiscTooltip(true, true);
+                    if (typeof window.closeDiscAnalyzerModal === 'function') {
+                        window.closeDiscAnalyzerModal({ skipHistoryBack: true });
+                    }
+                    if (typeof window.openAgentDetail === 'function') {
+                        window.openAgentDetail(targetAgent, false, false);
+                        const nextUrl = `/agents/${encodeURIComponent(targetAgent)}/`;
+                        if (hadHistory || window.history.state?.discModal) {
+                            window.history.replaceState({ agentModal: true, teammateDepth: 0 }, '', nextUrl);
+                        } else {
+                            window.history.pushState({ agentModal: true, teammateDepth: 0 }, '', nextUrl);
+                        }
                     }
                     return;
                 }
@@ -242,19 +270,23 @@
         pendingDiscCardsHTML = '';
         if (!agentsDB) return '';
 
-        const list4P = [];
+        const crownSvg = '<svg class="rec-badge-crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2L1.5 6.5l5.5 4L12 4l5 6.5 5.5-4L21 16H3z"/></svg>';
+        const bis4P = [];
+        const alt4P = [];
         const list2P = [];
 
         Object.keys(agentsDB).forEach(agentName => {
             const discs = agentsDB[agentName]?.discs;
             if (!Array.isArray(discs)) return;
-            const is4P = discs.some(d => d.set1 === discKey);
+            const isBis4P = discs[0]?.set1 === discKey;
+            const isAny4P = discs.some(d => d.set1 === discKey);
             const is2P = discs.some(d => d.set2 === discKey);
-            if (is4P) list4P.push({ name: agentName, badge: '4P', isPrimary: true });
-            else if (is2P) list2P.push({ name: agentName, badge: '2P', isPrimary: false });
+            if (isBis4P) bis4P.push({ name: agentName, badge: '4P', isPrimary: true, isBis: true });
+            else if (isAny4P) alt4P.push({ name: agentName, badge: '4P', isPrimary: true, isBis: false });
+            else if (is2P) list2P.push({ name: agentName, badge: '2P', isPrimary: false, isBis: false });
         });
 
-        const matchingAgents = [...list4P, ...list2P];
+        const matchingAgents = [...bis4P, ...alt4P, ...list2P];
         if (matchingAgents.length === 0) return '';
 
         const recTitle = lang === 'en' ? 'Recommended on' : 'Recommandé sur';
@@ -270,11 +302,14 @@
                 ? 'Jane Doe'
                 : (item.name === 'Sunbringer' && lang !== 'en' ? "Dame de l'Aurore" : item.name);
             const safeAttr = item.name.replace(/"/g, '&quot;');
-            const badgeClass = item.isPrimary ? 'rec-badge-primary' : 'rec-badge-secondary';
+            const badgeClass = item.isBis ? 'rec-badge-bis' : (item.isPrimary ? 'rec-badge-primary' : 'rec-badge-secondary');
+            const cardCls = item.isBis ? 'is-primary is-bis' : (item.isPrimary ? 'is-primary' : '');
+            const badgeContent = item.isBis ? `${crownSvg}<span>${item.badge}</span>` : item.badge;
+            const titleSuffix = item.isBis ? 'BiS 4P' : item.badge;
             return `
-            <button type="button" data-disc-agent="${safeAttr}" title="${displayName} (${item.badge})" class="rec-agent-card ${item.isPrimary ? 'is-primary' : ''}">
+            <button type="button" data-disc-agent="${safeAttr}" title="${displayName} (${titleSuffix})" class="rec-agent-card ${cardCls}">
                 <div class="rec-agent-img-wrap">
-                    <span class="rec-agent-badge ${badgeClass}">${item.badge}</span>
+                    <span class="rec-agent-badge ${badgeClass}">${badgeContent}</span>
                     <img src="assets/Agents/${encodeURIComponent(item.name)}.webp" width="96" height="96" loading="lazy" decoding="async" alt="${displayName}" class="rec-agent-img">
                 </div>
                 <span class="rec-agent-name">${displayName}</span>

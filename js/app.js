@@ -670,6 +670,39 @@ function normalizeSearchStr(str) {
     return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
+function escapeSearchHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function highlightSearchMatch(text, normQuery) {
+    const raw = String(text ?? '');
+    if (!normQuery) return escapeSearchHtml(raw);
+    const chars = Array.from(raw);
+    let normStr = '';
+    const mapIdx = [];
+    for (let i = 0; i < chars.length; i++) {
+        const piece = normalizeSearchStr(chars[i]);
+        for (let j = 0; j < piece.length; j++) {
+            normStr += piece[j];
+            mapIdx.push(i);
+        }
+    }
+    const pos = normStr.indexOf(normQuery);
+    if (pos === -1) return escapeSearchHtml(raw);
+    const startChar = mapIdx[pos];
+    const endChar = mapIdx[pos + normQuery.length - 1] + 1;
+    return (
+        escapeSearchHtml(chars.slice(0, startChar).join('')) +
+        `<mark class="search-hl">${escapeSearchHtml(chars.slice(startChar, endChar).join(''))}</mark>` +
+        escapeSearchHtml(chars.slice(endChar).join(''))
+    );
+}
+
 function ensureSearchDatabases() {
     if (window.__ensureTooltips) window.__ensureTooltips();
     const fetcher = typeof window.__zzzDbFetch === 'function'
@@ -910,11 +943,12 @@ function updateDropdownUI(query) {
             const iconFile = (iconMap[agent.element] || 'physique.webp').replace(/\.png$/i, '.webp');
             const delay = Math.min((animIndex++) * 12, 180);
             const displayName = tAgentName(agent.name);
+            const highlightedName = highlightSearchMatch(displayName, normQuery);
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchSelect('${agent.name.replace(/'/g, "\\'")}')">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-lg bg-[#121212] border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Agents/${encodeURIComponent(agent.name)}.webp" width="40" height="40" loading="lazy" decoding="async" data-fallback-letter="${agent.name.charAt(0)}" data-fallback-color="ffffff" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"></div>
-                    <div class="flex flex-col min-w-0"><span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${displayName}</span><div class="flex items-center gap-1.5 mt-0.5"><img src="assets/Icone/${iconFile}" width="14" height="14" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain opacity-80"><span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest">${tTerm(agent.element)}</span></div></div>
+                    <div class="flex flex-col min-w-0"><span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${highlightedName}</span><div class="flex items-center gap-1.5 mt-0.5"><img src="assets/Icone/${iconFile}" width="14" height="14" loading="lazy" decoding="async" class="w-3.5 h-3.5 object-contain opacity-80"><span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest">${tTerm(agent.element)}</span></div></div>
                 </div>
                 <svg class="w-4 h-4 text-zinc-600 group-hover:text-[#d7f70c] group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
             </div>`;
@@ -927,12 +961,13 @@ function updateDropdownUI(query) {
         sectionsHTML += matchedDiscs.map(disc => {
             const delay = Math.min((animIndex++) * 12, 180);
             const jsSafeKey = disc.key.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const highlightedDisc = highlightSearchMatch(disc.displayName, normQuery);
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchItemSelect('disc', '${jsSafeKey}')">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-full bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors"><img src="assets/Disque/${disc.img}" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0">
-                        <span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${disc.displayName}</span>
+                        <span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${highlightedDisc}</span>
                         <span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest mt-0.5">${isEn ? 'Drive Disc Set' : 'Set de disques'}</span>
                     </div>
                 </div>
@@ -948,12 +983,13 @@ function updateDropdownUI(query) {
             const delay = Math.min((animIndex++) * 12, 180);
             const jsSafeKey = eng.key.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             const rankColor = eng.rank === 'S' ? '#eab308' : (eng.rank === 'A' ? '#a855f7' : '#3b82f6');
+            const highlightedEng = highlightSearchMatch(eng.displayName, normQuery);
             return `
             <div ${kbAttrs} class="dropdown-item-anim flex items-center justify-between gap-3 p-3 hover:bg-[#18181c] cursor-pointer transition-colors group" style="animation-delay: ${delay}ms" onclick="window.triggerSearchItemSelect('engine', '${jsSafeKey}')">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-lg bg-black border border-zinc-700/80 group-hover:border-[#d7f70c] overflow-hidden flex-shrink-0 relative shadow-inner transition-colors p-0.5"><img src="assets/W-Engine/${eng.img}" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"></div>
                     <div class="flex flex-col min-w-0">
-                        <span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${eng.displayName}</span>
+                        <span class="text-white text-xs font-black tracking-wider group-hover:text-[#d7f70c] transition-colors uppercase truncate">${highlightedEng}</span>
                         <div class="flex items-center gap-1.5 mt-0.5">
                             <span class="text-[9px] font-black uppercase" style="color: ${rankColor};">${isEn ? 'Rank' : 'Rang'} ${eng.rank}</span>
                             ${eng.specialty ? `<span class="text-zinc-600 text-[9px]">•</span><span class="text-zinc-500 text-[9px] uppercase font-bold tracking-widest">${tTerm(eng.specialty)}</span>` : ''}
@@ -2087,6 +2123,9 @@ window.closeModal = function(id, updateUrl = true) {
                 window.history.replaceState({}, '', '/');
             }
         }
+        if (id === 'agentDetailModal') {
+            resetGuideReadProgress();
+        }
         const aModal = document.getElementById('agentDetailModal');
         const fModal = document.getElementById('factionModal');
         if ((!aModal || aModal.classList.contains('hidden')) && (!fModal || fModal.classList.contains('hidden'))) {
@@ -2128,6 +2167,7 @@ window.openAgentDetail = async function(agentName, updateUrl = true, fromTeammat
     if (!modal) return;
     if (modal.parentElement !== document.body) { document.body.appendChild(modal); }
     bindModalWheelRelay();
+    resetGuideReadProgress(colorMap[validAgent.element] || '#d7f70c');
 
     if (fromTeammate && State.currentAgent) {
         if (State.currentAgent === agentName) return;
@@ -2352,35 +2392,126 @@ function bindTeammateHoverPreload() {
     });
 }
 
+let guideReadBarEl = null;
+let guideReadBound = false;
+let guideReadRaf = 0;
+
+function ensureGuideReadProgress() {
+    const modal = document.getElementById('agentDetailModal');
+    if (!modal) return null;
+    if (!guideReadBarEl || !guideReadBarEl.isConnected) {
+        guideReadBarEl = modal.querySelector('#guideReadProgress');
+        if (!guideReadBarEl) {
+            guideReadBarEl = document.createElement('div');
+            guideReadBarEl.id = 'guideReadProgress';
+            guideReadBarEl.className = 'guide-read-progress';
+            guideReadBarEl.setAttribute('aria-hidden', 'true');
+            modal.insertBefore(guideReadBarEl, modal.firstChild);
+        }
+    }
+    if (!guideReadBound) {
+        guideReadBound = true;
+        const guideContainer = document.getElementById('agentGuideContainer');
+        const modalScroll = document.getElementById('agentModalScroll');
+        const onScroll = () => scheduleGuideReadProgress();
+        if (guideContainer) guideContainer.addEventListener('scroll', onScroll, { passive: true });
+        if (modalScroll) modalScroll.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', () => {
+            if (!modal.classList.contains('hidden')) scheduleGuideReadProgress();
+        }, { passive: true });
+    }
+    return guideReadBarEl;
+}
+
+function updateGuideReadProgressNow() {
+    guideReadRaf = 0;
+    const bar = guideReadBarEl;
+    const modal = document.getElementById('agentDetailModal');
+    if (!bar || !modal || modal.classList.contains('hidden')) return;
+    const scroller = window.innerWidth >= 768
+        ? document.getElementById('agentGuideContainer')
+        : document.getElementById('agentModalScroll');
+    if (!scroller) return;
+    const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+    const ratio = maxScroll > 40 ? Math.min(1, Math.max(0, scroller.scrollTop / maxScroll)) : 0;
+    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    bar.classList.toggle('is-active', ratio > 0.006);
+}
+
+function scheduleGuideReadProgress() {
+    if (guideReadRaf) return;
+    guideReadRaf = requestAnimationFrame(updateGuideReadProgressNow);
+}
+
+function resetGuideReadProgress(accentColor) {
+    const bar = ensureGuideReadProgress();
+    if (!bar) return;
+    if (accentColor) bar.style.setProperty('--guide-prog-c', accentColor);
+    bar.style.transform = 'scaleX(0)';
+    bar.classList.remove('is-active');
+}
+
+function setNavPillContent(btn, dir, agentObj) {
+    if (!btn) return;
+    const isPrev = dir === 'prev';
+    const arrowPath = isPrev
+        ? 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z'
+        : 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z';
+
+    if (!agentObj) {
+        btn.classList.remove('has-nav-pill');
+        btn.removeAttribute('title');
+        btn.onclick = null;
+        btn.onmouseenter = null;
+        return;
+    }
+
+    const name = agentObj.name;
+    const display = tAgentName(name);
+    const elColor = colorMap[agentObj.element] || '#d7f70c';
+    const kicker = currentLang === 'en'
+        ? (isPrev ? 'PREV' : 'NEXT')
+        : (isPrev ? 'PRÉC.' : 'SUIV.');
+    const imgPath = `assets/Agents/${encodeURIComponent(name)}.webp`;
+
+    btn.classList.add('has-nav-pill', isPrev ? 'nav-pill-prev' : 'nav-pill-next');
+    btn.style.setProperty('--nav-el-c', elColor);
+    btn.removeAttribute('title');
+    btn.setAttribute('aria-label', isPrev ? `← ${display}` : `${display} →`);
+
+    const arrowHTML = `<span class="nav-pill-arrow" aria-hidden="true"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="${arrowPath}"></path></svg></span>`;
+    const avaHTML = `<span class="nav-pill-ava"><img data-nav-src="${imgPath}" alt="" width="30" height="30" decoding="async" onerror="this.style.display='none'"></span>`;
+    const metaHTML = `<span class="nav-pill-meta${isPrev ? '' : ' is-right'}"><span class="nav-pill-kicker">${kicker}</span><span class="nav-pill-name">${escapeSearchHtml(display)}</span></span>`;
+    const previewHTML = `<span class="nav-pill-preview" aria-hidden="true"><span class="nav-pill-preview-inner">${isPrev ? (avaHTML + metaHTML) : (metaHTML + avaHTML)}</span></span>`;
+
+    btn.innerHTML = isPrev ? (arrowHTML + previewHTML) : (previewHTML + arrowHTML);
+    const hydrateNavAva = () => {
+        const avaImg = btn.querySelector('img[data-nav-src]');
+        if (avaImg && !avaImg.getAttribute('src')) {
+            avaImg.src = avaImg.getAttribute('data-nav-src');
+        }
+    };
+    if (btn.matches(':hover')) hydrateNavAva();
+
+    btn.onclick = (e) => { e.stopPropagation(); window.openAgentDetail(name); };
+    btn.onmouseenter = () => {
+        hydrateNavAva();
+        window.preloadSplash(name, false, true);
+    };
+}
+
 function updateModalNavigation() {
     const prevBtn = document.getElementById('prevAgentBtn'); const nextBtn = document.getElementById('nextAgentBtn');
     if (!prevBtn || !nextBtn) return;
-    
-    const hasPrev = State.modalIndex > 0; const hasNext = State.modalIndex < State.filteredAgents.length - 1 && State.modalIndex !== -1;
+
+    const hasPrev = State.modalIndex > 0;
+    const hasNext = State.modalIndex < State.filteredAgents.length - 1 && State.modalIndex !== -1;
 
     prevBtn.classList.toggle('opacity-0', !hasPrev); prevBtn.classList.toggle('pointer-events-none', !hasPrev); prevBtn.classList.toggle('-translate-x-10', !hasPrev);
     nextBtn.classList.toggle('opacity-0', !hasNext); nextBtn.classList.toggle('pointer-events-none', !hasNext); nextBtn.classList.toggle('translate-x-10', !hasNext);
 
-    if (hasPrev) {
-        const prevAgentName = State.filteredAgents[State.modalIndex - 1].name;
-        const prevDisplay = tAgentName(prevAgentName);
-        prevBtn.title = `← ${prevDisplay}`;
-        prevBtn.setAttribute('aria-label', prevDisplay);
-        prevBtn.onclick = (e) => { e.stopPropagation(); window.openAgentDetail(prevAgentName); };
-        prevBtn.onmouseenter = () => window.preloadSplash(prevAgentName, false, true);
-    } else {
-        prevBtn.onmouseenter = null;
-    }
-    if (hasNext) {
-        const nextAgentName = State.filteredAgents[State.modalIndex + 1].name;
-        const nextDisplay = tAgentName(nextAgentName);
-        nextBtn.title = `${nextDisplay} →`;
-        nextBtn.setAttribute('aria-label', nextDisplay);
-        nextBtn.onclick = (e) => { e.stopPropagation(); window.openAgentDetail(nextAgentName); };
-        nextBtn.onmouseenter = () => window.preloadSplash(nextAgentName, false, true);
-    } else {
-        nextBtn.onmouseenter = null;
-    }
+    setNavPillContent(prevBtn, 'prev', hasPrev ? State.filteredAgents[State.modalIndex - 1] : null);
+    setNavPillContent(nextBtn, 'next', hasNext ? State.filteredAgents[State.modalIndex + 1] : null);
 }
 
 function initKeyboardNavigation() {
@@ -2433,16 +2564,23 @@ function initKeyboardNavigation() {
 
         // Navigation entre agents avec les flèches du clavier
         if (modalAgent && !modalAgent.classList.contains('hidden')) {
-            // Empêche la navigation au clavier si la vidéo, le Gacha ou un champ texte est actif
+            // Empêche la navigation au clavier si une modale / infobulle ou un champ texte est actif
             if (modalVideo && !modalVideo.classList.contains('hidden')) return;
             if (document.getElementById('zzz-gacha-modal')?.classList.contains('visible')) return;
             if (document.getElementById('zzz-disc-modal')?.classList.contains('visible')) return;
+            if (document.getElementById('zzz-proxy-profile-modal')?.classList.contains('visible')) return;
             const tag = document.activeElement?.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                if (typeof window.hideTooltip === 'function') window.hideTooltip();
-                if (typeof window.hideDiscTooltip === 'function') window.hideDiscTooltip();
+                if (tooltip && tooltip.classList.contains('visible')) {
+                    if (typeof window.stepEngineTooltipTier === 'function') {
+                        e.preventDefault();
+                        window.stepEngineTooltipTier(e.key === 'ArrowRight' ? 1 : -1);
+                    }
+                    return;
+                }
+                if (discModal && discModal.classList.contains('visible')) return;
             }
 
             if (e.key === 'ArrowLeft' && State.modalIndex > 0) {
