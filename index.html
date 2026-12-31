@@ -51,6 +51,28 @@
         }
       } catch (e) {}
 
+      window.__zzzFetchJson = function(url, opts, retries) {
+        var left = typeof retries === 'number' ? retries : 1;
+        return fetch(url, opts).then(function(r) {
+          if (!r.ok) {
+            if (left > 0 && r.status >= 500) {
+              return new Promise(function(res) { setTimeout(res, 350); }).then(function() {
+                return window.__zzzFetchJson(url, opts, left - 1);
+              });
+            }
+            throw new Error('HTTP ' + r.status);
+          }
+          return r.json();
+        }).catch(function(err) {
+          if (left > 0 && (!err || !/^HTTP 4\d\d$/.test(err.message))) {
+            return new Promise(function(res) { setTimeout(res, 350); }).then(function() {
+              return window.__zzzFetchJson(url, opts, left - 1);
+            });
+          }
+          throw err;
+        });
+      };
+
       window.__zzzDbPromises = window.__zzzDbPromises || {};
       window.__zzzDbFetch = function(url, storageKey) {
         if (storageKey) {
@@ -68,10 +90,7 @@
             try { sessionStorage.removeItem(storageKey); } catch (_) {}
           }
         }
-        var p = fetch(url).then(function(r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        }).then(function(data) {
+        var p = window.__zzzFetchJson(url).then(function(data) {
           if (storageKey && data && typeof data === 'object' && Object.keys(data).length > 0) {
             var persist = function() {
               try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (_) {}
@@ -101,13 +120,12 @@
         }
         window.__isDirectAgent = !!directName;
         if (directName) {
-          window.__initialSingleAgent = fetch('./agents/' + encodeURIComponent(directName) + '/data.json')
-            .then(function(r) { return r.ok ? r.json() : null; })
+          window.__initialSingleAgent = window.__zzzFetchJson('./agents/' + encodeURIComponent(directName) + '/data.json')
             .catch(function() { return null; });
         }
       })();
       window.__initialData = Promise.all([
-        fetch('./js/data/agents.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(agents) {
+        window.__zzzFetchJson('./js/data/agents.json').then(function(agents) {
           if (!window.__isDirectAgent) {
             var vw = window.innerWidth || 1024;
             var maxEager = vw < 640 ? 6 : (vw < 1024 ? 12 : 18);
@@ -122,11 +140,11 @@
           }
           return agents;
         }),
-        fetch('./js/data/factions.json').then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        window.__zzzFetchJson('./js/data/factions.json')
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=28">
-    <script type="module" src="js/app.js?v=28"></script>
+    <link rel="modulepreload" href="./js/app.js?v=26">
+    <script type="module" src="js/app.js?v=26"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="preload" href="assets/Agents/Cecilia.webp" as="image" fetchpriority="high">
@@ -180,7 +198,7 @@
 
    <!-- 5. Feuilles de style externes (avec auto-retry discret en cas de micro-coupure réseau/VPN) -->
     <link href="css/tailwind.css?v=2" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
-    <link href="css/styles.css?v=53" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
+    <link href="css/styles.css?v=51" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
 
     <script>
       (function() {
@@ -908,13 +926,13 @@
         let tooltipsPromise = null;
         function loadCssOnce(id, href) {
             if (document.getElementById(id)) return Promise.resolve();
-            return new Promise((res) => {
+            return new Promise((resolve, reject) => {
                 const l = document.createElement('link');
                 l.id = id;
                 l.rel = 'stylesheet';
                 l.href = href;
-                l.onload = res;
-                l.onerror = res;
+                l.onload = resolve;
+                l.onerror = (err) => { l.remove(); reject(err); };
                 document.head.appendChild(l);
             });
         }
@@ -933,10 +951,10 @@
             if (window.__zzzTooltipsLoaded) return Promise.resolve();
             if (!tooltipsPromise) {
                 tooltipsPromise = Promise.all([
-                    loadCssOnce('zzz-tooltip-css', 'css/tooltip.css?v=6'),
-                    loadCssOnce('zzz-disc-tooltip-css', 'css/disc-tooltip.css?v=7'),
-                    loadJsOnce('zzz-tooltip-js', 'js/tooltip.js?v=7'),
-                    loadJsOnce('zzz-disc-tooltip-js', 'js/disc-tooltip.js?v=7')
+                    loadCssOnce('zzz-tooltip-css', 'css/tooltip.css?v=5'),
+                    loadCssOnce('zzz-disc-tooltip-css', 'css/disc-tooltip.css?v=6'),
+                    loadJsOnce('zzz-tooltip-js', 'js/tooltip.js?v=6'),
+                    loadJsOnce('zzz-disc-tooltip-js', 'js/disc-tooltip.js?v=6')
                 ]).then(() => {
                     window.__zzzTooltipsLoaded = true;
                 }).catch((err) => {
@@ -1177,6 +1195,7 @@
                     bLink.id = 'zzz-gacha-builds-css';
                     bLink.rel = 'stylesheet';
                     bLink.href = 'gacha/gacha-builds.css?v=' + VER.buildsCss;
+                    bLink.onerror = () => bLink.remove();
                     document.head.appendChild(bLink);
                 }
 
@@ -1205,30 +1224,32 @@
 
                 const cssReady = document.getElementById('zzz-gacha-core-css')
                     ? Promise.resolve()
-                    : new Promise((resCss) => {
+                    : new Promise((resCss, rejCss) => {
                         const link = document.createElement('link');
                         link.id = 'zzz-gacha-core-css';
                         link.rel = 'stylesheet';
                         link.href = 'gacha/gacha.css?v=' + VER.css;
                         link.onload = resCss;
-                        link.onerror = resCss;
+                        link.onerror = (err) => { link.remove(); loadingPromise = null; rejCss(err); };
                         document.head.appendChild(link);
                     });
-                const jsReady = new Promise((resolve, reject) => {
-                    const s = document.createElement('script');
-                    s.src = 'gacha/gacha.js?v=' + VER.js;
-                    s.onload = () => {
-                        window.__zzzGachaLoaded = true;
-                        if (passiveObs) { passiveObs.disconnect(); passiveObs = null; }
-                        resolve();
-                    };
-                    s.onerror = (err) => {
-                        s.remove();
-                        loadingPromise = null;
-                        reject(err);
-                    };
-                    document.body.appendChild(s);
-                });
+                const jsReady = typeof window.__realOpenGachaModal === 'function'
+                    ? Promise.resolve()
+                    : new Promise((resolve, reject) => {
+                        const s = document.createElement('script');
+                        s.src = 'gacha/gacha.js?v=' + VER.js;
+                        s.onload = () => {
+                            window.__zzzGachaLoaded = true;
+                            if (passiveObs) { passiveObs.disconnect(); passiveObs = null; }
+                            resolve();
+                        };
+                        s.onerror = (err) => {
+                            s.remove();
+                            loadingPromise = null;
+                            reject(err);
+                        };
+                        document.body.appendChild(s);
+                    });
                 loadingPromise = Promise.all([cssReady, jsReady]);
             }
             return loadingPromise.then(() => {
@@ -1250,22 +1271,24 @@
             if (!tlPromise) {
                 const cssReady = document.getElementById('zzz-tierlist-css')
                     ? Promise.resolve()
-                    : new Promise((res) => {
+                    : new Promise((res, rej) => {
                         const l = document.createElement('link');
                         l.id = 'zzz-tierlist-css';
                         l.rel = 'stylesheet';
                         l.href = 'tierlist/tierlist.css?v=18';
                         l.onload = res;
-                        l.onerror = res;
+                        l.onerror = (err) => { l.remove(); tlPromise = null; rej(err); };
                         document.head.appendChild(l);
                     });
-                const jsReady = new Promise((resolve, reject) => {
-                    const s = document.createElement('script');
-                    s.src = 'tierlist/tierlist.js?v=24';
-                    s.onload = resolve;
-                    s.onerror = (err) => { s.remove(); tlPromise = null; reject(err); };
-                    document.body.appendChild(s);
-                });
+                const jsReady = typeof window.__realOpenTierListModal === 'function'
+                    ? Promise.resolve()
+                    : new Promise((resolve, reject) => {
+                        const s = document.createElement('script');
+                        s.src = 'tierlist/tierlist.js?v=24';
+                        s.onload = resolve;
+                        s.onerror = (err) => { s.remove(); tlPromise = null; reject(err); };
+                        document.body.appendChild(s);
+                    });
                 tlPromise = Promise.all([cssReady, jsReady]);
             }
             return tlPromise.then(() => {
@@ -1283,22 +1306,24 @@
             if (!acdPromise) {
                 const cssReady = document.getElementById('zzz-academie-css')
                     ? Promise.resolve()
-                    : new Promise((res) => {
+                    : new Promise((res, rej) => {
                         const l = document.createElement('link');
                         l.id = 'zzz-academie-css';
                         l.rel = 'stylesheet';
                         l.href = 'academie/academie.css?v=22';
                         l.onload = res;
-                        l.onerror = res;
+                        l.onerror = (err) => { l.remove(); acdPromise = null; rej(err); };
                         document.head.appendChild(l);
                     });
-                const jsReady = new Promise((resolve, reject) => {
-                    const s = document.createElement('script');
-                    s.src = 'academie/academie.js?v=23';
-                    s.onload = resolve;
-                    s.onerror = (err) => { s.remove(); acdPromise = null; reject(err); };
-                    document.body.appendChild(s);
-                });
+                const jsReady = typeof window.__realOpenAcademieModal === 'function'
+                    ? Promise.resolve()
+                    : new Promise((resolve, reject) => {
+                        const s = document.createElement('script');
+                        s.src = 'academie/academie.js?v=23';
+                        s.onload = resolve;
+                        s.onerror = (err) => { s.remove(); acdPromise = null; reject(err); };
+                        document.body.appendChild(s);
+                    });
                 acdPromise = Promise.all([cssReady, jsReady]);
             }
             return acdPromise.then(() => {
@@ -1413,22 +1438,24 @@
             if (!profPromise) {
                 const cssReady = document.getElementById('zzz-profile-css')
                     ? Promise.resolve()
-                    : new Promise((res) => {
+                    : new Promise((res, rej) => {
                         const l = document.createElement('link');
                         l.id = 'zzz-profile-css';
                         l.rel = 'stylesheet';
-                        l.href = 'profile/profile.css?v=25';
+                        l.href = 'profile/profile.css?v=24';
                         l.onload = res;
-                        l.onerror = res;
+                        l.onerror = (err) => { l.remove(); profPromise = null; rej(err); };
                         document.head.appendChild(l);
                     });
-                const jsReady = new Promise((resolve, reject) => {
-                    const s = document.createElement('script');
-                    s.src = 'profile/profile.js?v=26';
-                    s.onload = resolve;
-                    s.onerror = (err) => { s.remove(); profPromise = null; reject(err); };
-                    document.body.appendChild(s);
-                });
+                const jsReady = typeof window.__realOpenProfileModal === 'function'
+                    ? Promise.resolve()
+                    : new Promise((resolve, reject) => {
+                        const s = document.createElement('script');
+                        s.src = 'profile/profile.js?v=25';
+                        s.onload = resolve;
+                        s.onerror = (err) => { s.remove(); profPromise = null; reject(err); };
+                        document.body.appendChild(s);
+                    });
                 profPromise = Promise.all([cssReady, jsReady]);
             }
             return profPromise.then(() => {
@@ -1545,22 +1572,24 @@
             if (!codesPromise) {
                 const cssReady = document.getElementById('zzz-codes-css')
                     ? Promise.resolve()
-                    : new Promise((res) => {
+                    : new Promise((res, rej) => {
                         const l = document.createElement('link');
                         l.id = 'zzz-codes-css';
                         l.rel = 'stylesheet';
                         l.href = 'codes/codes.css?v=4';
                         l.onload = res;
-                        l.onerror = res;
+                        l.onerror = (err) => { l.remove(); codesPromise = null; rej(err); };
                         document.head.appendChild(l);
                     });
-                const jsReady = new Promise((resolve, reject) => {
-                    const s = document.createElement('script');
-                    s.src = 'codes/codes.js?v=5';
-                    s.onload = resolve;
-                    s.onerror = (err) => { s.remove(); codesPromise = null; reject(err); };
-                    document.body.appendChild(s);
-                });
+                const jsReady = typeof window.__realOpenCodesModal === 'function'
+                    ? Promise.resolve()
+                    : new Promise((resolve, reject) => {
+                        const s = document.createElement('script');
+                        s.src = 'codes/codes.js?v=5';
+                        s.onload = resolve;
+                        s.onerror = (err) => { s.remove(); codesPromise = null; reject(err); };
+                        document.body.appendChild(s);
+                    });
                 codesPromise = Promise.all([cssReady, jsReady]);
             }
             return codesPromise.then(() => {
@@ -1614,30 +1643,33 @@
                 }
                 // Fetch parallèle du JSON allégé (~7,5 Ko gz) dès t=0 ms au clic (si cache session vide)
                 if (!window.__zzzDiscDataPromise && !hasWarmDiscSession()) {
-                    window.__zzzDiscDataPromise = fetch('./discs/disc-data.json?v=1', { priority: 'high' })
-                        .then(function (r) { return r.ok ? r.json() : null; })
+                    window.__zzzDiscDataPromise = (typeof window.__zzzFetchJson === 'function'
+                        ? window.__zzzFetchJson('./discs/disc-data.json?v=1', { priority: 'high' })
+                        : fetch('./discs/disc-data.json?v=1', { priority: 'high' }).then(function (r) { return r.ok ? r.json() : null; }))
                         .catch(function () { return null; });
                 }
                 const cssReady = document.getElementById('zzz-discs-css')
                     ? Promise.resolve()
-                    : new Promise(function (res) {
+                    : new Promise(function (res, rej) {
                         const l = document.createElement('link');
                         l.id = 'zzz-discs-css';
                         l.rel = 'stylesheet';
-                        l.href = 'discs/disc-analyzer.css?v=7';
+                        l.href = 'discs/disc-analyzer.css?v=6';
                         if ('fetchPriority' in l) l.fetchPriority = 'high';
                         l.onload = res;
-                        l.onerror = res;
+                        l.onerror = function (err) { l.remove(); discPromise = null; rej(err); };
                         document.head.appendChild(l);
                     });
-                const jsReady = new Promise(function (resolve, reject) {
-                    const s = document.createElement('script');
-                    s.src = 'discs/disc-analyzer.js?v=7';
-                    if ('fetchPriority' in s) s.fetchPriority = 'high';
-                    s.onload = resolve;
-                    s.onerror = function (err) { s.remove(); discPromise = null; reject(err); };
-                    document.body.appendChild(s);
-                });
+                const jsReady = typeof window.__realOpenDiscAnalyzerModal === 'function'
+                    ? Promise.resolve()
+                    : new Promise(function (resolve, reject) {
+                        const s = document.createElement('script');
+                        s.src = 'discs/disc-analyzer.js?v=6';
+                        if ('fetchPriority' in s) s.fetchPriority = 'high';
+                        s.onload = resolve;
+                        s.onerror = function (err) { s.remove(); discPromise = null; reject(err); };
+                        document.body.appendChild(s);
+                    });
                 discPromise = Promise.all([cssReady, jsReady]);
             }
             return discPromise.then(function () {
