@@ -3376,21 +3376,40 @@ async function initPatchCountdown() {
         }
     };
 
-    const buildPopoverHTML = ({ patch, phase, startFormatted, endFormatted, progressInt, isUpcoming, featuredAgents, isEn }) => {
+    const buildPopoverHTML = ({ patch, phase, startFormatted, endFormatted, progressInt, isUpcoming, featuredBanners, isEn }) => {
         const pctLabel = isUpcoming
             ? (isEn ? 'Upcoming' : 'À venir')
             : (isEn ? `${progressInt}% elapsed` : `${progressInt} % écoulé`);
 
-        const agentsHTML = featuredAgents.length > 0 ? `
-            <div class="pt-pop-kicker">${isEn ? 'Featured Agents' : 'Bannières en cours'}</div>
-            <div class="pt-pop-agents ${featuredAgents.length === 1 ? 'is-single' : ''}">
-                ${featuredAgents.map(a => {
+        const kickerTxt = isUpcoming
+            ? (isEn ? 'Upcoming Banners' : 'Prochaines bannières')
+            : (isEn ? 'Featured Agents' : 'Bannières en cours');
+
+        const agentsHTML = featuredBanners.length > 0 ? `
+            <div class="pt-pop-kicker">${kickerTxt}</div>
+            <div class="pt-pop-agents ${featuredBanners.length === 1 ? 'is-single' : ''}">
+                ${featuredBanners.map(item => {
+                    const a = item.agent;
                     const disp = tAgentName(a.name);
                     const col = colorMap[a.element] || '#d7f70c';
+                    const tagTxt = item.tag === 'collab' ? 'Collab' : (item.tag === 'rerun' ? 'Rerun' : (item.tag === 'new' ? 'New' : ''));
+                    const metaParts = [];
+                    if (tagTxt) {
+                        metaParts.push(`<em class="pt-pop-tag is-${item.tag}">${tagTxt}</em>`);
+                    }
+                    if (item.customEnd) {
+                        metaParts.push(`<em class="pt-pop-end">→ ${item.customEnd}</em>`);
+                    }
+                    const metaHTML = metaParts.length > 0
+                        ? `<span class="pt-pop-agent-meta">${metaParts.join('')}</span>`
+                        : '';
                     return `
-                    <button type="button" class="pt-pop-agent" data-pt-agent="${a.name.replace(/"/g, '&quot;')}" style="--ag-col:${col};">
+                    <button type="button" class="pt-pop-agent${item.customEnd ? ' has-custom-end' : ''}" data-pt-agent="${a.name.replace(/"/g, '&quot;')}" style="--ag-col:${col};">
                         <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${disp}" width="30" height="30" loading="lazy" decoding="async">
-                        <span>${disp}</span>
+                        <span class="pt-pop-agent-info">
+                            <span class="pt-pop-agent-name">${disp}</span>
+                            ${metaHTML}
+                        </span>
                     </button>`;
                 }).join('')}
             </div>` : '';
@@ -3404,6 +3423,37 @@ async function initPatchCountdown() {
             <div class="pt-pop-track"><span style="width:${progressInt}%;"></span></div>
             ${agentsHTML}
         `;
+    };
+
+    const resolveBannerItems = (rawBanners, fallbackFeatured, phaseEndMs, now, locale, includeExpired = false) => {
+        const list = [];
+        const seen = new Set();
+        const pushEntry = (name, endDateIso, tag) => {
+            if (!name) return;
+            const ag = agentsData.find(a => a.name.toLowerCase() === String(name).toLowerCase());
+            if (!ag) return;
+            const key = ag.name.toLowerCase();
+            if (seen.has(key)) return;
+            const bEndMs = endDateIso ? Date.parse(endDateIso) : NaN;
+            if (!includeExpired && !Number.isNaN(bEndMs) && bEndMs <= now) return;
+            seen.add(key);
+            let customEnd = '';
+            if (!Number.isNaN(bEndMs) && Math.abs(bEndMs - phaseEndMs) > 43200000) {
+                customEnd = new Date(bEndMs).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+            }
+            list.push({
+                agent: ag,
+                tag: String(tag || '').toLowerCase(),
+                customEnd
+            });
+        };
+
+        if (Array.isArray(rawBanners) && rawBanners.length > 0) {
+            rawBanners.forEach(b => pushEntry(b?.name, b?.endDate, b?.tag));
+        } else if (Array.isArray(fallbackFeatured)) {
+            fallbackFeatured.forEach(name => pushEntry(name, null, ''));
+        }
+        return list;
     };
 
     const updateTimer = (forceText = false) => {
@@ -3420,7 +3470,22 @@ async function initPatchCountdown() {
         let patch = timerData.patch || '3.4';
         let phase = parseInt(timerData.phase || '1', 10);
         let rolledOver = false;
+        let usedNextPatch = false;
 
+        // 1. Bascule prioritaire sur nextPatch (dates exactes Prydwen) avant tout fallback +21j
+        if (now >= endMs && timerData.nextPatch && timerData.nextPatch.startDate && timerData.nextPatch.endDate) {
+            const npStart = Date.parse(timerData.nextPatch.startDate);
+            const npEnd = Date.parse(timerData.nextPatch.endDate);
+            if (!Number.isNaN(npStart) && !Number.isNaN(npEnd) && now < npEnd) {
+                patch = timerData.nextPatch.patch || patch;
+                phase = parseInt(timerData.nextPatch.phase || '1', 10);
+                startMs = npStart;
+                endMs = npEnd;
+                usedNextPatch = true;
+            }
+        }
+
+        // 2. Fallback de secours uniquement si nextPatch est absent ou lui-même dépassé
         while (now >= endMs) {
             rolledOver = true;
             startMs = endMs;
@@ -3493,22 +3558,34 @@ async function initPatchCountdown() {
             patchClockEl(visibleClock, days, hours, mins, secs, dUnit);
         }
 
-        const popSig = `${currentLang}|${patch}|${phase}|${progressInt}|${isUpcoming ? 1 : 0}|${rolledOver ? 1 : 0}`;
+        const locale = isEn ? 'en-US' : 'fr-FR';
+        let featuredBanners = [];
+        if (!rolledOver) {
+            if (usedNextPatch && timerData.nextPatch) {
+                const np = timerData.nextPatch;
+                featuredBanners = resolveBannerItems(np.banners, np.featured, endMs, now, locale, true);
+                // Conserve les bannières prolongées encore actives (ex: Kafka jusqu'au 21 janv. pendant le début de la 3.5)
+                const carryOver = resolveBannerItems(timerData.banners, null, endMs, now, locale, false);
+                carryOver.forEach(item => {
+                    if (!featuredBanners.some(x => x.agent.name === item.agent.name)) {
+                        featuredBanners.push(item);
+                    }
+                });
+            } else {
+                featuredBanners = resolveBannerItems(timerData.banners, timerData.featured, endMs, now, locale, isUpcoming);
+            }
+        }
+
+        const bannerSig = featuredBanners.map(b => `${b.agent.name}:${b.customEnd}`).join(',');
+        const popSig = `${currentLang}|${patch}|${phase}|${progressInt}|${isUpcoming ? 1 : 0}|${rolledOver ? 1 : 0}|${bannerSig}`;
         if (forceText || popSig !== lastPopoverSig) {
-            const locale = isEn ? 'en-US' : 'fr-FR';
             const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' };
             const startFormatted = new Date(startMs).toLocaleDateString(locale, dateOpts);
             const endFormatted = new Date(endMs).toLocaleDateString(locale, dateOpts);
 
-            const featuredAgents = (!rolledOver && Array.isArray(timerData.featured))
-                ? timerData.featured
-                    .map(name => agentsData.find(a => a.name.toLowerCase() === String(name).toLowerCase()))
-                    .filter(Boolean)
-                : [];
-
             const popHTML = buildPopoverHTML({
                 patch, phase, startFormatted, endFormatted,
-                progressInt, isUpcoming, featuredAgents, isEn
+                progressInt, isUpcoming, featuredBanners, isEn
             });
             if (desktopPopover) desktopPopover.innerHTML = popHTML;
             if (mobileDetails) mobileDetails.innerHTML = popHTML;
