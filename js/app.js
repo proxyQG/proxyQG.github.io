@@ -3376,7 +3376,39 @@ async function initPatchCountdown() {
         }
     };
 
-    const buildPopoverHTML = ({ patch, phase, startFormatted, endFormatted, progressInt, isUpcoming, featuredBanners, isEn }) => {
+    const formatDayFr = (d) => (d === 1 ? '1er' : String(d));
+    const formatShortDayMonth = (ms, isEn) => {
+        const dt = new Date(ms);
+        const month = dt.toLocaleDateString(isEn ? 'en-US' : 'fr-FR', { month: 'short' });
+        return isEn ? `${month} ${dt.getDate()}` : `${formatDayFr(dt.getDate())} ${month}`;
+    };
+    const formatDateRange = (sMs, eMs, isEn) => {
+        const s = new Date(sMs);
+        const e = new Date(eMs);
+        const locale = isEn ? 'en-US' : 'fr-FR';
+        const sMonth = s.toLocaleDateString(locale, { month: 'short' });
+        const eMonth = e.toLocaleDateString(locale, { month: 'short' });
+        const sDay = isEn ? String(s.getDate()) : formatDayFr(s.getDate());
+        const eDay = isEn ? String(e.getDate()) : formatDayFr(e.getDate());
+        const sYear = s.getFullYear();
+        const eYear = e.getFullYear();
+
+        if (sYear === eYear && s.getMonth() === e.getMonth()) {
+            return isEn
+                ? `${sMonth} ${sDay} – ${eDay}, ${eYear}`
+                : `${sDay} – ${eDay} ${eMonth} ${eYear}`;
+        }
+        if (sYear === eYear) {
+            return isEn
+                ? `${sMonth} ${sDay} – ${eMonth} ${eDay}, ${eYear}`
+                : `${sDay} ${sMonth} – ${eDay} ${eMonth} ${eYear}`;
+        }
+        return isEn
+            ? `${sMonth} ${sDay}, ${sYear} – ${eMonth} ${eDay}, ${eYear}`
+            : `${sDay} ${sMonth} ${sYear} – ${eDay} ${eMonth} ${eYear}`;
+    };
+
+    const buildPopoverHTML = ({ patch, phase, dateRangeFormatted, progressInt, barWidth, isUpcoming, featuredBanners, isEn }) => {
         const pctLabel = isUpcoming
             ? (isEn ? 'Upcoming' : 'À venir')
             : (isEn ? `${progressInt}% elapsed` : `${progressInt} % écoulé`);
@@ -3398,13 +3430,13 @@ async function initPatchCountdown() {
                         metaParts.push(`<em class="pt-pop-tag is-${item.tag}">${tagTxt}</em>`);
                     }
                     if (item.customEnd) {
-                        metaParts.push(`<em class="pt-pop-end">→ ${item.customEnd}</em>`);
+                        metaParts.push(`<em class="pt-pop-end">${isEn ? 'Ends' : 'Fin'} ${item.customEnd}</em>`);
                     }
                     const metaHTML = metaParts.length > 0
                         ? `<span class="pt-pop-agent-meta">${metaParts.join('')}</span>`
                         : '';
                     return `
-                    <button type="button" class="pt-pop-agent${item.customEnd ? ' has-custom-end' : ''}" data-pt-agent="${a.name.replace(/"/g, '&quot;')}" style="--ag-col:${col};">
+                    <button type="button" class="pt-pop-agent" data-pt-agent="${a.name.replace(/"/g, '&quot;')}" style="--ag-col:${col};">
                         <img src="assets/Agents/${encodeURIComponent(a.name)}.webp" alt="${disp}" width="30" height="30" loading="lazy" decoding="async">
                         <span class="pt-pop-agent-info">
                             <span class="pt-pop-agent-name">${disp}</span>
@@ -3419,13 +3451,13 @@ async function initPatchCountdown() {
                 <span class="pt-pop-title">Patch ${patch} • Phase ${phase}</span>
                 <span class="pt-pop-pct">${pctLabel}</span>
             </div>
-            <div class="pt-pop-dates">${startFormatted} – ${endFormatted}</div>
-            <div class="pt-pop-track"><span style="width:${progressInt}%;"></span></div>
+            <div class="pt-pop-dates">${dateRangeFormatted}</div>
+            <div class="pt-pop-track"><span style="width:${barWidth};"></span></div>
             ${agentsHTML}
         `;
     };
 
-    const resolveBannerItems = (rawBanners, fallbackFeatured, phaseEndMs, now, locale, includeExpired = false) => {
+    const resolveBannerItems = (rawBanners, fallbackFeatured, phaseEndMs, now, isEn, includeExpired = false) => {
         const list = [];
         const seen = new Set();
         const pushEntry = (name, endDateIso, tag) => {
@@ -3439,7 +3471,7 @@ async function initPatchCountdown() {
             seen.add(key);
             let customEnd = '';
             if (!Number.isNaN(bEndMs) && Math.abs(bEndMs - phaseEndMs) > 43200000) {
-                customEnd = new Date(bEndMs).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+                customEnd = formatShortDayMonth(bEndMs, isEn);
             }
             list.push({
                 agent: ag,
@@ -3508,9 +3540,10 @@ async function initPatchCountdown() {
         const secs = diffSec % 60;
 
         const totalSpan = Math.max(1, endMs - startMs);
-        const progressPct = isUpcoming ? 0 : Math.min(100, Math.max(2, ((now - startMs) / totalSpan) * 100));
-        const progressInt = Math.round(progressPct);
-        const progWidth = `${progressPct.toFixed(1)}%`;
+        const rawProgressPct = isUpcoming ? 0 : Math.min(100, Math.max(0, ((now - startMs) / totalSpan) * 100));
+        const progressInt = Math.round(rawProgressPct);
+        const barProgressPct = isUpcoming ? 0 : Math.max(2, rawProgressPct);
+        const progWidth = `${barProgressPct.toFixed(1)}%`;
 
         const urgency = (!isUpcoming && diffSec <= 86400)
             ? 'critical'
@@ -3558,34 +3591,31 @@ async function initPatchCountdown() {
             patchClockEl(visibleClock, days, hours, mins, secs, dUnit);
         }
 
-        const locale = isEn ? 'en-US' : 'fr-FR';
         let featuredBanners = [];
         if (!rolledOver) {
             if (usedNextPatch && timerData.nextPatch) {
                 const np = timerData.nextPatch;
-                featuredBanners = resolveBannerItems(np.banners, np.featured, endMs, now, locale, true);
+                featuredBanners = resolveBannerItems(np.banners, np.featured, endMs, now, isEn, true);
                 // Conserve les bannières prolongées encore actives (ex: Kafka jusqu'au 21 janv. pendant le début de la 3.5)
-                const carryOver = resolveBannerItems(timerData.banners, null, endMs, now, locale, false);
+                const carryOver = resolveBannerItems(timerData.banners, null, endMs, now, isEn, false);
                 carryOver.forEach(item => {
                     if (!featuredBanners.some(x => x.agent.name === item.agent.name)) {
                         featuredBanners.push(item);
                     }
                 });
             } else {
-                featuredBanners = resolveBannerItems(timerData.banners, timerData.featured, endMs, now, locale, isUpcoming);
+                featuredBanners = resolveBannerItems(timerData.banners, timerData.featured, endMs, now, isEn, isUpcoming);
             }
         }
 
         const bannerSig = featuredBanners.map(b => `${b.agent.name}:${b.customEnd}`).join(',');
-        const popSig = `${currentLang}|${patch}|${phase}|${progressInt}|${isUpcoming ? 1 : 0}|${rolledOver ? 1 : 0}|${bannerSig}`;
+        const popSig = `${currentLang}|${patch}|${phase}|${progressInt}|${progWidth}|${isUpcoming ? 1 : 0}|${rolledOver ? 1 : 0}|${bannerSig}`;
         if (forceText || popSig !== lastPopoverSig) {
-            const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' };
-            const startFormatted = new Date(startMs).toLocaleDateString(locale, dateOpts);
-            const endFormatted = new Date(endMs).toLocaleDateString(locale, dateOpts);
+            const dateRangeFormatted = formatDateRange(startMs, endMs, isEn);
 
             const popHTML = buildPopoverHTML({
-                patch, phase, startFormatted, endFormatted,
-                progressInt, isUpcoming, featuredBanners, isEn
+                patch, phase, dateRangeFormatted,
+                progressInt, barWidth: progWidth, isUpcoming, featuredBanners, isEn
             });
             if (desktopPopover) desktopPopover.innerHTML = popHTML;
             if (mobileDetails) mobileDetails.innerHTML = popHTML;
