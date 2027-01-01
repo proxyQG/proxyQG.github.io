@@ -42,39 +42,10 @@ jobs:
               raise SystemExit(0)
 
           def clean_str(s):
-              return re.sub(r'\s+', ' ', html_lib.unescape(re.sub(r'<[^>]+>', ' ', s)))
+              return re.sub(r'\s+', ' ', html_lib.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 
           MONTHS = r'(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)'
           pattern = rf'PATCH\s+(\d+\.\d+)(?:\s+PHASE\s+(\d+))?(?:\s*\|\s*[^–—\-\n]{{1,40}}?)?\s+({MONTHS}\s+\d{{1,2}})(?:,\s*(\d{{4}}))?\s*[–—\-]\s*({MONTHS}\s+\d{{1,2}}),\s*(\d{{4}})'
-
-          # 1. Cible d'abord la section CURRENT (en partant du titre, jamais avant)
-          has_current = False
-          chunk = ""
-          upcoming_zone = ""
-          matches = []
-
-          cur_match = re.search(r'(?:id="current-banners"|CURRENT\s+CHARACTER\s+BANNERS)(.*)', raw_html, re.S | re.I)
-          if cur_match:
-              after_cur = cur_match.group(1)
-              parts = re.split(r'id="upcoming-banners"|UPCOMING\s+BANNERS|NEXT\s+CHARACTER\s+BANNERS', after_cur, maxsplit=1, flags=re.I)
-              cur_chunk = parts[0]
-              cur_matches = list(re.finditer(pattern, clean_str(cur_chunk), re.I))
-              if cur_matches:
-                  has_current = True
-                  chunk = cur_chunk
-                  upcoming_zone = parts[1] if len(parts) > 1 else ""
-                  matches = cur_matches
-
-          # 2. Fallback propre sur NEXT CHARACTER BANNERS pendant la maintenance inter-patch
-          if not matches:
-              next_match = re.search(r'NEXT\s+CHARACTER\s+BANNERS(.*?)(?:NEXT\s+WEAPON\s+BANNERS|$)', raw_html, re.S | re.I)
-              chunk = next_match.group(1) if next_match else raw_html
-              upcoming_zone = chunk
-              matches = list(re.finditer(pattern, clean_str(chunk), re.I))
-
-          if not matches:
-              print("Aucune date détectée : conservation du timer actuel.")
-              raise SystemExit(0)
 
           def parse_dt(d_str, hour_utc):
               d_str = d_str.replace("Sept ", "Sep ").strip()
@@ -85,62 +56,196 @@ jobs:
                       pass
               return None
 
-          entries = []
-          for m in matches:
-              p_num = m.group(1)
-              ph_num = int(m.group(2)) if m.group(2) else 1
-              end_y = m.group(6)
-              start_y = m.group(4) or end_y
-              s_dt = parse_dt(f"{m.group(3)}, {start_y}", 3 if ph_num == 1 else 11)
-              e_dt = parse_dt(f"{m.group(5)}, {end_y}", 14)
-              if s_dt and e_dt:
-                  entries.append((p_num, ph_num, s_dt, e_dt))
+          def patch_ver_tuple(p):
+              return tuple(int(x) for x in str(p).split('.'))
 
-          if not entries:
-              print("Format de date non reconnu : conservation du timer actuel.")
+          def extract_cards(section_html):
+              """Extrait chaque bannière individuelle (nom, patch, phase, dates, tag new/collab/rerun)."""
+              char_only = re.split(
+                  r'CURRENT\s+(?:WEAPON|W-ENGINE)\s+BANNERS|NEXT\s+(?:WEAPON|W-ENGINE)\s+BANNERS|(?:WEAPON|W-ENGINE)\s+BANNERS',
+                  section_html, maxsplit=1, flags=re.I
+              )[0]
+              anchors = list(re.finditer(r'FEATURED\s+RATE\s+UP\s*(?:</[^>]+>\s*)*<[^>]+>([^<]+)<', char_only, re.I))
+              if not anchors:
+                  anchors = list(re.finditer(r'aria-label="Open\s+([^"]+)"', char_only, re.I))
+
+              cards = []
+              seen = set()
+              prev_end = 0
+              for m_anchor in anchors:
+                  name = html_lib.unescape(m_anchor.group(1)).strip()
+                  card_html = char_only[prev_end:m_anchor.end()]
+                  prev_end = m_anchor.end()
+                  if not name or name.lower() in seen:
+                      continue
+                  card_txt = clean_str(card_html)
+                  date_matches = list(re.finditer(pattern, card_txt, re.I))
+                  if not date_matches:
+                      continue
+                  # Dernier match du bloc = date propre de la carte (évite l'en-tête de section au-dessus de la 1re carte)
+                  dm = date_matches[-1]
+                  p_num = dm.group(1)
+                  ph_num = int(dm.group(2)) if dm.group(2) else 1
+                  end_y = dm.group(6)
+                  start_y = dm.group(4) or end_y
+                  s_dt = parse_dt(f"{dm.group(3)}, {start_y}", 3 if ph_num == 1 else 11)
+                  e_dt = parse_dt(f"{dm.group(5)}, {end_y}", 14)
+                  if not (s_dt and e_dt):
+                      continue
+
+                  low_txt = card_txt.lower()
+                  if re.search(r'\bcollab\b', low_txt):
+                      tag = "collab"
+                  elif re.search(r'\brerun\b', low_txt):
+                      tag = "rerun"
+                  elif re.search(r'\bnew\b', low_txt):
+                      tag = "new"
+                  else:
+                      tag = ""
+
+                  seen.add(name.lower())
+                  cards.append({
+                      "name": name,
+                      "patch": p_num,
+                      "phase": ph_num,
+                      "start_dt": s_dt,
+                      "end_dt": e_dt,
+                      "tag": tag
+                  })
+              return cards
+
+          def build_phase_payload(cards, prefer_max_phase=True):
+              """Regroupe les cartes sur la version de patch la plus récente."""
+              if not cards:
+                  return None
+              patch_num = max(cards, key=lambda c: patch_ver_tuple(c["patch"]))["patch"]
+              same_patch = [c for c in cards if c["patch"] == patch_num]
+              phase_num = max(c["phase"] for c in same_patch) if prefer_max_phase else min(c["phase"] for c in same_patch)
+              phase_cards = [c for c in same_patch if c["phase"] == phase_num] or same_patch
+              start_dt = min(c["start_dt"] for c in phase_cards)
+              end_dt = min(c["end_dt"] for c in phase_cards)
+              return {
+                  "patch": patch_num,
+                  "phase": phase_num,
+                  "start_dt": start_dt,
+                  "end_dt": end_dt,
+                  "cards": cards
+              }
+
+          # 1. Découpe CURRENT vs NEXT CHARACTER BANNERS
+          cur_cards = []
+          next_cards = []
+
+          cur_match = re.search(r'(?:id="current-banners"|CURRENT\s+CHARACTER\s+BANNERS)(.*)', raw_html, re.S | re.I)
+          if cur_match:
+              after_cur = cur_match.group(1)
+              parts = re.split(r'id="upcoming-banners"|UPCOMING\s+BANNERS|NEXT\s+CHARACTER\s+BANNERS', after_cur, maxsplit=1, flags=re.I)
+              cur_cards = extract_cards(parts[0])
+              if len(parts) > 1:
+                  next_only = re.split(r'UPCOMING\s+BANNERS|NEXT\s+WEAPON\s+BANNERS', parts[1], maxsplit=1, flags=re.I)[0]
+                  next_cards = extract_cards(next_only)
+          else:
+              next_match = re.search(r'NEXT\s+CHARACTER\s+BANNERS(.*?)(?:NEXT\s+WEAPON\s+BANNERS|UPCOMING\s+BANNERS|$)', raw_html, re.S | re.I)
+              if next_match:
+                  next_cards = extract_cards(next_match.group(1))
+
+          if not cur_cards and not next_cards:
+              print("Aucune bannière détectée : conservation du timer actuel.")
               raise SystemExit(0)
 
-          # Prend toujours la version la plus récente (évite qu'une collab prolongée comme Kafka ne bloque la 3.5)
-          patch_num = max(entries, key=lambda e: tuple(int(x) for x in e[0].split('.')))[0]
-          same_patch = [e for e in entries if e[0] == patch_num]
+          now_utc = datetime.now(timezone.utc)
+          cur_info = build_phase_payload(cur_cards, prefer_max_phase=True)
 
-          phase_num = max(e[1] for e in same_patch) if has_current else min(e[1] for e in same_patch)
-          phase_entries = [e for e in same_patch if e[1] == phase_num] or same_patch
+          # Extrait la toute prochaine phase à venir (ex: 3.5 Phase 1) pour rollover propre & anti-piège Collab
+          next_phase_info = None
+          if next_cards:
+              # Groupe par (patch, phase) et prend la plus proche dans le futur (ou la 1re listée)
+              groups = {}
+              for c in next_cards:
+                  k = (patch_ver_tuple(c["patch"]), c["phase"])
+                  groups.setdefault(k, []).append(c)
+              ordered_keys = sorted(groups.keys())
+              chosen_group = None
+              for k in ordered_keys:
+                  g = groups[k]
+                  if max(x["end_dt"] for x in g) > now_utc:
+                      chosen_group = g
+                      break
+              if chosen_group is None:
+                  chosen_group = groups[ordered_keys[0]]
+              next_phase_info = {
+                  "patch": chosen_group[0]["patch"],
+                  "phase": chosen_group[0]["phase"],
+                  "start_dt": min(x["start_dt"] for x in chosen_group),
+                  "end_dt": min(x["end_dt"] for x in chosen_group),
+                  "cards": chosen_group
+              }
 
-          start_dt = min(e[2] for e in phase_entries)
-          end_dt = min(e[3] for e in phase_entries)
+          # Garde-fou « Piège Collab prolongée » (ex: 12 janv. -> 13 janv. où Kafka 3.4 reste seule jusqu'au 21 janv. alors que la 3.5 sort le 13 janv.)
+          use_upcoming_as_main = False
+          if not cur_info:
+              use_upcoming_as_main = True
+          elif next_phase_info and patch_ver_tuple(next_phase_info["patch"]) > patch_ver_tuple(cur_info["patch"]):
+              if next_phase_info["start_dt"] < cur_info["end_dt"] and now_utc < next_phase_info["start_dt"]:
+                  use_upcoming_as_main = True
 
-          # Si Phase 1 dure tout le patch, on cible le début de Phase 2 pour "P2 DANS :"
-          if phase_num == 1 and upcoming_zone:
-              p2_starts = []
-              for m2 in re.finditer(pattern, clean_str(upcoming_zone), re.I):
-                  if m2.group(1) == patch_num and m2.group(2) == "2":
-                      sy = m2.group(4) or m2.group(6)
-                      dt2 = parse_dt(f"{m2.group(3)}, {sy}", 11)
-                      if dt2 and dt2 > start_dt:
-                          p2_starts.append(dt2)
-              if p2_starts:
-                  end_dt = min(end_dt, min(p2_starts))
+          if use_upcoming_as_main and next_phase_info:
+              patch_num = next_phase_info["patch"]
+              phase_num = next_phase_info["phase"]
+              start_dt = next_phase_info["start_dt"]
+              end_dt = next_phase_info["end_dt"]
+              # Conserve aussi les bannières collab encore actives (ex: Kafka) à côté des bannières imminentes
+              main_cards = list(next_phase_info["cards"])
+              for c in cur_cards:
+                  if c["end_dt"] > now_utc and not any(m["name"].lower() == c["name"].lower() for m in main_cards):
+                      main_cards.append(c)
+              next_patch_obj = None
+          else:
+              patch_num = cur_info["patch"]
+              phase_num = cur_info["phase"]
+              start_dt = cur_info["start_dt"]
+              end_dt = cur_info["end_dt"]
+              main_cards = cur_info["cards"]
+
+              # Si Phase 1 dure tout le patch, on cible le début de Phase 2 pour "P2 DANS :"
+              if phase_num == 1 and next_cards:
+                  p2_cards = [c for c in next_cards if c["patch"] == patch_num and c["phase"] == 2 and c["start_dt"] > start_dt]
+                  if p2_cards:
+                      end_dt = min(end_dt, min(c["start_dt"] for c in p2_cards))
+
+              # Stocke nextPatch (ou Phase 2 suivante) pour un rollover client exact sans +21j aveugle
+              next_patch_obj = None
+              if next_phase_info and next_phase_info["start_dt"] >= end_dt:
+                  next_patch_obj = {
+                      "patch": next_phase_info["patch"],
+                      "phase": str(next_phase_info["phase"]),
+                      "startDate": next_phase_info["start_dt"].strftime("%Y-%m-%dT%H:00:00Z"),
+                      "endDate": next_phase_info["end_dt"].strftime("%Y-%m-%dT%H:00:00Z"),
+                      "featured": [c["name"] for c in next_phase_info["cards"][:4]],
+                      "banners": [
+                          {
+                              "name": c["name"],
+                              "endDate": c["end_dt"].strftime("%Y-%m-%dT%H:00:00Z"),
+                              "tag": c["tag"]
+                          }
+                          for c in next_phase_info["cards"][:4]
+                      ]
+                  }
 
           start_iso = start_dt.strftime("%Y-%m-%dT%H:00:00Z")
           end_iso = end_dt.strftime("%Y-%m-%dT%H:00:00Z")
-
-          char_chunk = re.split(r'CURRENT\s+(?:WEAPON|W-ENGINE)\s+BANNERS|(?:WEAPON|W-ENGINE)\s+BANNERS', chunk, maxsplit=1, flags=re.I)[0]
-
-          featured = []
-          for f_match in re.finditer(r'FEATURED\s+RATE\s+UP\s*(?:</[^>]+>\s*)*<[^>]+>([^<]+)<', char_chunk, re.I):
-              name = html_lib.unescape(f_match.group(1)).strip()
-              if name and name not in featured:
-                  featured.append(name)
-
-          if not featured:
-              for name in re.findall(r'aria-label="Open\s+([^"]+)"', char_chunk):
-                  clean_name = html_lib.unescape(name).strip()
-                  if clean_name and clean_name not in featured:
-                      featured.append(clean_name)
-
           raw_start = start_dt.strftime("%b %d, %Y").replace(" 0", " ")
           raw_end = end_dt.strftime("%b %d, %Y").replace(" 0", " ")
+
+          featured = [c["name"] for c in main_cards[:4]]
+          banners_list = [
+              {
+                  "name": c["name"],
+                  "endDate": c["end_dt"].strftime("%Y-%m-%dT%H:00:00Z"),
+                  "tag": c["tag"]
+              }
+              for c in main_cards[:4]
+          ]
 
           data = {
               "patch": patch_num,
@@ -148,8 +253,11 @@ jobs:
               "startDate": start_iso,
               "endDate": end_iso,
               "rawRange": f"{raw_start} – {raw_end}",
-              "featured": featured[:4]
+              "featured": featured,
+              "banners": banners_list
           }
+          if next_patch_obj:
+              data["nextPatch"] = next_patch_obj
 
           out_path = Path("js/data/patch_timer.json")
           out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -157,7 +265,6 @@ jobs:
           index_path = Path("index.html")
           if index_path.exists():
               idx_html = index_path.read_text(encoding="utf-8")
-              now_utc = datetime.now(timezone.utc)
               if now_utc < start_dt:
                   sub_text = f"PATCH {patch_num} DANS"
               else:
@@ -179,7 +286,7 @@ jobs:
               )
               index_path.write_text(idx_html, encoding="utf-8")
 
-          print(f"Timer synchronisé : Patch {patch_num} Phase {phase_num} ({', '.join(featured[:4])}) -> {start_iso} à {end_iso}")
+          print(f"Timer synchronisé : Patch {patch_num} Phase {phase_num} ({', '.join(featured)}) -> {start_iso} à {end_iso}")
           EOF
 
       - name: Commit & Push if changed
