@@ -2219,10 +2219,10 @@ body.modal-open .hdr-pt-pulse {
     position: absolute;
     left: 10px;
     right: 10px;
-    bottom: 3px;
-    height: 2px;
+    bottom: 2.5px;
+    height: 3px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.11);
     overflow: hidden;
     pointer-events: none;
 }
@@ -2348,11 +2348,6 @@ body.modal-open .hdr-pt-pulse {
     cursor: pointer;
     min-width: 0;
     transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
-}
-
-.pt-pop-agent.has-custom-end {
-    border-color: rgba(192, 132, 252, 0.36);
-    background: linear-gradient(135deg, rgba(192, 132, 252, 0.08) 0%, #171822 72%);
 }
 
 .pt-pop-agent img {
