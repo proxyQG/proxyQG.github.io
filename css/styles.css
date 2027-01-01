@@ -2241,7 +2241,7 @@ body.modal-open .hdr-pt-pulse {
     position: absolute;
     top: calc(100% + 9px);
     right: 0;
-    width: 288px;
+    width: 368px;
     padding: 13px 14px;
     border-radius: 14px;
     background: #101118;
@@ -2331,6 +2331,10 @@ body.modal-open .hdr-pt-pulse {
     grid-template-columns: minmax(0, 1fr);
 }
 
+.pt-pop-agents > .pt-pop-agent:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
 .pt-pop-agent {
     display: flex;
     align-items: center;
@@ -2346,6 +2350,11 @@ body.modal-open .hdr-pt-pulse {
     transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
 }
 
+.pt-pop-agent.has-custom-end {
+    border-color: rgba(192, 132, 252, 0.36);
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.08) 0%, #171822 72%);
+}
+
 .pt-pop-agent img {
     width: 30px;
     height: 30px;
@@ -2358,14 +2367,87 @@ body.modal-open .hdr-pt-pulse {
     flex-shrink: 0;
 }
 
-.pt-pop-agent span {
+.pt-pop-agent-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+}
+
+.pt-pop-agent-name {
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
     font-size: 10px;
+    line-height: 1.15;
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.pt-pop-agent-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    row-gap: 2px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.pt-pop-tag,
+.pt-pop-end {
+    font-style: normal;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.pt-pop-tag {
+    text-transform: uppercase;
+    padding: 1.5px 4px;
+    border-radius: 4px;
+}
+
+.pt-pop-tag.is-new {
+    color: #d7f70c;
+    background: rgba(215, 247, 12, 0.12);
+    border: 1px solid rgba(215, 247, 12, 0.32);
+}
+
+.pt-pop-tag.is-collab {
+    color: #d8b4fe;
+    background: rgba(168, 85, 247, 0.18);
+    border: 1px solid rgba(192, 132, 252, 0.35);
+}
+
+.pt-pop-tag.is-rerun {
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.28);
+}
+
+.pt-pop-end {
+    color: #d7f70c;
+}
+
+@media (max-width: 480px) {
+    .pt-pop-agents {
+        gap: 6px;
+    }
+    .pt-pop-agent {
+        gap: 6px;
+        padding: 5px 6px 5px 5px;
+    }
+    .pt-pop-agent img {
+        width: 28px;
+        height: 28px;
+    }
+    .pt-pop-agent-name {
+        font-size: 9.5px;
+    }
 }
 
 @media (hover: hover) {
