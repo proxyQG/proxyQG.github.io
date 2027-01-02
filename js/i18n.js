@@ -39,7 +39,9 @@ export const ui = {
         rankS: "Rang S",
         rankA: "Rang A",
         allFem: "Toutes",
-        wheelScrollHint: "Molette active"
+        factions: "Factions",
+        filtersBtn: "Filtres",
+        signalShort: "Signal"
     },
     en: {
         searchPlaceholder: "Agent, disc, W-Engine...",
@@ -80,7 +82,9 @@ export const ui = {
         rankS: "S-Rank",
         rankA: "A-Rank",
         allFem: "All",
-        wheelScrollHint: "Wheel scroll"
+        factions: "Factions",
+        filtersBtn: "Filters",
+        signalShort: "Signal"
     }
 };
 

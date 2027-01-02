@@ -143,8 +143,8 @@
         window.__zzzFetchJson('./js/data/factions.json')
       ]);
     </script>
-    <link rel="modulepreload" href="./js/app.js?v=27">
-    <script type="module" src="js/app.js?v=27"></script>
+    <link rel="modulepreload" href="./js/app.js?v=28">
+    <script type="module" src="js/app.js?v=28"></script>
     <link rel="modulepreload" href="./js/i18n.js">
     <link rel="modulepreload" href="./js/data/agents.js">
     <link rel="preload" href="assets/Agents/Cecilia.webp" as="image" fetchpriority="high">
@@ -198,7 +198,7 @@
 
    <!-- 5. Feuilles de style externes (avec auto-retry discret en cas de micro-coupure réseau/VPN) -->
     <link href="css/tailwind.css?v=2" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
-    <link href="css/styles.css?v=52" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
+    <link href="css/styles.css?v=53" rel="stylesheet" onerror="var n=(+this.dataset.r||0)+1;if(n<=2){this.dataset.r=n;var l=this;setTimeout(function(){l.href=l.href.split('&r=')[0]+'&r='+Date.now();},n*450);}">
 
     <script>
       (function() {
@@ -289,25 +289,8 @@
                     <div id="searchDropdown" class="hdr-search-dropdown custom-scrollbar absolute top-full mt-2 bg-[#0c0c0e]/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.95)] overflow-y-auto flex flex-col hidden divide-y divide-zinc-800/80 backdrop-blur-xl transform origin-top transition-all duration-300 z-[150]"></div>
                 </div>
 
-                <!-- Dock Tactique unifié (Recherche Signal | Tier List | Académie) -->
+                <!-- Dock Tactique unifié (ordre aligné PC & Mobile : Disques | Tier List | Académie | Signal | Codes) -->
                 <nav class="hdr-nav-dock" aria-label="Outils ProxyQG">
-                    <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="hdr-dock-btn is-signal">
-                        <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
-                            <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
-                            <circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                            <circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
-                        </svg>
-                        <span data-i18n-extra="signalSearch" class="hdr-dock-label">Recherche Signal</span>
-                    </button>
-                    <span class="hdr-dock-sep" aria-hidden="true"></span>
-                    <button type="button" onclick="window.openTierListModal()" aria-label="Tier List" title="Tier List" class="hdr-dock-btn is-tierlist">
-                        <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
-                        </svg>
-                        <span class="hdr-dock-label">Tier List</span>
-                    </button>
-                    <span class="hdr-dock-sep" aria-hidden="true"></span>
                     <button type="button" onclick="window.openDiscAnalyzerModal()" aria-label="Disk Scanner — Analyseur de disques" title="Disk Scanner — Analyseur de disques" class="hdr-dock-btn is-discs">
                         <svg class="w-4 h-4 shrink-0" style="color: #34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="9.2"/>
@@ -318,12 +301,30 @@
                         <span data-i18n="discs" class="hdr-dock-label">Disques</span>
                     </button>
                     <span class="hdr-dock-sep" aria-hidden="true"></span>
+                    <button type="button" onclick="window.openTierListModal()" aria-label="Tier List" title="Tier List" class="hdr-dock-btn is-tierlist">
+                        <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+                        </svg>
+                        <span class="hdr-dock-label">Tier List</span>
+                    </button>
+                    <span class="hdr-dock-sep" aria-hidden="true"></span>
                     <button type="button" onclick="window.openAcademieModal()" aria-label="Académie — Guides débutants avec Hiiuk" title="Académie × Hiiuk" class="hdr-dock-btn is-academie">
                         <svg class="w-4 h-4 shrink-0" style="color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
                             <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                         </svg>
                         <span data-i18n="academie" class="hdr-dock-label">Académie</span>
+                    </button>
+                    <span class="hdr-dock-sep" aria-hidden="true"></span>
+                    <button type="button" onclick="window.openGachaModal()" aria-label="Recherche Signal" title="Recherche Signal" class="hdr-dock-btn is-signal">
+                        <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2.5" y="6.5" width="19" height="14" rx="2.5"></rect>
+                            <polyline points="17 2.5 12 6.5 7 2.5"></polyline>
+                            <circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
+                            <circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"></circle>
+                        </svg>
+                        <span data-i18n="signalShort" class="hdr-dock-label hdr-signal-short">Signal</span>
+                        <span data-i18n-extra="signalSearch" class="hdr-dock-label hdr-signal-full">Recherche Signal</span>
                     </button>
                     <span class="hdr-dock-sep" aria-hidden="true"></span>
                     <button type="button" onclick="window.openCodesModal()" aria-label="Codes Redeem ZZZ" title="Codes Redeem ZZZ" class="hdr-dock-btn is-codes">
@@ -337,7 +338,7 @@
                 </nav>
             </div>
 
-            <!-- Zone Droite : Patch Timer compact (>= 1280px) + PWA + Langue -->
+            <!-- Zone Droite : Patch Timer compact (>= 1360px) + Profil + Langue -->
             <div class="hdr-right-zone">
                 <div id="patchTimerAnchor" class="hdr-pt-anchor">
                     <button type="button" id="patchTimerDesktop" class="hdr-patch-timer" aria-expanded="false" aria-controls="patchTimerPopover">
@@ -360,14 +361,15 @@
 
                 <div class="hdr-divider" aria-hidden="true"></div>
 
-                <!-- Bouton Profil Proxy & Amis -->
-                <button type="button" id="hdrProfileBtn" onclick="window.openProfileModal()" class="hdr-profile-btn shrink-0" aria-label="Profil Proxy & Amis" title="Profil Proxy & Amis">
+                <!-- Bouton Profil Proxy & Amis (distinct du raccourci FAE) -->
+                <button type="button" id="hdrProfileBtn" onclick="window.openProfileModal()" class="hdr-profile-btn shrink-0" aria-label="Mon Profil Proxy & Amis" title="Mon Profil Proxy & Amis">
                     <span class="hdr-prof-ava" id="hdrProfileAva" aria-hidden="true">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     </span>
+                    <span class="hdr-prof-mob-lbl" id="hdrProfileMobLbl">Profil</span>
                     <span class="hdr-prof-copy">
-                        <span class="hdr-prof-name" id="hdrProfileName">Profil</span>
-                        <span class="hdr-prof-sub" id="hdrProfileSub">UID • FAE</span>
+                        <span class="hdr-prof-name" id="hdrProfileName">Mon Profil</span>
+                        <span class="hdr-prof-sub" id="hdrProfileSub">Licence • Amis</span>
                     </span>
                 </button>
 
@@ -385,22 +387,13 @@
         <!-- SIDEBAR BUREAU -->
         <aside id="desktopSidebar" class="md:w-[340px] bg-[#09090b] border-r border-zinc-800/90 flex flex-col shrink-0 z-40 relative hidden md:flex">
             <div id="sidebarFiltersTop" class="sb-filters-top px-4 pt-3 pb-2.5 flex flex-col shrink-0 z-10 bg-[#09090b] border-b border-zinc-800/80 shadow-[0_8px_22px_rgba(0,0,0,0.55)] relative">
-                <!-- Barre de statut en direct (Compteur + Reset) -->
-                <div class="flex items-center justify-between px-0.5 mb-2 h-5">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#d7f70c] shadow-[0_0_8px_#d7f70c]"></span>
-                        <span class="text-[10px] font-black uppercase tracking-widest text-zinc-400"><span class="active-agent-count text-white">67</span> <span data-i18n="agentsFound">Agents</span></span>
-                    </div>
-                    <button onclick="window.resetAllFilters()" class="reset-filters-btn hidden items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#d7f70c] hover:text-white bg-[#d7f70c]/10 hover:bg-[#d7f70c]/20 border border-[#d7f70c]/30 px-2 py-0.5 rounded-md transition-all cursor-pointer">
-                        <span data-i18n="resetFilters">Réinitialiser</span>
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                    </button>
-                </div>
-
-                <!-- Grilles de filtres Tout-en-un PC (P5) -->
+                <!-- Grilles de filtres Tout-en-un PC (P5 harmonisé) -->
                 <div id="groupElements" class="sb-sec-block">
+                    <div class="sb-sec-head">
+                        <span class="sb-sec-lbl" data-sec-lbl="element" data-i18n="elements">Éléments</span>
+                        <button type="button" data-filter="All" data-sec-clr="element" class="filter-elem-btn sb-sec-clr hidden" data-i18n="all">Tous</button>
+                    </div>
                     <div class="elem-grid">
-                        <button data-filter="All" class="filter-btn filter-elem-btn active elem-span-all elem-tile-all" data-i18n="all">Tous</button>
                         <button data-filter="Physical" style="--btn-color: #e8a838;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/physique.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Physical">Physique</span></button>
                         <button data-filter="Fire" style="--btn-color: #f05432;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/feu.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Fire">Feu</span></button>
                         <button data-filter="Ice" style="--btn-color: #00d5be;" class="filter-btn filter-elem-btn elem-tile elem-span-std"><img src="assets/Icone/Ice.webp" alt="" loading="lazy" width="19" height="19"><span class="dyn-term" data-term="Ice">Glace</span></button>
@@ -461,17 +454,17 @@
 
                 <!-- Bouton Favoris & Faction Active -->
                 <div class="flex flex-col gap-1.5">
-                    <button class="favorite-filter-btn w-full py-2 px-3.5 rounded-xl bg-[#111] border border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white font-display font-black uppercase text-[11px] tracking-wider flex items-center justify-between transition-all cursor-pointer group">
+                    <button class="favorite-filter-btn sb-fav-btn w-full py-2 px-3.5 rounded-xl font-display font-black uppercase text-[11px] tracking-wider flex items-center justify-between transition-all cursor-pointer group">
                         <span class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-zinc-500 group-hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            <svg class="sb-fav-ico w-4 h-4 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             <span data-i18n="favorites">Mes Favoris</span>
                         </span>
-                        <span class="fav-count-badge bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md text-[10px] font-black">0</span>
+                        <span class="fav-count-badge sb-fav-count px-2 py-0.5 rounded-md font-black">0</span>
                     </button>
 
                     <div class="active-faction-tag hidden items-center justify-between bg-yellow-400/10 border-2 border-yellow-400/50 px-3 py-1.5 rounded-xl backdrop-blur-md transition-all duration-300">
                         <div class="flex flex-col min-w-0 pr-2">
-                            <span class="text-[8.5px] text-yellow-400 font-black uppercase tracking-widest" data-i18n="activeFaction">Faction active</span>
+                            <span class="text-[10px] text-yellow-400 font-black uppercase tracking-widest" data-i18n="activeFaction">Faction active</span>
                             <span class="active-faction-name text-xs font-bold text-white truncate"></span>
                         </div>
                         <button aria-label="Retirer le filtre de faction" class="clear-faction-btn text-zinc-300 hover:text-black bg-zinc-800 hover:bg-yellow-400 rounded-full p-1.5 transition-all transform hover:scale-110 hover:rotate-90 shadow-lg ml-2 shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
@@ -479,18 +472,20 @@
                 </div>
             </div>
 
-            <!-- Défilement Factions Hybride (molette active au survol + auto-masqué sur laptop compact) -->
+            <!-- En-tête fixe Factions + Défilement Factions Hybride -->
+            <div id="sidebarFactionsHead" class="sb-fac-head hidden md:flex">
+                <span class="sb-sec-lbl" data-sec-lbl="faction" data-i18n="factions">Factions</span>
+            </div>
             <div class="flex-1 overflow-hidden relative marquee-mask px-4 z-0 hidden md:block" id="sidebarMarqueeWrapper" aria-hidden="true">
-                <span class="marquee-wheel-hint" aria-hidden="true">↕ <span data-i18n="wheelScrollHint">Molette active</span></span>
                 <div class="marquee-track-vertical" id="sidebarFactionsList"></div>
             </div>
 
-            <!-- Boutons Bas de Sidebar (Toutes les factions + ZFAE) -->
-            <div id="sidebarBottom" class="p-3.5 bg-[#09090b] shrink-0 md:border-t border-zinc-800/80 relative z-10 md:shadow-[0_-15px_30px_rgba(0,0,0,0.8)]">
-                <button onclick="window.openModal('factionModal')" class="w-full bg-[#d7f70c] hover:bg-[#c4e30b] text-black font-black uppercase text-xs tracking-wider py-3.5 rounded-xl shadow-[0_0_20px_rgba(215,247,12,0.2)] transition-all duration-300 hover:shadow-[0_0_35px_rgba(215,247,12,0.5)] hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2.5 group overflow-hidden relative cursor-pointer">
-                    <span aria-hidden="true" class="absolute inset-0 bg-white/20 transform -skew-x-12 -translate-x-full group-hover:animate-[shimmer_1s_forwards]"></span>
-                    <svg class="w-4 h-4 transition-transform group-hover:rotate-90 duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            <!-- Boutons Bas de Sidebar (Toutes les factions sobre + ZFAE conservé) -->
+            <div id="sidebarBottom" class="p-3 bg-[#09090b] shrink-0 md:border-t border-zinc-800/80 relative z-10 md:shadow-[0_-15px_30px_rgba(0,0,0,0.8)]">
+                <button type="button" onclick="window.openModal('factionModal')" class="sb-all-factions-btn group">
+                    <svg class="w-4 h-4 text-[#d7f70c] shrink-0 transition-transform group-hover:rotate-90 duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
                     <span data-i18n="allFactions">Toutes les factions</span>
+                    <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#d7f70c] group-hover:translate-x-0.5 transition-all ml-auto shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
                 </button>
                 <div class="zfae-cta-sep" aria-hidden="true"></div>
                 <a href="https://zfae.net/" target="_blank" rel="noopener noreferrer" class="zfae-cta-btn zfae-cta-desk">
@@ -511,10 +506,10 @@
         </aside>
 
         <!-- MAIN CONTENT (Grille principale) -->
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 main-grid-area relative z-20">
+        <main class="flex-1 overflow-y-auto main-grid-area relative z-20">
 
             <!-- Bandeau Compte à rebours Patch Mobile/Tablette -->
-            <div id="patchTimerMobile" class="mob-pt-card mb-3.5">
+            <div id="patchTimerMobile" class="mob-pt-card mb-2">
                 <button type="button" id="patchTimerMobileToggle" class="mob-pt-btn" aria-expanded="false" aria-controls="patchTimerMobileDetails">
                     <span class="mob-pt-left">
                         <span class="hdr-pt-pulse" aria-hidden="true"></span>
@@ -532,24 +527,25 @@
                 <div id="patchTimerMobileDetails" class="mob-pt-details" aria-hidden="true" inert></div>
             </div>
             
-            <!-- Barre de Recherche, Gacha & Bouton Menu/Filtres Mobile -->
-            <div class="md:hidden w-full mb-2.5 relative z-[100] group flex gap-2">
+            <!-- Barre de Recherche & Bouton Filtres explicite Mobile -->
+            <div class="md:hidden w-full mb-2 relative z-[100] group flex gap-2">
                 <div class="relative flex-1 flex items-center min-w-0">
-                    <input type="search" id="searchInputMobile" enterkeyhint="search" style="padding-top:.75rem;padding-bottom:.75rem" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="w-full bg-[#151515] border-2 border-zinc-800 rounded-xl py-3.5 pl-3.5 pr-9 text-white text-base focus:outline-none focus:border-yellow-400 focus:bg-[#1a1a1a] transition-all shadow-inner placeholder-zinc-600">
-                    <button id="clearSearchBtnMobile" aria-label="Effacer la recherche" class="absolute right-2.5 text-zinc-500 hover:text-[#d7f70c] transition-colors hidden p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                    <input type="search" id="searchInputMobile" enterkeyhint="search" data-i18n="searchPlaceholder" autocomplete="off" placeholder="Agent, disque, moteur..." class="mob-search-input w-full rounded-xl text-white focus:outline-none transition-all shadow-inner">
+                    <button id="clearSearchBtnMobile" aria-label="Effacer la recherche" class="absolute right-2 text-zinc-400 hover:text-[#d7f70c] transition-colors hidden p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
                 </div>
-                <button id="mobileFilterBtn" aria-label="Filtres" title="Filtres" class="relative shrink-0 bg-[#151515] border-2 border-zinc-800 rounded-xl px-3 flex items-center justify-center text-zinc-400 hover:text-[#d7f70c] hover:border-[#d7f70c] transition-colors shadow-inner">
+                <button id="mobileFilterBtn" aria-label="Filtres" title="Filtres" class="mob-filter-trigger relative shrink-0 rounded-xl px-2.5 flex items-center justify-center gap-1.5 transition-colors shadow-inner">
                     <span id="mobileFilterActiveDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#d7f70c] shadow-[0_0_8px_#d7f70c] ring-2 ring-[#050505]"></span>
-                    <svg class="w-5 h-5 text-[#d7f70c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
                         <path d="M4 7h9M19 7h1M4 17h3M13 17h7"/>
                         <circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/>
                     </svg>
+                    <span class="mob-filter-lbl" data-i18n="filtersBtn">Filtres</span>
                 </button>
                 <!-- Flou retiré sur le menu déroulant mobile -->
                 <div id="searchDropdownMobile" class="absolute left-0 right-0 top-full mt-2 bg-black/95 border border-zinc-700 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.9)] max-h-72 overflow-y-auto flex flex-col hidden divide-y divide-zinc-800 transform origin-top transition-all duration-300 z-[150]"></div>
             </div>
 
-            <!-- Mini-dock mobile (Option A : 2 larges + 3 équilibrés) -->
+            <!-- Mini-dock mobile (ordre identique au PC : Disques | Tier List / Académie | Signal | Codes) -->
 <nav class="mob-nav-dock md:hidden" aria-label="Outils ProxyQG">
     <button type="button" onclick="window.openDiscAnalyzerModal()" class="mob-dock-btn is-discs is-wide" aria-label="Disk Scanner — Analyseur de disques">
         <svg class="w-4 h-4 shrink-0" style="color:#34d399" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M7.8 9.2A5.5 5.5 0 0 1 14.6 7.2" stroke-width="1.7"/><path d="M16.2 14.8A5.5 5.5 0 0 1 9.4 16.8" stroke-width="1.7"/><circle cx="12" cy="12" r="2.6"/></svg>
@@ -563,9 +559,9 @@
         <svg class="w-4 h-4 shrink-0" style="color:#818cf8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
         <span data-i18n="academie">Académie</span>
     </button>
-    <button type="button" onclick="window.openGachaModal()" class="mob-dock-btn is-signal">
+    <button type="button" onclick="window.openGachaModal()" class="mob-dock-btn is-signal" aria-label="Recherche Signal">
         <svg class="w-4 h-4 text-[#d7f70c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="14" rx="2.5"/><polyline points="17 2.5 12 6.5 7 2.5"/><circle cx="9.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r="1.5" fill="currentColor" stroke="none"/></svg>
-        <span>Signal</span>
+        <span data-i18n="signalShort">Signal</span>
     </button>
     <button type="button" onclick="window.openCodesModal()" class="mob-dock-btn is-codes" aria-label="Codes Redeem ZZZ">
         <svg class="w-4 h-4 shrink-0" style="color:#facc15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
@@ -575,10 +571,10 @@
 </nav>
 
 <!-- Barre contextuelle des filtres actifs (Masquée par défaut) -->
-            <div id="activeFiltersBar" class="hidden flex-wrap items-center justify-between gap-2 mb-5 pb-3.5 border-b border-zinc-800/80 relative z-20">
+            <div id="activeFiltersBar" class="hidden flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-zinc-800/80 relative z-20">
                 <div id="activeFiltersChips" class="flex flex-wrap items-center gap-2"></div>
                 <div class="flex items-center gap-3 ml-auto">
-                    <span class="md:hidden text-[10px] font-black uppercase tracking-widest text-zinc-400"><span class="active-agent-count text-white">67</span> <span data-i18n="agentsFound">Agents</span></span>
+                    <span class="md:hidden text-[10.5px] font-black uppercase tracking-widest text-zinc-300"><span class="active-agent-count text-white">67</span> <span data-i18n="agentsFound">Agents</span></span>
                     <button onclick="window.resetAllFilters()" class="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#d7f70c] hover:text-black bg-[#d7f70c]/10 hover:bg-[#d7f70c] border border-[#d7f70c]/40 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
                         <span data-i18n="resetFilters">Réinitialiser</span>
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -587,7 +583,7 @@
             </div>
 
             <!-- Grille des Agents (Initialisée une seule fois par JS) -->
-            <div id="agents-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-4 gap-y-7 sm:gap-x-6 sm:gap-y-9 relative z-10"></div>
+            <div id="agents-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-4 sm:gap-x-6 relative z-10"></div>
             
             <!-- MODULE D'ASCENSION (Retour en haut) -->
             <div id="ascensionModule" class="w-full mt-24 mb-16 flex flex-col items-center hidden opacity-0 transition-opacity duration-1000 z-10 relative perspective-1000">
@@ -712,12 +708,12 @@
 
             <!-- Favoris, factions et FAE -->
 <div class="pt-4 border-t border-zinc-800 mb-2">
-    <button class="favorite-filter-btn mb-2.5 w-full py-3.5 px-4 rounded-xl bg-[#151515] border border-zinc-800 text-zinc-400 font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all">
+    <button class="favorite-filter-btn sb-fav-btn mb-2.5 w-full py-3.5 px-4 rounded-xl font-display font-black uppercase text-xs tracking-wider flex items-center justify-between transition-all">
         <span class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-zinc-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <svg class="sb-fav-ico w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             <span data-i18n="favorites">Mes Favoris</span>
         </span>
-        <span class="fav-count-badge bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md text-[10px] font-black">0</span>
+        <span class="fav-count-badge sb-fav-count px-2 py-0.5 rounded-md font-black">0</span>
     </button>
 
     <div class="active-faction-tag hidden items-center justify-between bg-[#151515] border-2 border-yellow-400/50 px-4 py-2.5 rounded-xl mb-2.5">
@@ -1140,15 +1136,15 @@
             document.querySelectorAll('[onclick*="openGachaModal"]').forEach(btn => {
                 btn.classList.toggle('gacha-btn-loading', isLoading);
                 btn.setAttribute('aria-busy', isLoading ? 'true' : 'false');
-                const lbl = btn.querySelector('[data-i18n-extra="signalSearch"]');
-                if (!lbl) return;
-                if (isLoading) {
-                    if (!lbl.dataset.prevLabel) lbl.dataset.prevLabel = lbl.textContent;
-                    lbl.textContent = loadingText;
-                } else if (lbl.dataset.prevLabel) {
-                    lbl.textContent = lbl.dataset.prevLabel;
-                    delete lbl.dataset.prevLabel;
-                }
+                btn.querySelectorAll('[data-i18n="signalShort"], [data-i18n-extra="signalSearch"]').forEach(lbl => {
+                    if (isLoading) {
+                        if (!lbl.dataset.prevLabel) lbl.dataset.prevLabel = lbl.textContent;
+                        lbl.textContent = loadingText;
+                    } else if (lbl.dataset.prevLabel) {
+                        lbl.textContent = lbl.dataset.prevLabel;
+                        delete lbl.dataset.prevLabel;
+                    }
+                });
             });
         }
 
@@ -1379,13 +1375,14 @@
             const isEn = getLang() === 'en';
             const reg = hasUid ? regionOf(uid) : '';
 
-            // 1. Synchro bouton topbar
+            // 1. Synchro bouton topbar (clairement identifié comme Mon Profil, distinct du raccourci FAE)
             const btn = document.getElementById('hdrProfileBtn');
             const avaEl = document.getElementById('hdrProfileAva');
             const nameEl = document.getElementById('hdrProfileName');
             const subEl = document.getElementById('hdrProfileSub');
+            const mobLblEl = document.getElementById('hdrProfileMobLbl');
             if (btn) {
-                const profLbl = isEn ? 'Proxy Profile & Friends' : 'Profil Proxy & Amis';
+                const profLbl = isEn ? 'My Proxy Profile & Friends' : 'Mon Profil Proxy & Amis';
                 btn.setAttribute('aria-label', profLbl);
                 btn.setAttribute('title', profLbl);
                 btn.classList.toggle('is-linked', hasUid);
@@ -1403,14 +1400,17 @@
                         avaEl.innerHTML = DEFAULT_SVG;
                     }
                 }
-                if (nameEl) nameEl.textContent = pseudo || (isEn ? 'Profile' : 'Profil');
+                if (mobLblEl) mobLblEl.textContent = isEn ? 'Profile' : 'Profil';
+                if (nameEl) nameEl.textContent = pseudo || (isEn ? 'My Profile' : 'Mon Profil');
                 if (subEl) {
-                    if (hasUid) {
+                    if (hasUid && pseudo) {
+                        subEl.textContent = (isEn ? 'PROFILE • ' : 'PROFIL • ') + reg;
+                    } else if (hasUid) {
                         subEl.textContent = reg + ' • ' + uid;
                     } else if (friends.length > 0) {
                         subEl.textContent = friends.length + ' ' + (isEn ? (friends.length > 1 ? 'friends' : 'friend') : (friends.length > 1 ? 'amis' : 'ami'));
                     } else {
-                        subEl.textContent = 'UID • FAE';
+                        subEl.textContent = isEn ? 'License • Friends' : 'Licence • Amis';
                     }
                 }
             }

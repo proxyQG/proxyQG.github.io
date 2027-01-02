@@ -628,11 +628,7 @@ window.resetAllFilters = function() {
 
     document.querySelectorAll('.active-faction-tag').forEach(t => { t.classList.add('hidden'); t.classList.remove('flex'); });
     document.querySelectorAll('.favorite-filter-btn').forEach(b => {
-        const svg = b.querySelector('svg');
-        b.classList.replace('border-red-500', 'border-zinc-800');
-        b.classList.replace('text-white', 'text-zinc-400');
-        b.classList.remove('bg-red-500/10');
-        if (svg) svg.classList.remove('text-red-500');
+        b.classList.remove('is-fav-active');
     });
 
     syncSidebarFactionActiveState();
@@ -1048,12 +1044,7 @@ function initFavorites() {
         btn.addEventListener('click', () => {
             State.showFavorites = !State.showFavorites;
             favButtons.forEach(b => {
-                const svg = b.querySelector('svg');
-                if (State.showFavorites) {
-                    b.classList.replace('border-zinc-800', 'border-red-500'); b.classList.replace('text-zinc-400', 'text-white'); b.classList.add('bg-red-500/10'); if (svg) svg.classList.add('text-red-500');
-                } else {
-                    b.classList.replace('border-red-500', 'border-zinc-800'); b.classList.replace('text-white', 'text-zinc-400'); b.classList.remove('bg-red-500/10'); if (svg) svg.classList.remove('text-red-500');
-                }
+                b.classList.toggle('is-fav-active', State.showFavorites);
             });
             renderAgents(); scrollToTop();
             if (btn.closest('#mobileFilterModal')) {
@@ -1316,6 +1307,7 @@ function syncHybridMarqueeLayout() {
         return;
     }
     const wrap = document.getElementById('sidebarMarqueeWrapper');
+    const facHead = document.getElementById('sidebarFactionsHead');
     const aside = document.getElementById('desktopSidebar');
     const topEl = document.getElementById('sidebarFiltersTop');
     const botEl = document.getElementById('sidebarBottom');
@@ -1326,12 +1318,15 @@ function syncHybridMarqueeLayout() {
         return;
     }
 
-    const availH = aside.clientHeight - topEl.offsetHeight - botEl.offsetHeight;
+    const headH = facHead ? (facHead.offsetHeight || 22) : 0;
+    const availH = aside.clientHeight - topEl.offsetHeight - botEl.offsetHeight - headH;
     if (availH < 92) {
         wrap.classList.add('sidebar-marquee-hidden');
+        if (facHead) facHead.classList.add('sidebar-marquee-hidden');
         stopHybridMarquee();
     } else {
         wrap.classList.remove('sidebar-marquee-hidden');
+        if (facHead) facHead.classList.remove('sidebar-marquee-hidden');
         const list = document.getElementById('sidebarFactionsList');
         if (list && list.children.length > 0 && !HybridMarquee.rafId) {
             applyHybridMarqueeTransform();
@@ -1480,11 +1475,7 @@ window.removeSingleFilter = function(type) {
     } else if (type === 'favorites') {
         State.showFavorites = false;
         document.querySelectorAll('.favorite-filter-btn').forEach(b => {
-            const svg = b.querySelector('svg');
-            b.classList.replace('border-red-500', 'border-zinc-800');
-            b.classList.replace('text-white', 'text-zinc-400');
-            b.classList.remove('bg-red-500/10');
-            if (svg) svg.classList.remove('text-red-500');
+            b.classList.remove('is-fav-active');
         });
     } else if (type === 'search') {
         clearSearch();
@@ -1676,11 +1667,12 @@ function renderAgents(isInitial = false, animate = true) {
     document.querySelectorAll('[data-dot="role"]').forEach(d => d.classList.toggle('hidden', State.filters.role === 'All'));
     document.querySelectorAll('[data-dot="version"]').forEach(d => d.classList.toggle('hidden', State.filters.version === 'All'));
 
-    ['role', 'version', 'rank'].forEach(k => {
+    ['element', 'role', 'version', 'rank'].forEach(k => {
         const isAct = State.filters[k] !== 'All';
         document.querySelectorAll(`[data-sec-lbl="${k}"]`).forEach(el => el.classList.toggle('has-act', isAct));
         document.querySelectorAll(`[data-sec-clr="${k}"]`).forEach(el => el.classList.toggle('hidden', !isAct));
     });
+    document.querySelectorAll('[data-sec-lbl="faction"]').forEach(el => el.classList.toggle('has-act', Boolean(State.faction)));
 
     const hasAnyActiveFilter = State.filters.element !== 'All' || State.filters.role !== 'All' || State.filters.version !== 'All' || State.filters.rank !== 'All' || State.search.length > 0 || State.faction !== null || State.showFavorites;
     document.querySelectorAll('.reset-filters-btn').forEach(btn => {
@@ -1691,10 +1683,7 @@ function renderAgents(isInitial = false, animate = true) {
 
     const hasDrawerFilter = State.filters.element !== 'All' || State.filters.role !== 'All' || State.filters.version !== 'All' || State.filters.rank !== 'All' || State.faction !== null || State.showFavorites;
     if (DOM.mobileFilterBtn) {
-        DOM.mobileFilterBtn.classList.toggle('border-[#d7f70c]', hasDrawerFilter);
-        DOM.mobileFilterBtn.classList.toggle('bg-[#d7f70c]/10', hasDrawerFilter);
-        DOM.mobileFilterBtn.classList.toggle('border-zinc-800', !hasDrawerFilter);
-        DOM.mobileFilterBtn.classList.toggle('bg-[#151515]', !hasDrawerFilter);
+        DOM.mobileFilterBtn.classList.toggle('is-filter-active', hasDrawerFilter);
         const activeDot = document.getElementById('mobileFilterActiveDot');
         if (activeDot) activeDot.classList.toggle('hidden', !hasDrawerFilter);
     }
